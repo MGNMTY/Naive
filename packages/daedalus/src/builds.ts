@@ -14,6 +14,7 @@ import { Effect, Schema } from "effect";
 import { CannotRun } from "../../effect-base/src/errors.ts";
 import { Files } from "../../effect-base/src/fs.ts";
 import { describe, runMain } from "../../effect-base/src/run.ts";
+import { startedAs } from "../../effect-base/src/started.ts";
 
 /** The product's build records. */
 export const BUILDS = "docs/master/builds";
@@ -116,7 +117,7 @@ const cannot = (what: string) => (e: Parameters<typeof describe>[0]) => new Cann
 /** The part of a build record this check reads: the views it realizes. */
 export const Realizes = Schema.Struct({ realizes: Schema.optionalKey(Schema.Array(Schema.String)) });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const args = process.argv.slice(2);
   const at = args.indexOf("--root");
   const root = at >= 0 && args[at + 1] ? args[at + 1]! : process.cwd();

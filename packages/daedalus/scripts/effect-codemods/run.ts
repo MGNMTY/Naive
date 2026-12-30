@@ -25,6 +25,7 @@ import { BASELINE, checkEffectFoundation, formatBaseline, inScope, lowered, PATT
 import { CannotRun, type KernelError } from "../../../effect-base/src/errors.ts";
 import { Files } from "../../../effect-base/src/fs.ts";
 import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 import { type Codemod, type Outcome, type Refusal } from "./ast.ts";
 import { asyncFn } from "./async-fn.ts";
 import { consolePrints } from "./console.ts";
@@ -97,7 +98,7 @@ export const refusalLines = (refusals: readonly Refusal[]): string[] =>
   [...refusals].sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line)
     .map((r) => `  ${r.file}:${r.line || "-"}  ${r.what}: ${r.why}`);
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const root = new URL("../../../..", import.meta.url).pathname;
   const args = process.argv.slice(2);
   const units = every(args, "--unit");

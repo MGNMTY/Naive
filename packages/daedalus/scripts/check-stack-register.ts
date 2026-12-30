@@ -28,9 +28,11 @@ import { CannotRun } from "../../effect-base/src/errors.ts";
 import { Files } from "../../effect-base/src/fs.ts";
 import { runProcess } from "../../effect-base/src/process.ts";
 import { describe, runMain } from "../../effect-base/src/run.ts";
+import { startedAs } from "../../effect-base/src/started.ts";
 import { viewId } from "../src/checks/check-design-docs-baseline.ts";
+import { listAt, repository } from "../src/where.ts";
 
-export const REGISTER = "packages/daedalus/scripts/stack-register.json";
+export const REGISTER = listAt("packages/daedalus/scripts/stack-register.json");
 export const MASTER = "docs/master";
 export const STANDARDS = "packages/naive/src/terms/standards";
 /** The manifest fields whose names the register must hold. */
@@ -157,8 +159,8 @@ export function report(r: Result): string[] {
   return [...r.problems.map((p) => `  ${p}`), r.problems.length ? `FAIL  stack register: ${r.problems.length} problem${r.problems.length === 1 ? "" : "s"}, ${summary}` : `pass  stack register: ${summary}`];
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const root = new URL("../../..", import.meta.url).pathname.replace(/\/$/, "");
+if (import.meta.url === startedAs()) {
+  const root = repository().replace(/\/$/, "");
   await runMain(Effect.gen(function* () {
     const r = yield* checkStackRegister(root);
     if (process.argv.includes("--json")) console.log(JSON.stringify(r, null, 2));

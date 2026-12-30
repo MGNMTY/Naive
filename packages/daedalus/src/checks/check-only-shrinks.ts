@@ -20,8 +20,10 @@ import { Effect } from "effect";
 import { CannotRun, Refused } from "../../../effect-base/src/errors.ts";
 import { runProcess } from "../../../effect-base/src/process.ts";
 import { runMain } from "../../../effect-base/src/run.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 import { anchorOf, entryId, LEDGER } from "./check-not-built.ts";
 import { MASTER, tablesIn } from "./gap-tables.ts";
+import { repository } from "../where.ts";
 
 /** When Torian answered that new open questions and new lines are refused. */
 export const ANSWERED_AT = "2026-12-28T08:19:03Z";
@@ -129,8 +131,8 @@ export const onlyShrinks = Effect.fn("onlyShrinks")(function* (root: string, bas
   ] };
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const root = new URL("../../../..", import.meta.url).pathname;
+if (import.meta.url === startedAs()) {
+  const root = repository();
   const flag = (name: string) => { const i = process.argv.indexOf(name); return i >= 0 ? process.argv[i + 1] : undefined; };
   const head = flag("--head") ?? "HEAD";
   await runMain(Effect.gen(function* () {

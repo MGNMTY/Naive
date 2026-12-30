@@ -29,6 +29,7 @@ import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { Files } from "../../../effect-base/src/fs.ts";
 import { runProcess } from "../../../effect-base/src/process.ts";
 import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 
 /** The inventory. */
 export const REMOVALS = "docs/master/removals.json";
@@ -225,7 +226,7 @@ export function report(list: Removals, users: ReadonlyMap<string, Users>, only: 
   });
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const args = process.argv.slice(2);
   const valueOf = (flag: string) => args.includes(flag) ? args[args.indexOf(flag) + 1] : undefined;
   await runMain(Effect.gen(function* () {

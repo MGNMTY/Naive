@@ -11,8 +11,10 @@ import { Effect } from "effect";
 import { CannotRun } from "../../effect-base/src/errors.ts";
 import { Files, readJson, writeJson } from "../../effect-base/src/fs.ts";
 import { runMain } from "../../effect-base/src/run.ts";
+import { startedAs } from "../../effect-base/src/started.ts";
+import { listAt } from "../src/where.ts";
 
-export const BASELINE = "packages/daedalus/scripts/decisions-unsettled.json";
+export const BASELINE = listAt("packages/daedalus/scripts/decisions-unsettled.json");
 export const DECISIONS = "docs/decisions";
 
 export interface Unsettled { readonly says: string; readonly unsettled: Readonly<Record<string, string>> }
@@ -55,7 +57,7 @@ export const readUnsettled = Effect.fn("decisions-unsettled.read")(function* (ro
   return { base, now: unsettled(decisions) };
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const args = process.argv.slice(2);
   const at = args.indexOf("--root");
   const root = at >= 0 && args[at + 1] ? args[at + 1]! : process.cwd();

@@ -14,6 +14,8 @@ import { CannotRun } from "../../effect-base/src/errors.ts";
 import { runProcess } from "../../effect-base/src/process.ts";
 import { changesOf, readPulls } from "./open-pulls.ts";
 import { runMain } from "../../effect-base/src/run.ts";
+import { startedAs } from "../../effect-base/src/started.ts";
+import { mainRef } from "../../effect-base/src/main-ref.ts";
 
 const ID = /^docs\/decisions\/(EE-(\d+))\.json$/;
 
@@ -75,12 +77,12 @@ const repoOf = Effect.fn("decisions-ids.repoOf")(function* (given: string | unde
   return m[1]!;
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const args = process.argv.slice(2);
   const arg = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
   await runMain(Effect.gen(function* () {
     const repo = yield* repoOf(arg("--repo"));
-    const base = arg("--base") ?? "origin/main";
+    const base = arg("--base") ?? (yield* mainRef(process.cwd()));
     const open = yield* openIds(repo);
     const main = yield* mainIds(base);
     if (args.includes("--next")) { console.log(nextFree(main, open)); return; }

@@ -38,9 +38,11 @@ import ts from "typescript";
 import { CannotRun, type KernelError } from "../../../effect-base/src/errors.ts";
 import { readJson, Files } from "../../../effect-base/src/fs.ts";
 import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
+import { listAt, repository } from "../where.ts";
 
 /** The baseline: how much of each pattern each file still holds. It may only shrink. */
-export const BASELINE = "packages/daedalus/src/checks/effect-foundation.json";
+export const BASELINE = listAt("packages/daedalus/src/checks/effect-foundation.json");
 /** The folders whose code must be Effect. */
 export const SCOPE: readonly string[] = ["packages/daedalus/src/checks", "packages/effect-base/src", "packages/statechart/src", "packages/daedalus/src/ports", "packages/naive/src", "packages/naive/frameworks", "packages/naive/importers", "packages/daedalus/scripts", "scripts"];
 /** Where a program begins, so running an effect and printing there is the design, with the reason each one is an edge. */
@@ -277,8 +279,8 @@ export const checkEffectFoundation = Effect.fnUntraced(function* (root: string):
   return { found, baseline, errors: briefErrors(found, baseline) };
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const root = new URL("../../../..", import.meta.url).pathname;
+if (import.meta.url === startedAs()) {
+  const root = repository();
   const args = process.argv.slice(2);
   const program: Effect.Effect<void, KernelError, "kernel/Files"> = Effect.gen(function* () {
     const r = yield* checkEffectFoundation(root);

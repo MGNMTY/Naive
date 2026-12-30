@@ -225,6 +225,12 @@ Quality attributes follow [ISO/IEC 25010](ref:iso-iec-25010):
 
 Torian approved these two decisions on 2026-12-19 at 11:32Z, on the recommendations in pull request #989.
 
+Torian agreed to the next decision on 2026-12-30.
+
+| Decision | What it settles for this view | Enforcer |
+|---|---|---|
+| [EE-790](../../../decisions/EE-790.json) | The package is built and proved without waiting for an outside repository; publishing it still follows EE-449 and is asked first | `packages/daedalus/src/ports/package-test.ts` for the package; `needs-judgment` for asking before the first version |
+
 ## Gap table
 
 | # | State | Answer |

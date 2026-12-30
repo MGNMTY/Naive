@@ -9,11 +9,13 @@ import { Effect } from "effect";
 import { CannotRun } from "../../effect-base/src/errors.ts";
 import { readJson, Files, writeJson } from "../../effect-base/src/fs.ts";
 import { describe, runMain } from "../../effect-base/src/run.ts";
+import { startedAs } from "../../effect-base/src/started.ts";
 import { buildRecords } from "../src/builds.ts";
 import { viewId } from "../src/placement.ts";
 import { fsReader, readRoadmap, type Item } from "./roadmap-state.ts";
+import { listAt } from "../src/where.ts";
 
-export const BASELINE = "packages/daedalus/scripts/roadmap-coverage.json";
+export const BASELINE = listAt("packages/daedalus/scripts/roadmap-coverage.json");
 const MASTER = "docs/master";
 
 /** What the plan misses: views in no item, views in more than one item (with the items, sorted), build records no item lists. Lists sorted. */
@@ -97,7 +99,7 @@ export const readCoverage = Effect.fn("roadmap-coverage.read")(function* (root: 
 
 const same = (a: Coverage, b: Coverage): boolean => JSON.stringify([a.unplanned, sorted(Object.keys(a.shared)).map((k) => [k, a.shared[k]]), a.unlisted]) === JSON.stringify([b.unplanned, sorted(Object.keys(b.shared)).map((k) => [k, b.shared[k]]), b.unlisted]);
 
-if (import.meta.url === "file://" + process.argv[1]) {
+if (import.meta.url === startedAs()) {
   const args = process.argv.slice(2);
   const root = process.cwd();
   await runMain(Effect.gen(function* () {

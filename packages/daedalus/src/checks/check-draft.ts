@@ -28,6 +28,7 @@ import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { Files } from "../../../effect-base/src/fs.ts";
 import { Process } from "../../../effect-base/src/process.ts";
 import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 import { checkDesign, designsIn, loadDesign } from "./check-groundwork.ts";
 import { PARTITIONS } from "../manifest.ts";
 import { ASKS } from "../standard/aspects.ts";
@@ -41,6 +42,7 @@ import { anchorOf, entryId } from "./check-not-built.ts";
 import { driversIn, headerOf, linkTargets, resolveFrom, viewFindings } from "./check-view-header.ts";
 import { bindingPath, bindingRefs, readAllPartitionViews, sectionMisses } from "./check-view-sections.ts";
 import { pageOf, tablesIn, type Table } from "./gap-tables.ts";
+import { mainRef } from "../../../effect-base/src/main-ref.ts";
 
 export const RULES = ["running code", "sections", "header", "gap table", "runtime view", "platform word", "binding terms"] as const;
 export type Rule = (typeof RULES)[number];
@@ -192,7 +194,7 @@ export const checkDraft = Effect.fn("checkDraft")(function* (file: string, optio
     });
   }
   const p = yield* Process;
-  const onMain = yield* p.run({ feature: "draft", command: "git", args: ["-C", root, "show", `origin/main:${relative(root, resolve(file))}`] }).pipe(Effect.orElseSucceed(() => ({ status: 1, stdout: "" })));
+  const onMain = yield* p.run({ feature: "draft", command: "git", args: ["-C", root, "show", `${yield* mainRef(root)}:${relative(root, resolve(file))}`] }).pipe(Effect.orElseSucceed(() => ({ status: 1, stdout: "" })));
   const ground: Ground = {
     drivers: driversIn(views.find((v) => v.id === "A0")?.text ?? ""),
     modules: yield* effectModules(),
@@ -221,7 +223,7 @@ export function parseArgs(argv: readonly string[]): { readonly file: string; rea
   return file === undefined ? null : { file, as, page, json };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   await runMain(Effect.gen(function* () {
     const args = parseArgs(process.argv.slice(2));
     if (args === null) return yield* new CannotRun({ message: USAGE });

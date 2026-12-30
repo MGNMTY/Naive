@@ -5,6 +5,7 @@ import { CannotRun, Refused } from "../../../effect-base/src/errors.ts";
 import { runProcess } from "../../../effect-base/src/process.ts";
 import { findRule, RULES } from "./registry.ts";
 import type { Lands, Rule, Severity } from "./schema.ts";
+import { INSTALLED, kitFile } from "../where.ts";
 
 /** One thing a rule found, said where it is: a message, the file it is in as a path inside the repository, and its line. */
 export interface Located {
@@ -30,6 +31,8 @@ export interface RuleRunReport {
   readonly daedalusVersion?: string | null;
   /** The findings one by one, when the rule's runner hands them over. Absent for a rule that only says pass or fail. */
   readonly findings?: readonly Located[];
+  /** Why the rule says nothing about this repository. It ran nothing then, and it is neither a pass nor a failure. */
+  readonly notApplicable?: string;
 }
 
 export interface InProcessResult {
@@ -72,6 +75,8 @@ export interface DispatchOptions {
   readonly rules?: readonly Rule[];
   readonly inProcess?: Readonly<Record<string, InProcessRuleRunner>>;
   readonly args?: readonly string[];
+  /** Why the rule does not apply to this repository. Given, the rule is not started. */
+  readonly notApplicable?: string;
 }
 
 /**
@@ -100,6 +105,10 @@ export const dispatchRule = Effect.fn("daedalus.rules.dispatch")(function* (
   const problem = options.range === undefined ? undefined : rangeProblem(options.range);
   if (problem !== undefined) {
     return yield* Effect.fail(new Refused({ rule: rule.id, message: `the commits to compare are refused: ${problem}` }));
+  }
+
+  if (options.notApplicable !== undefined) {
+    return { id: rule.id, ok: true, severity: rule.severity, lands: rule.lands, exitCode: 0, findingsCount: 0, baseline: null, summary: `N/A  ${rule.id}: ${options.notApplicable}`, output: "", notApplicable: options.notApplicable };
   }
 
   const localRunner = options.inProcess?.[rule.id];
@@ -143,7 +152,9 @@ export const dispatchRule = Effect.fn("daedalus.rules.dispatch")(function* (
       new CannotRun({ message: `rule ${rule.id} compares two commits and was given none: it needs ${NAMES.join(" and ")} (${missing.map((n) => `{${n}}`).join(", ")} not filled in)` }),
     );
   }
-  const args = [...baseArgs.map((a) => range[named(a) ?? ""] ?? a), ...(options.args ?? [])];
+  // An installed kit starts its own file, and the check still reads the repository it is started in.
+  const started = INSTALLED ? baseArgs.map((a) => (a.startsWith("packages/") ? kitFile(a) : a)) : baseArgs;
+  const args = [...started.map((a) => range[named(a) ?? ""] ?? a), ...(options.args ?? [])];
   const proc = yield* runProcess({
     feature: "daedalus.rules.dispatch",
     command,

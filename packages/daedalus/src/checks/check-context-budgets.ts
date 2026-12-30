@@ -14,10 +14,12 @@ import { Files } from "../../../effect-base/src/fs.ts";
 import { readKeyedNumbers, writeKeyedNumbers } from "../baseline-shards.ts";
 import { NOT_VIEWS } from "../manifest.ts";
 import { runMain } from "../../../effect-base/src/run.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
+import { listAt, repository } from "../where.ts";
 
-const root = process.env.EE_ROOT?.replace(/\/?$/, "/") ?? new URL("../../../..", import.meta.url).pathname;
+const root = process.env.EE_ROOT?.replace(/\/?$/, "/") ?? repository();
 /** The shrink-only list of oversized files, one shard per file under this directory (baseline-shards.ts). */
-export const LIST = "packages/daedalus/src/checks/context-budgets";
+export const LIST = listAt("packages/daedalus/src/checks/context-budgets");
 
 /** One budget: the files it covers and the most bytes each may hold. */
 export interface Budget { readonly name: string; readonly covers: (path: string) => boolean; readonly bytes: number }
@@ -99,7 +101,7 @@ export const readSizes = Effect.fn("context-budgets.sizes")(function* () {
   return sizes;
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const json = process.argv.includes("--json"), fix = process.argv.includes("--fix");
   await runMain(Effect.gen(function* () {
     const sizes = yield* readSizes();

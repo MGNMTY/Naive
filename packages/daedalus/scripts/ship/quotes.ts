@@ -18,6 +18,7 @@ import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { readJson } from "../../../effect-base/src/fs.ts";
 import { runProcess } from "../../../effect-base/src/process.ts";
 import { runMain } from "../../../effect-base/src/run.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 
 /** What this check reads of a decision record. */
 export const QuotingRecord = Schema.Struct({ id: Schema.NonEmptyString, decision: Schema.String, why: Schema.String });
@@ -133,7 +134,7 @@ export const changedRecords = Effect.fn("quotes.changedRecords")(function* (base
   ));
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const args = process.argv.slice(2);
   const need = (name: string) => {
     const value = args[args.indexOf(name) + 1];

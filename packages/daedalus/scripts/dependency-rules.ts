@@ -39,6 +39,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, normalize, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { listAt, repository } from "../src/where.ts";
 
 export type Bound = { readonly units: readonly string[]; readonly why: string };
 export type ForbiddenBound = { readonly baseline?: string; readonly why: string };
@@ -310,12 +311,12 @@ export function checkVersions(root: string): Finding[] {
 }
 
 export function check(root: string): Finding[] {
-  const rules = JSON.parse(readFileSync(join(root, "packages/daedalus/scripts/dependency-rules.json"), "utf8")) as Rules;
+  const rules = JSON.parse(readFileSync(join(root, listAt("packages/daedalus/scripts/dependency-rules.json")), "utf8")) as Rules;
   return [...checkCycles(cycles(graph(root)), rules), ...checkTestOnly(root), ...checkLeaves(root, rules.leaves ?? {}), ...checkImportsOnly(root, rules.imports_only ?? {}, undefined, Object.keys(rules.leaves ?? {})), ...checkPrivate(root, rules.private ?? {}), ...checkForbidden(root, rules.forbidden ?? {}), ...checkVersions(root)];
 }
 
 if (process.argv[1] && relative(process.argv[1], fileURLToPath(import.meta.url)) === "") {
-  const root = fileURLToPath(new URL("../../..", import.meta.url));
+  const root = repository();
   if (process.argv.includes("--graph")) {
     const g = graph(root);
     for (const [from, edges] of [...g].sort((a, b) => a[0].localeCompare(b[0]))) {
