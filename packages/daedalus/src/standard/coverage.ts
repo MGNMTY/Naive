@@ -19,7 +19,7 @@ import { Files, writeJson } from "../../../effect-base/src/fs.ts";
 import { describe, runMain } from "../../../effect-base/src/run.ts";
 import { listAt } from "../where.ts";
 
-export const DIR = "packages/daedalus/src/standard/coverage";
+export const DIR = listAt("packages/daedalus/src/standard/coverage");
 export const LIST = listAt("packages/daedalus/src/standard/coverage.json");
 export const STANDARDS = "packages/naive/src/terms/standards";
 export const MASTER = "docs/master";

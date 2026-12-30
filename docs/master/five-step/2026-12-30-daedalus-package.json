@@ -1,7 +1,7 @@
 {
   "id": "2026-12-30-daedalus-package",
   "date": "2026-12-30",
-  "about": "Daedalus as a package a repository installs (EE-790). Question: does another repository need Naive's folders to use the kit? No: it needs its own settings and what the kit runs on. Delete: the kit's imports of Naive's node kinds, decision reader, record validator and standard names, and every fixed path to its own repository. Simplify: one module says which repository is judged and where its lists sit, and one list says what each rule reads. Accelerate: the test installs the package once and starts every command from it. Automate: the pack stops when a file of Naive that is not named comes in, and the test installs what was packed.",
+  "about": "Daedalus as a package a repository installs (EE-790). Question: does another repository need Naive's folders to use the kit? No: it needs its own settings and what the kit runs on. Delete: from what a repository installs, the import of Naive's table of node kinds, decision reader, record validator and standard names, and every fixed path to its own repository. Simplify: one module says which repository is judged and where its lists sit, and one list says what each rule reads. Accelerate: the test installs the package once and starts every command from it. Automate: the pack stops when a file of Naive that is not named comes in, and the test installs what was packed.",
   "lines": [
     {
       "paths": "packages/daedalus/**",

@@ -21,10 +21,11 @@ import { Files } from "../../effect-base/src/fs.ts";
 import { readKeyedLists, writeKeyedLists } from "./baseline-shards.ts";
 import { describe, runMain } from "../../effect-base/src/run.ts";
 import { PATTERNS } from "../../effect-base/src/standard-names.ts";
+import { listAt } from "./where.ts";
 
 export const MASTER = "docs/master";
 /** The shrink-only list of unlinked citations, one shard per citing file under this directory (baseline-shards.ts). */
-export const LIST = "packages/daedalus/src/citations";
+export const LIST = listAt("packages/daedalus/src/citations");
 /** What the list is, written at its head by --fix. */
 export const SAYS = "Citations in docs/master found with no ref link, by file. It may only shrink: link a citation to its catalog record ([text](ref:<id>)) and run --fix (EE-403).";
 export const STANDARDS = "packages/naive/src/terms/standards";

@@ -17,11 +17,11 @@ import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { Files } from "../../../effect-base/src/fs.ts";
 import { readGatedCounts, writeGatedCounts } from "../baseline-shards.ts";
 import { describe } from "../../../effect-base/src/run.ts";
-import { repository } from "../where.ts";
+import { listAt, repository } from "../where.ts";
 
 export const root = process.env.EE_ROOT?.replace(/\/?$/, "/") ?? repository();
 /** The shrink-only exceptions list, one shard per subject under this directory (baseline-shards.ts). */
-export const EXCEPTIONS = "packages/daedalus/src/checks/design-docs";
+export const EXCEPTIONS = listAt("packages/daedalus/src/checks/design-docs");
 export const MASTER = "docs/master";
 
 /** One finding: the gate, the subject it is counted against, and what a person reads. */

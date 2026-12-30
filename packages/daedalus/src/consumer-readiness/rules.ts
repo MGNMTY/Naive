@@ -1,6 +1,7 @@
 // Pure rules for named first consumer and readiness from real use (consumer-readiness/README.md, EE-437 to EE-444).
 import { createHash } from "node:crypto";
 import type { Edge } from "../checks/check-view-interfaces.ts";
+import { listAt } from "../where.ts";
 import {
   RUNGS,
   type CapabilityFacts,
@@ -149,7 +150,7 @@ export function evaluateConsumerReadiness(
   caps: readonly CapabilityFacts[],
   options: EvaluateOptions,
 ): ConsumerReadinessReport {
-  const listPath = options.listPath ?? "packages/daedalus/src/consumer-readiness/unused.json";
+  const listPath = options.listPath ?? listAt("packages/daedalus/src/consumer-readiness/unused.json");
   const unusedSet = new Set(unused(caps, options.maxReleasesWithoutConsumer).map((c) => c.id));
   const listedSet = new Set(options.listed.unused);
 
