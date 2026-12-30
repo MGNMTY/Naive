@@ -37,7 +37,7 @@ This view does not define the six element levels ([B1](../B1-levels-0-to-6/READM
 | Function | Statically reject imports outside the level 1 contract or own function before execution; at run time, fail a missing import with a tagged missing-record error; raise or join one request node naming only the record type; resolve the owner at the door via T5 and T8; escalate unowned record types into a need ([B5](../B5-needs-amendments-and-the-membership-test/README.md)); wait on missing prerequisites and request each blocker; close requests whose input was removed or withdraw them when the last waiting importer ends. |
 | Authority | Only level 1 authors cross-function boundary contracts. Anyone (including any function agent, EE-345) may raise a request; only a person approves, rejects, or withdraws a request, and only a person produces a person-only record via a decision card. Agents never produce person-only records. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). |
 | Behavior | A request moves from missing to requested, then waiting (if blockers exist) or ready, then made; a second import of the same missing record joins the open request without creating a duplicate. If the owner's run ends before writing the record, the request returns to requested with the reason. |
-| Structure | A request node ([request](kinds/request.json)) names only the requested record type and tracks waiting importers; its id is its collection key so duplicate raises target one node. [Section 4.3](#43-how-a-request-is-named-ee-609) says how the id is made. Its shared request lifecycle has states requested, approved, rejected, and withdrawn. |
+| Structure | A request node ([request](kinds/request.json)) names only the requested record type and tracks waiting importers; its id is its collection key so duplicate raises target one node. [Section 4.3](#43-how-a-request-is-named-ee-609) says how the id is made. It has the shared request lifecycle, with states requested, approved, rejected and withdrawn, and one state more, answered. |
 | Derivation | Request ownership is derived on every move from T5 and T8 ([B7](../B7-ownership-and-master-records/README.md)), never frozen at raise time. Blocker chains are derived from the prerequisites lock (EE-217). |
 | Effects | Raising, joining, waiting, escalating, fulfilling, or withdrawing a request writes the request node through the door and appends structured events to the run event stream. |
 | Observation | Every tagged missing-record error carries the record type, computed owner (element and role), readiness flag, and missing blockers. The run event stream exposes the full blocker chain and wait state to people. |
@@ -73,8 +73,11 @@ flowchart LR
   A["what an activity lacks"] --> Q{"about a record?"}
   Q -- "no, any record of the type" --> B["wants-policy-exception"]
   Q -- "yes, the policy expenses" --> C["wants-policy-exception--policy--expenses"]
+  A --> K["a new look at the decision mail, because something it rests on changed"]
+  K --> D["wants-decision-record--decision-record--mail--for-changed-since"]
   P["a person states the exception for expenses"] -->|answers| B
   P -->|answers| C
+  S["the later process, or the owner"] -->|answers| D
 ```
 
 - One function makes every name, `requestIdFor` in [`request-id.ts`](../../../packages/naive/src/engine/program/request-id.ts). It is given the record type wanted and, when the want is about a record, that record's type and id. A model never chooses the name.
@@ -82,6 +85,8 @@ flowchart LR
 - The subject's type is part of the name, because a supplier and a customer may have the same id.
 - A person is never the subject, because a person's id may be their name. The request names the record that is about them.
 - What falls due again, such as a renewal, carries its due day: `wants-ip-asset--2027-03-31--ip-asset--test-mark` (EE-600). An answered request is never opened again, so the day makes the next time a request of its own, and a day that moves is one too. The day stands before the subject, where no record's id can be read as one.
+- When something a record rests on changes after the record was handed on, a new look at it is asked for (EE-654), and the name ends in `for-changed-since`. While such a request is open, a further change is said in it. Once it is settled, the next is a new request, whose name ends in `--2`, then `--3`. Any other kind of want is refused, and so is a record whose id holds `--for-`.
+- A stated record does not answer a request for a new look: the record was there when it was asked for, and stating it does not say that anybody looked.
 - A record a person states answers the open requests for any record of its type and those about a record it names (`isAnsweredBy`). It does not answer one with a due day, because it does not say that the thing was done. Every other request stays as it is.
 
 [`check-request-names.ts`](../../../packages/naive/src/checks/check-request-names.ts) finds a request named another way and holds the ones already there to a list that only shrinks.
@@ -235,7 +240,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 
 ## Gap table for the `request` kind
 
-The request node kind ([request](kinds/request.json), EE-345) uses the shared request lifecycle: requested, then approved, rejected, or withdrawn.
+The request node kind ([request](kinds/request.json), EE-345) uses the shared request lifecycle: requested, then approved, rejected, or withdrawn. A request for a change to a record that was handed on may also be answered, by the process that did the work or by the yes of the person who was asked in its place ([EE-654](../../decisions/EE-654.json)).
 
 | # | State | Answer |
 |---|---|---|
@@ -243,14 +248,14 @@ The request node kind ([request](kinds/request.json), EE-345) uses the shared re
 | 2 | answered | The raising activity judges its cell again on every run, and its exit check reads the requests afresh ([B16 5.2](../B16-plans-verbs-and-requirements/README.md#52-worked-example-111-assess-the-external-environment), model [ObligationRequest](../B16-plans-verbs-and-requirements/models/failure-modes-1-1-1/ObligationRequest.tla)) |
 | 3 | answered | A worker task of the activity whose judge found a named obligation or infringement raises it; nothing raises a request by itself ([B16 5.2](../B16-plans-verbs-and-requirements/README.md#52-worked-example-111-assess-the-external-environment)) |
 | 4 | answered | A request with no owner for its record type escalates into a need ([section 4.1](#41-import-fail-and-request-rules-decided-2026-12-14-1311z-to-1316z), [B5](../B5-needs-amendments-and-the-membership-test/README.md)) |
-| 5 | answered | Only a person answers a request, so it is a person wait ([section 4.2](#42-owner-or-contract-changes-waits-and-endings), [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step)) |
+| 5 | answered | Only a person answers a request, except one for a change after a hand-over, which the later process or a person's yes closes ([when something changes](../B15-programs/what-an-action-sets-off.md#when-something-changes-after-the-hand-over)). So it is a person wait ([section 4.2](#42-owner-or-contract-changes-waits-and-endings), [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step)) |
 | 6 | answered | A request's id is its key, so the same request raised twice is one record written twice; model [ImportRequest](models/import-request/ImportRequest.tla) (OneRequest) |
 | 7 | answered | A worker writes the words and a person approves or rejects them, so a wrong request is refused by the person who answers it (shared request lifecycle in [request](kinds/request.json)) |
 | 8 | answered | It is raised inside a run, under the run's tries ([B16 5.1](../B16-plans-verbs-and-requirements/README.md#51-template-failure-modes-every-element-inherits) T4) and budget (T5) |
 | 9 | not applicable | A request record stays in the box; how a request reaches someone outside is this view's row 9 |
 | 10 | answered | One record per id, and the door orders writes to one record ([section 4.1](#41-import-fail-and-request-rules-decided-2026-12-14-1311z-to-1316z), OneRequest) |
 | 11 | answered | A person withdraws it, an absorbing state ([section 4.2](#42-owner-or-contract-changes-waits-and-endings), model [Retire](../B15-programs/models/retire/Retire.tla)) |
-| 12 | answered | Anyone asks, including any function's agent (EE-345); only a person approves, rejects, or withdraws ([request](kinds/request.json)) |
+| 12 | answered | Anyone asks, including any function's agent (EE-345); only a person approves, rejects, or withdraws; Naive's code may mark one answered only where it asks for a change after a hand-over (EE-654) ([request](kinds/request.json)) |
 
 ## 13. Open work
 
