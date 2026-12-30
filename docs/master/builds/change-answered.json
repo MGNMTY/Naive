@@ -1,0 +1,104 @@
+{
+  "id": "change-answered",
+  "realizes": [
+    "B15",
+    "B8"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-484",
+    "EE-609",
+    "EE-646",
+    "EE-654",
+    "EE-689",
+    "EE-698"
+  ],
+  "no_design": "It adds one state to a request, answered, and three building blocks a program may use, on the shape EE-654 agreed. The loop it makes, a change asked for, looked at and asked for again, has a checked model, change-after, and a run walked from start to end on its page. The code came before this record. The name of such a request was begun shortly before Torian agreed the change (EE-654), and the rest after. The tests were written apart from the code, on a branch nobody else could see, so nothing on record shows that they failed first. Torian allowed such work to merge when its record says so (EE-698), and nothing new may.",
+  "spec": {
+    "version": 2,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/workflow/Activity.ts",
+      "tools/repos/effect/packages/effect/src/Graph.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B15",
+        "case": "a change is asked for once, and a second one while the request is open is said in the same request",
+        "test": "packages/naive/src/engine/program/change-after-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a request worded again while the work was under way is not closed on the older words",
+        "test": "packages/naive/src/engine/program/change-after-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a request stays open while its work was refused, and the next run does it",
+        "test": "packages/naive/src/engine/program/change-after-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a change after an answer is asked for again under the next number",
+        "test": "packages/naive/src/engine/program/change-after-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "where no later process changes the record, its owner is asked, and their yes closes the request",
+        "test": "packages/naive/src/engine/program/change-after-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "only a request for a change may be answered by Naive's own code; a person still settles every other one",
+        "test": "packages/naive/src/engine/program/change-after-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "an agent that is not Naive's own code can't close one",
+        "test": "packages/naive/src/engine/program/change-after-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a type nobody closes is refused, and so is one two processes close",
+        "test": "packages/naive/src/checks/check-programs-change-after-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a process that closes what nobody asks for is refused",
+        "test": "packages/naive/src/checks/check-programs-change-after-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "two processes may each close for records of their own",
+        "test": "packages/naive/src/checks/check-programs-change-after-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-programs-change-after-test.ts",
+      "packages/naive/src/engine/program/change-after-test.ts"
+    ],
+    "skeleton": "bd83a0049bf9d14822914d8945e8e10ccb2bb1f9",
+    "frozen": [
+      "packages/naive/src/checks/check-programs-change-after-test.ts",
+      "packages/naive/src/engine/program/change-after-test.ts"
+    ],
+    "agreed_by": "EE-654",
+    "models": [
+      "change-after"
+    ],
+    "corrections": [
+      {
+        "file": "packages/naive/src/engine/program/change-after-test.ts",
+        "at": "ff0783d62dca13a1a49570f9952e8005764dc76a",
+        "what": "Eight more cases: the later process starts when a change is asked for, and again when the open request says a further one; and a request stays open when it came while the work was under way, when the work passed its record over, when a draft was refused, when the model left the record out, when the judge gave no answer, when the run is for another record, and when the record is another supplier's than the run is for. The older cases stay as they were. These are extra cases, one of the kinds EE-689 names.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/checks/check-programs-change-after-test.ts",
+        "at": "677c02058b24ab691f094482135493cf67cbb5de",
+        "what": "The comment at the top names the condition by its new number, AE-12, which is housekeeping, and there is one more case: the step that did the work changes the record itself. The older cases stay as they were. Both are kinds EE-689 names.",
+        "agreed_by": "EE-689"
+      }
+    ]
+  }
+}

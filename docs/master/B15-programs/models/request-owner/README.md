@@ -2,7 +2,7 @@
 
 The model of [whom a request asks](../../what-an-action-sets-off.md#whom-a-request-asks) (EE-484, condition AE-11). A program misses a record and waits. Its one request goes to the record type's owner, the lowest common ancestor of the writers, and only the owner's program answers it. With several writers the owner is above every program, so the request waits there until a person starts one of them.
 
-`Asked` with `Ask` set to `owner` is [`askedFor`, the one program that writes the type or none](../../../../../packages/naive/src/engine/action-effects.ts#L116-L119), and [each edge of a request goes to it](../../../../../packages/naive/src/engine/action-effects.ts#L128-L133). [`request-owner-test.ts`](../../../../../packages/naive/src/engine/request-owner-test.ts) runs the shapes as cases. The request itself, with one node per missing record, is modeled in [ImportRequest](../../../B8-inputs-import-fail-request/models/import-request/ImportRequest.tla).
+`Asked` with `Ask` set to `owner` is [`askedFor`, the one program that writes the type or none](../../../../../packages/naive/src/engine/action-effects.ts#L123-L126), and [each edge of a request goes to it](../../../../../packages/naive/src/engine/action-effects.ts#L135-L144). [`request-owner-test.ts`](../../../../../packages/naive/src/engine/request-owner-test.ts) runs the shapes as cases. The request itself, with one node per missing record, is modeled in [ImportRequest](../../../B8-inputs-import-fail-request/models/import-request/ImportRequest.tla).
 
 ## Files
 
