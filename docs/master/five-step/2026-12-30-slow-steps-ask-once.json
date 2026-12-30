@@ -1,0 +1,72 @@
+{
+  "id": "2026-12-30-slow-steps-ask-once",
+  "date": "2026-12-30",
+  "about": "Four steps of the test suite do work that cannot change what they answer: a search in a slow locale, proofs run when one requirement cannot pass anyway, a path pattern built again for each file, and a walk that goes round circles of records. Question: must that work be done? No. Delete: that work, and no check. Simplify: one small helper keeps a built path pattern. Accelerate: the steps get shorter. Automate: three new tests hold the answers.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/checks/check-removals.ts",
+      "verdict": "keep",
+      "why": "Runs git in the C locale. In a UTF-8 one the search over many names is slow and finds the same."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/check-removals-locale-test.ts",
+      "verdict": "add",
+      "why": "A stand-in git writes down the locale it was given."
+    },
+    {
+      "paths": "packages/daedalus/scripts/requirement-state.ts",
+      "verdict": "keep",
+      "why": "Asked whether every requirement passes, it runs no proof while one cannot pass whatever a run says."
+    },
+    {
+      "paths": "packages/daedalus/scripts/roadmap-state.ts",
+      "verdict": "keep",
+      "why": "Passes that question on."
+    },
+    {
+      "paths": "packages/daedalus/scripts/requirement-settled-test.ts",
+      "verdict": "add",
+      "why": "Holds the short answer and the full one."
+    },
+    {
+      "paths": "packages/naive/src/core/patterns.ts",
+      "verdict": "add",
+      "why": "Turns a path pattern into a regular expression once."
+    },
+    {
+      "paths": "packages/naive/src/engine/*.ts",
+      "verdict": "keep",
+      "why": "Three readers of path patterns use it."
+    },
+    {
+      "paths": "packages/naive/src/records/routes/routes.ts",
+      "verdict": "keep",
+      "why": "Uses it too."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-data-model.ts",
+      "verdict": "keep",
+      "why": "Builds the expression of a pattern once for all files, not once for each file."
+    },
+    {
+      "paths": "packages/naive/src/store/postgres/tables.sql",
+      "verdict": "keep",
+      "why": "The function that says what changed beneath a record asks each record once, also in a circle."
+    },
+    {
+      "paths": "packages/naive/src/store/postgres/changed-beneath-test.ts",
+      "verdict": "add",
+      "why": "Compares it with a walk along every way."
+    },
+    {
+      "paths": "packages/naive/src/terms/bypass-guard-test.ts",
+      "verdict": "keep",
+      "why": "Registers the new test of a check."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the three new tests."
+    }
+  ]
+}

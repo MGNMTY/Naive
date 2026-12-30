@@ -11,6 +11,7 @@ import { basename, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { memo } from "../../core/action-scope.ts";
 import { isVentureDir, ventureFile } from "../../core/venture-paths.ts";
+import { oncePerPattern } from "../../core/patterns.ts";
 import {
   BRAND_ROUTES, brandCommands, cacheRoutes, customersLintCommands, financeCommands, strategyLintCommands,
   investorsLintCommands, legalCommands, moneyCommands, peopleLintCommands, productCommands, validationCommands,
@@ -90,7 +91,7 @@ export const PHASES: Phase[] = (existsSync(phasesDir) ? readdirSync(phasesDir) :
   .map((d) => load<PhaseModule>(join(phasesDir, d, "phase.json"))).sort((a, b) => a.step - b.step)
   .map(({ id, name, question, gate, binding_constraint }) => ({ id, name, question, gate: gate.name, binding_constraint }));
 
-export const glob = (g: string): RegExp => new RegExp("^" + g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\//g, "\0").replace(/\*\*/g, "\u0001").replace(/\*/g, "[^/]*").replace(/\0/g, "(?:[^/]+/)*").replace(/\u0001/g, ".*") + "$");
+export const glob = oncePerPattern((g) => new RegExp("^" + g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\//g, "\0").replace(/\*\*/g, "\u0001").replace(/\*/g, "[^/]*").replace(/\0/g, "(?:[^/]+/)*").replace(/\u0001/g, ".*") + "$"));
 // A venture's files, stopping at a nested venture (which has its own records) and skipping dot and private folders.
 export const files = (d: string, base: string = d): string[] => existsSync(d) ? readdirSync(d, { withFileTypes: true }).flatMap((e) =>
   e.name.startsWith(".") ? [] : e.isDirectory() ? (isVentureDir(join(d, e.name)) || (d === base && e.name.startsWith("_")) ? [] : files(join(d, e.name), base)) : [join(d, e.name).slice(base.length + 1)]) : [];
