@@ -82,13 +82,13 @@
     },
     "finance": {
       "record-type": 23,
-      "control": 15,
+      "control": 12,
       "computation": 20,
       "document-kind": 14,
       "role": 2,
       "trigger": 83,
-      "decision": 16,
-      "request": 21
+      "decision": 14,
+      "request": 15
     },
     "assets": {
       "record-type": 9,

@@ -4,9 +4,9 @@
  "function": "finance",
  "baseline": {
   "items": 1517,
-  "held": 535,
-  "partly": 118,
-  "absent": 864,
+  "held": 553,
+  "partly": 132,
+  "absent": 832,
   "noHolder": 9,
   "uncovered": 0
  },
@@ -1429,8 +1429,8 @@
     {
      "item": "The cost at each stage: development, launch, running and retirement",
      "state": "absent",
-     "fix": "add-field",
-     "note": "This activity does not write forecast. No line there says which stage of the product's life its amount falls in. forecast gains that on each line.",
+     "fix": "other-record",
+     "note": "This activity does not write forecast. `forecast.lines[].life_stage` says there which stage of the product's life an amount falls in.",
      "fields": [],
      "holder": "forecast"
     },
@@ -1492,13 +1492,15 @@
    "alternative": "Contribution ranking under the tightest limit",
    "basis": "sourced",
    "source": "https://saylordotorg.github.io/text_managerial-accounting/s10-05-using-a-contribution-margin-wh.html",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "Today's mix: each product's and customer's share of sales",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record. Computed from `invoice.lines[].product`, `invoice.customer` and `invoice.lines[].line_amount.value`. Not in the source of this row: our own addition, because a founder cannot judge a new mix without seeing what each product and customer brings in today.",
+     "note": "The activity stores no such figure. Computed from `invoice.lines[].product`, `invoice.customer` and `invoice.lines[].line_amount.value`. Not in the source of this row: our own addition, because a founder cannot judge a new mix without seeing what each product and customer brings in today.",
      "fields": [],
      "holder": "invoice"
     },
@@ -1891,13 +1893,15 @@
    "alternative": "New account approval memo",
    "basis": "sourced",
    "source": "https://img.exim.gov/s3fs-public/forms/eib-92-51.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "Who the customer is, by registered name",
      "state": "absent",
      "fix": "other-record",
-     "note": "`party.legal_name` holds it, with `party.identifiers[].value` for the registration number. This activity writes no record.",
+     "note": "`party.legal_name` holds it, with `party.identifiers[].value` for the registration number. This activity wrote no record when this was compared.",
      "fields": [],
      "holder": "party"
     },
@@ -1935,10 +1939,12 @@
     },
     {
      "item": "The answer, with the reasons for it",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "`decision-record.answer` holds approve, refuse or a lower amount and `decision-record.reasons[].claim` each reason. Not in the source of this row: from APQC's definition of the activity, which has new requests checked against set criteria and accepted.",
-     "fields": [],
+     "note": "`decision-record.reasons[].claim` holds each reason and `decision-record.answer` approve, refuse or a lower amount. The activity opens the question with its reasons, and a person gives the answer. Not in the source of this row: from APQC's definition of the activity, which has new requests checked against set criteria and accepted.",
+     "fields": [
+      "decision-record.reasons[].claim"
+     ],
      "holder": "decision-record"
     },
     {
@@ -2122,7 +2128,8 @@
    "basis": "sourced",
    "source": "https://img.exim.gov/s3fs-public/forms/eib-92-51.pdf",
    "writes": [
-    "credit-review"
+    "credit-review",
+    "decision-record"
    ],
    "contents": [
     {
@@ -2175,10 +2182,12 @@
     },
     {
      "item": "The choice to keep, raise, lower or stop their credit, and why",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "`decision-record.answer` holds the choice and `decision-record.reasons[].claim` the reasons. Part of this is not in the source of this row (the decision made on their credit, and the reason for it): our own addition, because a review that ends without a choice leaves the old limit standing by accident.",
-     "fields": [],
+     "note": "`decision-record.reasons[].claim` holds the reasons and `decision-record.answer` the choice. The activity opens the question with its reasons, and a person gives the answer. Part of this is not in the source of this row (the decision made on their credit, and the reason for it): our own addition, because a review that ends without a choice leaves the old limit standing by accident.",
+     "fields": [
+      "decision-record.reasons[].claim"
+     ],
      "holder": "decision-record"
     },
     {
@@ -2276,7 +2285,9 @@
    "alternative": "Internal credit hold and release order",
    "basis": "sourced",
    "source": "https://www.law.cornell.edu/cfr/text/19/142.26",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "Which customer it is, and whether credit is stopped or restored",
@@ -2344,13 +2355,15 @@
    "alternative": "Customer master list",
    "basis": "sourced",
    "source": "https://www.niu.edu/procedures/fiscal/commercial-accounts-receivable.shtml",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "The customer's name, and registered name where it differs",
      "state": "absent",
      "fix": "other-record",
-     "note": "`party.name` and `party.legal_name` hold it; `customer.party` points there. This activity writes no record. Part of this is not in the source of this row (the registered name where it differs): our own addition, because a bill made out to a trading name is harder to collect on.",
+     "note": "`party.name` and `party.legal_name` hold it; `customer.party` points there. This activity wrote no record when this was compared. Part of this is not in the source of this row (the registered name where it differs): our own addition, because a bill made out to a trading name is harder to collect on.",
      "fields": [],
      "holder": "party"
     },
@@ -2565,13 +2578,13 @@
     },
     {
      "item": "Whether the customer has it, accepts it or questions it, and why",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "`invoice.status` says when a bill is disputed. No field holds what the customer answered, on which day and why. invoice gains a list of the customer's answers (Peppol Invoice Response).",
+     "state": "held",
+     "fix": null,
+     "note": "`invoice.customer_response` lists what the customer answered, on which day and why, oldest first (Peppol Invoice Response), and `invoice.status` says when a bill is disputed.",
      "fields": [
-      "invoice.status"
-     ],
-     "holder": "invoice"
+      "invoice.status",
+      "invoice.customer_response"
+     ]
     }
    ]
   },
@@ -3226,13 +3239,15 @@
    "alternative": "Aged receivables listing",
    "basis": "sourced",
    "source": "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fo-ar-invoice-collection-instructions.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "Every overdue invoice, the customer who owes it and the date it fell due",
      "state": "absent",
      "fix": "other-record",
-     "note": "`invoice.customer`, `invoice.invoice_number`, `invoice.issue_date` and `invoice.due_date` hold it; this activity reads the invoice and writes no record.",
+     "note": "`invoice.customer`, `invoice.invoice_number`, `invoice.issue_date` and `invoice.due_date` hold it; this activity reads the invoice and writes none.",
      "fields": [],
      "holder": "invoice"
     },
@@ -3278,10 +3293,13 @@
     },
     {
      "item": "What happens next on each account, and why if it is not being escalated",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "`decision-record.answer` holds the choice and `decision-record.reasons[].claim` the reason; `decision-record.decides.path` can name the invoice it settles.",
-     "fields": [],
+     "note": "`decision-record.decides.path` names the invoice, `decision-record.reasons[].claim` holds the reasons and `decision-record.answer` the choice. The activity opens the question with its reasons, and a person gives the answer.",
+     "fields": [
+      "decision-record.decides.path",
+      "decision-record.reasons[].claim"
+     ],
      "holder": "decision-record"
     }
    ]
@@ -3294,7 +3312,11 @@
    "alternative": "Final demand letter",
    "basis": "sourced",
    "source": "https://www.kewaskumwi.gov/vertical/sites/%7B051C9B55-05AE-4A38-B2FA-A7634C0A4210%7D/uploads/Payment_Agreement_Plan_-_Utility.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record",
+    "request",
+    "invoice"
+   ],
    "contents": [
     {
      "item": "Which customer and which bills it covers, and the amount overdue",
@@ -3306,11 +3328,13 @@
     },
     {
      "item": "The dates and amounts the customer agrees to pay",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "`invoice.installments[].due_date` and `invoice.installments[].amount.value` hold a payment plan, one bill at a time.",
-     "fields": [],
-     "holder": "invoice"
+     "fields": [
+      "invoice.installments[].due_date",
+      "invoice.installments[].amount.value"
+     ]
     },
     {
      "item": "The extra time or discount the business gives, and who allowed it",
@@ -3362,15 +3386,20 @@
    "alternative": "Collection action list",
    "basis": "sourced",
    "source": "https://www.aia.org/sites/default/files/2025-12/AIA_BestPractices_Collectionsquandary-Managingaccounts.pdf",
-   "writes": [],
+   "writes": [
+    "meeting",
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "Who took part, across sales, delivery and finance",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "`meeting.attendees[].id` and `meeting.attendees[].kind` hold who attended. Part of this is not in the source of this row (anyone from sales): our own addition, because the person who made the sale often knows why the customer has not paid.",
-     "fields": [],
-     "holder": "meeting"
+     "fields": [
+      "meeting.attendees[].id",
+      "meeting.attendees[].kind"
+     ]
     },
     {
      "item": "What has been paid since the last meeting",
@@ -3390,19 +3419,23 @@
     },
     {
      "item": "What is holding up payment on each account",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "`meeting.minutes[].text` against `meeting.minutes[].item` holds what was said on each account, when each account is its own agenda item.",
-     "fields": [],
-     "holder": "meeting"
+     "fields": [
+      "meeting.minutes[].item",
+      "meeting.minutes[].text"
+     ]
     },
     {
      "item": "The step agreed for each account and who takes it",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "`meeting.agenda[].result` holds what came of the item and `meeting.agenda[].owner` or `meeting.agenda[].handed_to` who has it.",
-     "fields": [],
-     "holder": "meeting"
+     "state": "held",
+     "fix": null,
+     "note": "`meeting.agenda[].result` holds what came of the item and `meeting.agenda[].owner` who has it.",
+     "fields": [
+      "meeting.agenda[].result",
+      "meeting.agenda[].owner"
+     ]
     },
     {
      "item": "What came of the steps agreed last time",
@@ -3508,15 +3541,21 @@
    "alternative": "Settlement agreement",
    "basis": "sourced",
    "source": "https://www.sec.gov/Archives/edgar/data/1709164/000170916419000044/exhibit101forbearanceagree.htm",
-   "writes": [],
+   "writes": [
+    "request",
+    "financial-instrument"
+   ],
    "contents": [
     {
      "item": "The amount owed on a stated date, which the customer accepts",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "`financial-instrument.principal.value` and `financial-instrument.start_date` hold the restated debt once it becomes a loan the business holds. The customer's acceptance is a term of the signed contract.",
-     "fields": [],
-     "holder": "financial-instrument"
+     "note": "`financial-instrument.principal.value` and `financial-instrument.start_date` hold the restated debt once it becomes a loan the business holds. The customer's acceptance is a term of the signed contract, in `contract.terms[].text`.",
+     "fields": [
+      "financial-instrument.principal.value",
+      "financial-instrument.start_date"
+     ],
+     "holder": "contract"
     },
     {
      "item": "Which missed payments put the account in default",
@@ -3528,19 +3567,23 @@
     },
     {
      "item": "The new payment dates and amounts",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "`invoice.installments[].due_date` and `invoice.installments[].amount.value` hold the plan. `financial-instrument.maturity_date` holds only the last date.",
-     "fields": [],
-     "holder": "invoice"
+     "state": "held",
+     "fix": null,
+     "note": "`financial-instrument.payment_schedule[].due` and `financial-instrument.payment_schedule[].principal` hold the plan.",
+     "fields": [
+      "financial-instrument.payment_schedule[].due",
+      "financial-instrument.payment_schedule[].principal"
+     ]
     },
     {
      "item": "The interest charged while it is being repaid",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "`financial-instrument.rate_percent` and `financial-instrument.rate_basis` hold the rate and whether it moves.",
-     "fields": [],
-     "holder": "financial-instrument"
+     "fields": [
+      "financial-instrument.rate_percent",
+      "financial-instrument.rate_basis"
+     ]
     },
     {
      "item": "How long the business holds off from enforcing, and from what",
@@ -3584,7 +3627,9 @@
    "alternative": "Collection agency placement form",
    "basis": "sourced",
    "source": "https://www.justice.gov/sites/default/files/jmd/legacy/2014/05/26/cclr-form-fillable.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "Who owes the money, by legal name and registration number",
@@ -3644,10 +3689,12 @@
     },
     {
      "item": "What is to be done with it now, and the least the business will settle for",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "`decision-record.answer` holds the route chosen and the floor, and `decision-record.reasons[].claim` why. The firm acting is held by `legal-matter.counsel`.",
-     "fields": [],
+     "note": "`decision-record.reasons[].claim` holds why, and `decision-record.answer` the route chosen and the floor. The activity opens the question with its reasons, and a person gives the answer. The firm acting is held by `legal-matter.counsel`.",
+     "fields": [
+      "decision-record.reasons[].claim"
+     ],
      "holder": "decision-record"
     }
    ]
@@ -3739,7 +3786,9 @@
    "alternative": "Credit note analysis by reason",
    "basis": "sourced",
    "source": "https://policy.wwu.edu/files/2022-03/PRO-U5352.03A%20Requesting%20an%20Adjustment%20to%20a%20Student%20or%20General%20Receivable%20Account.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "Every adjustment made in the period, with its bill and amount",
@@ -3807,7 +3856,9 @@
    "alternative": "Credit or goodwill offer letter",
    "basis": "sourced",
    "source": "https://www.legalombudsman.org.uk/media/xibd1r5x/mcrp-template-letters-v10.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "What the customer said was wrong with the bill",
@@ -3883,7 +3934,10 @@
    "alternative": "Dispute review note",
    "basis": "sourced",
    "source": "https://www.rit.edu/controller/sites/rit.edu.controller/files/2023-09/AR%20Adjustment%20Request%20Rev%2010-2017_0.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record",
+    "meeting"
+   ],
    "contents": [
     {
      "item": "The bill as it was first sent: customer, date and amount",
@@ -3919,11 +3973,13 @@
     },
     {
      "item": "What sales, delivery and finance each had to say",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "`meeting.minutes[].by` and `meeting.minutes[].text` hold each view, and `meeting.agenda[].decisions[]` ties the item to the decision it led to. Not in the source of this row: from APQC's definition of the activity, which asks for discussion with department heads, managers and senior management.",
-     "fields": [],
-     "holder": "meeting"
+     "state": "held",
+     "fix": null,
+     "note": "`meeting.minutes[].by` and `meeting.minutes[].text` hold each view. Not in the source of this row: from APQC's definition of the activity, which asks for discussion with department heads, managers and senior management.",
+     "fields": [
+      "meeting.minutes[].by",
+      "meeting.minutes[].text"
+     ]
     },
     {
      "item": "Who approved it, on what date, and that the amount was theirs to approve",
@@ -4127,7 +4183,9 @@
    "alternative": "Statement of finance services with turnaround times",
    "basis": "sourced",
    "source": "https://ssc.ku.edu/sites/ssc/files/documents/SSC-Service-Level-Agreement-Final-Spring-25.docx",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "The two sides, and who does the finance work for whom",
@@ -4367,7 +4425,9 @@
    "alternative": "Financial scheme of delegation",
    "basis": "sourced",
    "source": "https://gov.je/SiteCollectionDocuments/Government%20and%20administration/Scheme%20of%20delegation%20template%20-%20Financial.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "Each kind of approval covered, such as payments, contracts, refunds and write-offs",
@@ -4435,7 +4495,9 @@
    "alternative": "Accounting system questionnaire, one yes or no per requirement",
    "basis": "sourced",
    "source": "https://obamawhitehouse.archives.gov/sites/default/files/omb/financial/ffs/012306_Core_Requirements.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "What the finance tools must do, such as invoicing, paying and reporting",
@@ -5308,7 +5370,9 @@
    "alternative": "Property record card",
    "basis": "sourced",
    "source": "https://www.ofm.wa.gov/sites/default/files/public/legacy/resources/capital_assets/CAMS_Universe_Data_Dictionary.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "Its tag, serial number and what it is",
@@ -5810,7 +5874,9 @@
    "alternative": "Asset count sheet with a signed certificate",
    "basis": "sourced",
    "source": "https://www.uh.edu/office-of-finance/accounting-services/property-management/guidelines/physical-inventory.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "The list of assets that should be there, with tag, place and holder",
@@ -6306,7 +6372,9 @@
    "alternative": "Audit committee review checklist",
    "basis": "sourced",
    "source": "https://www.treasury.qld.gov.au/files/Audit-Committee-Toolkit.docx",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "The draft statements, with last year beside them",
@@ -6382,7 +6450,9 @@
    "alternative": "Quarterly report",
    "basis": "sourced",
    "source": "https://www.sec.gov/files/form10-k.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "The form, the period covered and the date it is due",
@@ -6458,7 +6528,9 @@
    "alternative": "Statistical survey return",
    "basis": "sourced",
    "source": "https://bhs.econ.census.gov/bhs/qfr/qfr201mgp1.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "The law that requires it, who it goes to and how often",
@@ -6783,13 +6855,16 @@
    "alternative": "Minutes of the meeting that approved the project",
    "basis": "sourced",
    "source": "https://www.warnerpacific.edu/wp-content/uploads/2023/04/CapitalProject-Request-Form-Guidelines.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record",
+    "request"
+   ],
    "contents": [
     {
      "item": "What is being asked for and what it is meant to achieve",
      "state": "absent",
      "fix": "other-record",
-     "note": "`project.name`, `project.kind` and `project.purpose` hold it; this activity reads the project and writes no record that exists.",
+     "note": "`project.name`, `project.kind` and `project.purpose` hold it; this activity reads the project and writes none.",
      "fields": [],
      "holder": "project"
     },
@@ -6819,18 +6894,22 @@
     },
     {
      "item": "The financial case that was weighed",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "`decision-record.reasons[].claim` with `decision-record.reasons[].citations[].ref` points at the case that was read, on both sides. Part of this is not in the source of this row (the money it should bring in or save, set against its cost): our own addition, because the approver has to see what the money should bring back before saying yes, and the form asks only what the project costs and why it is wanted.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.reasons[].claim",
+      "decision-record.reasons[].citations[].ref"
+     ]
     },
     {
      "item": "Approved or refused, by whom, on what date and why",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "`decision-record.answer`, `decision-record.decided_by`, `decision-record.decided_at` and `decision-record.reasons[].claim` hold it; the project then points back with `project.decision`. Part of this is not in the source of this row (a refusal, and the reason for the decision): our own addition, because a refused request comes back, and the reason saves weighing it again from the start.",
-     "fields": [],
+     "note": "`decision-record.reasons[].claim` holds why, and `decision-record.answer`, `decision-record.decided_by` and `decision-record.decided_at` the rest. The activity opens the question with its reasons, and a person gives the answer. Part of this is not in the source of this row (a refusal, and the reason for the decision): our own addition, because a refused request comes back, and the reason saves weighing it again from the start.",
+     "fields": [
+      "decision-record.reasons[].claim"
+     ],
      "holder": "decision-record"
     },
     {
@@ -7206,7 +7285,9 @@
    "alternative": "Benefits realized report",
    "basis": "sourced",
    "source": "https://www.hud.gov/sites/documents/proj_compl.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "What it cost in the end against its budget",
@@ -7234,11 +7315,15 @@
     },
     {
      "item": "Each other benefit promised, against what was reached",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "`project.benefits[].target` holds the promise and `project.benefits[].metric` the measure; what was reached is `metric-reading.value`.",
-     "fields": [],
-     "holder": "metric-reading"
+     "note": "Each thing the approval expected has what was reached and the result beside it. A benefit only the project names stays in `project.benefits[].target`, with what was reached in `metric-reading.value`.",
+     "fields": [
+      "decision-record.outcomes[].projected",
+      "decision-record.outcomes[].actual",
+      "decision-record.outcomes[].result"
+     ],
+     "holder": "decision-record"
     },
     {
      "item": "Why it did better or worse than planned",
@@ -7260,7 +7345,7 @@
      "item": "What happens now with the asset or the project",
      "state": "absent",
      "fix": "other-record",
-     "note": "`decision-record.outcomes[].result` settles whether the approval paid off, and a new `decision-record.answer` holds what follows.",
+     "note": "`decision-record.answer` holds what follows, once a person answers a new question about it.",
      "fields": [],
      "holder": "decision-record"
     }
@@ -8752,7 +8837,9 @@
    "alternative": "Trading partner agreement, one for each supplier that bills electronically",
    "basis": "sourced",
    "source": "https://www.osc.ny.gov/state-agencies/gfo/chapter-xii/xii4e-electronic-invoicing",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "Which suppliers bill electronically, and by which route",
@@ -8774,7 +8861,7 @@
      "item": "Each electronic bill received: supplier, number, date and amount",
      "state": "absent",
      "fix": "other-record",
-     "note": "`invoice.supplier`, `invoice.invoice_number`, `invoice.issue_date` and `invoice.payable_amount.value` hold it once the bill is recorded; this activity writes no record",
+     "note": "`invoice.supplier`, `invoice.invoice_number`, `invoice.issue_date` and `invoice.payable_amount.value` hold it once the bill is recorded; this activity wrote no record when this was compared",
      "fields": [],
      "holder": "invoice"
     },
@@ -8782,7 +8869,7 @@
      "item": "Each payment sent electronically, with the reference that follows it",
      "state": "absent",
      "fix": "other-record",
-     "note": "`payment.method`, `payment.amount.value` and `payment.end_to_end_id` hold it; this activity writes no record. Not in the source of this row: from APQC's definition of the activity, which tracks all online transactions, and that takes in payments as well as bills.",
+     "note": "`payment.method`, `payment.amount.value` and `payment.end_to_end_id` hold it; this activity wrote no record when this was compared. Not in the source of this row: from APQC's definition of the activity, which tracks all online transactions, and that takes in payments as well as bills.",
      "fields": [],
      "holder": "payment"
     },
@@ -9159,30 +9246,36 @@
    "alternative": "Exceptions log, one line for each bill on hold",
    "basis": "sourced",
    "source": "https://www.documents.dgs.ca.gov/dgs/fmc/PDF/std209.pdf",
-   "writes": [],
+   "writes": [
+    "invoice",
+    "request"
+   ],
    "contents": [
     {
      "item": "The bill in question: supplier, number, date and amount",
      "state": "absent",
      "fix": "other-record",
-     "note": "`invoice.supplier`, `invoice.invoice_number`, `invoice.issue_date` and `invoice.payable_amount.value` hold it; this activity writes no record",
+     "note": "`invoice.supplier`, `invoice.invoice_number`, `invoice.issue_date` and `invoice.payable_amount.value` hold it; this activity wrote no record when this was compared",
      "fields": [],
      "holder": "invoice"
     },
     {
      "item": "Why it is held, such as goods not received or billed twice",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "This activity does not write invoice. It is read through `invoice.exceptions` there: each thing that stops this bill being paid as it stands, oldest first",
-     "fields": [],
-     "holder": "invoice"
+     "state": "held",
+     "fix": null,
+     "note": "`invoice.exceptions[].detail` holds what stops this bill being paid as it stands.",
+     "fields": [
+      "invoice.exceptions[].detail"
+     ]
     },
     {
      "item": "When it was raised and who is settling it",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "This activity does not write invoice. It is read through `invoice.exceptions` there: each thing that stops this bill being paid as it stands, oldest first",
-     "fields": [],
+     "note": "`invoice.exceptions[].owner` holds who is settling it. `invoice.exceptions[].found_on` holds when it was found, which this activity does not fill.",
+     "fields": [
+      "invoice.exceptions[].owner"
+     ],
      "holder": "invoice"
     },
     {
@@ -9203,17 +9296,19 @@
     },
     {
      "item": "How it was settled, and on what date",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "This activity does not write invoice. It is read through `invoice.exceptions` there: each thing that stops this bill being paid as it stands, oldest first",
-     "fields": [],
-     "holder": "invoice"
+     "state": "held",
+     "fix": null,
+     "note": "`invoice.exceptions[].resolution` and `invoice.exceptions[].resolved_on` hold it.",
+     "fields": [
+      "invoice.exceptions[].resolution",
+      "invoice.exceptions[].resolved_on"
+     ]
     },
     {
      "item": "The credit note or corrected bill that followed",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity does not write invoice. It is read through `invoice.original_invoice` there: the invoice id this one credits, corrects or claims against, when it is not a first bill (UBL BillingReference)",
+     "note": "This activity does not fill this field. It is read through `invoice.original_invoice` there: the invoice id this one credits, corrects or claims against, when it is not a first bill (UBL BillingReference)",
      "fields": [],
      "holder": "invoice"
     }
@@ -9320,13 +9415,15 @@
    "alternative": "Supplier statement reconciliation, when the supplier's balance differs from ours",
    "basis": "sourced",
    "source": "https://www.oregon.gov/omd/bservice/pages/ap-inquiries.aspx",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "Who asked, when, and what about",
      "state": "absent",
      "fix": "other-record",
-     "note": "`interaction.party`, `interaction.happened_at` and `interaction.about` hold it; this activity writes no record. Part of this is not in the source of this row (when they asked): our own addition, because the wait for an answer can only be counted from the day of the question.",
+     "note": "`interaction.party`, `interaction.happened_at` and `interaction.about` hold it; this activity wrote no record when this was compared. Part of this is not in the source of this row (when they asked): our own addition, because the wait for an answer can only be counted from the day of the question.",
      "fields": [],
      "holder": "interaction"
     },
@@ -10075,7 +10172,9 @@
    "alternative": "Decision note on a card request",
    "basis": "sourced",
    "source": "https://www.calstatela.edu/sites/default/files/Purchasing%20Card%20Application.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "Who would carry the card",
@@ -10097,7 +10196,7 @@
      "item": "The monthly limit asked for",
      "state": "absent",
      "fix": "other-record",
-     "note": "`financial-instrument.limit.value` holds a card's limit while `financial-instrument.status` is proposed; this activity writes no record",
+     "note": "`financial-instrument.limit.value` holds a card's limit while `financial-instrument.status` is proposed; this activity wrote no record when this was compared",
      "fields": [],
      "holder": "financial-instrument"
     },
@@ -10119,10 +10218,12 @@
     },
     {
      "item": "Granted or refused, and why",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "`decision-record.answer` and `decision-record.reasons[].claim` hold the answer and the reason. Part of this is not in the source of this row (a refusal, and the reason for the decision): our own addition, because the person refused needs the reason, and the next request can be judged the same way.",
-     "fields": [],
+     "note": "`decision-record.reasons[].claim` holds the reason and `decision-record.answer` the answer. The activity opens the question with its reasons, and a person gives the answer. Part of this is not in the source of this row (a refusal, and the reason for the decision): our own addition, because the person refused needs the reason, and the next request can be judged the same way.",
+     "fields": [
+      "decision-record.reasons[].claim"
+     ],
      "holder": "decision-record"
     },
     {
@@ -11064,13 +11165,15 @@
    "alternative": "Security checklist agreed with the bank",
    "basis": "sourced",
    "source": "https://www.suttonbank.com/_/kcms-doc/85/31315/Business-Practices-for-Companies-to-Mitigate-Corporate-Account-Takeover.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "Who may view, prepare and release payments at each bank",
      "state": "absent",
      "fix": "add-field",
-     "note": "This activity writes no record; a money account holds no list of people, and `permission.role` governs a role inside the business, not at the bank. money-account gains signatories. Part of this is not in the source of this row (who may only view, and a list kept for each bank): our own addition, because a person who can only look is a different risk from one who can pay, and rights are set bank by bank.",
+     "note": "a money account holds no list of people, and `permission.role` governs a role inside the business, not at the bank. money-account gains signatories. Part of this is not in the source of this row (who may only view, and a list kept for each bank): our own addition, because a person who can only look is a different risk from one who can pay, and rights are set bank by bank.",
      "fields": [],
      "holder": "money-account"
     },
@@ -11078,7 +11181,7 @@
      "item": "That no one person can both prepare and release a payment",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record; it is a rule for `policy.rules[].text` on a policy whose `policy.topic` is security or treasury",
+     "note": "it is a rule for `policy.rules[].text` on a policy whose `policy.topic` is security or treasury",
      "fields": [],
      "holder": "policy"
     },
@@ -11086,7 +11189,7 @@
      "item": "How a person proves who they are when signing in to the bank",
      "state": "absent",
      "fix": "add-field",
-     "note": "This activity writes no record; `connection.access` holds what may be read and written and nothing about sign in. connection gains sign_in.",
+     "note": "`connection.access` holds what may be read and written and nothing about sign in. connection gains sign_in.",
      "fields": [],
      "holder": "connection"
     },
@@ -11094,7 +11197,7 @@
      "item": "Which device and network may be used for banking",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record; it is a rule for `policy.rules[].text`, and the device itself can be listed as a `configuration-item.kind` of device",
+     "note": "it is a rule for `policy.rules[].text`, and the device itself can be listed as a `configuration-item.kind` of device",
      "fields": [],
      "holder": "policy"
     },
@@ -11102,7 +11205,7 @@
      "item": "The most that may leave in one payment or one day",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record; `policy.limits[].name` and `policy.limits[].amount.value` hold a fixed ceiling in money. Part of this is not in the source of this row (whether the limit is for one payment or one day): our own addition, because a limit on one payment does not stop many small ones.",
+     "note": "`policy.limits[].name` and `policy.limits[].amount.value` hold a fixed ceiling in money. Part of this is not in the source of this row (whether the limit is for one payment or one day): our own addition, because a limit on one payment does not stop many small ones.",
      "fields": [],
      "holder": "policy"
     },
@@ -11110,7 +11213,7 @@
      "item": "When the list of people with bank access was last checked",
      "state": "absent",
      "fix": "add-field",
-     "note": "This activity writes no record; `access-grant.last_reviewed` is for keys, fobs and door codes. money-account gains access_reviewed_on. Part of this is not in the source of this row (the date of the last check; the source asks only for an occasional review): our own addition, because a check with no date cannot be shown to have happened or to be overdue.",
+     "note": "`access-grant.last_reviewed` is for keys, fobs and door codes. money-account gains access_reviewed_on. Part of this is not in the source of this row (the date of the last check; the source asks only for an occasional review): our own addition, because a check with no date cannot be shown to have happened or to be overdue.",
      "fields": [],
      "holder": "money-account"
     },
@@ -11118,7 +11221,7 @@
      "item": "A record of who did what and when that nobody can quietly alter",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record; `provenance.agent.id`, `provenance.at` and `provenance.hash` hold who acted, when, and a chain that shows tampering, for acts inside the business; what is done in the bank's own site is in the bank's log. Not in the source of this row: our own addition, because a record that can be altered proves nothing.",
+     "note": "`provenance.agent.id`, `provenance.at` and `provenance.hash` hold who acted, when, and a chain that shows tampering, for acts inside the business; what is done in the bank's own site is in the bank's log. Not in the source of this row: our own addition, because a record that can be altered proves nothing.",
      "fields": [],
      "holder": "provenance"
     },
@@ -11126,7 +11229,7 @@
      "item": "How the business pays its bills if the bank or its site is out of reach, and how long it can wait",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record; `continuity-plan.rto_hours` holds the longest wait and `continuity-plan.steps[].step` what to do meanwhile. Not in the source of this row: our own addition, because wages and bills fall due whether the bank can be reached or not.",
+     "note": "`continuity-plan.rto_hours` holds the longest wait and `continuity-plan.steps[].step` what to do meanwhile. Not in the source of this row: our own addition, because wages and bills fall due whether the bank can be reached or not.",
      "fields": [],
      "holder": "continuity-plan"
     }
@@ -11517,13 +11620,15 @@
    "alternative": "Payment calendar showing which bills move",
    "basis": "sourced",
    "source": "https://www.leg.mn.gov/docs/2010/mandated/100097.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "When cash runs short, and by how much",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record; computed from `forecast.lines[].period`, `forecast.lines[].measure` and `forecast.lines[].amount.value`",
+     "note": "computed from `forecast.lines[].period`, `forecast.lines[].measure` and `forecast.lines[].amount.value`",
      "fields": [],
      "holder": "forecast"
     },
@@ -11531,7 +11636,7 @@
      "item": "Which customer bills could be collected sooner",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record; the open bills are read from `invoice.direction`, `invoice.due_date`, `invoice.payment_terms` and `invoice.payable_amount.value`. Part of this is not in the source of this row (customer bills; the source speaks of a state's tax receipts): our own addition, because a business is paid by its customers.",
+     "note": "the open bills are read from `invoice.direction`, `invoice.due_date`, `invoice.payment_terms` and `invoice.payable_amount.value`. Part of this is not in the source of this row (customer bills; the source speaks of a state's tax receipts): our own addition, because a business is paid by its customers.",
      "fields": [],
      "holder": "invoice"
     },
@@ -11539,7 +11644,7 @@
      "item": "Which payments could wait, and to what date",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record; `payment.requested_execution_date` is the day a payment is asked to leave, and it can be set as late as the `invoice.due_date` allows",
+     "note": "`payment.requested_execution_date` is the day a payment is asked to leave, and it can be set as late as the `invoice.due_date` allows",
      "fields": [],
      "holder": "payment"
     },
@@ -11547,31 +11652,38 @@
      "item": "Which payments may not be late, such as wages, tax and loan repayments",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record; `obligation.due_date` holds the date and `obligation.cure` says whether a miss costs a fee or cannot be put right",
+     "note": "`obligation.due_date` holds the date and `obligation.cure` says whether a miss costs a fee or cannot be put right",
      "fields": [],
      "holder": "obligation"
     },
     {
      "item": "The choices weighed, with the cash each frees and for how long",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "This activity writes no record; `decision-record.candidates[].label` and `decision-record.candidates[].why` hold each choice and its case, and `decision-record.outcomes[].projected` with `decision-record.outcomes[].by` what is expected and when",
-     "fields": [],
-     "holder": "decision-record"
+     "state": "held",
+     "fix": null,
+     "note": "`decision-record.candidates[].label` and `decision-record.candidates[].why` hold each choice and its case, and `decision-record.outcomes[].projected` with `decision-record.outcomes[].by` what is expected and when.",
+     "fields": [
+      "decision-record.candidates[].label",
+      "decision-record.candidates[].why",
+      "decision-record.outcomes[].projected",
+      "decision-record.outcomes[].by"
+     ]
     },
     {
      "item": "What each choice costs in fees, lost discounts or goodwill",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "This activity writes no record; `decision-record.reasons[].claim` with a `decision-record.reasons[].kind` of against holds each cost",
-     "fields": [],
+     "note": "`decision-record.reasons[].claim` holds the rate of each loan and the duties a late payment would break, and `decision-record.candidates[].why` what speaks for each choice. No field holds a lost discount or the goodwill a choice costs as an amount.",
+     "fields": [
+      "decision-record.candidates[].why",
+      "decision-record.reasons[].claim"
+     ],
      "holder": "decision-record"
     },
     {
      "item": "What could be borrowed to cover the gap, and at what rate",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record; `financial-instrument.limit.value` and `financial-instrument.rate_percent` hold the size and price of a credit line. Part of this is not in the source of this row (the rate; the report says only that it can be fixed or variable): our own addition, because a founder can only compare borrowing with waiting to pay when the price of the loan is known.",
+     "note": "`financial-instrument.limit.value` and `financial-instrument.rate_percent` hold the size and price of a credit line. Part of this is not in the source of this row (the rate; the report says only that it can be fixed or variable): our own addition, because a founder can only compare borrowing with waiting to pay when the price of the loan is known.",
      "fields": [],
      "holder": "financial-instrument"
     },
@@ -11579,7 +11691,7 @@
      "item": "What was decided, by whom and when",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record; `decision-record.answer`, `decision-record.provenance.approved_by` and `decision-record.decided_at` hold it",
+     "note": "`decision-record.answer`, `decision-record.provenance.approved_by` and `decision-record.decided_at` hold it",
      "fields": [],
      "holder": "decision-record"
     }
@@ -11755,13 +11867,17 @@
    "alternative": "Fee dispute letter to the bank",
    "basis": "sourced",
    "source": "https://www.floodauthority.org/wp-content/uploads/2026/04/ADDENDUM-NO-1-April-7-2026-Final-4.7.26-1.pdf",
-   "writes": [],
+   "writes": [
+    "invoice",
+    "request",
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "Each service the bank billed, with the quantity, the price and the charge",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record; the bank's fee statement is a bill received, so `invoice.lines[].description`, `invoice.lines[].quantity`, `invoice.lines[].unit_price.value` and `invoice.lines[].line_amount.value` hold it",
+     "note": "the bank's fee statement is a bill received, so `invoice.lines[].description`, `invoice.lines[].quantity`, `invoice.lines[].unit_price.value` and `invoice.lines[].line_amount.value` hold it",
      "fields": [],
      "holder": "invoice"
     },
@@ -11769,7 +11885,7 @@
      "item": "The price the bank agreed for each service",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record; a bank's price schedule is a quote received, held in `quote.lines[].description`, `quote.lines[].unit_price.value` and `quote.valid_until`. Not in the source of this row: from APQC's definition of the activity, which asks for the fees to be negotiated and finalized.",
+     "note": "a bank's price schedule is a quote received, held in `quote.lines[].description`, `quote.lines[].unit_price.value` and `quote.valid_until`. Not in the source of this row: from APQC's definition of the activity, which asks for the fees to be negotiated and finalized.",
      "fields": [],
      "holder": "quote"
     },
@@ -11777,7 +11893,7 @@
      "item": "How many payments and deposits the business really made, to test the quantities",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record; counted from `payment.method`, `payment.money_account` and `payment.value_date`. Not in the source of this row: our own addition, from what the element reads, which include the payments the business made.",
+     "note": "counted from `payment.method`, `payment.money_account` and `payment.value_date`. Not in the source of this row: our own addition, from what the element reads, which include the payments the business made.",
      "fields": [],
      "holder": "payment"
     },
@@ -11785,32 +11901,38 @@
      "item": "The credit the bank gives against fees for money left in the account",
      "state": "absent",
      "fix": "add-field",
-     "note": "This activity writes no record; a money account holds no rate, and `money-summary.cash.amount` is only the total. money-account gains earnings_credit.",
+     "note": "a money account holds no rate, and `money-summary.cash.amount` is only the total. money-account gains earnings_credit.",
      "fields": [],
      "holder": "money-account"
     },
     {
      "item": "Each charge that is wrong, why, and what the bank did about it",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "This activity does not write invoice. It is read through `invoice.exceptions` there: each thing that stops this bill being paid as it stands, oldest first. Not in the source of this row: our own addition, because a wrong charge is only paid back when somebody follows it up.",
-     "fields": [],
+     "note": "`invoice.exceptions[].line`, `invoice.exceptions[].detail` and `invoice.exceptions[].found_on` hold the charge and what is wrong with it. `invoice.exceptions[].resolution` holds what the bank did, which this activity does not fill. Not in the source of this row: our own addition, because a wrong charge is only paid back when somebody follows it up.",
+     "fields": [
+      "invoice.exceptions[].line",
+      "invoice.exceptions[].detail",
+      "invoice.exceptions[].found_on"
+     ],
      "holder": "invoice"
     },
     {
      "item": "What was asked of the bank and what it answered",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record; `interaction.party`, `interaction.about`, `interaction.happened_at` and `interaction.outcome` hold each exchange. Not in the source of this row: our own addition, because the next talk with the bank starts from what was said in the last one.",
+     "note": "`interaction.party`, `interaction.about`, `interaction.happened_at` and `interaction.outcome` hold each exchange. Not in the source of this row: our own addition, because the next talk with the bank starts from what was said in the last one.",
      "fields": [],
      "holder": "interaction"
     },
     {
      "item": "The decision to accept the fees, change services or move bank, and why",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "This activity writes no record; `decision-record.answer` and `decision-record.reasons[].claim` hold the choice and its reasons. Not in the source of this row: our own addition, because without a decision and its reason the same fees come back every month unexamined.",
-     "fields": [],
+     "note": "`decision-record.reasons[].claim` holds the reasons and `decision-record.answer` the choice. The activity opens the question with its reasons, and a person gives the answer. Not in the source of this row: our own addition, because without a decision and its reason the same fees come back every month unexamined.",
+     "fields": [
+      "decision-record.reasons[].claim"
+     ],
      "holder": "decision-record"
     }
    ]
@@ -12461,7 +12583,9 @@
    "basis": "sourced",
    "source": "https://octreasurer.gov/sites/ttc/files/2024-09/Broker%20Dealer%20Application%202024.pdf",
    "writes": [
-    "credit-review"
+    "credit-review",
+    "decision-record",
+    "request"
    ],
    "contents": [
     {
@@ -13568,14 +13692,13 @@
     },
     {
      "item": "Each payment or bill in dispute, and how the dispute ended",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "`fraud-case.disputed`: each payment or invoice in dispute, with its amount and day. No field holds how a dispute ended. fraud-case gains that on each disputed item. Not in the source of this row: our own addition, from what the element reads, because two of them are the payments and the invoices.",
+     "state": "held",
+     "fix": null,
+     "note": "`fraud-case.disputed` holds each payment or invoice in dispute, with its amount, its day and how the dispute ended. Not in the source of this row: our own addition, from what the element reads, because two of them are the payments and the invoices.",
      "fields": [
       "fraud-case.accounts[]",
       "fraud-case.disputed"
-     ],
-     "holder": "fraud-case"
+     ]
     },
     {
      "item": "The evidence gathered, by whom and where it is kept",
@@ -13636,7 +13759,9 @@
    "alternative": "Board resolution forming an audit committee",
    "basis": "sourced",
    "source": "https://www.sec.gov/Archives/edgar/data/1088005/000122150805000041/auditcomchart.htm",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "What the committee is for",
@@ -13849,7 +13974,9 @@
    "alternative": "Risk and control matrix for one process",
    "basis": "sourced",
    "source": "https://sao.georgia.gov/document/publication/internal-controls-ra-and-ca-template-refresher-1-2017pdf/download",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "What the process must achieve",
@@ -13917,7 +14044,9 @@
    "alternative": "Table of limits in the risk policy",
    "basis": "sourced",
    "source": "https://www.leedsbeckett.ac.uk/-/media/files/policies/governance-and-compliance/upgc_risk_appetite.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "The most the business will bear in each kind of risk, as a figure",
@@ -14142,13 +14271,15 @@
    "alternative": "Schedule of controls and test results for the auditor",
    "basis": "sourced",
    "source": "https://pcaobus.org/oversight/standards/auditing-standards/details/AS2201",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "What was assessed and the standard it was judged by",
      "state": "absent",
      "fix": "other-record",
-     "note": "Management's own assessment is an audit of kind internal: `audit.scope` and `audit.criteria[]` hold it. This activity writes no record that exists.",
+     "note": "Management's own assessment is an audit of kind internal: `audit.scope` and `audit.criteria[]` hold it. This activity wrote no record when this was compared.",
      "fields": [],
      "holder": "audit"
     },
@@ -14210,7 +14341,9 @@
    "alternative": "Internal control section of a report to lenders or investors",
    "basis": "sourced",
    "source": "https://www.law.cornell.edu/cfr/text/17/229.308",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "Who in management answers for the controls",
@@ -14278,7 +14411,9 @@
    "alternative": "Completed customer security and controls questionnaire",
    "basis": "sourced",
    "source": "https://nutanix.com/content/dam/nutanix/documents/certifications/nutanix-cost-governance-soc-3-report-2024.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "The service and systems the report covers",
@@ -14422,7 +14557,10 @@
    "alternative": "Tax policy approved by the board",
    "basis": "sourced",
    "source": "https://www.gov.uk/guidance/large-businesses-publish-your-tax-strategy",
-   "writes": [],
+   "writes": [
+    "decision-record",
+    "request"
+   ],
    "contents": [
     {
      "item": "Each country, state and city that taxes the business, and for which tax",
@@ -14482,10 +14620,13 @@
     },
     {
      "item": "The approach chosen, and the ones turned down",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "`decision-record.answer` holds the choice and `decision-record.candidates[].label` with `decision-record.candidates[].why` the ideas it was picked from. Part of this is not in the source of this row (the approaches turned down): our own addition, because a later reader has to see what was considered, or the same choice gets argued again.",
-     "fields": [],
+     "note": "`decision-record.candidates[].label` with `decision-record.candidates[].why` holds the ideas to choose from, and `decision-record.answer` the choice. The activity opens the question with its reasons, and a person gives the answer. Part of this is not in the source of this row (the approaches turned down): our own addition, because a later reader has to see what was considered, or the same choice gets argued again.",
+     "fields": [
+      "decision-record.candidates[].label",
+      "decision-record.candidates[].why"
+     ],
      "holder": "decision-record"
     }
    ]
@@ -14498,7 +14639,9 @@
    "alternative": "Estimated tax worksheet for each tax",
    "basis": "sourced",
    "source": "https://www.irs.gov/pub/irs-prior/f1120w--2022.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "The taxable income expected in each period",
@@ -14526,10 +14669,13 @@
     },
     {
      "item": "Each measure chosen to lower the tax, and what it should save",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "`decision-record.answer` holds the measure chosen and `decision-record.outcomes[].projected` the saving expected, one decision for each measure. Not in the source of this row: our own addition, because a plan has to say what will be done to lower the tax and whether it is worth doing.",
-     "fields": [],
+     "note": "`decision-record.candidates[].label` holds each measure, `decision-record.outcomes[].projected` the saving expected and `decision-record.answer` the measure chosen. The activity opens the question with its reasons, and a person gives the answer. Not in the source of this row: our own addition, because a plan has to say what will be done to lower the tax and whether it is worth doing.",
+     "fields": [
+      "decision-record.candidates[].label",
+      "decision-record.outcomes[].projected"
+     ],
      "holder": "decision-record"
     },
     {
@@ -14658,23 +14804,29 @@
    "alternative": "Year-end tax estimate comparing the options",
    "basis": "sourced",
    "source": "https://students.tippie.uiowa.edu/sites/students.tippie.uiowa.edu/files/2024-08/Tax-Memo-Assignment.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "The facts the plan rests on",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "`decision-record.reasons[].claim` holds each fact, `decision-record.reasons[].kind` marks it as context and `decision-record.reasons[].citations[].ref` names the record it was read from",
-     "fields": [],
-     "holder": "decision-record"
+     "state": "held",
+     "fix": null,
+     "note": "`decision-record.reasons[].claim` holds each fact, `decision-record.reasons[].kind` marks it as context and `decision-record.reasons[].citations[].ref` names the record it was read from.",
+     "fields": [
+      "decision-record.reasons[].claim",
+      "decision-record.reasons[].kind",
+      "decision-record.reasons[].citations[].ref"
+     ]
     },
     {
      "item": "The tax question, put precisely",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "`decision-record.question` holds what has to be decided as a question",
-     "fields": [],
-     "holder": "decision-record"
+     "state": "held",
+     "fix": null,
+     "note": "`decision-record.question` holds what has to be decided as a question.",
+     "fields": [
+      "decision-record.question"
+     ]
     },
     {
      "item": "The laws and rulings relied on, each cited",
@@ -14686,11 +14838,13 @@
     },
     {
      "item": "The options weighed",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "`decision-record.candidates[].label` holds each option and `decision-record.candidates[].why` the case for it. Not in the source of this row: our own addition, because planning is a choice between ways of doing something.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.candidates[].label",
+      "decision-record.candidates[].why"
+     ]
     },
     {
      "item": "The tax each option would cost",
@@ -14702,10 +14856,13 @@
     },
     {
      "item": "The conclusion, and the reasoning for and against it",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "`decision-record.answer` holds the conclusion and `decision-record.reasons[].kind` marks each reason as for or against. Part of this is not in the source of this row (a place in this memo for the reasoning against the conclusion): our own addition, because the weak side of a plan has to be seen before it is relied on.",
-     "fields": [],
+     "note": "`decision-record.reasons[].kind` marks each reason as for or against, and `decision-record.answer` holds the conclusion. The activity opens the question with its reasons, and a person gives the answer. Part of this is not in the source of this row (a place in this memo for the reasoning against the conclusion): our own addition, because the weak side of a plan has to be seen before it is relied on.",
+     "fields": [
+      "decision-record.reasons[].claim",
+      "decision-record.reasons[].kind"
+     ],
      "holder": "decision-record"
     },
     {
@@ -14726,7 +14883,9 @@
    "alternative": "Annual corporate income tax return",
    "basis": "sourced",
    "source": "https://www.irs.gov/pub/irs-pdf/f941.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "The number the business files under",
@@ -14802,7 +14961,9 @@
    "alternative": "Tax return filed in the foreign country",
    "basis": "sourced",
    "source": "https://www.irs.gov/pub/irs-pdf/f1118.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "Each country, and the kind of income it taxed",
@@ -15139,7 +15300,9 @@
    "alternative": "Reply to a notice proposing a change to a return",
    "basis": "sourced",
    "source": "https://webarchive.library.unt.edu/eot2008/20080916231836id_/http://www.irs.gov/pub/irs-utl/form4564.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "The authority's request number and subject",
@@ -15389,13 +15552,15 @@
    "alternative": "Foreign exchange policy, when no limits have been set yet",
    "basis": "sourced",
    "source": "https://www.treasury.govt.nz/sites/default/files/2024-06/guidelines-management-crown-dept-fx-exposure.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "What we are due to receive and pay in each currency, and when",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record that exists; the dated flows are read from `invoice.payable_amount.value`, `invoice.payable_amount.currency`, `invoice.due_date` and `invoice.direction`, less payments made, with expected ones in `forecast.lines[].amount.currency`",
+     "note": "This activity wrote no record when this was compared; the dated flows are read from `invoice.payable_amount.value`, `invoice.payable_amount.currency`, `invoice.due_date` and `invoice.direction`, less payments made, with expected ones in `forecast.lines[].amount.currency`",
      "fields": [],
      "holder": "invoice"
     },
@@ -15441,10 +15606,12 @@
     },
     {
      "item": "Whether we hedge or carry the risk, why, and who decided",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "The hedging decision kind is not built; a decision record holds the choice in `decision-record.answer`, the case for it in `decision-record.reasons[].claim` and the person in `decision-record.decided_by`. Part of this is not in the source of this row (the reason for the choice, written down each time): our own addition, because the source lets a fixed limit decide, and a small business has to choose for itself and remember why.",
-     "fields": [],
+     "note": "`decision-record.reasons[].claim` holds the case for it, `decision-record.answer` the choice and `decision-record.decided_by` the person. The activity opens the question with its reasons, and a person gives the answer. Part of this is not in the source of this row (the reason for the choice, written down each time): our own addition, because the source lets a fixed limit decide, and a small business has to choose for itself and remember why.",
+     "fields": [
+      "decision-record.reasons[].claim"
+     ],
      "holder": "decision-record"
     }
    ]
@@ -15725,13 +15892,16 @@
    "alternative": "Request to customs for a binding tariff ruling",
    "basis": "sourced",
    "source": "https://www.customs.gov.mk/content/BTI_Guideline%20for%20aplication%20completed.docx",
-   "writes": [],
+   "writes": [
+    "decision-record",
+    "request"
+   ],
    "contents": [
     {
      "item": "What the product is, what it does and the name it sells under",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record that exists; `product.description` and `product.name` hold what it is and its trade name",
+     "note": "This activity wrote no record when this was compared; `product.description` and `product.name` hold what it is and its trade name",
      "fields": [],
      "holder": "product"
     },
@@ -15761,11 +15931,14 @@
     },
     {
      "item": "Why that code and not the nearest other one",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "The tariff classification decision kind is not built; the reasoning fits `decision-record.reasons[].claim`, the codes weighed `decision-record.options[]`, and the photos or data sheets relied on `decision-record.reasons[].citations[].ref`. Not in the source of this row: our own addition, because customs can ask why a code was chosen.",
-     "fields": [],
-     "holder": "decision-record"
+     "state": "held",
+     "fix": null,
+     "note": "`decision-record.reasons[].claim` holds the reasoning, `decision-record.options` the codes weighed and `decision-record.reasons[].citations[].ref` the records relied on. Not in the source of this row: our own addition, because customs can ask why a code was chosen.",
+     "fields": [
+      "decision-record.reasons[].claim",
+      "decision-record.options",
+      "decision-record.reasons[].citations[].ref"
+     ]
     },
     {
      "item": "Any ruling customs has given on it",
@@ -16045,11 +16218,12 @@
     },
     {
      "item": "What customs decided: released, held for inspection or refused",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No field holds what customs decided on the declaration, on which day and why. customs-declaration gains it.",
-     "fields": [],
-     "holder": "customs-declaration"
+     "state": "held",
+     "fix": null,
+     "note": "`customs-declaration.customs_decision` holds the outcome, its day and the reason where the goods were not released.",
+     "fields": [
+      "customs-declaration.customs_decision"
+     ]
     }
    ]
   },

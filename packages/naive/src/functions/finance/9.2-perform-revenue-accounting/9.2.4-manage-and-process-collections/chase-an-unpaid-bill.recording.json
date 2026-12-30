@@ -1,0 +1,146 @@
+{
+  "use": "chase-an-unpaid-bill",
+  "who": "a test founder whose customer paid a third of a bill and is late with the rest",
+  "wants": "A founder is asked what to do about an overdue bill, and is told what is still owed",
+  "commit": "e9eb89e0ba9835da55e47cc54e14ae6970be6a4d",
+  "changed": false,
+  "at": "2026-12-30T01:55:40.222Z",
+  "steps": [
+    {
+      "step": "Type",
+      "says": "I start my business",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "node packages/naive/src/interfaces/cli/naive.ts new magnanimity --yes --skip-install",
+      "exit": 0,
+      "saw": "Creating a new software startup in <folder>/magnanimity, with Founder as its founder, wearing every hat.\n\n\nSuccess! Created magnanimity at <folder>/magnanimity\nWorkspace: Naive workspace at <folder> (naive-workspace.json), clock in UTC\nGit: initialized, with a first commit\nLegal documents: none connected yet. Point Naive at them later with --source legal=google-drive:<folder> (or docusign, local-folder), and draft the founder agreement with the founding-agreement kit.\n\nInside that directory, you can run:\n\n  npm run dev\n    Opens the board at http://127.0.0.1:4331 and checks each record as you save it.\n\n  npm run check\n    Runs every check that applies to the venture.\n\n  npm run build\n    Checks every package and writes a release.\n\nWe suggest that you begin by typing:\n\n  cd magnanimity\n  npm run dev",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I record a bill of 900 dollars that was due on 30 November",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "sh -c 'printf %s \"$1\" > record.json; shift; exec \"$@\"' sh '{\"id\":\"test-bill\",\"direction\":\"issued\",\"status\":\"issued\",\"customer\":\"test-buyer\",\"issue_date\":\"2026-11-01\",\"due_date\":\"2026-11-30\",\"currency\":\"USD\",\"payable_amount\":{\"value\":900,\"currency\":\"USD\"},\"lines\":[{\"description\":\"TEST benches\",\"line_amount\":{\"value\":900,\"currency\":\"USD\"}}]}' env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts finance/invoices/test-bill write --input ../record.json --as person",
+      "exit": 0,
+      "saw": "{\n  \"written\": \"finance/invoices/test-bill.json\",\n  \"draft\": false,\n  \"gate\": null,\n  \"provenance\": \"04390d885c0f77198852c7fe8517d5a45e50ea2ecc7ed3d695ac8bea07da4faa\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"invoice\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"finance\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": [\n      {\n        \"record\": \"invoice\",\n        \"from\": \"layer off\",\n        \"to\": \"held\"\n      }\n    ]\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I record that 300 dollars came in",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "sh -c 'printf %s \"$1\" > record.json; shift; exec \"$@\"' sh '{\"id\":\"test-part\",\"direction\":\"incoming\",\"kind\":\"payment\",\"status\":\"fulfilled\",\"invoice\":\"test-bill\",\"value_date\":\"2026-12-05\",\"amount\":{\"value\":300,\"currency\":\"USD\"},\"money_account\":\"test-bank\"}' env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts finance/payments/test-part write --input ../record.json --as person",
+      "exit": 0,
+      "saw": "{\n  \"written\": \"finance/payments/test-part.json\",\n  \"draft\": false,\n  \"gate\": \"spend-money\",\n  \"provenance\": \"6864f6bbc19fa80c6b8e902cc971a25c095627f7ff928f115c191c3c34050821\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"payment\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"finance\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": [\n      {\n        \"record\": \"payment\",\n        \"from\": \"layer off\",\n        \"to\": \"held\"\n      }\n    ]\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I ask what to do about late customers",
+      "at": [
+        "harness",
+        "runtime",
+        "rules"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 9.2.4 --fixtures ../answers.json",
+      "exit": 5,
+      "saw": "Question xyrft. Manage and process collections (9.2.4). Asked on 29 December 2026.\n\n  What was said in the meeting on overdue accounts? Write down each thing said, with when it was said, who said it and which bill it was about. For each bill, end with the next step, said by whoever takes it.\n\n  Meeting \"Overdue accounts, 2026-12-29\"\n    test-bill: test-bill, test-buyer\n\n  With a yes you may fill in:\n    minutes (needed)\n\n  naive process yes xyrft --by <you> --set minutes=\"...\"\n  naive process no xyrft --by <you>",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I look at the decisions that wait on me, and the bill is there",
+      "at": [
+        "harness",
+        "decisions"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts decisions",
+      "exit": 0,
+      "saw": "57 now      product-exists\n       why: 1 decision wait on it; fails closed: the work behind it waits; unlocks Write product cards for what exists or is planned; settles the strategy brief\n  35 now      strategy-problem\n       why: fails closed: the work behind it waits; settles the strategy brief\n  35 now      strategy-vision\n       why: fails closed: the work behind it waits; settles the strategy brief\n  35 now      strategy-mission\n       why: fails closed: the work behind it waits; settles the strategy brief\n  35 now      strategy-icp\n       why: fails closed: the work behind it waits; settles the strategy brief\n  35 now      strategy-competence\n       why: fails closed: the work behind it waits; settles the strategy brief\n  35 now      strategy-business-models\n       why: fails closed: the work behind it waits; settles the strategy brief\n  35 now      strategy-phase\n       why: fails closed: the work behind it waits; settles the strategy brief\n  35 now      strategy-exit-criteria\n       why: fails closed: the work behind it waits; settles the strategy brief\n  35 now      strategy-markets\n       why: fails closed: the work behind it waits; settles the strategy brief\n  35 now      strategy-channels\n       why: fails closed: the work behind it waits; settles the strategy brief\n  35 now      strategy-alignment\n       why: fails closed: the work behind it waits; settles the strategy brief\n  35 now      strategy-tagline\n       why: fails closed: the work behind it waits; settles the strategy brief\n  15 now      overdue-test-bill\n       why: fails closed: the work behind it waits\n  10 now      founding-team\n       why: unlocks Draft the founder agreement with the founding-agreement kit",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I read the question: which bill, since when, and what is still owed",
+      "at": [
+        "records",
+        "decisions"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts decisions/overdue-test-bill read --as person",
+      "exit": 0,
+      "saw": "{\n  \"id\": \"overdue-test-bill\",\n  \"reasons\": [\n    {\n      \"claim\": \"600 USD is still owed and was due on 2026-11-30\",\n      \"kind\": \"for\",\n      \"given_by\": {\n        \"kind\": \"agent\",\n        \"id\": \"finance-agent\"\n      }\n    },\n    {\n      \"claim\": \"Nobody has looked at what the customer said\",\n      \"kind\": \"context\",\n      \"given_by\": {\n        \"kind\": \"agent\",\n        \"id\": \"finance-agent\"\n      }\n    }\n  ],\n  \"provenance\": {\n    \"drafted_by\": {\n      \"kind\": \"agent\"\n    }\n  },\n  \"question\": \"What do we do next about bill test-bill to test-buyer, which was due on 2026-11-30?\",\n  \"decides\": {\n    \"path\": \"finance/invoices/test-bill.json\"\n  },\n  \"options\": [\n    \"Send a reminder\"\n  ],\n  \"status\": \"open\"\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I record that 200 dollars more came in",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "sh -c 'printf %s \"$1\" > record.json; shift; exec \"$@\"' sh '{\"id\":\"test-more\",\"direction\":\"incoming\",\"kind\":\"payment\",\"status\":\"fulfilled\",\"invoice\":\"test-bill\",\"value_date\":\"2026-12-20\",\"amount\":{\"value\":200,\"currency\":\"USD\"},\"money_account\":\"test-bank\"}' env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts finance/payments/test-more write --input ../record.json --as person",
+      "exit": 0,
+      "saw": "{\n  \"written\": \"finance/payments/test-more.json\",\n  \"draft\": false,\n  \"gate\": \"spend-money\",\n  \"provenance\": \"1acebdfa09a9df92339198afa6843f6d4be20b4c27029d9589d17ffd4e4ca436\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"payment\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"finance\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": []\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I ask again",
+      "at": [
+        "harness",
+        "runtime"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 9.2.4 --fixtures ../later.json",
+      "exit": 5,
+      "saw": "Question xyrft. Manage and process collections (9.2.4). Asked on 29 December 2026.\n\n  What was said in the meeting on overdue accounts? Write down each thing said, with when it was said, who said it and which bill it was about. For each bill, end with the next step, said by whoever takes it.\n\n  Meeting \"Overdue accounts, 2026-12-29\"\n    test-bill: test-bill, test-buyer\n\n  With a yes you may fill in:\n    minutes (needed)\n\n  naive process yes xyrft --by <you> --set minutes=\"...\"\n  naive process no xyrft --by <you>",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I read the question again: 400 dollars are still owed",
+      "at": [
+        "records",
+        "state"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts decisions/overdue-test-bill read --as person",
+      "exit": 0,
+      "saw": "{\n  \"id\": \"overdue-test-bill\",\n  \"reasons\": [\n    {\n      \"claim\": \"600 USD is still owed and was due on 2026-11-30\",\n      \"kind\": \"for\",\n      \"given_by\": {\n        \"kind\": \"agent\",\n        \"id\": \"finance-agent\"\n      }\n    },\n    {\n      \"claim\": \"Nobody has looked at what the customer said\",\n      \"kind\": \"context\",\n      \"given_by\": {\n        \"kind\": \"agent\",\n        \"id\": \"finance-agent\"\n      }\n    }\n  ],\n  \"provenance\": {\n    \"drafted_by\": {\n      \"kind\": \"agent\"\n    }\n  },\n  \"question\": \"What do we do next about bill test-bill to test-buyer, which was due on 2026-11-30?\",\n  \"decides\": {\n    \"path\": \"finance/invoices/test-bill.json\"\n  },\n  \"options\": [\n    \"Send a reminder\"\n  ],\n  \"status\": \"open\"\n}",
+      "missing": [
+        "the words \"400 USD is still owed\"",
+        "no \"600 USD\", and it was there"
+      ]
+    },
+    {
+      "step": "Type",
+      "says": "I choose to send a reminder",
+      "at": [
+        "harness",
+        "decisions"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts decide overdue-test-bill --by founder --answer 'Send a reminder' --confirm overdue-test-bill",
+      "exit": 0,
+      "saw": "{\n  \"decided\": \"overdue-test-bill\",\n  \"wording\": \"own\",\n  \"phase\": \"discovery\",\n  \"provenance\": \"2603f1b133620869f40025be90f04a42407647b8e62eab6a550931f30ce5901f\",\n  \"unlocks\": [],\n  \"reasons\": 2,\n  \"cites\": []\n}\n9.2.4 waited on a question this changed. Carry it on: naive process 9.2.4",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I read it once more: it is decided, by me",
+      "at": [
+        "records",
+        "state"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts decisions/overdue-test-bill read --as person",
+      "exit": 0,
+      "saw": "{\n  \"id\": \"overdue-test-bill\",\n  \"reasons\": [\n    {\n      \"claim\": \"600 USD is still owed and was due on 2026-11-30\",\n      \"kind\": \"for\",\n      \"given_by\": {\n        \"kind\": \"agent\",\n        \"id\": \"finance-agent\"\n      }\n    },\n    {\n      \"claim\": \"Nobody has looked at what the customer said\",\n      \"kind\": \"context\",\n      \"given_by\": {\n        \"kind\": \"agent\",\n        \"id\": \"finance-agent\"\n      }\n    }\n  ],\n  \"provenance\": {\n    \"drafted_by\": {\n      \"kind\": \"agent\"\n    },\n    \"approved_by\": \"founder\",\n    \"approved_at\": \"2026-12-29T09:00:00Z\",\n    \"phase\": \"discovery\",\n    \"wording\": \"own\",\n    \"via\": \"cli\",\n    \"reasons\": [\n      {\n        \"claim\": \"600 USD is still owed and was due on 2026-11-30\",\n        \"kind\": \"for\",\n        \"given_by\": {\n          \"kind\": \"agent\",\n          \"id\": \"finance-agent\"\n        }\n      },\n      {\n        \"claim\": \"Nobody has looked at what the customer said\",\n        \"kind\": \"context\",\n        \"given_by\": {\n          \"kind\": \"agent\",\n          \"id\": \"finance-agent\"\n        }\n      }\n    ]\n  },\n  \"question\": \"What do we do next about bill test-bill to test-buyer, which was due on 2026-11-30?\",\n  \"decides\": {\n    \"path\": \"finance/invoices/test-bill.json\"\n  },\n  \"options\": [\n    \"Send a reminder\"\n  ],\n  \"status\": \"decided\",\n  \"answer\": \"Send a reminder\"\n}",
+      "missing": []
+    }
+  ]
+}

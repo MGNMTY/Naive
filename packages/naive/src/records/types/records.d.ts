@@ -6023,6 +6023,17 @@ export type CustomsDeclaration = {
   screening?: string;
   /** The payment id that settled the duty and tax */
   payment?: string;
+  /** What customs decided on the declaration */
+  customs_decision?: {
+    outcome?: "released" | "held-for-inspection" | "refused" | "seized";
+    /**
+     * The date of the decision
+     * @format date
+     */
+    decided_on?: string;
+    /** The reason given, where not released */
+    reason?: string;
+  };
   /** The people id of the person who certified the declaration, or of the person who authorised the broker to */
   declared_by?: string;
   /**
@@ -9718,6 +9729,8 @@ export type Forecast = {
     account?: string;
     /** The product id the line is for, on a sales or demand forecast */
     product?: string;
+    /** The stage of the product's life the amount falls in */
+    life_stage?: "development" | "launch" | "operation" | "retirement";
     /** What the figure on this line rests on: a record route, or the word estimate with its method */
     source?: string;
   }[];
@@ -10084,6 +10097,8 @@ export type FraudCase = {
      * @format date
      */
     disputed_on?: string;
+    /** How the dispute ended; absent while it is still open */
+    outcome?: "refunded" | "refused" | "withdrawn";
   }[];
   /** What was gathered and where it is kept */
   evidence?: {
@@ -11985,6 +12000,17 @@ export type Invoice = {
   contract?: string;
   /** Why this invoice credits or corrects an earlier one, from a fixed list so reasons can be counted (UBL DiscrepancyResponse) */
   correction_reason?: "billing-error" | "price" | "quantity" | "return" | "damaged" | "goodwill" | "dispute-settled" | "other";
+  /** What the customer answered about the bill, oldest first (Peppol Invoice Response) */
+  customer_response?: {
+    status: "received" | "in-process" | "under-query" | "accepted-with-conditions" | "accepted" | "rejected" | "paid";
+    /**
+     * The day the answer took effect
+     * @format date
+     */
+    on: string;
+    /** Why, in the customer's words, where they gave one */
+    reason?: string;
+  }[];
   /** The bill itself as it was received or sent, kept as proof */
   document?: {
     /** The artifact id or path where the file sits; the file is kept outside this record */

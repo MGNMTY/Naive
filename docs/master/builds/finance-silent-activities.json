@@ -18,7 +18,7 @@
     "acceptance": [
       "packages/naive/src/functions/finance/silent-activities/silent-activities-acceptance-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "90b4745d6a73cb344ddd965402dadaec1d04e4ce",
     "frozen": [
       "packages/naive/src/functions/finance/silent-activities/9.1.ts",
       "packages/naive/src/functions/finance/silent-activities/9.10.ts",

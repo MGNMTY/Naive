@@ -10315,14 +10315,7 @@
           ]
         }
       ],
-      "writes": [
-        "decisions/[id]",
-        "finance/budget/[id]",
-        "finance/spend/[id]",
-        "governance/ownership",
-        "money/[id]",
-        "purpose/money/summary"
-      ],
+      "writes": [],
       "asks_model": [
         "intake",
         "subject"
@@ -10335,7 +10328,8 @@
       "title": "Perform planning/budgeting/forecasting",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {},
@@ -10363,13 +10357,17 @@
         {
           "id": "9.1.2.5",
           "title": "Perform variance analysis against forecasts and budgets",
-          "tasks": []
+          "tasks": [],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "finance/budget/[id]",
-        "purpose/money/summary"
+        "finance/budget/[id]"
+      ],
+      "needs": [
+        "finance/budget",
+        "finance/journal",
+        "legal/policies"
       ],
       "asks_model": [
         "intake",
@@ -10382,6 +10380,129 @@
       "process": "9.1.3",
       "title": "Perform cost accounting and control",
       "triggers": [
+        {
+          "kind": "schedule",
+          "every": "monthly"
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/journal",
+          "state": "issued",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/journal",
+          "state": "void",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/journal",
+          "fields": [
+            "lines"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/accounts",
+          "fields": [
+            "account_type",
+            "taxonomy_element",
+            "cost_driver"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/invoices",
+          "state": "issued",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/invoices",
+          "state": "void",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/invoices",
+          "fields": [
+            "lines"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "supply-chain/bills-of-materials",
+          "state": "approved",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "supply-chain/bills-of-materials",
+          "fields": [
+            "lines",
+            "makes",
+            "unit_cost",
+            "assembly_minutes"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "supply-chain/purchase-orders",
+          "fields": [
+            "lines"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "supply-chain/production-orders",
+          "state": "completed",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "supply-chain/production-orders",
+          "fields": [
+            "produced"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metric-readings",
+          "state": "created",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metric-readings",
+          "fields": [
+            "value"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/statements",
+          "state": "approved",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/policies",
+          "state": "approved",
+          "where": {
+            "topic": [
+              "budget"
+            ]
+          }
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/policies",
+          "fields": [
+            "limits"
+          ]
+        },
         {
           "kind": "request"
         }
@@ -10396,12 +10517,14 @@
         {
           "id": "9.1.3.2",
           "title": "Perform profit center accounting",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.1.3.3",
           "title": "Perform cost of sales analysis",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.1.3.4",
@@ -10411,17 +10534,27 @@
         {
           "id": "9.1.3.5",
           "title": "Perform variance analysis",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.1.3.6",
           "title": "Report on profitability",
-          "tasks": []
+          "tasks": [],
+          "written": true
         }
       ],
-      "writes": [
-        "decisions/[id]",
-        "purpose/money/summary"
+      "writes": [],
+      "needs": [
+        "capabilities/metric-readings",
+        "finance/accounts",
+        "finance/invoices",
+        "finance/journal",
+        "finance/statements",
+        "legal/policies",
+        "people/org-units",
+        "supply-chain/bills-of-materials",
+        "supply-chain/production-orders"
       ],
       "asks_model": [
         "intake",
@@ -10439,6 +10572,47 @@
           "every": "monthly"
         },
         {
+          "kind": "record-state",
+          "type": "finance/journal",
+          "state": "issued",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/journal",
+          "state": "void",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/journal",
+          "fields": [
+            "lines"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/accounts",
+          "fields": [
+            "account_type",
+            "taxonomy_element",
+            "cost_driver"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metric-readings",
+          "state": "created",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metric-readings",
+          "fields": [
+            "value"
+          ]
+        },
+        {
           "kind": "request"
         }
       ],
@@ -10452,7 +10626,8 @@
         {
           "id": "9.1.4.2",
           "title": "Measure cost drivers",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.1.4.3",
@@ -10466,11 +10641,11 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "finance/budget/[id]",
-        "finance/spend/[id]",
-        "money/[id]",
-        "purpose/money/summary"
+        "finance/spend/[id]"
+      ],
+      "needs": [
+        "capabilities/metric-readings",
+        "finance/accounts"
       ],
       "asks_model": [
         "intake",
@@ -10484,7 +10659,8 @@
       "title": "Evaluate and manage financial performance",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {},
@@ -10492,27 +10668,36 @@
         {
           "id": "9.1.5.1",
           "title": "Assess customer and product profitability",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.1.5.2",
           "title": "Evaluate new products",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.1.5.3",
           "title": "Perform life cycle costing",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.1.5.4",
           "title": "Optimize customer and product mix",
-          "tasks": []
+          "tasks": [
+            "9.1.5.4.N1",
+            "9.1.5.4.N2",
+            "9.1.5.4.N3"
+          ],
+          "written": true
         },
         {
           "id": "9.1.5.5",
           "title": "Track performance of new-customer and product strategies",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.1.5.6",
@@ -10526,7 +10711,29 @@
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/projects",
+        "finance/accounts",
+        "finance/forecasts",
+        "finance/invoices",
+        "finance/journal",
+        "finance/spend",
+        "people/schedules",
+        "people/timesheets",
+        "product",
+        "sales/opportunities",
+        "sales/price-lists",
+        "strategy/goals",
+        "supply-chain/bills-of-materials",
+        "validation/pricing"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -10540,7 +10747,8 @@
       "title": "Process customer credit",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {},
@@ -10553,36 +10761,68 @@
         {
           "id": "9.2.1.2",
           "title": "Analyze/Approve new account applications",
-          "tasks": []
+          "tasks": [
+            "9.2.1.2.N1",
+            "9.2.1.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.2.1.3",
           "title": "Analyze credit scoring history",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.2.1.4",
           "title": "Forecast credit scoring requirement",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.2.1.5",
           "title": "Review existing accounts",
-          "tasks": []
+          "tasks": [
+            "9.2.1.5.N1",
+            "9.2.1.5.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.2.1.6",
           "title": "Produce credit/collection reports",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.2.1.7",
           "title": "Reinstate or suspend accounts based on credit policies",
-          "tasks": []
+          "tasks": [
+            "9.2.1.7.N1",
+            "9.2.1.7.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "customers",
+        "finance/invoices",
+        "finance/payments",
+        "legal/policies",
+        "parties",
+        "sales/opportunities"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -10596,7 +10836,8 @@
       "title": "Invoice customer",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
@@ -10604,7 +10845,11 @@
         {
           "id": "9.2.2.1",
           "title": "Maintain customer/product master files",
-          "tasks": []
+          "tasks": [
+            "9.2.2.1.N1",
+            "9.2.2.1.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.2.2.2",
@@ -10628,8 +10873,17 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "finance/budget/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "customers",
+        "sales/price-lists"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -10643,7 +10897,8 @@
       "title": "Process accounts receivable (AR)",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {},
@@ -10666,7 +10921,8 @@
         {
           "id": "9.2.3.4",
           "title": "Prepare AR reports",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.2.3.5",
@@ -10674,10 +10930,10 @@
           "tasks": []
         }
       ],
-      "writes": [
-        "decisions/[id]",
-        "money/[id]",
-        "purpose/money/summary"
+      "writes": [],
+      "needs": [
+        "finance/invoices",
+        "finance/payments"
       ],
       "asks_model": [
         "intake",
@@ -10691,7 +10947,15 @@
       "title": "Manage and process collections",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
+        },
+        {
+          "kind": "record-state",
+          "type": "decisions",
+          "fields": [
+            "answer"
+          ]
         }
       ],
       "requires": {},
@@ -10704,17 +10968,34 @@
         {
           "id": "9.2.4.2",
           "title": "Analyze delinquent account balances",
-          "tasks": []
+          "tasks": [
+            "9.2.4.2.N1",
+            "9.2.4.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.2.4.3",
           "title": "Correspond/Negotiate with delinquent accounts",
-          "tasks": []
+          "tasks": [
+            "9.2.4.3.N1",
+            "9.2.4.3.N2",
+            "9.2.4.3.N3",
+            "9.2.4.3.N4",
+            "9.2.4.3.N5"
+          ],
+          "written": true
         },
         {
           "id": "9.2.4.4",
           "title": "Discuss account resolution with internal parties",
-          "tasks": []
+          "tasks": [
+            "9.2.4.4.N1",
+            "9.2.4.4.N2",
+            "9.2.4.4.N3",
+            "9.2.4.4.N4"
+          ],
+          "written": true
         },
         {
           "id": "9.2.4.5",
@@ -10724,16 +11005,51 @@
         {
           "id": "9.2.4.6",
           "title": "Perform recovery workout",
-          "tasks": []
+          "tasks": [
+            "9.2.4.6.N1",
+            "9.2.4.6.N2",
+            "9.2.4.6.N3",
+            "9.2.4.6.N4",
+            "9.2.4.6.N5",
+            "9.2.4.6.N6"
+          ],
+          "written": true
         },
         {
           "id": "9.2.4.7",
           "title": "Manage default accounts",
-          "tasks": []
+          "tasks": [
+            "9.2.4.7.N1",
+            "9.2.4.7.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "decisions",
+        "finance/instruments",
+        "finance/invoices",
+        "operations/meeting",
+        "operations/requests"
+      ],
+      "needs": [
+        "customers",
+        "customers/interactions",
+        "finance/invoices",
+        "finance/payments",
+        "relationships/contracts"
+      ],
+      "makes": [
+        "decisions",
+        "finance/instruments",
+        "operations/meeting",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "financial-instrument",
+        "meeting",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -10747,7 +11063,21 @@
       "title": "Manage and process adjustments/deductions",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
+        },
+        {
+          "kind": "record-state",
+          "type": "decisions",
+          "fields": [
+            "answer"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "state": "created",
+          "where": {}
         }
       ],
       "requires": {},
@@ -10760,17 +11090,31 @@
         {
           "id": "9.2.5.2",
           "title": "Analyze adjustments",
-          "tasks": []
+          "tasks": [
+            "9.2.5.2.N1",
+            "9.2.5.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.2.5.3",
           "title": "Correspond/Negotiate with customer",
-          "tasks": []
+          "tasks": [
+            "9.2.5.3.N1",
+            "9.2.5.3.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.2.5.4",
           "title": "Discuss resolution with internal parties",
-          "tasks": []
+          "tasks": [
+            "9.2.5.4.N1",
+            "9.2.5.4.N2",
+            "9.2.5.4.N3",
+            "9.2.5.4.N4"
+          ],
+          "written": true
         },
         {
           "id": "9.2.5.5",
@@ -10784,8 +11128,23 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "finance/budget/[id]"
+        "decisions",
+        "operations/meeting",
+        "operations/requests"
+      ],
+      "needs": [
+        "finance/invoices",
+        "support/cases"
+      ],
+      "makes": [
+        "decisions",
+        "operations/meeting",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "meeting",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -10799,7 +11158,8 @@
       "title": "Manage financial policies and procedures",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {},
@@ -10807,7 +11167,12 @@
         {
           "id": "9.3.1.1",
           "title": "Negotiate service-level agreements",
-          "tasks": []
+          "tasks": [
+            "9.3.1.1.N1",
+            "9.3.1.1.N2",
+            "9.3.1.1.N3"
+          ],
+          "written": true
         },
         {
           "id": "9.3.1.2",
@@ -10822,16 +11187,39 @@
         {
           "id": "9.3.1.4",
           "title": "Set and enforce approval limits",
-          "tasks": []
+          "tasks": [
+            "9.3.1.4.N1",
+            "9.3.1.4.N2",
+            "9.3.1.4.N3"
+          ],
+          "written": true
         },
         {
           "id": "9.3.1.5",
           "title": "Establish common financial systems",
-          "tasks": []
+          "tasks": [
+            "9.3.1.5.N1",
+            "9.3.1.5.N2",
+            "9.3.1.5.N3"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "governance/decision-rights",
+        "it/connections",
+        "legal/policies",
+        "relationships/contracts",
+        "strategy/constraints"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -10846,6 +11234,10 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "schedule",
+          "every": "monthly"
         }
       ],
       "requires": {},
@@ -10888,7 +11280,8 @@
         {
           "id": "9.3.2.8",
           "title": "Prepare trial balance",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.3.2.9",
@@ -10896,10 +11289,10 @@
           "tasks": []
         }
       ],
-      "writes": [
-        "decisions/[id]",
-        "finance/spend/[id]",
-        "money/[id]"
+      "writes": [],
+      "needs": [
+        "finance/accounts",
+        "finance/journal"
       ],
       "asks_model": [
         "intake",
@@ -10913,7 +11306,8 @@
       "title": "Perform fixed-asset accounting",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {},
@@ -10926,7 +11320,12 @@
         {
           "id": "9.3.3.2",
           "title": "Maintain fixed-asset master data files",
-          "tasks": []
+          "tasks": [
+            "9.3.3.2.N1",
+            "9.3.3.2.N2",
+            "9.3.3.2.N3"
+          ],
+          "written": true
         },
         {
           "id": "9.3.3.3",
@@ -10956,16 +11355,33 @@
         {
           "id": "9.3.3.8",
           "title": "Track fixed-assets including physical inventory",
-          "tasks": []
+          "tasks": [
+            "9.3.3.8.N1",
+            "9.3.3.8.N2",
+            "9.3.3.8.N3"
+          ],
+          "written": true
         },
         {
           "id": "9.3.3.9",
           "title": "Provide fixed-asset data to support tax, statutory, and regulatory reporting",
-          "tasks": []
+          "tasks": [],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "assets/leases",
+        "assets/register",
+        "finance/invoices"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -10979,7 +11395,8 @@
       "title": "Perform financial reporting",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {},
@@ -10997,27 +11414,44 @@
         {
           "id": "9.3.4.3",
           "title": "Perform business unit reporting/review management reports",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.3.4.4",
           "title": "Perform consolidated reporting/review of cost management reports",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.3.4.5",
           "title": "Prepare statements for board review",
-          "tasks": []
+          "tasks": [
+            "9.3.4.5.N1",
+            "9.3.4.5.N2",
+            "9.3.4.5.N3"
+          ],
+          "written": true
         },
         {
           "id": "9.3.4.6",
           "title": "Produce quarterly/annual filings and shareholder reports",
-          "tasks": []
+          "tasks": [
+            "9.3.4.6.N1",
+            "9.3.4.6.N2",
+            "9.3.4.6.N3"
+          ],
+          "written": true
         },
         {
           "id": "9.3.4.7",
           "title": "Produce regulatory reports",
-          "tasks": []
+          "tasks": [
+            "9.3.4.7.N1",
+            "9.3.4.7.N2",
+            "9.3.4.7.N3"
+          ],
+          "written": true
         },
         {
           "id": "9.3.4.8",
@@ -11026,8 +11460,25 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "purpose/money/summary"
+        "operations/requests"
+      ],
+      "needs": [
+        "finance/accounts",
+        "finance/budget",
+        "finance/journal",
+        "finance/statements",
+        "finance/tax-registrations",
+        "governance/board",
+        "governance/ownership",
+        "legal/obligations",
+        "legal/risks",
+        "relationships/board-meetings"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -11041,7 +11492,8 @@
       "title": "Perform capital planning and project approval",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
@@ -11059,17 +11511,39 @@
         {
           "id": "9.4.1.3",
           "title": "Review and approve capital projects and fixed-asset acquisitions",
-          "tasks": []
+          "tasks": [
+            "9.4.1.3.N1",
+            "9.4.1.3.N2",
+            "9.4.1.3.N3",
+            "9.4.1.3.N4"
+          ],
+          "written": true
         },
         {
           "id": "9.4.1.4",
           "title": "Conduct financial justification for project approval",
-          "tasks": []
+          "tasks": [],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "finance/budget/[id]"
+        "decisions",
+        "finance/budget/[id]",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/projects",
+        "finance/budget",
+        "finance/forecasts",
+        "legal/policies"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -11083,7 +11557,8 @@
       "title": "Perform capital project accounting",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {},
@@ -11101,7 +11576,8 @@
         {
           "id": "9.4.2.3",
           "title": "Monitor and track capital projects and budget spending",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.4.2.4",
@@ -11111,12 +11587,23 @@
         {
           "id": "9.4.2.5",
           "title": "Measure financial returns on completed capital projects",
-          "tasks": []
+          "tasks": [
+            "9.4.2.5.N1"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "finance/spend/[id]"
+        "decisions"
+      ],
+      "needs": [
+        "capabilities/metric-readings",
+        "capabilities/projects",
+        "decisions",
+        "finance/journal"
+      ],
+      "acts": [
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -11286,7 +11773,28 @@
       "title": "Process accounts payable (AP)",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/invoices",
+          "state": "issued",
+          "where": {
+            "direction": [
+              "received"
+            ]
+          }
+        },
+        {
+          "kind": "record-state",
+          "type": "customers/interactions",
+          "state": "created",
+          "where": {
+            "direction": [
+              "inbound"
+            ]
+          }
         }
       ],
       "requires": {},
@@ -11299,7 +11807,11 @@
         {
           "id": "9.6.1.2",
           "title": "Maintain/Manage electronic commerce",
-          "tasks": []
+          "tasks": [
+            "9.6.1.2.N1",
+            "9.6.1.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.6.1.3",
@@ -11324,7 +11836,13 @@
         {
           "id": "9.6.1.7",
           "title": "Research/Resolve payable exceptions",
-          "tasks": []
+          "tasks": [
+            "9.6.1.7.N1",
+            "9.6.1.7.N2",
+            "9.6.1.7.N3",
+            "9.6.1.7.N4"
+          ],
+          "written": true
         },
         {
           "id": "9.6.1.8",
@@ -11334,7 +11852,11 @@
         {
           "id": "9.6.1.9",
           "title": "Respond to AP inquiries",
-          "tasks": []
+          "tasks": [
+            "9.6.1.9.N1",
+            "9.6.1.9.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.6.1.10",
@@ -11348,9 +11870,24 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "finance/spend/[id]",
-        "money/[id]"
+        "finance/invoices",
+        "operations/requests"
+      ],
+      "needs": [
+        "customers/interactions",
+        "finance/invoices",
+        "finance/payments",
+        "it/connections",
+        "supply-chain/purchase-orders",
+        "supply-chain/shipments",
+        "supply-chain/suppliers"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "invoice",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -11412,7 +11949,8 @@
       "title": "Manage corporate credit cards",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
@@ -11425,7 +11963,11 @@
         {
           "id": "9.6.3.2",
           "title": "Process corporate credit card requests",
-          "tasks": []
+          "tasks": [
+            "9.6.3.2.N1",
+            "9.6.3.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.6.3.3",
@@ -11449,9 +11991,18 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "finance/spend/[id]",
+        "decisions",
         "money/[id]"
+      ],
+      "needs": [
+        "finance/instruments",
+        "people"
+      ],
+      "makes": [
+        "decisions"
+      ],
+      "acts": [
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -11465,7 +12016,8 @@
       "title": "Manage treasury policies and procedures",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {},
@@ -11508,11 +12060,25 @@
         {
           "id": "9.7.1.8",
           "title": "Define treasury security requirements",
-          "tasks": []
+          "tasks": [
+            "9.7.1.8.N1",
+            "9.7.1.8.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "money",
+        "people"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -11526,7 +12092,8 @@
       "title": "Manage cash",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
@@ -11554,7 +12121,11 @@
         {
           "id": "9.7.2.5",
           "title": "Manage cash flows",
-          "tasks": []
+          "tasks": [
+            "9.7.2.5.N1",
+            "9.7.2.5.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.7.2.6",
@@ -11569,15 +12140,40 @@
         {
           "id": "9.7.2.8",
           "title": "Analyze, negotiate, resolve, and confirm bank fees",
-          "tasks": []
+          "tasks": [
+            "9.7.2.8.N1",
+            "9.7.2.8.N2",
+            "9.7.2.8.N3",
+            "9.7.2.8.N4",
+            "9.7.2.8.N5",
+            "9.7.2.8.N6"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "finance/budget/[id]",
-        "finance/spend/[id]",
+        "decisions",
+        "finance/invoices",
         "money/[id]",
+        "operations/requests",
         "purpose/money/summary"
+      ],
+      "needs": [
+        "finance/forecasts",
+        "finance/invoices",
+        "finance/payments",
+        "legal/obligations",
+        "money",
+        "purpose/money/summary"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "invoice",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -11591,7 +12187,8 @@
       "title": "Manage in-house bank accounts",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "monthly"
         }
       ],
       "requires": {},
@@ -11629,11 +12226,16 @@
         {
           "id": "9.7.3.7",
           "title": "Provide account statements for in-house bank accounts",
-          "tasks": []
+          "tasks": [],
+          "written": true
         }
       ],
-      "writes": [
-        "decisions/[id]"
+      "writes": [],
+      "needs": [
+        "finance/accounts",
+        "finance/journal",
+        "finance/payments",
+        "money"
       ],
       "asks_model": [
         "intake",
@@ -11649,9 +12251,6 @@
         {
           "kind": "schedule",
           "every": "weekly"
-        },
-        {
-          "kind": "request"
         }
       ],
       "requires": {},
@@ -11664,17 +12263,25 @@
         {
           "id": "9.7.4.2",
           "title": "Manage financial intermediary relationships",
-          "tasks": []
+          "tasks": [
+            "9.7.4.2.N1",
+            "9.7.4.2.N2",
+            "9.7.4.2.N3",
+            "9.7.4.2.N4"
+          ],
+          "written": true
         },
         {
           "id": "9.7.4.3",
           "title": "Manage liquidity",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.7.4.4",
           "title": "Manage issuer exposure",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.7.4.5",
@@ -11698,9 +12305,23 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "money/[id]",
+        "decisions",
+        "governance/ownership",
+        "operations/requests"
+      ],
+      "needs": [
+        "finance/instruments",
+        "investor-relations/raises",
+        "parties",
         "purpose/money/summary"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -11714,7 +12335,8 @@
       "title": "Monitor and execute risk and hedging transactions",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {},
@@ -11732,7 +12354,8 @@
             "9.7.5.2.2",
             "9.7.5.2.3",
             "9.7.5.2.4"
-          ]
+          ],
+          "written": true
         },
         {
           "id": "9.7.5.3",
@@ -11743,7 +12366,8 @@
             "9.7.5.3.3",
             "9.7.5.3.4",
             "9.7.5.3.5"
-          ]
+          ],
+          "written": true
         },
         {
           "id": "9.7.5.4",
@@ -11753,7 +12377,8 @@
             "9.7.5.4.2",
             "9.7.5.4.3",
             "9.7.5.4.4"
-          ]
+          ],
+          "written": true
         },
         {
           "id": "9.7.5.5",
@@ -11772,8 +12397,16 @@
           "tasks": []
         }
       ],
-      "writes": [
-        "decisions/[id]"
+      "writes": [],
+      "needs": [
+        "decisions",
+        "finance/accounts",
+        "finance/exchange-rates",
+        "finance/instruments",
+        "finance/invoices",
+        "finance/journal",
+        "finance/payments",
+        "relationships/contracts"
       ],
       "asks_model": [
         "intake",
@@ -11809,7 +12442,8 @@
       "title": "Establish internal controls, policies, and procedures",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {},
@@ -11817,7 +12451,13 @@
         {
           "id": "9.8.1.1",
           "title": "Establish board of directors and audit committee",
-          "tasks": []
+          "tasks": [
+            "9.8.1.1.N1",
+            "9.8.1.1.N2",
+            "9.8.1.1.N3",
+            "9.8.1.1.N4"
+          ],
+          "written": true
         },
         {
           "id": "9.8.1.2",
@@ -11832,16 +12472,42 @@
         {
           "id": "9.8.1.4",
           "title": "Define business process objectives and risks",
-          "tasks": []
+          "tasks": [
+            "9.8.1.4.N1",
+            "9.8.1.4.N2",
+            "9.8.1.4.N3",
+            "9.8.1.4.N4"
+          ],
+          "written": true
         },
         {
           "id": "9.8.1.5",
           "title": "Define entity/unit risk tolerances",
-          "tasks": []
+          "tasks": [
+            "9.8.1.5.N1",
+            "9.8.1.5.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/metrics",
+        "capabilities/processes",
+        "governance/board",
+        "legal/obligations",
+        "legal/policies",
+        "legal/risks",
+        "people",
+        "people/org-units"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -11886,7 +12552,8 @@
       "title": "Report on internal controls compliance",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
@@ -11894,26 +12561,53 @@
         {
           "id": "9.8.3.1",
           "title": "Report to external auditors",
-          "tasks": []
+          "tasks": [
+            "9.8.3.1.N1",
+            "9.8.3.1.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.8.3.2",
           "title": "Report to regulators, share-/debt-holders, securities exchanges, etc.",
-          "tasks": []
+          "tasks": [
+            "9.8.3.2.N1",
+            "9.8.3.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.8.3.3",
           "title": "Report to third parties",
-          "tasks": []
+          "tasks": [
+            "9.8.3.3.N1",
+            "9.8.3.3.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.8.3.4",
           "title": "Report to internal management",
-          "tasks": []
+          "tasks": [],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "it/services",
+        "legal/audit-findings",
+        "legal/audits",
+        "legal/control-tests",
+        "legal/controls",
+        "legal/obligations"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -11927,7 +12621,8 @@
       "title": "Develop tax strategy and plan",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {},
@@ -11935,12 +12630,22 @@
         {
           "id": "9.9.1.1",
           "title": "Develop foreign, national, state, and local tax strategy",
-          "tasks": []
+          "tasks": [
+            "9.9.1.1.N1",
+            "9.9.1.1.N2",
+            "9.9.1.1.N3",
+            "9.9.1.1.N4"
+          ],
+          "written": true
         },
         {
           "id": "9.9.1.2",
           "title": "Consolidate and optimize total tax plan",
-          "tasks": []
+          "tasks": [
+            "9.9.1.2.N1",
+            "9.9.1.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.9.1.3",
@@ -11949,8 +12654,23 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "finance/budget/[id]"
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "finance/forecasts",
+        "finance/tax-registrations",
+        "governance/ownership",
+        "legal/obligations",
+        "product"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -11964,7 +12684,8 @@
       "title": "Process taxes",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
@@ -11972,17 +12693,29 @@
         {
           "id": "9.9.2.1",
           "title": "Perform tax planning/strategy",
-          "tasks": []
+          "tasks": [
+            "9.9.2.1.N1",
+            "9.9.2.1.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.9.2.2",
           "title": "Prepare tax returns",
-          "tasks": []
+          "tasks": [
+            "9.9.2.2.N1",
+            "9.9.2.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.9.2.3",
           "title": "Prepare foreign taxes",
-          "tasks": []
+          "tasks": [
+            "9.9.2.3.N1",
+            "9.9.2.3.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.9.2.4",
@@ -11999,17 +12732,41 @@
           "title": "Monitor tax compliance",
           "tasks": [
             "9.9.2.6.N1"
-          ]
+          ],
+          "written": true
         },
         {
           "id": "9.9.2.7",
           "title": "Address tax inquiries",
-          "tasks": []
+          "tasks": [
+            "9.9.2.7.N1",
+            "9.9.2.7.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "finance/budget/[id]"
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "decisions",
+        "finance/exchange-rates",
+        "finance/invoices",
+        "finance/journal",
+        "finance/payments",
+        "finance/tax-registrations",
+        "legal/authority-notices",
+        "legal/filings",
+        "legal/obligations"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -12065,13 +12822,38 @@
       "title": "Monitor currency exposure/hedge currency",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {},
-      "activities": [],
+      "activities": [
+        {
+          "id": "9.10.3.N1",
+          "title": "Work out what is open in each currency and ask about cover",
+          "tasks": [
+            "9.10.3.N1.N1",
+            "9.10.3.N1.N2"
+          ],
+          "written": true
+        }
+      ],
       "writes": [
-        "decisions/[id]"
+        "decisions"
+      ],
+      "needs": [
+        "finance/accounts",
+        "finance/exchange-rates",
+        "finance/instruments",
+        "finance/invoices",
+        "finance/journal",
+        "finance/payments"
+      ],
+      "makes": [
+        "decisions"
+      ],
+      "acts": [
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -12146,13 +12928,42 @@
       "title": "Classify products",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {},
-      "activities": [],
+      "activities": [
+        {
+          "id": "9.11.3.N1",
+          "title": "Settle the customs code of what is sent abroad",
+          "tasks": [
+            "9.11.3.N1.N1",
+            "9.11.3.N1.N2",
+            "9.11.3.N1.N3",
+            "9.11.3.N1.N4"
+          ],
+          "written": true
+        }
+      ],
       "writes": [
-        "decisions/[id]"
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "legal/authority-notices",
+        "product",
+        "supply-chain/bills-of-materials",
+        "supply-chain/items",
+        "supply-chain/shipments"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",

@@ -2,7 +2,7 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e9_6_2 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { MoneyAccount } from "../../../../records/types/money-account.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
