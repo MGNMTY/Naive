@@ -47,7 +47,7 @@ class Desk {
   }
 }
 const line = (paths = "packages/x/**") => ({ [LINE]: JSON.stringify({ id: "e1", date: "2026-12-30", lines: [{ paths, verdict: "add", why: "a test" }] }) });
-const record = (more: object = {}, spec: object = {}) => ({ [RECORD]: JSON.stringify({ id: "b1", realizes: ["D11"], five_step: "e1", decisions: ["EE-1"], no_design: "a test", ...more, spec: { version: 1, kinds: [], effect: [], edge_cases: [RULE], acceptance: [TEST], skeleton: "", frozen: [], agreed_by: "EE-1", ...spec } }) });
+const record = (more: object = {}, spec: object = {}) => ({ [RECORD]: JSON.stringify({ id: "b1", realizes: ["D11"], five_step: "e1", decisions: ["EE-1"], no_design: "a test", buy_or_build: { explored: [{ name: "a test", where: "a test", outcome: "a test" }], decided: "build", decided_by: "EE-1" }, outside: [], ...more, spec: { version: 1, kinds: [], effect: [], edge_cases: [RULE], acceptance: [TEST], skeleton: "", frozen: [], agreed_by: "EE-1", ...spec } }) });
 
 /** Whether a finished change may land, and what stops it. */
 function lands(t: TestContext, files: Record<string, string>, more: object = {}, spec: object = {}, main: Record<string, string> = {}) {
@@ -96,7 +96,7 @@ test("joining main asks nothing about the code main brings, also after a clash",
   assert.equal(d.asks({ "docs/a.md": "both\n" }).taken, true);
 });
 test("with no main to compare with, the commit is refused and the reason is given", (t) => {
-  const d = new Desk(t); d.git("update-ref", "-d", "refs/remotes/origin/main");
+  const d = new Desk(t); d.git("update-ref", "-d", "refs/remotes/origin/main"); d.git("branch", "-qD", "main");
   const r = d.asks(sum);
   assert.equal(r.taken, false);
   assert.match(r.said, /origin\/main/);
