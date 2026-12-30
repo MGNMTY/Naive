@@ -1,0 +1,32 @@
+{
+  "id": "EE-787",
+  "date": "2026-12-30",
+  "decision": "The gate runs at every commit, and code lands only when a test that holds a rule has run it.\n\nWhat Torian agreed is the reset's rule: no code without a design rule it satisfies, no design rule counted as done without a test that runs the code, and the gate on every commit.\n\nThe shape is the choice of the project's coordinator, an agent. Torian has not answered it by itself and can change it. (1) At each commit git refuses changed code that no build record of the branch covers, and a new record that neither names a design nor says why it has none. It is the preflight's own rule, asked about what is about to be committed. It runs no test, because a test may come later in the same change (EE-778). (2) The preflight, before a push and on GitHub, also refuses a function the change adds or edits that no passing test of its builds ran. A test counts only when a build record says which rule it holds, in the spec's `edge_cases`, or in `already_held` for a test main already has. A merge group is not asked again.\n\nThe tie from a function to a rule goes through a test file. A test file that holds several rules ties each function it ran to all of them, and nothing says which one of them asked for the function.",
+  "why": "On 2026-12-25 at 00:00Z the agent proposed the process of the reset: \"no code without a design rule it satisfies, and no design rule counts as done without a test that runs the code. The gate would run on every commit, not only on pull requests.\" (cmsg_01TRojivaFzywKqAKrsycdv8EpSnyff5qUPX1j6nGVYgCV). At 00:01Z it asked for a yes to four fixes of the design \"and the process I sent before this\" (cmsg_01TRojivaFzywKqAKrsycdv8QSjkB76PeYNBr5kwdxt2h7). At 09:48Z Torian answered: \"Let's go with your recommendations.\" (cmsg_01TRojivaFzywKqAKrsycdv8NtYJQ7oZC9mfwSqdFnzvCP).\n\nReading what a test ran from the change alone is called diff coverage.",
+  "status": "in-force",
+  "related": [
+    "EE-339",
+    "EE-564",
+    "EE-763",
+    "EE-778"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/preflight.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/ship/hooks/pre-commit",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A commit that git takes although no build record covers its code, or a change that lands with a function no test holding a rule has run.",
+    "owner": "F-master"
+  }
+}

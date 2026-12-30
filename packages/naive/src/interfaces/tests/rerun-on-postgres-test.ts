@@ -9,6 +9,7 @@ import { spawn } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { Effect, Redacted } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
@@ -173,9 +174,14 @@ describe("running a process again on Postgres", { concurrency: 2 }, () => {
     await whole.does(FOUNDER, "rerun", whole.old, ORDER);
     const long = performance.now() - from, left: string[] = [];
     const once = async (part: number): Promise<void> => {
-      const b = await ended(), dying = b.begin(FOUNDER, "rerun", b.old, ORDER), timer = setTimeout(() => dying.kill(), long * part);
-      await dying.said.catch(() => null);
-      clearTimeout(timer);
+      const b = await ended(), dying = b.begin(FOUNDER, "rerun", b.old, ORDER);
+      let over = false;
+      const end = dying.said.catch(() => null).then(() => { over = true; });
+      await Promise.race([end, delay(long * part)]);
+      // Two at once can be much slower than the one that was timed, so a late kill also waits until the run is open.
+      while (part >= 0.7 && !over && !(await b.rows("select 1 from run where closed is null")).length) await delay(20);
+      dying.kill();
+      await end;
       const [had] = await b.rows<{ run: string; rerun: { step?: string } | null }>("select run::text as run, rerun from run where closed is null"), when = `killed at ${part}`;
       left.push(`${part}: ${had ? "the run was open" : "no run yet"}`);
       if (had) assert.equal(had.rerun?.step, ORDER, `${when}: an open rerun always says so`);

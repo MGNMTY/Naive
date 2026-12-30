@@ -1,0 +1,44 @@
+{
+  "id": "EE-791",
+  "date": "2026-12-30",
+  "decision": "Daedalus's activities are written in Essence's shape, and what to do next on a build is worked out from them.\n\nWhat Torian agreed: Essence is adopted with its entry and completion criteria (EE-727), and its activities with their start and finish conditions, and the to-do list, come next, before the standard's seven main things.\n\nWhat the agents add: (i) Eleven activities, seven for a build and four for a bug. Each says who does it, when it may start, when it is complete and one way of doing it. (ii) A condition is a state of one of a build's things or a level of detail of a work product, and nothing else, as the standard has it. No order is written down. (iii) Two work products are named, because no state says them: a specification that is Checked, and a verification report that Passed. (iv) The list is the standard's guidance function, and it also names what the listed activities wait for. It is worked out on every read and never stored. (v) The checklist item that asks whether the activities are described is answered by them, which replaces point (v) of EE-789.\n\nLeft undone: the standard's activity spaces, competencies and actions, which come with its seven main things and with pstack's playbooks as practices. A command that reads a real bug is a build of its own.",
+  "why": "On 2026-12-30 the agent proposed the order: the activities and the to-do list, then the seven main things, then pstack's playbooks as practices, then SACM. At 07:31Z Torian answered: \"Where did these come from? And yes, generally I agree with that order.\" (cmsg_01TRojivaFzywKqAKrsycdv84ufDJZwocUNvE84y57cyth). A build's states said where it stands and not what to do next.",
+  "status": "in-force",
+  "related": [
+    "EE-727",
+    "EE-731",
+    "EE-742",
+    "EE-789"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/decisions/EE-789.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/essence/activities.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/essence/to-do.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/essence-state.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "An activity with no completion criterion or no approach, a condition that is neither a state nor a level of detail, a state no activity ends at, an order of activities written by hand, or a to-do list that is stored.",
+    "owner": "F-master"
+  }
+}
