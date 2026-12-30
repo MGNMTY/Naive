@@ -2,7 +2,9 @@
 // beside what it judges, and Naive's lists sit in the kit's folders. Installed as a package it sits under node_modules:
 // then the repository is the folder the command is started in, and its lists are its own, under `.daedalus/`.
 //
-// Pure: the answer follows from the kit's own address and the folder the process started in.
+// All but `mainRef`, which asks git, follows from the kit's own address and the folder the process started in.
+import { Effect } from "effect";
+import { runProcess } from "../../effect-base/src/process.ts";
 
 /** The folder a repository that installs the kit keeps its lists and settings in. */
 export const OWN = ".daedalus";
@@ -29,3 +31,15 @@ export const listAt = (path: string): string => ownPath(path, INSTALLED);
 
 /** A file of the kit, given by its path in the kit's own repository, as a path that can be started from anywhere. */
 export const kitFile = (path: string): string => `${HERE.replace(/\/*$/, "/")}${path}`;
+
+/** The branch a change is compared with when nobody names one: the first of these a repository holds. Naive's is origin/main; another may call it something else, or have no remote yet. `origin/HEAD` is the remote's own default branch, whatever its name. */
+export const MAIN_REFS: readonly string[] = ["origin/main", "origin/HEAD", "main", "master"];
+
+/** The first of MAIN_REFS that `root` holds, or origin/main when it holds none, so that git's own error names it. */
+export const mainRef = Effect.fnUntraced(function* (root: string) {
+  for (const ref of MAIN_REFS) {
+    const r = yield* runProcess({ feature: "main-ref", command: "git", args: ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`], cwd: root });
+    if (r.status === 0) return ref;
+  }
+  return MAIN_REFS[0]!;
+});

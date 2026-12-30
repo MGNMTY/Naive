@@ -15,8 +15,7 @@ import { BUILD_DIRS } from "../src/builds.ts";
 import { thingsOf } from "../src/essence/build-things.ts";
 import { factsOf, linesOf } from "../src/essence/facts.ts";
 import { onGitHub, out, read, run } from "../src/essence/state.ts";
-import { repository } from "../src/where.ts";
-import { mainRef } from "../src/main-ref.ts";
+import { mainRef, repository } from "../src/where.ts";
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);

@@ -6,11 +6,13 @@
 // holds what its commands and rules reach through their imports, and no more: the two small packages it shares with
 // Naive, and the files of Naive in FROM_NAIVE. A command or rule that reaches further into Naive stops the pack. It
 // writes a file and publishes nothing.
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { spawnSync } from "node:child_process";
-import { tmpdir } from "node:os";
 import { join, normalize, posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { Effect } from "effect";
+import { CannotRun } from "../../effect-base/src/errors.ts";
+import { Files, readJson } from "../../effect-base/src/fs.ts";
+import { runProcess } from "../../effect-base/src/process.ts";
+import { runMain } from "../../effect-base/src/run.ts";
 import { RULES } from "../src/rules/registry.ts";
 import { type Entry, isCode, mirror, outPath } from "./build.ts";
 import { specifiers } from "./dependency-rules.ts";
@@ -30,66 +32,77 @@ export const FROM_NAIVE: readonly string[] = [
 const PROGRAMS: readonly string[] = [`${KIT}/src/ports/bin.ts`, `${KIT}/scripts/preflight.ts`, `${KIT}/scripts/claims.ts`, `${KIT}/scripts/essence-state.ts`];
 
 /** Every file one file reaches through its relative imports, itself included. */
-export function reach(root: string, start: string): Set<string> {
+export const reach = Effect.fnUntraced(function* (root: string, start: string) {
+  const fs = yield* Files;
   const seen = new Set<string>(), next = [start];
   while (next.length > 0) {
     const file = next.pop()!;
     if (seen.has(file)) continue;
     seen.add(file);
     if (!isCode(file)) continue;
-    const text = readFileSync(join(root, file), "utf8");
     // An example in a comment or a string names no file, so only a path that is there counts.
-    for (const m of specifiers(text)) { const to = normalize(join(posix.dirname(file), m[1]!)); if (existsSync(join(root, to))) next.push(to); }
+    for (const m of specifiers(yield* fs.readText(join(root, file)))) {
+      const to = normalize(join(posix.dirname(file), m[1]!));
+      if (yield* fs.exists(join(root, to))) next.push(to);
+    }
   }
   return seen;
-}
+});
+
+const started = Effect.fnUntraced(function* (root: string, command: string, args: readonly string[]) {
+  const r = yield* runProcess({ feature: "daedalus.pack", command, args, cwd: root });
+  return r.status === 0 ? r.stdout : yield* new CannotRun({ message: `${command} ${args[0]}: ${r.stderr.trim()}` });
+});
 
 /** What the package holds. */
-export function contents(root: string): readonly Entry[] {
+export const contents = Effect.fn("daedalus.pack.contents")(function* (root: string) {
   const checks = RULES.flatMap((r) => (r.retired || r.subject === "product" || r.subject === "kit" || r.run._tag !== "command" || r.run.argv[1] === undefined ? [] : [r.run.argv[1]]));
   const paths = new Set<string>();
   for (const start of [...PROGRAMS, ...checks]) {
-    const files = [...reach(root, start)], more = files.filter((f) => f.startsWith("packages/naive/") && !FROM_NAIVE.includes(f));
-    if (more.length > 0) throw new Error(`${start} reaches further into Naive than FROM_NAIVE allows: ${more.join(", ")}`);
+    const files = [...(yield* reach(root, start))], more = files.filter((f) => f.startsWith("packages/naive/") && !FROM_NAIVE.includes(f));
+    if (more.length > 0) return yield* new CannotRun({ message: `${start} reaches further into Naive than FROM_NAIVE allows: ${more.join(", ")}` });
     for (const f of files) paths.add(f);
   }
-  const listed = spawnSync("git", ["ls-files", `${KIT}/src`, `${KIT}/scripts`, `${KIT}/readme-template.md`, "packages/naive/src/records/decision.schema.json", `${KIT}/package.json`], { cwd: root, encoding: "utf8" });
-  if (listed.status !== 0) throw new Error(`git ls-files: ${listed.stderr}`);
-  for (const f of listed.stdout.split("\n")) if (/\.(json|md)$/.test(f) && !/\/(research|done|method|fixtures)\/|recording|\.before\.json$/.test(f)) paths.add(f);
-  return [...paths].sort().map((path) => ({ path, kind: isCode(path) ? "compile" : "copy" }));
-}
+  const listed = yield* started(root, "git", ["ls-files", `${KIT}/src`, `${KIT}/scripts`, `${KIT}/readme-template.md`, "packages/naive/src/records/decision.schema.json"]);
+  for (const f of listed.split("\n")) if (/\.(json|md)$/.test(f) && !/\/(research|done|method|fixtures)\/|recording|\.before\.json$/.test(f)) paths.add(f);
+  return [...paths].sort().map((path): Entry => ({ path, kind: isCode(path) ? "compile" : "copy" }));
+});
 
 /** The version of each outside package the compiled files import, as this repository pins it. */
-function dependencies(root: string, entries: readonly Entry[]): Record<string, string> {
-  const pinned = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
+const dependencies = Effect.fnUntraced(function* (root: string, entries: readonly Entry[]) {
+  const fs = yield* Files;
+  const pinned = (yield* readJson(join(root, "package.json"))) as { readonly dependencies?: Record<string, string>; readonly devDependencies?: Record<string, string> };
   const all: Record<string, string> = { ...pinned.devDependencies, ...pinned.dependencies };
   const used = new Set<string>();
-  for (const e of entries) if (e.kind === "compile") for (const m of readFileSync(join(root, e.path), "utf8").matchAll(/^(?:import|export) (?!type )[^;]*?from "([^."][^"]*)";/gm)) {
-    const name = m[1]!.startsWith("@") ? m[1]!.split("/").slice(0, 2).join("/") : m[1]!.split("/")[0]!;
-    if (!name.startsWith("node:") && all[name] !== undefined) used.add(name);
+  for (const e of entries) if (e.kind === "compile") for (const m of (yield* fs.readText(join(root, e.path))).matchAll(/^(?:import|export) (?!type )[^;]*?from "([^."][^"]*)";/gm)) {
+    const name = m[1]!.split("/").slice(0, m[1]!.startsWith("@") ? 2 : 1).join("/");
+    if (all[name] !== undefined) used.add(name);
   }
   return Object.fromEntries([...used].sort().map((n) => [n, all[n]!]));
-}
+});
 
-/** Writes the tarball into `out` and returns its path. */
-export function pack(root: string, out: string): { readonly file: string; readonly files: number } {
-  const entries = contents(root);
-  const tmp = mkdtempSync(join(tmpdir(), "daedalus-pack-"));
-  try {
-    mirror(root, tmp, entries);
-    const own = JSON.parse(readFileSync(join(root, KIT, "package.json"), "utf8")) as Record<string, unknown>;
-    writeFileSync(join(tmp, "package.json"), `${JSON.stringify({ ...own, bin: { daedalus: outPath(`${KIT}/src/ports/bin.ts`) }, dependencies: dependencies(root, entries) }, null, 2)}\n`);
-    mkdirSync(out, { recursive: true });
-    const r = spawnSync("npm", ["pack", "--silent", "--pack-destination", out], { cwd: tmp, encoding: "utf8" });
-    if (r.status !== 0) throw new Error(`npm pack: ${r.stderr}`);
-    return { file: join(out, r.stdout.trim().split("\n").at(-1)!), files: entries.length };
-  } finally {
-    rmSync(tmp, { recursive: true, force: true });
-  }
-}
+/** Writes the tarball into `out`, and says where it is and how many files it holds. */
+export const pack = Effect.fn("daedalus.pack")(function* (root: string, out: string) {
+  const fs = yield* Files;
+  const entries = yield* contents(root);
+  return yield* Effect.acquireUseRelease(
+    fs.makeTempDirectory("daedalus-pack-"),
+    (tmp) => Effect.gen(function* () {
+      yield* Effect.try({ try: () => mirror(root, tmp, entries), catch: (cause) => new CannotRun({ message: String(cause), cause }) });
+      const own = (yield* readJson(join(root, KIT, "package.json"))) as Record<string, unknown>;
+      yield* fs.writeText(join(tmp, "package.json"), `${JSON.stringify({ ...own, bin: { daedalus: outPath(`${KIT}/src/ports/bin.ts`) }, dependencies: yield* dependencies(root, entries) }, null, 2)}\n`);
+      yield* fs.makeDirectory(out);
+      const made = yield* started(tmp, "npm", ["pack", "--silent", "--pack-destination", out]);
+      return { file: join(out, made.trim().split("\n").at(-1)!), files: entries.length };
+    }),
+    (tmp) => fs.remove(tmp).pipe(Effect.ignore),
+  );
+});
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const at = process.argv.indexOf("--out");
-  const made = pack(ROOT, resolve(at >= 0 ? process.argv[at + 1]! : "."));
-  console.log(`${made.file}: ${made.files} files`);
+  await runMain(Effect.gen(function* () {
+    const made = yield* pack(ROOT, resolve(at >= 0 ? process.argv[at + 1]! : "."));
+    console.log(`${made.file}: ${made.files} files`);
+  }));
 }

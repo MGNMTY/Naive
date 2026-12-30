@@ -14,7 +14,7 @@ import { CannotRun } from "../../effect-base/src/errors.ts";
 import { runProcess } from "../../effect-base/src/process.ts";
 import { changesOf, readPulls } from "./open-pulls.ts";
 import { runMain } from "../../effect-base/src/run.ts";
-import { mainRef } from "../src/main-ref.ts";
+import { mainRef } from "../src/where.ts";
 
 const ID = /^docs\/decisions\/(EE-(\d+))\.json$/;
 

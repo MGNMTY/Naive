@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-30-daedalus-package",
+  "date": "2026-12-30",
+  "about": "Daedalus as a package a repository installs (EE-790). Question: does another repository need Naive's folders to use the kit? No: it needs its own settings and what the kit runs on. Delete: the kit's imports of Naive's node kinds, decision reader, record validator and standard names, and every fixed path to its own repository. Simplify: one module says which repository is judged and where its lists sit, and one list says what each rule reads. Accelerate: the test installs the package once and starts every command from it. Automate: the pack stops when a file of Naive that is not named comes in, and the test installs what was packed.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/**",
+      "verdict": "keep",
+      "why": "The kit, which now runs from its own repository and from an install."
+    },
+    {
+      "paths": "packages/effect-base/**",
+      "verdict": "keep",
+      "why": "Holds the two readers Naive and Daedalus share."
+    },
+    {
+      "paths": "packages/naive/src/engine/decision-log.ts",
+      "verdict": "merge",
+      "why": "Its body moved to packages/effect-base; the file hands it on to Naive's readers."
+    },
+    {
+      "paths": "packages/naive/src/terms/standards/check-adopted.ts",
+      "verdict": "keep",
+      "why": "It takes the shapes of a standard's name from the shared package."
+    },
+    {
+      "paths": "daedalus.manifest.json",
+      "verdict": "keep",
+      "why": "Names the module that registers Naive's node kinds."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the new test."
+    },
+    {
+      "paths": "docs/**",
+      "verdict": "keep",
+      "why": "The decision, the build record and the two views that say how Daedalus reaches a repository."
+    }
+  ]
+}

@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { runPromise } from "../../../effect-base/src/run.ts";
 import { contents, FROM_NAIVE, pack } from "../../scripts/pack.ts";
 import { isSetUp } from "../../scripts/preflight.ts";
 import { NEEDS, notApplicable } from "../rules/applies.ts";
@@ -34,10 +35,10 @@ const daedalus = (...args: readonly string[]) => {
 
 let start = "", setUp = "";
 
-before(() => {
+before(async () => {
   tmp = mkdtempSync(join(tmpdir(), "daedalus-package-test-"));
   site = join(tmp, "shop");
-  const { file } = pack(REPO, tmp);
+  const { file } = await runPromise(pack(REPO, tmp));
   mkdirSync(join(site, "node_modules"), { recursive: true });
   assert.equal(spawnSync("tar", ["xzf", file, "-C", tmp]).status, 0);
   renameSync(join(tmp, "package"), join(site, "node_modules/daedalus"));
@@ -80,8 +81,8 @@ test("a rule about Naive's product or the kit's own code never applies elsewhere
   assert.equal(notApplicable(rule("tree"), ["docs/x"]), "this repository has no docs/x");
 });
 
-test("the package holds the files of Naive it names and no other", () => {
-  const code = contents(REPO).filter((e) => e.kind === "compile" && e.path.startsWith("packages/naive/")).map((e) => e.path);
+test("the package holds the files of Naive it names and no other", async () => {
+  const code = (await runPromise(contents(REPO))).filter((e) => e.kind === "compile" && e.path.startsWith("packages/naive/")).map((e) => e.path);
   assert.deepEqual(code.toSorted(), FROM_NAIVE.toSorted());
 });
 

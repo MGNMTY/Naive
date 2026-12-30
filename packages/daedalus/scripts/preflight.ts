@@ -38,8 +38,7 @@ import { tlc } from "./tla.ts";
 import { BUILD_DIRS, buildIdOf } from "../src/builds.ts";
 import { PARTITIONS } from "../src/manifest.ts";
 import { rootAdded, ROOT_LIST, RootList } from "../src/root.ts";
-import { OWN, repository } from "../src/where.ts";
-import { mainRef } from "../src/main-ref.ts";
+import { mainRef, OWN, repository } from "../src/where.ts";
 
 /** Where five-step entries live. */
 export const FIVE_STEP = "docs/master/five-step";
