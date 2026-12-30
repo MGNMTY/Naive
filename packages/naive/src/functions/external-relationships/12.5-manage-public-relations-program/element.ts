@@ -4,7 +4,6 @@ import { type Element, derived, objectOf, proposed } from "../../metamodel/eleme
 import { ProgramTemplate } from "../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VERB_CLASS } from "../../metamodel/sources.ts";
 import { BrandPerformanceComputation } from "../../shared/owed.ts";
-import { owed } from "../../../records/record-type.ts";
 import { AdvocacyPosition } from "../../../records/types/advocacy-position.record.ts";
 import { Budget } from "../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../records/types/decision-rights.record.ts";
@@ -12,9 +11,8 @@ import { EngagementProgram } from "../../../records/types/engagement-program.rec
 import { Goal } from "../../../records/types/goal.record.ts";
 import { PressRelease } from "../../../records/types/press-release.record.ts";
 import { PublicationPolicy } from "../../../records/types/publication-policy.record.ts";
+import { Relationship } from "../../../records/types/relationship.record.ts";
 import { Values } from "../../../records/types/values.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 11014, name: "Manage public relations program"
 // APQC PCF 8.0, element 11014, definition: "Managing a public relations programs through business and communications skills."

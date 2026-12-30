@@ -221,7 +221,8 @@
           },
           "by": {
             "type": "string",
-            "description": "The person who led the review, by people record id"
+            "description": "The person who led the review, by people record id",
+            "x-person-act": true
           },
           "around": {
             "type": "string",

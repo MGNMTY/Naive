@@ -4,15 +4,13 @@ import { type Element, derived, objectOf, proposed } from "../../../../../metamo
 import { AgreementTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
 import { ContactingAPartyIsAPersonsActControl, Founder } from "../../../../../shared/owed.ts";
-import { owed } from "../../../../../../records/record-type.ts";
 import { Contract } from "../../../../../../records/types/contract.record.ts";
 import { DecisionRights } from "../../../../../../records/types/decision-rights.record.ts";
 import { Interaction } from "../../../../../../records/types/interaction.record.ts";
 import { Obligation } from "../../../../../../records/types/obligation.record.ts";
 import { Opportunity } from "../../../../../../records/types/opportunity.record.ts";
+import { Relationship } from "../../../../../../records/types/relationship.record.ts";
 import { SalesOrder } from "../../../../../../records/types/sales-order.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10192, name: "Close the sale"
 // APQC PCF 8.0, element 10192, definition: "Formalizing a sale by reaching an agreement on the terms of the deal. Negotiate on the price and reach a consensus on the terms and conditions."

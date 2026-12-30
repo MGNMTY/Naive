@@ -163,6 +163,8 @@ Declared graph dependencies live in [interface.json](interface.json):
 
 Runtime views 7.1 (a solo founder with no investors gets prospects) and 7.2 (first meeting, a warm introduction, and an agent that tries to commit) are in [runtime-views.md](runtime-views.md), moved there word for word.
 
+Failure (Relationship-anyone.cfg): an agent fires create on a relationship record itself, absent to proposed with by = agent. Under the design it is held and the record stays absent.
+
 ### 10.4 Runtime view: an investor says "come back with ten customers"
 
 Trigger: the founder opens a first meeting with an investor. Actors: founder (outside), investor (outside), the External Relationships function agent, the Sales function, the engagement program. Everything except the people runs on the hosted Naive platform ([D13](../D13-hosted-platform/README.md)), under the router.
@@ -220,6 +222,8 @@ Model: `models/relationship/Relationship.tla`, one party in one role plus its ro
 | `RelationshipAgentCommits.cfg` (commit open to an agent) | OnlyPersonCommits breaks in 6 steps: propose, accept, contact, engage, agent commits |
 | `RelationshipLapseCommitted.cfg` (timer applies to committed) | NoLapseAfterCommit breaks in 9 steps: committed, two quiet ticks, lapsed |
 | `RelationshipStaleCoverage.cfg` (accept does not update coverage) | CoverageHonest breaks in 4 steps: founder says "no one", agent proposes, person accepts, coverage still says none |
+| [Relationship](../D2-element-and-record-type-modules-in-effect/models/record-types/Relationship.tla), Relationship-design.cfg (the lifecycle the record type is built with) | holds |
+| Relationship-anyone.cfg (every act open to anyone) | AgentNeverMoves breaks |
 
 Each bug path is a failure scenario below.
 

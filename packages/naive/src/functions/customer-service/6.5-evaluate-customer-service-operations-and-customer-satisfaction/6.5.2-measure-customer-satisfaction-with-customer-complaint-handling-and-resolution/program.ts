@@ -49,6 +49,6 @@ export const program = process(e6_5_2, {
     { kind: "schedule", every: "monthly" },
     changed(SupportCase, ["kind", "opened", "reason"]),
     changed(SurveyResponse, ["answered_at", "answers", "case"]),
-    changed(Metric, ["min_count", "status"]),
+    changed(Metric, ["min_count", "status"], { ids: [COMPLAINTS, BY_REASON] }),
   ],
 });

@@ -4,12 +4,10 @@ import { PolicyTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
 import { E5_4_1_6 } from "../../../../handles.ts";
 import { ServiceDeliveryAgent } from "../../../../../shared/owed.ts";
-import { owed } from "../../../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../../../records/types/decision-rights.record.ts";
+import { Relationship } from "../../../../../../records/types/relationship.record.ts";
 import { ServiceEngagement } from "../../../../../../records/types/service-engagement.record.ts";
 import { SupportCase } from "../../../../../../records/types/support-case.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 20067, name: "Establish engagement rules"
 // APQC PCF 8.0, element 20067, definition: "Establishing guidelines for how resources engage with the customer. For example, set rules of accountability, interaction, and accommodation when engaging the customer. Resources should be polite, empathetic, and attentive."

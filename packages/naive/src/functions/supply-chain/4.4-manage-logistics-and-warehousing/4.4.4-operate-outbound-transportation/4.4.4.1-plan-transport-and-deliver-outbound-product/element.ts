@@ -4,15 +4,13 @@ import { OrderTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { CustomsDeclarationRequest, SupplyChainAgent } from "../../../../shared/owed.ts";
 import { E4_4_4 } from "../../../handles.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { ProcurementPlan } from "../../../../../records/types/procurement-plan.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { ReturnAuthorisation } from "../../../../../records/types/return-authorisation.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
 import { Shipment } from "../../../../../records/types/shipment.record.ts";
 import { Supplier } from "../../../../../records/types/supplier.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10360, name: "Plan, transport, and deliver outbound product"
 // APQC PCF 8.0, element 10360, definition: "Organizing the transportation and delivery of outbound products. Plan and organize the transportation, shipping, and delivery of the end products. Create a plan that specifies dispatch and delivery of the product to its destination, as well the transportation."

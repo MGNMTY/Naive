@@ -103,6 +103,8 @@
       "standard": "DCLG Multi-criteria analysis: a manual (2009), criteria, weights and scales with anchors",
       "required": ["criteria", "set_by"],
       "properties": {
+        "ranks": { "enum": ["market-opportunity", "it-opportunity", "outcome", "project", "risk", "opportunity", "maintenance-task", "other"], "description": "The kind of thing the model is for" },
+        "set_on": { "type": "string", "format": "date", "description": "The day the criteria were settled, which comes before any score" },
         "criteria": {
           "type": "array",
           "minItems": 1,
@@ -112,6 +114,7 @@
             "additionalProperties": false,
             "properties": {
               "id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The criterion's id, which a score names" },
+              "goal": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The goal the criterion comes from, by id" },
               "definition": { "type": "string", "minLength": 1, "description": "What the criterion means, in words" },
               "weight": { "type": "number", "minimum": 0, "description": "How much it counts, read against the sum of the weights" },
               "scale": {
@@ -139,42 +142,11 @@
           },
           "description": "What an initiative is scored on, one line a criterion"
         },
-        "set_by": { "type": "string", "minLength": 1, "description": "Who set the weights" }
+        "set_by": { "type": "string", "minLength": 1, "description": "Who set the weights", "x-person-act": true }
       },
-      "refs": [],
+      "refs": [{ "field": "criteria[].goal", "to": "goal", "checked_by": "packages/naive/src/checks/check-ventures.ts" }],
       "need_now": { "discovery": 0, "validation": 0.1, "beachhead": 0.4, "scale": 0.7, "platform": 0.7 },
       "why": "Once there are more initiatives than the business can carry, they can only be compared if what they are scored on was written down before anything was scored"
-    },
-    {
-      "id": "material-topic",
-      "title": "Material topic",
-      "description": "One environmental, social or governance topic the business judged material: which of the three it is, where in the value chain it sits and how large the business's impact on it is. The money the topic stands to gain or lose is a risk record, not a field here.",
-      "folder": "strategy/material-topics",
-      "data": "master",
-      "lifecycle": "register",
-      "source_role": "of-record",
-      "standard": "EFRAG IG 1 Materiality assessment implementation guidance, impact materiality",
-      "required": ["name", "pillar", "value_chain"],
-      "properties": {
-        "name": { "type": "string", "minLength": 1, "description": "The topic, in plain words" },
-        "pillar": { "enum": ["environmental", "social", "governance"], "description": "Which of the three it is" },
-        "value_chain": {
-          "type": "array",
-          "minItems": 1,
-          "items": { "enum": ["upstream", "own-operations", "downstream"] },
-          "description": "Where the topic sits: with suppliers, in the business's own work, or with customers and after"
-        },
-        "impact": {
-          "type": "object",
-          "required": ["score"],
-          "additionalProperties": false,
-          "properties": { "score": { "type": "number", "minimum": 0, "description": "How large the impact is, the higher the larger" } },
-          "description": "The impact the business has on it; left out while the topic is listed and not yet scored"
-        }
-      },
-      "refs": [],
-      "need_now": { "discovery": 0, "validation": 0, "beachhead": 0.1, "scale": 0.4, "platform": 0.5 },
-      "why": "A business that answers to customers, lenders or a regulator for its effect on people and the environment first has to say which topics matter and where"
     },
     {
       "id": "initiative-performance",

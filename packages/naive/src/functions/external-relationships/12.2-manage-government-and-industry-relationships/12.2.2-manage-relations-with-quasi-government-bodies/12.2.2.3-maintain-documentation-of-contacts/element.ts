@@ -4,13 +4,11 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { InformationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { ExternalRelationshipsAgent } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { EngagementProgram } from "../../../../../records/types/engagement-program.record.ts";
 import { Meeting } from "../../../../../records/types/meeting.record.ts";
 import { Party } from "../../../../../records/types/party.record.ts";
 import { Permission } from "../../../../../records/types/permission.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 12877, name: "Maintain documentation of contacts"
 // APQC PCF 8.0, element 12877, definition: "Keeping a repository of documents that contain information about the network of partners, prospects and customers. Keep records up-to-date with routine reviews and modify as needed."
@@ -28,7 +26,7 @@ export const e12_2_2_3: Element = {
     access: proposed({ record: Permission }, TEMPLATE_DRAFT),
     kept_until: proposed({ none: "no record says how long a contact is kept" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: Relationship, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [{ record: Relationship, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Relationship, place: "inside" },

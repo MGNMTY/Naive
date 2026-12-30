@@ -70,7 +70,7 @@ export const program = process(e6_2_1, {
   triggers: [
     { kind: "schedule", every: "monthly" }, { kind: "request" },
     changed(SupportCase, ["opened", "handling_minutes"]), changed(Timesheet, ["entries", "status", "person"]), changed(TeamPlan, ["roles"]),
-    changed(Forecast, ["kind", "period_end", "lines", "status"]), changed(Metric, ["status"]),
+    changed(Forecast, ["kind", "period_end", "lines", "status"]), changed(Metric, ["status"], { ids: ["support-utilization"] }),
     changed(Interaction, ["happened_at", "customer", "by"]), changed(SupportPolicy, ["quality_checks"]),
   ],
 });

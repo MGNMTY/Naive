@@ -238,7 +238,8 @@
           "by": {
             "type": "string",
             "minLength": 1,
-            "description": "Who said yes"
+            "description": "Who said yes",
+            "x-person-act": true
           },
           "on": {
             "type": "string",

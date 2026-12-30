@@ -4,14 +4,12 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { AssessmentTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { CustomerServiceAgent, ServiceQuality, ServiceQualityComputation } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { ServiceOffer } from "../../../../../records/types/service-offer.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
 import { SupportPolicy } from "../../../../../records/types/support-policy.record.ts";
 import { SurveyResponse } from "../../../../../records/types/survey-response.record.ts";
 import { Survey } from "../../../../../records/types/survey.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10323, name: "Ensure quality of service"
 // APQC PCF 8.0, element 10323, definition: "Guaranteeing the quality of service provided to customers. Identify the successful and unsuccessful orders along with the service failures. Collect customer feedback. Process the feedback to ensure the quality of service in the future."

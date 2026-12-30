@@ -111,7 +111,8 @@
     },
     "reviewed_by": {
      "type": "string",
-     "description": "The people id of whoever did it"
+     "description": "The people id of whoever did it",
+     "x-person-act": true
     },
     "reports": {
      "type": "array",
@@ -444,7 +445,8 @@
     },
     "applied_by": {
      "type": "string",
-     "description": "The people id of whoever did it"
+     "description": "The people id of whoever did it",
+     "x-person-act": true
     },
     "replaces": {
      "type": "string",
@@ -650,11 +652,13 @@
     },
     "prepared_by": {
      "type": "string",
-     "description": "The people id of whoever did it"
+     "description": "The people id of whoever did it",
+     "x-person-act": true
     },
     "reviewed_by": {
      "type": "string",
-     "description": "The people id of whoever else looked it over, who neither prepared it nor moved the money"
+     "description": "The people id of whoever else looked it over, who neither prepared it nor moved the money",
+     "x-person-act": true
     },
     "reviewed_on": {
      "type": "string",
@@ -796,7 +800,8 @@
     },
     "checked_by": {
      "type": "string",
-     "description": "The people id of whoever checked"
+     "description": "The people id of whoever checked",
+     "x-person-act": true
     },
     "checked_on": {
      "type": "string",
@@ -904,7 +909,8 @@
     },
     "explained_by": {
      "type": "string",
-     "description": "The people id of whoever answers for it"
+     "description": "The people id of whoever answers for it",
+     "x-person-act": true
     },
     "explained_on": {
      "type": "string",
@@ -1185,7 +1191,8 @@
    "properties": {
     "person": {
      "type": "string",
-     "description": "The people id of whoever filled it in"
+     "description": "The people id of whoever filled it in",
+     "x-person-act": true
     },
     "tax": {
      "enum": [
@@ -1919,7 +1926,8 @@
     },
     "signed_by": {
      "type": "string",
-     "description": "The name and title of whoever signed it"
+     "description": "The name and title of whoever signed it",
+     "x-person-act": true
     },
     "signed_on": {
      "type": "string",

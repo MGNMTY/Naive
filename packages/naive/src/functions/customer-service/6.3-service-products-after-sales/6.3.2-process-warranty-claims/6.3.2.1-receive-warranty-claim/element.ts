@@ -4,16 +4,14 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { RequestTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { ApproveOrRejectClaimDecision, CustomerServiceAgent, WarrantyPolicy } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
-import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { ProductRegistration } from "../../../../../records/types/product-registration.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
 import { SupportPolicy } from "../../../../../records/types/support-policy.record.ts";
 import { WarrantyClaim } from "../../../../../records/types/warranty-claim.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 20096, name: "Receive warranty claim"
 // APQC PCF 8.0, element 20096, definition: "Receiving incoming warranty claims. Route claim to correct department. Document claim."

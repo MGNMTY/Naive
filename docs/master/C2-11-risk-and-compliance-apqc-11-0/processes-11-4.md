@@ -89,7 +89,7 @@ Definition: Hands each function the policies and controls of Risk and compliance
 | Trigger | any control output changes (policy, control, obligation, risk, hold, exception, plan) |
 | End state | each function holds a current control set and has acknowledged it |
 | Primary output | function-control-set |
-| Outputs | function-control-set (Compiled, control); request: adopt control set (Request) |
+| Outputs | function-control-set (Compiled, control); request: adopt control set (Request); request (Stored) |
 | Inputs | policy (venture); control (venture); obligation (function); risk (function); legal-hold (function); policy-exception (function); continuity-plan (own); publication-policy (venture) |
 | Controls | publication policy (privileged matter never enters a set) |
 | Mechanisms | code (store, compute, compile, check) |

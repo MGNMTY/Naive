@@ -4,10 +4,8 @@ import { GoalTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { E5_4_1 } from "../../../handles.ts";
 import { ServiceDeliveryAgent } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { ServiceEngagement } from "../../../../../records/types/service-engagement.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 20063, name: "Review customer business objectives"
 // APQC PCF 8.0, element 20063, definition: "Aligning the customer business objectives with the agreed service delivery solution."

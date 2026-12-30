@@ -91,7 +91,8 @@
     },
     "checked_by": {
       "type": "string",
-      "description": "The people id of whoever checked"
+      "description": "The people id of whoever checked",
+      "x-person-act": true
     },
     "checked_on": {
       "type": "string",

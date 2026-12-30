@@ -236,7 +236,8 @@
           "guaranteed_by": {
             "type": "string",
             "pattern": "^[a-z][a-z0-9-]*$",
-            "description": "Who guarantees the loan or lease with their own money, by people record id, where someone does"
+            "description": "Who guarantees the loan or lease with their own money, by people record id, where someone does",
+            "x-person-act": true
           },
           "purchase_orders": {
             "type": "array",

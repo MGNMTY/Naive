@@ -4,13 +4,11 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { ProgramTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { ChannelYieldComputation, HumanCapitalAgent, NoContactDetailsInAnyRecordControl } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Party } from "../../../../../records/types/party.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
 import { JobRequisition } from "../../../../../records/types/job-requisition.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 17047, name: "Manage employee referral programs"
 // APQC PCF 8.0, element 17047, definition: "Creating and managing a recruiting strategy where current employees are rewarded for referring qualified candidates for employment."
@@ -29,7 +27,7 @@ export const e7_2_2_5: Element = {
     progress: proposed({ computed: ChannelYieldComputation, from: E7_2_2_6 }, TEMPLATE_DRAFT),
     ends: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: Relationship, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [{ record: Relationship, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Relationship, place: "inside" },

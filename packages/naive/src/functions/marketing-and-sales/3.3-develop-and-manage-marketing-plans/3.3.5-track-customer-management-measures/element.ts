@@ -13,10 +13,10 @@ import { owed } from "../../../../records/record-type.ts";
 import { CustomerAccount } from "../../../../records/types/customer-account.record.ts";
 import { MarketingPlan } from "../../../../records/types/marketing-plan.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const ProductMarketFit = owed("product-market-fit", "record-type", "the function views name it; its schema is not built");
 const OrderStateChanged = owed("order-state-changed", "trigger", "an event with no module yet", "an order changes state");
 const CustomerRelationshipStateChanged = owed("customer-relationship-state-changed", "trigger", "an event with no module yet", "a customer relationship changes state");

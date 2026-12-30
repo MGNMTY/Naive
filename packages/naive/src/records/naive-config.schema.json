@@ -13,6 +13,7 @@
       "description": "What this venture adds to, or takes off, the prerequisites its workflows ship with (EE-217, packages/naive/src/engine/prerequisites.ts, naive blocked). The lock fails closed, so only a person opens it: `set_by` is required, and a block whose person is empty is ignored. packages/naive/src/checks/check-config.ts holds each workflow and entry to the venture's own.",
       "properties": {
         "set_by": {
+          "x-person-act": true,
           "type": "object",
           "required": ["person", "at"],
           "additionalProperties": false,
@@ -121,6 +122,7 @@
           }
         },
         "set_by": {
+          "x-person-act": true,
           "type": "object",
           "required": [
             "person",
@@ -342,6 +344,7 @@
           "type": "boolean"
         },
         "set_by": {
+          "x-person-act": true,
           "type": "object",
           "required": [
             "person",
@@ -368,6 +371,7 @@
       "description": "The model cascade (EE-263, TypeSafe's sde_cascade pattern, packages/naive/src/engine/cascade.ts): per site, a cheap model drafts, the judge checks each field of the draft, and only a draft with a field that does not pass goes to the stronger model. Each model is named by the environment variable that holds its command, never by the command itself, so the config carries no command line, and hosted no environment command is read. set_by names the person who turned it on. With no cascade, or a draft variable that is not set, the site runs the one agent command as before. naive copy draft runs it for the copy-draft site.",
       "properties": {
         "set_by": {
+          "x-person-act": true,
           "type": "object",
           "required": ["person", "at"],
           "additionalProperties": false,
@@ -406,6 +410,7 @@
           "type": "boolean"
         },
         "set_by": {
+          "x-person-act": true,
           "type": "object",
           "required": [
             "person",
@@ -662,6 +667,7 @@
                 "type": "string"
               },
               "by": {
+                "x-person-act": true,
                 "type": "string"
               }
             }
@@ -814,6 +820,7 @@
           }
         },
         "set_by": {
+          "x-person-act": true,
           "type": "string",
           "description": "The person who set these weights"
         }
@@ -836,6 +843,7 @@
           }
         },
         "set_by": {
+          "x-person-act": true,
           "type": "string",
           "description": "The person who set these levels"
         }
@@ -857,6 +865,7 @@
           }
         },
         "set_by": {
+          "x-person-act": true,
           "type": "string",
           "description": "The person who set these levels"
         }
@@ -1153,6 +1162,7 @@
           "description": "The highest ambiguity rate each record type may hold at a gate item whose measure is ambiguity (EE-264): the rate packages/naive/src/checks/premise-lint.ts reports, the share of a record type's records that hold a word with no threshold (ISO/IEC/IEEE 29148:2018 5.2.5 unambiguous) or a statement or id that disagrees with another (5.2.6 consistent). Naive ships no line: with none, and with a line whose set_by names nobody, the item is reported as not set and never passed or failed. Only a person sets one, so set_by is required.",
           "properties": {
             "set_by": {
+              "x-person-act": true,
               "type": "object",
               "required": ["person", "at"],
               "additionalProperties": false,

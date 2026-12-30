@@ -181,7 +181,8 @@
         "by": {
           "type": "string",
           "minLength": 1,
-          "description": "The person who told them"
+          "description": "The person who told them",
+          "x-person-act": true
         },
         "answer": {
           "type": "string",

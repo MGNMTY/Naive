@@ -163,7 +163,8 @@
           },
           "by": {
             "type": "string",
-            "description": "The person who told them"
+            "description": "The person who told them",
+            "x-person-act": true
           },
           "in_writing": {
             "type": "boolean",
@@ -378,7 +379,8 @@
         },
         "seen_by": {
           "type": "string",
-          "description": "The person who saw them"
+          "description": "The person who saw them",
+          "x-person-act": true
         },
         "kept": {
           "type": "string",

@@ -67,7 +67,8 @@
     "looked_by": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*$",
-      "description": "Who looked, by people record id, where it was someone in the business"
+      "description": "Who looked, by people record id, where it was someone in the business",
+      "x-person-act": true
     },
     "outside_party": {
       "type": "string",

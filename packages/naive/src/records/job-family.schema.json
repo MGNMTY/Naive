@@ -210,7 +210,8 @@
           },
           "by": {
             "type": "string",
-            "description": "The person who compared them"
+            "description": "The person who compared them",
+            "x-person-act": true
           },
           "decision": {
             "type": "string",

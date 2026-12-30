@@ -71,6 +71,13 @@ const columnType = (f: Field): Column["type"] | undefined => {
 };
 
 /**
+ * A record type whose table cannot take the type's own name. `consent` is also the table a guest's yes to being recorded
+ * will be kept in (EE-563), and one database cannot hold two tables of one name. The two are one kind of fact, so this
+ * line goes when a guest's answer is kept as a consent record.
+ */
+const TABLE_NAMES: Readonly<Record<string, string>> = { consent: "consent_answer" };
+
+/**
  * The table for one record type. `id`, `business` and the two clocks are added by the caller's
  * template, not taken from the schema, so a schema cannot rename them.
  */
@@ -93,7 +100,7 @@ export const tableFor = (type: string, schema: Schema, named?: (file: string) =>
     if (columns.some((c) => c.name === name)) { inRest.push(field); continue; }
     columns.push({ field, name, type: kind, required: required.has(field), mayBeEmpty: mayBeEmpty(says) });
   }
-  return { type, name: type.replace(/-/g, "_"), columns, inRest };
+  return { type, name: TABLE_NAMES[type] ?? type.replace(/-/g, "_"), columns, inRest };
 };
 
 /**

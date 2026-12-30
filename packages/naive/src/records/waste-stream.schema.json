@@ -128,7 +128,8 @@
         "person": {
           "type": "string",
           "pattern": "^[a-z0-9-]+$",
-          "description": "The people record id of whoever judged it"
+          "description": "The people record id of whoever judged it",
+          "x-person-act": true
         },
         "document": {
           "type": "string",
@@ -496,7 +497,8 @@
           "said_by": {
             "type": "string",
             "pattern": "^[a-z0-9-]+$",
-            "description": "The people record id of whoever said so"
+            "description": "The people record id of whoever said so",
+            "x-person-act": true
           },
           "said_on": {
             "type": "string",

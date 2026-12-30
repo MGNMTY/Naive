@@ -243,6 +243,30 @@
         "at": "f96c1fd6cdabb059e264b736e412a029772b4d6f",
         "what": "A renamed question that asks for more: the one case that said none of the four types is in the data model yet now says each is there with the class its specification gives, because the types are built; no other line changes. Nothing agreed clashes with it.",
         "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/checks/needed-record-types-strategy.ts",
+        "at": "49ba7b4e12bf51771729af7bd5335d2330737881",
+        "what": "The owner of material-topic goes from Strategy to none, which is the business. Point 3 of EE-710 says so, among what the agents add there: the topic belongs to the business once activities of both functions write it, and activities 13.9.2.1 and 13.10.1.1 of Capabilities write it now. The fields, the class, the writer and the right and wrong records asked for stay as they were.",
+        "agreed_by": "EE-710"
+      },
+      {
+        "file": "packages/naive/src/checks/needed-record-types.ts",
+        "at": "49ba7b4e12bf51771729af7bd5335d2330737881",
+        "what": "A specification may name no function as the owner of a type, which means the business owns it. Point 3 of EE-710 says so, among what the agents add there: the topic belongs to the business once activities of both functions write it, and activities 13.9.2.1 and 13.10.1.1 of Capabilities write it now. The fields, the class, the writer and the right and wrong records asked for stay as they were.",
+        "agreed_by": "EE-710"
+      },
+      {
+        "file": "packages/naive/src/checks/needed-record-types-strategy-test.ts",
+        "at": "49ba7b4e12bf51771729af7bd5335d2330737881",
+        "what": "The name of a case says the business where a type has no function as its owner. Point 3 of EE-710 says so, among what the agents add there: the topic belongs to the business once activities of both functions write it, and activities 13.9.2.1 and 13.10.1.1 of Capabilities write it now. The fields, the class, the writer and the right and wrong records asked for stay as they were.",
+        "agreed_by": "EE-710"
+      },
+      {
+        "file": "packages/naive/src/checks/needed-record-types-spec-test.ts",
+        "at": "49ba7b4e12bf51771729af7bd5335d2330737881",
+        "what": "A type with no function as its owner is written into the folder of the business. Point 3 of EE-710 says so, among what the agents add there: the topic belongs to the business once activities of both functions write it, and activities 13.9.2.1 and 13.10.1.1 of Capabilities write it now. The fields, the class, the writer and the right and wrong records asked for stay as they were.",
+        "agreed_by": "EE-710"
       }
     ]
   }

@@ -3,18 +3,17 @@ import { readersOfWhatItWrites, readsAndWritesExist } from "../../../../metamode
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { CommunicationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ClusterArticleApproved, ConsentControl, CustomerServiceAgent, QuestionCluster, ReplyDocument } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
+import { ClusterArticleApproved, CustomerServiceAgent, QuestionCluster, ReplyDocument } from "../../../../shared/owed.ts";
 import { Activity } from "../../../../../records/types/activity.record.ts";
+import { Consent } from "../../../../../records/types/consent.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { KnowledgeArticle } from "../../../../../records/types/knowledge-article.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
 import { PublicationPolicy } from "../../../../../records/types/publication-policy.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { Request } from "../../../../../records/types/request.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
 import { SupportPolicy } from "../../../../../records/types/support-policy.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10396, name: "Respond to customer problems, requests, and inquiries"
 // APQC PCF 8.0, element 10396, definition: "Responding to customer requests by email, conversation, interactive voice response, mail, etc. with the most appropriate reply. Instill a robust process to locate the right information for a solution to a customer's problem."
@@ -49,7 +48,7 @@ export const e6_2_2_4: Element = {
   ], CONTRACT_CHOICE),
   controls: proposed([
     { ref: SupportPolicy, source: E6_2_2 },
-    { ref: ConsentControl, source: E6_2_2 },
+    { ref: Consent, source: E6_2_2 },
     { ref: PublicationPolicy, source: E6_2_2 },
   ], CONTRACT_CHOICE),
   mechanism: proposed({ role: CustomerServiceAgent, place: "inside" }, CONTRACT_CHOICE),

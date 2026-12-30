@@ -10,6 +10,7 @@ import { Budget } from "../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { Project } from "../../../../records/types/project.record.ts";
+import { Ranking } from "../../../../records/types/ranking.record.ts";
 import { Requirement } from "../../../../records/types/requirement.record.ts";
 import { ServiceRequest } from "../../../../records/types/service-request.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
@@ -28,7 +29,7 @@ const OpportunityRaised = owed("opportunity-raised", "trigger", "an event with n
 // APQC PCF 8.0, element 20623, name: "Provide IT transformation guidance"
 // APQC PCF 8.0, element 20623, definition: "Understanding the necessity of IT transformation for the business. This is inclusive of all forms of new and evolving technology such as artificial intelligence (AI). Collect and analyze customer requirements. Identify opportunities and prioritize outcomes. Develop and support business case for transformation. Develop transformation plan and roadmap."
 // Ours, printed from the slots below, name: "Guide the decision about which changes to IT to pay for"
-// Ours, printed from the slots below, definition: "Guide the decision about which changes to IT to pay for, so that the choice about which changes to IT to pay for is made once, by the one who may make it, for reasons that can be read later. The question is stated by the IT business case decision. What could be chosen is stated by the IT business case decision. The options are judged by the goal record and the requirement record. What is known about each option is stated by it landscape, which activity 8.1.2.2 computes, the spend register record and the budget record. Who may decide is stated by the decision rights record. What follows from it is stated by the IT business case decision and the transformation roadmap record. It starts when a requirement is raised or an opportunity is raised. It reads the requirement, service request, it landscape, budget, spend register, goal, project, configuration item and quote records. It is held to the decision rights record. The IT agent performs it. It writes the strategic initiative, it customer need, decision record, project, system test, research synthesis and request records. It records the IT business case decision. It compiles transformation roadmap."
+// Ours, printed from the slots below, definition: "Guide the decision about which changes to IT to pay for, so that the choice about which changes to IT to pay for is made once, by the one who may make it, for reasons that can be read later. The question is stated by the IT business case decision. What could be chosen is stated by the IT business case decision. The options are judged by the goal record and the requirement record. What is known about each option is stated by it landscape, which activity 8.1.2.2 computes, the spend register record and the budget record. Who may decide is stated by the decision rights record. What follows from it is stated by the IT business case decision and the transformation roadmap record. It starts when a requirement is raised or an opportunity is raised. It reads the requirement, service request, it landscape, budget, spend register, goal, project, configuration item and quote records. It is held to the decision rights record. The IT agent performs it. It writes the strategic initiative, it customer need, decision record, project, system test, research synthesis, request and ranking records. It records the IT business case decision. It compiles transformation roadmap."
 export const e8_1_4: Element = {
   id: "8.1.4", level: 3, parent: E8_1,
   pcf_id: 20623,
@@ -51,6 +52,7 @@ export const e8_1_4: Element = {
     { record: SystemTest, type: "stored", place: "inside" },
     { record: ResearchSynthesis, type: "stored", place: "inside" },
     { record: Request, type: "stored", place: "inside" },
+    { record: Ranking, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","compiled"], VIEW_DRAFT),
   inputs: proposed([
