@@ -7,11 +7,12 @@ import { ItAgent, OperationsHealthComputation } from "../../../../shared/owed.ts
 import { ChangeRequest } from "../../../../../records/types/change-request.record.ts";
 import { Connection } from "../../../../../records/types/connection.record.ts";
 import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
+import { SystemTest } from "../../../../../records/types/system-test.record.ts";
 
 // APQC PCF 8.0, element 20852, name: "Confirm implementation completion"
 // APQC PCF 8.0, element 20852, definition: "Confirming the completion of IT implementation."
 // Ours, printed from the slots below, name: "Make the assessment of a newly connected outside system"
-// Ours, printed from the slots below, definition: "Make the assessment of a newly connected outside system, so that whether a newly connected outside system is good enough is known from evidence, and something is done about it. What is looked at is stated by the connection record. It is held against the change request record. The evidence is stated by operations health, which activity 8.7.6.1 computes. What was found is stated by the connection record. Who judges is stated by the team plan record. What is done about it is stated by the connection record. It starts when an approved change's window opens. It reads the change request and connection records. It is held to the decision rights record. The IT agent performs it. It writes the connection record."
+// Ours, printed from the slots below, definition: "Make the assessment of a newly connected outside system, so that whether a newly connected outside system is good enough is known from evidence, and something is done about it. What is looked at is stated by the connection record. It is held against the change request record. The evidence is stated by operations health, which activity 8.7.6.1 computes. What was found is stated by the connection record. Who judges is stated by the team plan record. What is done about it is stated by the connection record. It starts when an approved change's window opens. It reads the change request and connection records. It is held to the decision rights record. The IT agent performs it. It writes the connection and system test records."
 export const e8_6_4_4: Element = {
   id: "8.6.4.4", level: 4, parent: E8_6_4,
   pcf_id: 20852,
@@ -24,8 +25,8 @@ export const e8_6_4_4: Element = {
     by: proposed({ record: TeamPlan }, TEMPLATE_DRAFT),
     next: proposed({ record: Connection }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: Connection, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: [{ record: Connection, type: "stored", place: "inside" }, { record: SystemTest, type: "stored", place: "inside" }],
+  output_types: ["stored"],
   inputs: proposed([
     { record: ChangeRequest, place: "inside" },
     { record: Connection, place: "inside" },

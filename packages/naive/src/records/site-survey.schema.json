@@ -1,0 +1,494 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "site-survey.schema.json",
+  "title": "Site survey",
+  "description": "One study of one piece of land or one building, made before the business commits to it or breaks into it. It says who may sell or let it, which uses are allowed, what it was used for before, what is in the ground and the walls, what state it is in and what must be put right. The rent, the terms and the score against the needs stay on the property option. At <business>/assets/site-surveys/<id>.json (40 CFR 312.20 all appropriate inquiries; ASTM E1527-21 environmental site assessment; ASTM E2018-24 property condition assessment; 40 CFR 61.145 asbestos inspection before renovation).",
+  "type": "object",
+  "required": [
+    "id",
+    "site",
+    "reason",
+    "looks"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "site": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The place, by the short name the business uses for it. The address stays in the lease document"
+    },
+    "subject": {
+      "enum": [
+        "land",
+        "building",
+        "part-of-building"
+      ],
+      "description": "What was studied"
+    },
+    "reason": {
+      "enum": [
+        "buy",
+        "lease",
+        "build",
+        "alter",
+        "demolish"
+      ],
+      "description": "What the business is about to do there"
+    },
+    "property_option": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The property option it was made for, by id"
+    },
+    "lease": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The lease on the place, by id, where the business already has it"
+    },
+    "project": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The project it was made for, by id, where work is planned there"
+    },
+    "looks": {
+      "type": "array",
+      "description": "Who looked at what, how and on which day",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "scope",
+          "by",
+          "on"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the look, unique in this study"
+          },
+          "scope": {
+            "enum": [
+              "ownership",
+              "allowed-use",
+              "past-use",
+              "ground",
+              "hazardous-materials",
+              "services",
+              "condition"
+            ],
+            "description": "What was looked at"
+          },
+          "by": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Who looked, by people record id, or by party id where they are from outside"
+          },
+          "qualification": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What makes them fit to judge it, such as the license they hold"
+          },
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day they looked"
+          },
+          "means": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "records",
+                "interview",
+                "walk-through",
+                "sampling",
+                "opening-up"
+              ]
+            },
+            "description": "How they looked"
+          },
+          "document": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "What they wrote, by artifact id"
+          },
+          "renew_by": {
+            "type": "string",
+            "format": "date",
+            "description": "The day after which this look is too old to rely on"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "ownership": {
+      "type": "object",
+      "required": [
+        "owner"
+      ],
+      "additionalProperties": false,
+      "description": "Who owns the place and who may sell or let it",
+      "properties": {
+        "owner": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The owner, by party id"
+        },
+        "offered_by": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "Whoever offers it, by party id, where that is not the owner"
+        },
+        "may_offer": {
+          "enum": [
+            "yes",
+            "no",
+            "not-shown"
+          ],
+          "description": "Whether it was shown that they may sell or let it"
+        },
+        "shown_by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What shows it, such as an entry in the land register or the owner's written consent to a sublet"
+        },
+        "claims": {
+          "type": "array",
+          "description": "What others hold against the place",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "kind",
+              "what"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "A short name for the claim, unique in this study"
+              },
+              "kind": {
+                "enum": [
+                  "mortgage",
+                  "tax-lien",
+                  "cleanup-lien",
+                  "right-of-way",
+                  "existing-tenant",
+                  "covenant",
+                  "other"
+                ],
+                "description": "What kind of claim it is"
+              },
+              "holder": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "Who holds it, by party id"
+              },
+              "what": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What it lets them do or stops the business doing"
+              }
+            }
+          }
+        }
+      }
+    },
+    "uses": {
+      "type": "array",
+      "description": "The uses the business has in mind, and whether each is allowed there",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "use",
+          "allowed",
+          "rule"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the use, unique in this study"
+          },
+          "use": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the business wants to do there"
+          },
+          "allowed": {
+            "enum": [
+              "yes",
+              "with-permission",
+              "no",
+              "unclear"
+            ],
+            "description": "What the rule says of it"
+          },
+          "rule": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The rule that settles it, such as the zoning district, and who sets it"
+          },
+          "permit": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The permit it needs, by id"
+          }
+        }
+      }
+    },
+    "past_uses": {
+      "type": "array",
+      "description": "What the place was used for before, as far back as was traced",
+      "items": {
+        "type": "object",
+        "required": [
+          "use",
+          "shown_by"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "use": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What was done there"
+          },
+          "from_year": {
+            "type": "integer",
+            "description": "The first year of that use"
+          },
+          "to_year": {
+            "type": "integer",
+            "description": "The last year of that use"
+          },
+          "shown_by": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What shows it, such as a city directory, an old map or a former owner"
+          },
+          "concern": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What that use may have left behind"
+          }
+        }
+      }
+    },
+    "hidden": {
+      "type": "array",
+      "description": "What was looked for in the ground and the walls, one line each, whether or not it was there",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "what",
+          "result"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the line, unique in this study"
+          },
+          "what": {
+            "enum": [
+              "asbestos",
+              "lead-paint",
+              "polluted-ground",
+              "buried-tank",
+              "live-power-line",
+              "gas-line",
+              "water-line",
+              "damp-or-mold",
+              "radon",
+              "unsafe-ground",
+              "other"
+            ],
+            "description": "What was looked for"
+          },
+          "place": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where in the building or the ground"
+          },
+          "result": {
+            "enum": [
+              "found",
+              "suspected",
+              "not-found",
+              "not-looked-for"
+            ],
+            "description": "What came of it"
+          },
+          "shown_by": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What shows it, such as a lab result or a plan of the lines"
+          },
+          "measured": {
+            "type": "object",
+            "required": [
+              "amount",
+              "unit"
+            ],
+            "additionalProperties": false,
+            "description": "The reading, where one was taken",
+            "properties": {
+              "amount": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "before_work": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What must be done about it before anyone builds, drills or moves in"
+          }
+        }
+      }
+    },
+    "condition": {
+      "type": "array",
+      "description": "The state of each part of the building",
+      "items": {
+        "type": "object",
+        "required": [
+          "part",
+          "found_to_be"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "part": {
+            "enum": [
+              "structure",
+              "roof",
+              "outer-walls",
+              "floors",
+              "doors-and-windows",
+              "electrical",
+              "heating-and-cooling",
+              "plumbing",
+              "fire-safety",
+              "lift",
+              "step-free-access",
+              "grounds"
+            ],
+            "description": "Which part"
+          },
+          "found_to_be": {
+            "enum": [
+              "good",
+              "worn",
+              "poor",
+              "failed",
+              "not-seen"
+            ],
+            "description": "How it was found"
+          },
+          "seen": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What was seen"
+          }
+        }
+      }
+    },
+    "make_ready": {
+      "type": "array",
+      "description": "What must be spent because of what this study found, one job per line",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "what"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the job, unique in this study"
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What must be done"
+          },
+          "because": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The line under hidden that calls for it, by its short name"
+          },
+          "cost": {
+            "type": "object",
+            "required": [
+              "value",
+              "currency"
+            ],
+            "additionalProperties": false,
+            "description": "A first idea of what it costs. A worked figure belongs to a cost estimate",
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            }
+          },
+          "when": {
+            "enum": [
+              "before-work-starts",
+              "before-moving-in",
+              "within-a-year",
+              "later"
+            ],
+            "description": "How soon it must be done"
+          },
+          "pays": {
+            "enum": [
+              "business",
+              "owner",
+              "not-settled"
+            ],
+            "description": "Who has said they will pay"
+          }
+        }
+      }
+    },
+    "not_known": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "What could not be seen or found out, and what that leaves open"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  }
+}

@@ -12,6 +12,7 @@ import { E4_1, E4_1_5, E4_1_5_12, E4_1_5_8, E4_4_3, E4_4_4, E4_4_5 } from "../..
 import { owed } from "../../../../records/record-type.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
+import { DistributionLimit } from "../../../../records/types/distribution-limit.record.ts";
 import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
 import { InventoryItem } from "../../../../records/types/inventory-item.record.ts";
 import { Lease } from "../../../../records/types/lease.record.ts";
@@ -26,7 +27,7 @@ const CarrierChanged = owed("carrier-changed", "trigger", "an event with no modu
 // APQC PCF 8.0, element 10226, name: "Establish distribution planning constraints"
 // APQC PCF 8.0, element 10226, definition: "Instituting the constraints for planning of distribution process. Create a plan that specifies every element in the distribution process from the blueprint of the distribution centers to how and when the inventory would reach the distribution centers."
 // Ours, printed from the slots below, name: "Set each requirement of any plan for storing and moving products"
-// Ours, printed from the slots below, definition: "Set each requirement of any plan for storing and moving products, so that whoever makes any plan for storing and moving products, and whoever checks it, mean the same thing by done. What must hold is stated by the procurement plan record. Where it comes from is stated by the lease record, the fixed asset record, the budget record and the supplier record. What must meet it is stated by the procurement plan record. By when it must hold is stated by the procurement plan record. That it holds is shown by capacity utilization, which activity 4.1.5.12 computes and dispatch attainment, which activity 4.1.5.8 computes. It is changed or dropped only by the decision rights record. It starts when a distribution plan is drafted, a facility changes, a lease changes or a carrier changes. It reads the lease, fixed asset, budget, inventory item and supplier records. It is held to the function switch record. The supply chain agent performs it. It writes the procurement plan record."
+// Ours, printed from the slots below, definition: "Set each requirement of any plan for storing and moving products, so that whoever makes any plan for storing and moving products, and whoever checks it, mean the same thing by done. What must hold is stated by the procurement plan record. Where it comes from is stated by the lease record, the fixed asset record, the budget record and the supplier record. What must meet it is stated by the procurement plan record. By when it must hold is stated by the procurement plan record. That it holds is shown by capacity utilization, which activity 4.1.5.12 computes and dispatch attainment, which activity 4.1.5.8 computes. It is changed or dropped only by the decision rights record. It starts when a distribution plan is drafted, a facility changes, a lease changes or a carrier changes. It reads the lease, fixed asset, budget, inventory item and supplier records. It is held to the function switch record. The supply chain agent performs it. It writes the distribution limit and procurement plan records."
 export const e4_1_6: Element = {
   id: "4.1.6", level: 3, parent: E4_1,
   pcf_id: 10226,
@@ -39,7 +40,7 @@ export const e4_1_6: Element = {
     check: proposed([{ computed: CapacityUtilizationComputation, from: E4_1_5_12 }, { computed: DispatchAttainmentComputation, from: E4_1_5_8 }], TEMPLATE_DRAFT),
     changed_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ProcurementPlan, type: "stored", place: "inside" }], VIEW_DRAFT),
+  outputs: proposed([{ record: DistributionLimit, type: "stored", place: "inside" }, { record: ProcurementPlan, type: "stored", place: "inside" }], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: Lease, place: "inside" },

@@ -3,8 +3,9 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist } from "
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { PolicyTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { EhsEvent, EhsPolicyDecision, Founder } from "../../../../shared/owed.ts";
+import { EhsPolicyDecision, Founder } from "../../../../shared/owed.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
+import { EhsEvent } from "../../../../../records/types/ehs-event.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { PolicyException } from "../../../../../records/types/policy-exception.record.ts";
 import { Risk } from "../../../../../records/types/risk.record.ts";

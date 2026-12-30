@@ -160,17 +160,19 @@
     {
       "name": "used only when connected",
       "tla": "UsedOnlyWhenConnected",
-      "predicate": "isConnected in packages/naive/src/engine/kinds/connection.ts; policyFor in packages/naive/src/engine/runtime-policy.ts and runtime-providers.ts name a connection only in state connected"
+      "predicate": "isConnected in packages/naive/src/engine/kinds/connection.ts; policyFor in packages/naive/src/engine/runtime-policy.ts and runtime-providers.ts name a connection only in state connected; settlePolicy in packages/naive/src/engine/agents/openshell-bridge.ts gives a running sandbox the policy again when that changed, and deletes one that cannot be given it (Cut.tla)",
+      "stands_in_for": "OpenShell"
     },
     {
       "name": "connect only by a person",
       "tla": "ConnectOnlyByPerson",
-      "predicate": "connection.events.connect.by is { who: person } with agent refuse, grants-reach; mayFire in platform/graph/machine.ts refuses a system actor"
+      "predicate": "connection.events.connect.by is { who: person } with agent refuse, grants-reach; mayFire in platform/graph/machine.ts refuses a system actor",
+      "stands_in_for": "the tool it connects, through Nango"
     },
     {
       "name": "deleted in Nango only after revoked",
       "tla": "DeletedOnlyAfterRevoked",
-      "predicate": "not built: no code deletes a Nango connection yet; the revoke write lands in the box first, and the delete and the sweep read revoked"
+      "predicate": "a sign-in made through the connection port: connect_end in packages/naive/src/store/postgres/connections.sql writes revoked first, and end and tidy in packages/naive/src/engine/connections/port.ts delete at Nango afterwards. For any other connection it is not built: no code deletes it"
     },
     {
       "name": "revoked stays revoked",
@@ -338,6 +340,11 @@
       "end_state": "no network rule names a connection that is not connected"
     },
     {
+      "path": "packages/naive/src/interfaces/tests/connection-revoked-test.ts",
+      "scenario": "running-sandbox CutNoRecheck.cfg, CutStaysOpen.cfg and CutLateLog.cfg: a person revokes a connection while a worker's sandbox runs, over a stand-in host",
+      "end_state": "revoked, and no running sandbox reaches it once a sync has run"
+    },
+    {
       "path": "packages/naive/src/engine/connections/revoke-test.ts (not built)",
       "scenario": "Connection.tla BugNangoFirst.cfg: a crash between the box's revoke write and Nango's delete",
       "end_state": "revoked, with a stray Nango connection the sweep deletes"
@@ -373,7 +380,7 @@
       "packages/naive/src/checks/check-connections.ts"
     ],
     "non_goals": [
-      "the connection port, Nango, the token vault, the bridge, the probe schedule and the sweep (bound in D3 and D5, not built)",
+      "the connection port and Nango (built since for Gmail only, in packages/naive/src/engine/connections), the token vault, the bridge, the probe schedule and the sweep (bound in D3 and D5, not built)",
       "inbound activities and their idempotency key (C5 7.2)",
       "email for greenfield businesses (C5 7.3)",
       "capability manifests (A3)",

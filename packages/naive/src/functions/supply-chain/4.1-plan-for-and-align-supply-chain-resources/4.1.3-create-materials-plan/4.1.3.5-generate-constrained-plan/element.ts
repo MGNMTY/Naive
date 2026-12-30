@@ -2,13 +2,14 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { PlanTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { LaborAndMaterialsPolicyControl, ProductionStrategy, StockPosition, StockPositionComputation, SupplyChainAgent } from "../../../../shared/owed.ts";
+import { LaborAndMaterialsPolicyControl, StockPosition, StockPositionComputation, SupplyChainAgent } from "../../../../shared/owed.ts";
 import { E4_1_3, E4_4_3_1 } from "../../../handles.ts";
 import { Budget } from "../../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Forecast } from "../../../../../records/types/forecast.record.ts";
 import { InventoryItem } from "../../../../../records/types/inventory-item.record.ts";
 import { ProcurementPlan } from "../../../../../records/types/procurement-plan.record.ts";
+import { ProductionStrategy } from "../../../../../records/types/production-strategy.record.ts";
 import { PurchaseOrder } from "../../../../../records/types/purchase-order.record.ts";
 
 // APQC PCF 8.0, element 10246, name: "Generate constrained plan"

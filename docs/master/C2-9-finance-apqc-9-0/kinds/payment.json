@@ -54,12 +54,12 @@
     {
       "name": "never overpaid",
       "tla": "NeverOverpaid",
-      "predicate": "not built: approve has no guard that counts approved payments against the invoice (owner F-master)"
+      "predicate": "overpays in packages/naive/src/engine/kinds/payment.ts: approving a payment, marking one as paid, and an edit that makes an approved payment take more of an invoice count every other approved or fulfilled payment against that invoice"
     },
     {
       "name": "no payment on a draft invoice",
       "tla": "NoPaymentOnDraft",
-      "predicate": "not built: submit has no guard on the invoice's status (owner F-master)"
+      "predicate": "overpays in packages/naive/src/engine/kinds/payment.ts approves only against an issued invoice and marks nothing as paid on a draft or a void one; not built: submit has no guard on the invoice's status (owner F-master)"
     }
   ],
   "operations": [
@@ -180,7 +180,7 @@
       "test_layer": "ProvenanceLog over MemoryFs"
     },
     {
-      "service": "Connection (the one connection port, not built)",
+      "service": "Connection (the one connection port, built for Gmail only)",
       "methods": [
         "pull"
       ],
@@ -225,7 +225,7 @@
   ],
   "fixtures": [
     {
-      "path": "packages/naive/src/engine/kinds/payment-test.ts",
+      "path": "packages/naive/src/engine/kinds/payment-moves-test.ts",
       "scenario": "record-types/Request-anyone.cfg: an agent fires fulfil on a payment itself",
       "end_state": "the event is held for a person and the status does not move"
     },
@@ -239,7 +239,7 @@
   "time": {
     "clock_reads": [],
     "ordering_key": "the event's place on the venture's one timeline",
-    "concurrent_writes": "the door re-reads the record before it writes; when the bytes changed since the base the writer read, nothing is written and the writer reads again and retries (writeRecordInner in packages/naive/src/router/router.ts); two approvals against one invoice are counted together (NeverOverpaid), not built"
+    "concurrent_writes": "the door re-reads the record before it writes; when the bytes changed since the base the writer read, nothing is written and the writer reads again and retries (writeRecordInner in packages/naive/src/router/router.ts); two approvals against one invoice are counted together (NeverOverpaid): a payment's write holds .naive/payments.lock from its read of the other payments until it has written"
   },
   "terms": [
     "payment",
@@ -250,7 +250,8 @@
     "paths": [
       "packages/naive/src/records/payment.schema.json",
       "packages/naive/src/engine/generators/payment.ts",
-      "packages/naive/src/engine/kinds/blocks.ts"
+      "packages/naive/src/engine/kinds/blocks.ts",
+      "packages/naive/src/engine/kinds/payment.ts"
     ],
     "non_goals": [
       "moving money: Naive never moves money",

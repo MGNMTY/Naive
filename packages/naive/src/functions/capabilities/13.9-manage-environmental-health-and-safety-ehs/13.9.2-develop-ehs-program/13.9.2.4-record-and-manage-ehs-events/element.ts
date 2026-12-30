@@ -3,7 +3,8 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { IssueTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CapabilitiesAgent, EhsEvent } from "../../../../shared/owed.ts";
+import { CapabilitiesAgent } from "../../../../shared/owed.ts";
+import { EhsEvent } from "../../../../../records/types/ehs-event.record.ts";
 import { Postmortem } from "../../../../../records/types/postmortem.record.ts";
 
 // APQC PCF 8.0, element 11191, name: "Record and manage EHS events"
@@ -22,8 +23,8 @@ export const e13_9_2_4: Element = {
     owner: proposed({ record: Postmortem }, TEMPLATE_DRAFT),
     closed_when: proposed({ record: Postmortem }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: EhsEvent, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: [{ record: EhsEvent, type: "stored", place: "inside" }],
+  output_types: ["stored"],
   inputs: proposed([{ record: EhsEvent, place: "inside" }], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: CapabilitiesAgent, place: "inside" }, CONTRACT_CHOICE),

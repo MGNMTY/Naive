@@ -3,8 +3,9 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { KnowledgeTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { BlamelessCausesControl, CapabilitiesAgent, EhsEvent } from "../../../../shared/owed.ts";
+import { BlamelessCausesControl, CapabilitiesAgent } from "../../../../shared/owed.ts";
 import { Bug } from "../../../../../records/types/bug.record.ts";
+import { EhsEvent } from "../../../../../records/types/ehs-event.record.ts";
 import { Postmortem } from "../../../../../records/types/postmortem.record.ts";
 import { Process } from "../../../../../records/types/process.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";

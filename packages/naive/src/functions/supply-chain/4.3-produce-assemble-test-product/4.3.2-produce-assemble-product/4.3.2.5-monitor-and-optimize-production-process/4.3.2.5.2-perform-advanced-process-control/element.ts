@@ -2,10 +2,11 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../../metamodel/element.ts";
 import { PerformanceTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
-import { FloorWorker, ProductionPerformance, ProductionPerformanceComputation, QualityStandard } from "../../../../../shared/owed.ts";
+import { FloorWorker, ProductionPerformance, ProductionPerformanceComputation } from "../../../../../shared/owed.ts";
 import { E4_3_2_5, E4_3_2_5_2 } from "../../../../handles.ts";
 import { Process } from "../../../../../../records/types/process.record.ts";
 import { ProductionOrder } from "../../../../../../records/types/production-order.record.ts";
+import { QualityStandard } from "../../../../../../records/types/quality-standard.record.ts";
 
 // APQC PCF 8.0, element 19568, name: "Perform advanced process control"
 // APQC PCF 8.0, element 19568, definition: "Including a broad range of techniques and technologies implemented within industrial process control systems that are routinely reviewed, audited, and improved, advanced process controls typically address particular performance or economic improvement opportunities. An advanced set of process control measures can be used to reduce variation and identify primary improvement options. Results of analysis are fed back into process design for incorporation into production."

@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "distribution-limit.schema.json",
+  "title": "Distribution limit",
+  "description": "One limit on storing or moving goods: the place, route, asset or item it holds for, what it limits, the figure, where the figure comes from, whether it can be moved and what that costs, and when it is looked at again. A person accepts it before a plan is held to it. How an item keeps is its quality standard, and how much of it to hold is on the item. At <business>/supply-chain/distribution-limits/<id>.json (APQC PCF 8.0 process 4.1.6; SCOR plan).",
+  "type": "object",
+  "required": [
+    "id",
+    "kind",
+    "limits",
+    "source"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "retired"
+      ],
+      "description": "Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows"
+    },
+    "kind": {
+      "enum": [
+        "layout",
+        "inventory",
+        "transport",
+        "storage"
+      ],
+      "description": "Which of the four sets of limits it belongs to (4.1.6.1 to 4.1.6.4)"
+    },
+    "limits": {
+      "enum": [
+        "floor-area",
+        "floor-load",
+        "height",
+        "width",
+        "door",
+        "volume",
+        "weight",
+        "axle-weight",
+        "reach",
+        "docks",
+        "time",
+        "hours",
+        "money",
+        "kept-apart",
+        "clear-way",
+        "mode",
+        "slow-season"
+      ],
+      "description": "What it limits"
+    },
+    "place": {
+      "type": "string",
+      "description": "The place it holds for"
+    },
+    "asset": {
+      "type": "string",
+      "description": "The fixed asset id it holds for, such as a building, a rack or a vehicle"
+    },
+    "lease": {
+      "type": "string",
+      "description": "The lease id it is written in, when the lease sets it"
+    },
+    "route": {
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false,
+      "description": "The route it holds for",
+      "properties": {
+        "from": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where it starts"
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where it ends"
+        }
+      }
+    },
+    "item": {
+      "type": "string",
+      "description": "The inventory item id it holds for"
+    },
+    "carrier": {
+      "type": "string",
+      "description": "The supplier id of the carrier that sets it"
+    },
+    "applies": {
+      "type": "boolean",
+      "description": "False when the business looked and this kind of limit does not hold here; left out when it does"
+    },
+    "reason": {
+      "type": "string",
+      "description": "Why it does not apply, or why the figure is what it is"
+    },
+    "at_least": {
+      "type": "number",
+      "description": "The lowest figure allowed, such as the least stock held"
+    },
+    "at_most": {
+      "type": "number",
+      "description": "The highest figure allowed"
+    },
+    "unit": {
+      "type": "string",
+      "description": "What the figure is counted in"
+    },
+    "rule": {
+      "type": "string",
+      "description": "The limit in words, when it is not a figure, such as two items that may not be stored together"
+    },
+    "source": {
+      "enum": [
+        "measured",
+        "law",
+        "contract",
+        "maker",
+        "estimate"
+      ],
+      "description": "Where the figure comes from. A figure worked out from other records is not kept here"
+    },
+    "quoted": {
+      "type": "string",
+      "description": "The words of the lease, terms or law it was read from"
+    },
+    "obligation": {
+      "type": "string",
+      "description": "The obligation id, when a law sets it"
+    },
+    "can_move": {
+      "type": "boolean",
+      "description": "Whether the business could change it"
+    },
+    "cost_to_move": {
+      "type": "object",
+      "required": [
+        "value",
+        "currency"
+      ],
+      "additionalProperties": false,
+      "description": "What changing it would cost",
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      }
+    },
+    "set_by": {
+      "type": "string",
+      "description": "The person who measured or accepted it"
+    },
+    "review_due": {
+      "type": "string",
+      "format": "date",
+      "description": "When it is looked at again"
+    },
+    "part": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The part of the place or asset it holds for, such as one door, one axle or one kind of storage"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Distribution limit follows the register lifecycle",
+      "default": "proposed",
+      "states": {
+        "proposed": {
+          "stage": "proposed"
+        },
+        "active": {
+          "stage": "done"
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as proposed"
+        },
+        "activate": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person puts {id} in force."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        },
+        "retire-proposed": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "proposed"
+        },
+        {
+          "from": "proposed",
+          "on": "activate",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "proposed",
+          "on": "retire-proposed",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

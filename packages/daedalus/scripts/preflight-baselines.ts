@@ -8,14 +8,18 @@
 //
 // The meta-check finds every baseline-shaped JSON file at the head (an object whose `says`, `about` or `note` says it
 // may only shrink) outside the five-step passes, and fails when one is not registered, when a registered file is gone,
-// or when its size at the head is above its size on main. Size is `listSize`: entries in its lists, plus numbers.
+// or when its size at the head is above its size on main. The head is taken joined with main, so a list main shortened
+// after the branch was made is not one the branch made longer. Size is `listSize`: entries in its lists, plus numbers.
 // A baseline that names `moves` is also held entry by entry (`moveProblems`), so one entry cannot take another's place.
+// A baseline that names `namedIn` leaves out an entry its registry does not name on main: the list of rules with one
+// result for a whole run has to hold every new rule, so a rule that arrives with the change is no growth (EE-784).
 //
-// A baseline may grow in exactly two changes (EE-371 point 3, pre-build audit B2): a Daedalus upgrade pull request,
+// A baseline's count may grow in exactly two changes (EE-371 point 3, pre-build audit B2): a Daedalus upgrade pull request,
 // which moves the version pin (company/daedalus.json `version`, or daedalus.manifest.json `daedalusVersion`) to a
 // higher semver and admits the new release's violations in that same change; or a pull request that adds a
 // person-signed baseline-reset decision (an in-force docs/decisions/EE-*.json whose decision says "baseline reset"
-// and whose text names the person's message, cmsg_...). Every other change still fails on any growth.
+// and whose text names the person's message, cmsg_...). Every other change still fails on any
+// growth. The one entry left out of the count is a rule new in the change, in the list that names `namedIn` (EE-784).
 //
 // Run: node packages/daedalus/scripts/preflight-baselines.ts [--base origin/main] [--root <dir>] [--json]
 // Test: node packages/daedalus/scripts/preflight-baselines-test.ts
@@ -41,9 +45,12 @@ export interface Baseline {
   /** The baseline's lists, in the order an entry may move along. Set, the file is held entry by entry: an entry may
    *  leave or move to a later list, and none joins or moves back, also when the number of entries stays the same. */
   readonly moves?: readonly string[];
+  /** The registry the entries come from. Set, an entry that registry does not name on the base came with this change and
+   *  is no growth (EE-784); every entry the base's registry already names is held as before. */
+  readonly namedIn?: string;
 }
 
-const b = (file: string, check: string, fixes: readonly FixTarget[] = [], moves?: readonly string[]): Baseline => ({ file, check, owner: "F-master", routing: "checkable", fixes, ...(moves ? { moves } : {}) });
+const b = (file: string, check: string, fixes: readonly FixTarget[] = [], moves?: readonly string[], namedIn?: string): Baseline => ({ file, check, owner: "F-master", routing: "checkable", fixes, ...(moves ? { moves } : {}), ...(namedIn ? { namedIn } : {}) });
 
 /** Every shrink-only baseline in this repository, with the check that decides it. */
 export const BASELINES: readonly Baseline[] = [
@@ -52,6 +59,8 @@ export const BASELINES: readonly Baseline[] = [
   b("packages/daedalus/src/deletions.json", "packages/daedalus/src/deletions.ts"),
   b("packages/daedalus/src/done/open.json", "packages/daedalus/src/done/cli.ts", [{ paths: "test.ts" }, { paths: "packages/**/*-test.ts" }]),
   b("packages/daedalus/src/placement.json", "packages/daedalus/src/placement.ts"),
+  b("packages/daedalus/src/rules/sarif-validator-notes.json", "packages/daedalus/src/rules/sarif-validator-test.ts", [{ paths: "packages/daedalus/src/rules/sarif.ts" }]),
+  b("packages/daedalus/src/rules/sarif-whole-run.json", "packages/daedalus/src/rules/sarif-findings-test.ts", [{ paths: "packages/daedalus/src/rules/sarif.ts" }, { paths: "packages/daedalus/src/ports/kit.ts" }], ["rules"], "packages/daedalus/src/rules/registry.ts"),
   b("packages/daedalus/src/research/practices.json", "packages/daedalus/src/research/check-practices.ts", [{ paths: "packages/**/*.practices.ts" }]),
   b("packages/daedalus/src/root.json", "packages/daedalus/src/root.ts"),
   b("packages/daedalus/scripts/roadmap-coverage.json", "packages/daedalus/scripts/roadmap-coverage.ts", [{ paths: "docs/master/roadmap/items/*.json", fields: ["builds"] }]),
@@ -66,7 +75,6 @@ export const BASELINES: readonly Baseline[] = [
   b("packages/daedalus/src/checks/gap-table/", "packages/daedalus/src/checks/check-gap-table.ts"),
   b("packages/daedalus/src/checks/gap-table-pages/", "packages/daedalus/src/checks/check-gap-table.ts"),
   b("packages/daedalus/src/checks/view-links/", "packages/daedalus/src/checks/check-view-interfaces.ts"),
-  b("packages/daedalus/scripts/catch-up-excused.json", "packages/daedalus/scripts/catch-up.ts"),
   b("packages/daedalus/scripts/decisions-unsettled.json", "packages/daedalus/scripts/decisions-unsettled.ts", [{ paths: "docs/decisions/EE-*.json" }]),
   b("packages/daedalus/scripts/daedalus-naive-boundary.json", "packages/daedalus/scripts/dependency-rules.ts"),
   b("packages/daedalus/scripts/dependency-rules.json", "packages/daedalus/scripts/dependency-rules.ts"),
@@ -75,6 +83,7 @@ export const BASELINES: readonly Baseline[] = [
   b("packages/daedalus/scripts/stack-rules.json", "packages/daedalus/scripts/stack-rules.ts"),
   b("packages/naive/src/checks/graph-coverage.json", "packages/naive/src/checks/check-graph-coverage.ts"),
   b("packages/naive/src/checks/element-imports.json", "packages/naive/src/checks/check-element-imports.ts", [{ paths: "packages/naive/src/functions/**/element.ts" }]),
+  b("packages/naive/src/checks/registers-without-sources.json", "packages/naive/src/checks/check-document-sources.ts", [{ paths: "packages/naive/src/functions/*/document-sources.json" }]),
   b("packages/naive/src/checks/string-references.json", "packages/naive/src/checks/check-string-references.ts", [{ paths: "packages/naive/src/functions/**/element.ts" }, { paths: "packages/naive/src/functions/**/program.ts" }, { paths: "packages/naive/src/records/data-model.json" }]),
   b("packages/naive/src/checks/program-places.json", "packages/naive/src/checks/check-program-places.ts", [{ paths: "packages/naive/src/functions/**" }]),
   b("packages/naive/src/checks/request-names.json", "packages/naive/src/checks/check-request-names.ts", [{ paths: "packages/naive/src/functions/**" }]),
@@ -83,6 +92,7 @@ export const BASELINES: readonly Baseline[] = [
   b("packages/naive/src/checks/record-references.json", "packages/naive/src/checks/check-record-references.ts", [{ paths: "packages/naive/src/records/examples/**" }]),
   b("packages/naive/src/checks/programs.json", "packages/naive/src/checks/check-programs.ts"),
   b("packages/naive/src/checks/bare-tasks.json", "packages/naive/src/checks/check-programs.ts", [{ paths: "packages/naive/src/functions/**/program.ts" }]),
+  b("packages/naive/src/checks/record-obligations.json", "packages/naive/src/checks/check-record-obligations.ts", [{ paths: "packages/naive/src/records/data-model.json" }]),
   b("packages/naive/src/checks/record-placement.json", "packages/naive/src/checks/check-record-placement.ts", [{ paths: "packages/naive/lean/Naive/Generated/RecordPlacementCases.lean" }], ["no_writer", "unproved"]),
   b("packages/naive/src/engine/generators/gaps.json", "packages/naive/src/checks/check-data-model.ts"),
   b("packages/naive/src/engine/fan-out.json", "packages/naive/src/checks/check-programs.ts"),
@@ -215,6 +225,14 @@ export function moveProblems(moves: readonly string[], before: unknown, after: u
   }));
 }
 
+/** A baseline without the entries that came with this change: those the base's registry does not name in quotes and the
+ *  base's own list does not hold. Pure. */
+export function withoutNew(registry: string, lists: readonly string[], before: unknown, after: unknown): unknown {
+  if (after === null || typeof after !== "object" || Array.isArray(after)) return after;
+  const old = (list: string, x: unknown): boolean => { const l = field(before, list); return typeof x !== "string" || registry.includes(JSON.stringify(x)) || (Array.isArray(l) && l.includes(x)); };
+  return Object.fromEntries(Object.entries(after).map(([k, v]) => [k, lists.includes(k) && Array.isArray(v) ? v.filter((x) => old(k, x)) : v]));
+}
+
 /** What the meta-check sees of one JSON file: its size on main (null when new) and at the head (null when gone), and what `moveProblems` finds in one held entry by entry. */
 export interface Seen { readonly path: string; readonly baseline: boolean; readonly base: number | null; readonly head: number | null; readonly moves?: readonly string[] }
 
@@ -245,8 +263,21 @@ const git = Effect.fn("baselines.git")(function* (args: readonly string[]) {
 
 const parse = (text: string): unknown => { try { return JSON.parse(text); } catch { return undefined; } };
 
-/** Reads every tracked JSON file at the head and the registered ones on `base`, and returns the findings. */
-export const checkBaselines = Effect.fn("checkBaselines")(function* (base: string, head = "HEAD") {
+/** The tree of `head` joined with `base`, by the base's own merge attributes, or `head` itself when they conflict: then the branch has to join main anyway, and is judged as it is. */
+const joinedWith = Effect.fn("baselines.joinedWith")(function* (base: string, head: string) {
+  const args = [`--attr-source=${base}`, "merge-tree", "--write-tree", "--no-messages", "--name-only", base, head];
+  const r = yield* runProcess({ feature: "preflight", command: "git", args, cwd: ROOT });
+  // Status 1 is a conflict; anything above it is git failing to merge at all.
+  if (r.status !== 0 && r.status !== 1) return yield* new CannotRun({ message: `git ${args.join(" ")}: ${r.stderr.trim()}` });
+  return r.status === 0 ? r.stdout.trim() : head;
+});
+
+/** Reads every tracked JSON file at the head joined with `base`, and the registered ones on `base`, and returns the findings.
+ *  The registry is the branch's own, so a list main added since is not in it and one main took away still is: neither is
+ *  the branch's to answer for, and joining main settles both. */
+export const checkBaselines = Effect.fn("checkBaselines")(function* (base: string, branch = "HEAD") {
+  const head = yield* joinedWith(base, branch);
+  const own = (yield* git(["ls-tree", "-r", "--name-only", branch])).split("\n"), held = new Set(own);
   const files = (yield* git(["ls-tree", "-r", "--name-only", head])).split("\n").filter((f) => f.endsWith(".json") && !f.startsWith("tools/"));
   const seen: Seen[] = [];
   const registered = new Set(BASELINES.map((x) => x.file));
@@ -265,12 +296,15 @@ export const checkBaselines = Effect.fn("checkBaselines")(function* (base: strin
     }
     const quick = registered.has(path) || /\/(checks|scripts|src|engine|platform|metamodel|site)\/|^docs\/master\/[^/]+\.json$/.test(path);
     if (!quick) continue;
-    const at = parse(yield* git(["show", `${head}:${path}`]).pipe(Effect.orElseSucceed(() => "")));
-    const baseline = looksLikeBaseline(path, at);
-    if (!baseline && !registered.has(path)) continue;
+    const whole = parse(yield* git(["show", `${head}:${path}`]).pipe(Effect.orElseSucceed(() => "")));
+    const baseline = looksLikeBaseline(path, whole);
+    if (!registered.has(path) && (!baseline || !held.has(path))) continue;
     const before = yield* git(["show", `${base}:${path}`]).pipe(Effect.map(parse), Effect.option);
     const onBase = before._tag === "Some" ? before.value : undefined;
-    const order = BASELINES.find((x) => x.file === path)?.moves;
+    const entry = BASELINES.find((x) => x.file === path), order = entry?.moves;
+    // With no registry on the base there is nothing to tell a new entry from an old one, so every entry counts.
+    const names = entry?.namedIn === undefined ? "" : yield* git(["show", `${base}:${entry.namedIn}`]).pipe(Effect.orElseSucceed(() => ""));
+    const at = names === "" ? whole : withoutNew(names, order ?? [], onBase, whole);
     seen.push({ path, baseline, base: onBase === undefined ? null : listSize(onBase), head: at === undefined ? null : listSize(at), ...(order && onBase !== undefined ? { moves: moveProblems(order, onBase, at) } : {}) });
   }
   for (const dir of dirs) {
@@ -295,7 +329,8 @@ export const checkBaselines = Effect.fn("checkBaselines")(function* (base: strin
   const decisions: DecisionChange[] = [];
   for (const path of changedDecisions) decisions.push({ path, value: parse(yield* git(["show", `${head}:${path}`]).pipe(Effect.orElseSucceed(() => ""))) });
   const exempt = growthExemption(pinBumped, decisions);
-  const findings = baselineFindings(BASELINES, seen, exempt);
+  const there = (names: readonly string[], file: string): boolean => names.some((f) => (file.endsWith("/") ? f.startsWith(file) : f === file));
+  const findings = baselineFindings(BASELINES.filter((x) => there(files, x.file) || !there(own, x.file)), seen, exempt);
   if (exempt !== null && findings.length === 0) yield* Effect.log(`baselines: growth allowed because ${exempt}`);
   return findings;
 });
@@ -311,7 +346,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   await runMain(Effect.gen(function* () {
     const findings = yield* checkBaselines(base, head);
     if (args.includes("--json")) console.log(JSON.stringify({ baselines: BASELINES.length, findings }, null, 2));
-    else console.log(findings.length ? `baselines: ${findings.length} findings\n${findings.map((f) => `  ${f}`).join("\n")}` : `baselines: ${BASELINES.length} registered, none unregistered, none grew outside an upgrade or a signed baseline reset`);
+    else console.log(findings.length ? `baselines: ${findings.length} findings\n${findings.map((f) => `  ${f}`).join("\n")}` : `baselines: ${BASELINES.length} registered, none unregistered, none grew outside an upgrade, a signed baseline reset or a rule new in the change`);
     if (findings.length) process.exitCode = 1;
   }));
 }

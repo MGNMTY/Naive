@@ -3,8 +3,9 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ReportTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CapabilitiesAgent, EhsEvent, EhsPolicyDecision, EhsProcessRequest, EhsReportDocument } from "../../../../shared/owed.ts";
+import { CapabilitiesAgent, EhsPolicyDecision, EhsProcessRequest, EhsReportDocument } from "../../../../shared/owed.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
+import { EhsEvent } from "../../../../../records/types/ehs-event.record.ts";
 import { MetricReading } from "../../../../../records/types/metric-reading.record.ts";
 import { Metric } from "../../../../../records/types/metric.record.ts";
 

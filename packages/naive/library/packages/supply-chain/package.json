@@ -25,7 +25,14 @@
     "procurement-plan",
     "production-order",
     "lot",
-    "inspection"
+    "inspection",
+    "production-strategy",
+    "quality-standard",
+    "distribution-limit",
+    "plant-event",
+    "plant-alarm",
+    "request-for-quotation",
+    "supplier-capacity"
   ],
   "schemas": [
     "packages/naive/src/records/supplier.schema.json",
@@ -38,7 +45,14 @@
     "packages/naive/src/records/procurement-plan.schema.json",
     "packages/naive/src/records/production-order.schema.json",
     "packages/naive/src/records/lot.schema.json",
-    "packages/naive/src/records/inspection.schema.json"
+    "packages/naive/src/records/inspection.schema.json",
+    "packages/naive/src/records/production-strategy.schema.json",
+    "packages/naive/src/records/quality-standard.schema.json",
+    "packages/naive/src/records/distribution-limit.schema.json",
+    "packages/naive/src/records/plant-event.schema.json",
+    "packages/naive/src/records/plant-alarm.schema.json",
+    "packages/naive/src/records/request-for-quotation.schema.json",
+    "packages/naive/src/records/supplier-capacity.schema.json"
   ],
   "templates": [],
   "checks": [],

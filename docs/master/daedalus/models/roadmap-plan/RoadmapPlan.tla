@@ -4,10 +4,12 @@
 \* derived on every read (Roadmap.tla proved why), so this model checks the plan's own edits and the gates on them.
 \* An item may also be finished by a person accepting an output that is not code (an audit's verdicts), named in the
 \* item and answered by the person's message id; the acceptance counts as something to show, and an unanswered one is not.
+\* A build in Uses has a recorded use: somebody doing, step by step, what it is for (EE-589). It is recorded before the build
+\* and fails then, so the build merges while it fails, and reads "used" only once every step went as it should.
 \* Bugs names the guards a sloppy design leaves out; the design config sets Bugs = {} and every rule holds.
 EXTENDS Naturals, FiniteSets
 
-CONSTANTS Items, Builds, Tested, Standing, Bugs, MaxChanges
+CONSTANTS Items, Builds, Tested, Uses, Standing, Bugs, MaxChanges
 
 VARIABLES plan, follows, builds, work, gate, accept, order, cited, changes
 vars == <<plan, follows, builds, work, gate, accept, order, cited, changes>>
@@ -24,6 +26,9 @@ TC(r) == Close(r, Cardinality(Items))
 \* Who lists a build: at most one item.
 ListedBy(w) == {i \in plan : w \in builds[i]}
 
+\* On main: merged, whether or not its recorded use goes as it should.
+OnMain(w) == work[w] \in {"merged", "used"}
+
 \* The derived state. An item with nothing to show is not done, whatever it follows (a milestone is marked as one in
 \* its file, and is done when everything before it is; it is not modelled here). Done is bounded by depth so a cycle (a bug config) cannot loop.
 RECURSIVE DoneD(_, _)
@@ -34,7 +39,8 @@ DoneD(i, n) == /\ n > 0
                /\ (Bug("VacuousDone") \/ builds[i] # {} \/ accept[i] # "none")
                /\ (Bug("PlanCounts") \/ builds[i] = {} \/ builds[i] \cap Tested # {} \/ accept[i] # "none")
                /\ (Bug("AcceptUnanswered") \/ accept[i] # "asked")
-               /\ \A w \in builds[i] : work[w] = "merged"
+               /\ \A w \in builds[i] : OnMain(w)
+               /\ (Bug("UseIgnored") \/ \A w \in builds[i] \cap Uses : work[w] = "used")
                /\ \A f \in follows[i] : DoneD(f, n - 1)
 Done(i) == DoneD(i, Cardinality(Items) + 1)
 
@@ -130,8 +136,15 @@ Open(w) == /\ work[w] = "none"
 Merge(w) == /\ work[w] = "open"
             /\ work' = [work EXCEPT ![w] = "merged"]
             /\ UNCHANGED <<plan, follows, builds, gate, accept, order, cited, changes>>
+\* The recorded use of a merged build is played again: every step goes as it should, or one no longer does.
+Plays(w) == /\ w \in Uses /\ work[w] = "merged"
+            /\ work' = [work EXCEPT ![w] = "used"]
+            /\ UNCHANGED <<plan, follows, builds, gate, accept, order, cited, changes>>
+Breaks(w) == /\ work[w] = "used"
+             /\ work' = [work EXCEPT ![w] = "merged"]
+             /\ UNCHANGED <<plan, follows, builds, gate, accept, order, cited, changes>>
 \* A regression: a merged build is reverted or its view reopens.
-Regress(w) == /\ work[w] = "merged"
+Regress(w) == /\ OnMain(w)
               /\ work' = [work EXCEPT ![w] = "open"]
               /\ UNCHANGED <<plan, follows, builds, gate, accept, order, cited, changes>>
 Abandon(w) == /\ work[w] = "open"
@@ -150,7 +163,7 @@ Next == \/ Settled
         \/ \E i \in Items : PersonAnswers(i)
         \/ \E i \in Items, c \in BOOLEAN : AskAcceptance(i, c)
         \/ \E i \in Items : Accepts(i)
-        \/ \E w \in Builds : Open(w) \/ Merge(w) \/ Regress(w) \/ Abandon(w)
+        \/ \E w \in Builds : Open(w) \/ Merge(w) \/ Regress(w) \/ Abandon(w) \/ Plays(w) \/ Breaks(w)
 
 Spec == Init /\ [][Next]_vars
 
@@ -163,8 +176,10 @@ OrderKept == \A p \in order : (p[1] \in plan /\ p[2] \in plan) => p \in TC(Edges
 \* Done means something was shown: a merged build with acceptance tests, or an output its person accepted. An item with
 \* neither is never done, and one whose acceptance is still asked is never done. A plan build (a spec with no acceptance
 \* test) is merged work, but it shows no code doing what the item asks, so it never counts.
-DoneMeansShown == \A i \in plan : Done(i) => /\ ((\E w \in builds[i] \cap Tested : work[w] = "merged") \/ accept[i] = "given")
+DoneMeansShown == \A i \in plan : Done(i) => /\ ((\E w \in builds[i] \cap Tested : OnMain(w)) \/ accept[i] = "given")
                                              /\ accept[i] # "asked"
+\* No item is done while the recorded use of a build it lists fails (EE-589).
+DoneMeansUsed == \A i \in plan : Done(i) => \A w \in builds[i] \cap Uses : work[w] = "used"
 \* An item that waits on a person is never done.
 PersonGateHolds == \A i \in plan : gate[i] = "waiting" => ~Done(i)
 \* Every started build (a build record exists) belongs to an item in the plan: no work the roadmap cannot see.

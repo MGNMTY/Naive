@@ -9,6 +9,10 @@
 //              either, so it says "escalate"
 //   proposed   the states a program may keep working in on such a record, while no person has acted on it (EE-531)
 //
+//   live_after what a record of this type waits for before it goes live, for the few that wait (engine/live-after.ts,
+//              EE-700): the record type, the place as a folder names it, the decision, and the status in which a record
+//              is only proposed and so not live yet
+//
 //   list       the field its parts sit in, such as a meeting's agenda, and empty for the record itself
 //   part       the field that names one part
 //   at         the field that says where it stands
@@ -38,7 +42,8 @@ import { BLOCKS } from "../src/engine/kinds/blocks.ts";
 import { KINDS } from "../src/engine/kinds/index.ts";
 import { OPEN_FIELDS } from "../src/engine/kinds/connection.ts";
 import { atProposed } from "../src/engine/kinds/record-kind.ts";
-import { gateOf, routes } from "../src/records/routes/routes.ts";
+import { liveWaitOf } from "../src/engine/live-after.ts";
+import { gateOf, resolve, routes } from "../src/records/routes/routes.ts";
 import { CONOPS_FIELD, RECORD as TARGET } from "../src/engine/target-parts.ts";
 import { COMMITMENT_FIELDS } from "../src/engine/version-scopes.ts";
 
@@ -106,7 +111,7 @@ const movesOf = (type: string, at: string, first: string, k: Table, words = true
 
 /** Every record type, or list inside one, that a person alone moves somewhere, in order of its name. */
 export const personMoves = (): readonly PersonMoves[] => {
-  const blocks = BLOCKS.map((b) => movesOf(b.record, b.at, b.fallback ?? "", b as unknown as Table, true, [], b.list ?? "", b.part_id ?? ""));
+  const blocks = BLOCKS.map((b) => movesOf(b.record, b.at, b.fallback ?? "", b as unknown as Table, !b.own_field_only, [], b.list ?? "", b.part_id ?? ""));
   const hand = KINDS.flatMap((k) => {
     const own = BY_HAND[k.id], stored = "stored" in k ? k.stored as { readonly record: string; readonly read: (_r: unknown) => { readonly s: string } | null } | undefined : undefined;
     if (!own || !stored) return [];
@@ -122,17 +127,18 @@ export const personMoves = (): readonly PersonMoves[] => {
   });
   // A part of a target stands where the yes on it says, not at a word of its own.
   const parts = ["parts", CONOPS_FIELD].map((list): PersonMoves => ({ ...plain, type: TARGET, list, part: "id", signs: [["accepted_by"], ["accepted_at"]], kept: true }));
-  return [...blocks, ...hand, ...signed, ...parts].sort((a, b) => (`${a.type} ${a.list}` < `${b.type} ${b.list}` ? -1 : 1));
+  return [...blocks, ...hand, ...signed, ...parts].sort((a, b) => (`${a.type} ${a.list} ${a.at}` < `${b.type} ${b.list} ${b.at}` ? -1 : 1));
 };
 
-export type HeldType = { readonly type: string; readonly class: string | null; readonly level: string | null; readonly proposed: readonly string[] };
+export type HeldType = { readonly type: string; readonly class: string | null; readonly level: string | null; readonly proposed: readonly string[]; readonly live_after?: { readonly type: string; readonly place: string; readonly decision: string; readonly open_at?: string } };
 /** Who has to say yes to an AI's change of each of these record types, by the same rule and template as on files. */
 export const heldTypes = (types: readonly string[]): readonly HeldType[] => types.map((type) => {
   const mine = routes().filter((r) => r.record === type), at = mine.find((r) => r.decision_class);
   // A place with no register of its own is read by the template alone.
-  const gate = at ? gateOf(at, NO_BUSINESS) : null, own = gate ? BLOCKS.filter((b) => b.record === type) : [];
+  const gate = at ? gateOf(at, NO_BUSINESS) : null, own = gate ? BLOCKS.filter((b) => b.record === type && !b.own_field_only) : [];
   const proposed = [...new Set(own.flatMap((b) => Object.keys(b.states)))].filter((s) => own.every((b) => atProposed(b, { [b.at]: s })));
-  return { type, class: gate?.class ?? null, level: gate?.level ?? (mine.length ? null : "escalate"), proposed };
+  const wait = liveWaitOf(type), waits = wait && { type: resolve(wait.after).r?.record ?? "", place: wait.after, decision: wait.decision, ...(wait.open_at !== undefined && { open_at: wait.open_at }) };
+  return { type, class: gate?.class ?? null, level: gate?.level ?? (mine.length ? null : "escalate"), proposed, ...(waits && { live_after: waits }) };
 });
 
 /** The file's text: every record type that has a module (records/types/<id>.record.ts), and the moves. */

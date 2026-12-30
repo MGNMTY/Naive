@@ -1,0 +1,81 @@
+[
+  {
+    "id": "model-subject-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "subject",
+      "cfg": "Subject.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/subject",
+      "Subject.cfg"
+    ],
+    "about": "subject/Subject.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-subject-nobinding",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "subject",
+      "cfg": "SubjectNoBinding.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/subject",
+      "SubjectNoBinding.cfg"
+    ],
+    "about": "subject/SubjectNoBinding.cfg breaks OutsideSectionIsBound, as its README says.",
+    "expect": "fail",
+    "says": "breaks OutsideSectionIsBound"
+  },
+  {
+    "id": "model-subject-fallsback",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "subject",
+      "cfg": "SubjectFallsBack.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/subject",
+      "SubjectFallsBack.cfg"
+    ],
+    "about": "subject/SubjectFallsBack.cfg breaks NoSubjectNoDocument, as its README says.",
+    "expect": "fail",
+    "says": "breaks NoSubjectNoDocument"
+  },
+  {
+    "id": "model-subject-fromrequest",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "subject",
+      "cfg": "SubjectFromRequest.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/subject",
+      "SubjectFromRequest.cfg"
+    ],
+    "about": "subject/SubjectFromRequest.cfg breaks OnlyTheSubjectsRecords, as its README says.",
+    "expect": "fail",
+    "says": "breaks OnlyTheSubjectsRecords"
+  },
+  {
+    "id": "model-subject-twostatements",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "subject",
+      "cfg": "SubjectTwoStatements.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/subject",
+      "SubjectTwoStatements.cfg"
+    ],
+    "about": "subject/SubjectTwoStatements.cfg breaks OnlyTheSubjectsRecords, as its README says.",
+    "expect": "fail",
+    "says": "breaks OnlyTheSubjectsRecords"
+  }
+]

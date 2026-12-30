@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "initiative-performance.schema.json",
+  "title": "Initiative performance",
+  "description": "One reading of one initiative against its baseline, with the explanation a person gave: the initiative, the metric it was read on and the day. It is appended once and never edited, so a later reading is a later record. The gap itself is the target less the reading, worked out on read and never kept here. At <business>/strategy/initiative-performance/<id>.json (OMB Circular A-11 section 250).",
+  "type": "object",
+  "required": [
+    "id",
+    "initiative",
+    "metric",
+    "as_of",
+    "explanation"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "initiative": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The strategic initiative id read"
+    },
+    "metric": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The metric id it was read on"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the reading is for"
+    },
+    "explanation": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why it stands where it does, as a person explained it"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  }
+}

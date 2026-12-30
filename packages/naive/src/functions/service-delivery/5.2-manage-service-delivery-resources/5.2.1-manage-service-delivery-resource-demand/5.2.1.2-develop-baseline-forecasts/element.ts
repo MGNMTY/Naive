@@ -3,10 +3,11 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { ForecastTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { E5_2_1, E5_2_1_2, E5_2_1_8 } from "../../../handles.ts";
-import { ResourceForecastAccuracyComputation, ServiceDeliveryAgent, ServiceDemand, ServiceDemandComputation, ServiceRun } from "../../../../shared/owed.ts";
+import { ResourceForecastAccuracyComputation, ServiceDeliveryAgent, ServiceDemand, ServiceDemandComputation } from "../../../../shared/owed.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
 import { ServiceEngagement } from "../../../../../records/types/service-engagement.record.ts";
 import { ServiceOffer } from "../../../../../records/types/service-offer.record.ts";
+import { ServiceRun } from "../../../../../records/types/service-run.record.ts";
 
 // APQC PCF 8.0, element 20043, name: "Develop baseline forecasts"
 // APQC PCF 8.0, element 20043, definition: "Identifying the demand anticipated for the organization's services. Estimate future demand for services using historical data, analysis of the market environment, and external data."

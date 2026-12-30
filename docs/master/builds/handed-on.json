@@ -1,0 +1,74 @@
+{
+  "id": "handed-on",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-340",
+    "EE-484",
+    "EE-698"
+  ],
+  "no_design": "It adds one thing a step may say about the records it changes, holds the step to it at the write, and lets an existing check read it. No record, screen, question or lifecycle is added: the states are the ones each record type already has. The code came before this record: both were split from finished work, after Torian had agreed the change, so nothing shows that the tests failed first. Torian allowed such work to merge when its record says so (EE-698), and nothing new may.",
+  "spec": {
+    "version": 2,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/workflow/Activity.ts",
+      "tools/repos/effect/packages/effect/src/Graph.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B15",
+        "case": "a maker that read the record before it was handed on writes after it: it is refused, and what stands is kept",
+        "test": "packages/naive/src/engine/program/handed-on-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "the second of two that take over is too late",
+        "test": "packages/naive/src/engine/program/handed-on-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a record with no state is in none a step names",
+        "test": "packages/naive/src/engine/program/handed-on-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a maker that stops and a later process that starts only then pass",
+        "test": "packages/naive/src/checks/check-programs-handed-on-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a later process whose first change is the hand-over passes",
+        "test": "packages/naive/src/checks/check-programs-handed-on-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a step that says nothing is refused, whichever comes first",
+        "test": "packages/naive/src/checks/check-programs-handed-on-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "two later processes in one state are refused",
+        "test": "packages/naive/src/checks/check-programs-handed-on-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a take-over that leaves the record where the maker still writes is refused",
+        "test": "packages/naive/src/checks/check-programs-handed-on-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-programs-handed-on-test.ts",
+      "packages/naive/src/engine/program/handed-on-test.ts"
+    ],
+    "skeleton": "232747edc28e1f4121397db65e327908d2e8b7f0",
+    "frozen": [
+      "packages/naive/src/checks/check-programs-handed-on-test.ts",
+      "packages/naive/src/engine/program/handed-on-test.ts"
+    ],
+    "agreed_by": "EE-646",
+    "models": []
+  }
+}

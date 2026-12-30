@@ -91,6 +91,40 @@
       "type": "string",
       "description": "What the gap would be worth in hours or money a month, and what closing it would take"
     },
+    "peer_selection": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The peers by name, where the source names them, and how they were picked"
+    },
+    "comparability_note": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What differs in definition, period, size or data quality"
+    },
+    "better_practices": {
+      "type": "array",
+      "description": "What the better performers do that the business does not",
+      "items": {
+        "type": "object",
+        "required": [
+          "what",
+          "source"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What they do, in our own words"
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The reference that says so"
+          }
+        }
+      }
+    },
     "updated": {
       "type": "string",
       "format": "date",

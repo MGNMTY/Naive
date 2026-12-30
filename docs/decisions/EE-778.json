@@ -1,0 +1,35 @@
+{
+  "id": "EE-778",
+  "date": "2026-12-29",
+  "decision": "A failing test has to come before the code only for a bug with a cheap test. Everything else needs its tests in the same pull request.\n\nWhat Torian agreed: those two sentences, and that locked tests stay.\n\nWhat this replaces, as the agents read it: (1) EE-703 asked every build to push its failing test alone first. It now holds only for a bug with a cheap test. (2) EE-698 refuses new work whose failing test is committed after its code. That now holds only for such a bug. (3) EE-741 refuses a new build on three signs that its test did not come first. That now holds only for such a bug. (4) EE-692 lets a stricter test be agreed after the code if a recorded decision says openly that it came later. Outside such a bug, no decision has to say that. Its other two limits stand: the test asks for more than before, and it fails when nothing is built. The exceptions in EE-696 and EE-750 stay as they are, as a record of what was allowed at the time.\n\nWhat the agents added, and Torian has not answered by itself: (1) The question points to pstack, so a cheap test means what pstack's playbook for fixing a bug says: a test that runs locally at little cost. A test that would be expensive, that needs many parts together, or that is unclear is not one. (2) A locked test is still changed only as EE-689 and earlier decisions allow. (3) A build record says in `bug` what was wrong when its test has to fail first, and shows nothing in its place otherwise.",
+  "why": "On 2026-12-29 at 06:23Z the agent asked, as number 79: \"Must a failing test always come before the code? I recommend requiring that only for bugs with a cheap test, as pstack does. Everything else would still need its tests in the same pull request.\" The same message says: \"The product's own tests, the locked tests and the check on your quoted words all stay.\" (cmsg_01TRojivaFzywKqAKrsycdv8NuWeLcuk2HxjGe2a5hFe1T). At 06:47Z Torian answered that message: \"I accept your recommendations.\" (cmsg_01TRojivaFzywKqAKrsycdv8QgSDh56TrBq5HKzX8kBiGJ).",
+  "status": "in-force",
+  "related": [
+    "EE-689",
+    "EE-692",
+    "EE-696",
+    "EE-698",
+    "EE-703",
+    "EE-741",
+    "EE-750"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/preflight.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/D11-build-readiness/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Work other than a bug with a cheap test is refused because its test came after its code, or a change merges without a test for what it adds.",
+    "owner": "F-master"
+  }
+}

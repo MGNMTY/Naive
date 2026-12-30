@@ -2,10 +2,12 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e10_3_1 } from "./element.ts";
+import { sayWhatTheForecastAssumes } from "./10.3.1.2-analyze-assets-and-predict-maintenance-requirements/say-what-the-forecast-assumes.ts";
 import { specifyMaintenancePoliciesRule } from "./10.3.1.3-specify-maintenance-policies/needs-servicing.ts";
-import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { activity, asWhen, changed, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
+import { MaintenancePlan } from "../../../../records/types/maintenance-plan.record.ts";
+import { WorkOrder } from "../../../../records/types/work-order.record.ts";
 
 export const program = process(e10_3_1, {
   title: "Plan asset maintenance",
@@ -16,12 +18,7 @@ export const program = process(e10_3_1, {
       exit: unchecked,
       tasks: {},
     }),
-    "10.3.1.2": activity({
-      title: "Analyze assets and predict maintenance requirements",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "10.3.1.2": sayWhatTheForecastAssumes,
     "10.3.1.3": activity({
       title: "Specify maintenance policies",
       entry: unwritten,
@@ -54,6 +51,5 @@ export const program = process(e10_3_1, {
       tasks: {},
     }),
   },
-  triggers: [{ kind: "request" }],
-  writes: [FixedAsset, DecisionRecord],
+  triggers: [{ kind: "request" }, changed(MaintenancePlan, ["approach", "period"]), changed(FixedAsset, ["useful_life_months", "acquired", "status"]), changed(WorkOrder, ["failure", "performed"])],
 });

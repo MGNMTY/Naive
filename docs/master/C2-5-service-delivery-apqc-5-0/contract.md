@@ -13,12 +13,14 @@ A file the table names for a process group ([EE-641](../../decisions/EE-641.json
 | Record type | Writers | Lowest common ancestor | Owner | Master record (B7) |
 |---|---|---|---|---|
 | service-offer | 5.1.2.4, 5.1.2.5, 5.1.2.6, 5.1.2.7 | 5.1.2 | 5.1 (lifted) | service-delivery/governance-and-strategies.json, section service-offer |
-| service-level | 5.1.1.2, 5.1.2.1 | 5.1 | 5.1 | service-delivery/governance-and-strategies/service-levels/<id>.json, one file per instance |
+| service-level | 5.1.1.2, 5.1.2.1, and IT's 8.1 (EE-614) | 0 | 0, the business | business/service-levels/<id>.json, one file per instance |
 | service-engagement | 5.4.1.1, 5.4.1.2, 5.4.1.3, 5.4.1.4, 5.4.1.5, 5.4.1.6, 5.4.1.6.1, 5.4.1.6.2, 5.4.1.7, 5.4.2.1, 5.4.2.2, 5.4.2.3, 5.4.2.4, 5.4.2.5, 5.4.2.6, 5.4.2.7, 5.4.3.1, 5.4.3.3, 5.4.3.4, 5.4.3.5, 5.4.3.6, 5.4.3.7 | 5.4 | 5.4 | service-delivery/delivery-to-customers/service-engagements/<id>.json, one file per instance |
-| service-system (schema not built) | 5.3.1, 5.3.2 | 5.3 | 5.3 | service-delivery/service-delivery-system.json, section service-system |
-| service-run (schema not built) | 5.3.3, 5.3.4 | 5.3 | 5.3 | service-delivery/service-delivery-system/service-runs/<id>.json, one file per instance |
+| service-system | 5.3.1, 5.3.2 | 5.3 | 5.3 | service-delivery/service-systems/<id>.json, one file per instance |
+| service-run | 5.3.3, 5.3.4 | 5.3 | 5.3 | service-delivery/service-runs/<id>.json, one file per instance |
 
-Folder and file names are head-noun titles of the process groups (B7), drafted (person confirms). The function's own file holds no section: no record type here is written across process groups. The checker test shows two places T8 would move an owner to 5.0: if 5.4.1.1 also wrote service-level or 5.3.3 wrote service-engagement. Neither happens: a customer's own level is a term 5.4.1.1 records on the engagement, and one delivery of an operated service is a service-run.
+Written here and owned by the business, because Marketing and sales writes them too: `customer-requirement` (5.4.1.2 and 5.4.2.1 here) and `service-solution` (5.4.2.1, 5.4.2.2, 5.4.2.3, 5.4.2.6 and 5.4.2.7 here).
+
+Folder and file names are head-noun titles of the process groups (B7), drafted (person confirms). The function's own file holds no section: no record type here is written across process groups. T8 would move the owner of service-engagement to 5.0 if 5.3.3 wrote it. It does not: one delivery of an operated service is a service-run. A customer's own level is a term 5.4.1.1 records on the engagement, not a service-level.
 
 ## 5. The level 1 boundary
 
@@ -30,7 +32,7 @@ Folder and file names are head-noun titles of the process groups (B7), drafted (
 | Input | product | Products (2.0) | 11 | 5.1.2 |
 | Input | opportunity | Marketing and sales (3.0) | 11 | 5.2.1 |
 | Input | sales-order | Marketing and sales (3.0), 3.5.4 | 5 | 5.3.3, 5.4.1 |
-| Input | customer-contract | Marketing and sales (3.0), the customer part of contract | 2 | 5.4.1, 5.4.3 |
+| Input | contract | External relationships (12.0), drafted by Marketing and sales (3.0) for a customer (EE-598) | 2 | 5.4.1, 5.4.3 |
 | Input | supplier | Supply chain (4.0) | 4 | 5.1.2, 5.2.2, 5.3.1 |
 | Input | purchase-order | Supply chain (4.0) | 4 | 5.4.3 |
 | Input | support-case | Customer service (6.0) | 20 | 5.3.4 |
@@ -52,7 +54,7 @@ Folder and file names are head-noun titles of the process groups (B7), drafted (
 | Input | activity | venture (0), decided E1 | 1 | 5.2.2 |
 | Input | relationship | 0 | 30 | 5.2.1, 5.3.3, 5.4.1 |
 | Control | function switch, decision rights, the decision classes legal-or-terms, public-commitment, spend-money, set-priorities and strategy-or-constitution, values, mission, venture phase | venture (0); values and mission from Strategy 1.2 | 0 for the switch and decision rights | see the process contracts |
-| Output | service-offer, service-level, service-engagement, service-system, service-run | Service delivery | | read by Marketing and sales (offers, engagements), Customer service (service levels), Finance (engagements for billing), Strategy (1.2.8 reads delivery experience) |
+| Output | service-offer, service-level, service-engagement, service-system, service-run, customer-requirement, service-solution | Service delivery | | read by Marketing and sales (offers, engagements), Customer service (service levels), Finance (engagements for billing), Strategy (1.2.8 reads delivery experience) |
 | Output (Compiled) | service-catalogue (5.1.2), engagement close report (5.4.3) | Service delivery | | B9 |
 | Output (Request) | RO1 to RO17 (section 6) | | | the owning functions |
 | Mechanism | service delivery agent, code, a person in the delivery role (person-only acts) | | | |
@@ -73,8 +75,8 @@ Inbound: a process imports a record that no workflow produces today.
 | RQ8 | timesheet | 5.1.1 | Human capital (7.0) | 0 producers today; hours behind the engagement margin |
 | RQ9 | sales-order | 5.3.3 | Marketing and sales (3.0), 3.5.4 | 0 producers today; a run is for a sold service |
 | RQ10 | sales-order | 5.4.1 | Marketing and sales (3.0), 3.5.4 | joins RQ9 |
-| RQ11 | customer-contract | 5.4.1 | Marketing and sales (3.0), the customer agreement split from contract | 0 producers today; the signed terms an engagement opens from |
-| RQ12 | customer-contract | 5.4.3 | Marketing and sales (3.0) | joins RQ11 |
+| RQ11 | contract | 5.4.1 | External relationships (12.0), drafted by 3.5.3 (EE-598) | 0 producers today; the signed terms an engagement opens from |
+| RQ12 | contract | 5.4.3 | External relationships (12.0) | joins RQ11 |
 | RQ13 | forecast | 5.2.1 | Finance (9.0), 9.1.2 | 0 producers today; one forecast (C1 R7) |
 | RQ14 | invoice | 5.4.3 | Finance (9.0), 9.2.2 | 0 producers today; payments read back at close |
 | RQ15 | survey | 5.1.1 | Customer service (6.0), the customer part of survey | 0 producers today; results of RO1 |
@@ -107,11 +109,11 @@ Outbound: what a process asks of another function's owner when its result needs 
 
 | Id | Record type | Raised by | Owner guess | Proposal | Status |
 |---|---|---|---|---|---|
-| N1 | service-system | 5.3.1 output; read by 5.2.2, 5.3.2, 5.3.3 and 5.4.1 (readiness); no record holds the parts an offer runs on | 5.3 (writers 5.3.1, 5.3.2) | new record type, master, a record of its own with one keyed entry per offer; parts cite connection, fixed-asset, lease and supplier records; state planned, starting, live, held, retired; the elements are APQC, so no membership test on an element | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N2 | service-run | 5.3.3 output; read by 5.2.1 and 5.3.4; no record holds one delivery of an operated service | 5.3 (writers 5.3.3, 5.3.4) | new record type, transactional, one file per run; fixed once its review window closes | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N3 | service-level | read by 5.1.1, 5.3.4 and 5.4.1; 0 producers today | 5.1 (writers 5.1.1.2, 5.1.2.1) | B5 step 5 quick path: 5.1.1.2 and 5.1.2.1 declare the write; split by service (E2): support response targets stay in Customer service's support-policy; an IT service level is a service-level record too, which names the IT service (EE-614); drop kind supplier (it lives in the supply agreement) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N4 | service-engagement (fields) | APQC 5.4.1.4 to 5.4.1.6.2, 5.4.3.6 name objectives, readiness, assignments, people objectives, engagement rules and lessons that no field holds | 5.4 (writers 5.4.x) | schema change on the renamed type: add those fields; drop the ids of the deleted transfer record type (C1 R4); fix the PCF ids it cites (5.3 is now 5.4, changes are 5.4.2.4 to 5.4.2.5) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N5 | service-offer (fields) | 5.1.2.4, 5.1.2.5 and 5.1.2.7 write constraints, step skills and workplace requirements that no field holds; 5.3.3 needs to know an offer runs as repeated runs | 5.1 (writers 5.1.2.x) | schema change: add delivery_mode (engagement or operated), skills per procedure step, requirements; remove price and currency (R7: one price, in price-list) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N1 | service-system | 5.3.1 output; read by 5.2.2, 5.3.2, 5.3.3 and 5.4.1 (readiness); no record holds the parts an offer runs on | 5.3 (writers 5.3.1, 5.3.2) | new record type, master, one record for each system, which names its offer; parts cite connection, fixed-asset, lease and supplier records; state planned, starting, live, held, retired; the elements are APQC, so no membership test on an element | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); built: its schema, its lifecycle and its route |
+| N2 | service-run | 5.3.3 output; read by 5.2.1 and 5.3.4; no record holds one delivery of an operated service | 5.3 (writers 5.3.3, 5.3.4) | new record type, transactional, one file per run; fixed once its review window closes | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); built: its schema, its lifecycle and its route |
+| N3 | service-level | read by 5.1.1, 5.3.4 and 5.4.1; 0 producers today | the business (writers 5.1.1.2 and 5.1.2.1 here, and IT's 8.1) | B5 step 5 quick path: 5.1.1.2 and 5.1.2.1 declare the write; split by service (E2): support response targets stay in Customer service's support-policy; an IT service level is a service-level record too, which names the IT service (EE-614); drop kind supplier (it lives in the supply agreement) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); built in part: 5.1.1.2, 5.1.2.1 and 8.1.5 name it as an output and it belongs to the business; no program here writes it yet, and the kind supplier is still in its schema |
+| N4 | service-engagement (fields) | APQC 5.4.1.4 to 5.4.1.6.2, 5.4.3.6 name objectives, readiness, assignments, people objectives, engagement rules and lessons that no field holds | 5.4 (writers 5.4.x) | schema change on the renamed type: add those fields; drop the ids of the deleted transfer record type (C1 R4); fix the PCF ids it cites (5.3 is now 5.4, changes are 5.4.2.4 to 5.4.2.5) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); built in part: objectives, readiness, assignments and engagement_rules are fields; the rest is under [Open work](README.md#open-work) |
+| N5 | service-offer (fields) | 5.1.2.4, 5.1.2.5 and 5.1.2.7 write constraints, step skills and workplace requirements that no field holds; 5.3.3 needs to know an offer runs as repeated runs | 5.1 (writers 5.1.2.x) | schema change: add delivery_mode (engagement or operated), skills per procedure step, requirements; remove price and currency (R7: one price, in price-list) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); built in part: skills, constraints, places and equipment are fields; the rest is under [Open work](README.md#open-work), and price and currency are still in its schema |
 
 ## 8. Reads deleted (rule of 15:12Z: delete first, own what survives)
 
@@ -147,7 +149,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 | Item | Resolution |
 |---|---|
 | 1. handoff is still a record type owned here | C1 E1 decided the venture owns handoff, activity and activity-summary, and R4 drops handoff as a concept. In this draft no step of function 5 writes handoff: each of today's 39 handoff-writing steps here is replaced by the precise record (service-engagement, service-system, service-run, service-level), a Computed output, or a B8 request to the owning function (RO1 to RO17). The type is not the record of a B8 request: that is the request record type with its own node kind (B13). 5.4.2 reads handoff (venture) for agent work on a deliverable, and the engagement keeps handoff ids as references only. Whether the venture later retires handoff is a venture question, outside this view. |
-| 2. service-level splits by service (brief, E2) | This function keeps the promises about delivered services: the standard per offer and a customer's own promise (5.1.1.2), and delivery goals as kind internal (5.1.2.1). T8 over those writers gives owner 5.1. Support response targets are Customer service's support-policy (6.1.5); an IT service level, which IT writes (8.1.5), is a service-level record that names the IT service (EE-614); a supplier's promise lives in the supply agreement (Supply chain). |
+| 2. service-level splits by service (brief, E2) | This function keeps the promises about delivered services: the standard per offer and a customer's own promise (5.1.1.2), and delivery goals as kind internal (5.1.2.1). IT writes the type too, so T8 gives the business as its owner, and its records are in business/service-levels/. Support response targets are Customer service's support-policy (6.1.5); an IT service level, which IT writes (8.1.5), is a service-level record that names the IT service (EE-614); a supplier's promise lives in the supply agreement (Supply chain). |
 | 3. engagement is renamed service-engagement (brief) | Applied throughout. The rename also removes the clash with C3's engagement program (a run with a counterpart), which shares the word. |
 | 4. functions 4 and 5 are switches (brief) | Function 5 runs only while a person has switched it on (a venture control, RQ16). Off, every element of 5.0 is switched off with a reason (B1, lasting test), its records stay readable, and a request addressed to a function 5 owner fails at once as switched off and becomes a decision card to switch it on, not a need. Inside 5.0, 5.3.3 runs only for offers whose delivery mode is operated, and 5.4 only for offers delivered as engagements. |
 | 5. the light fold's boundary outputs (team-plan at 5.2.1, shift-schedule at 5.2.2) | Both are Human capital's records. They are now requests (RO5, RO7) from 5.2.2, and 5.2.1 no longer reads team-plan. |
@@ -166,13 +168,12 @@ Outbound: what a process asks of another function's owner when its result needs 
 | 5.3.2 | a planned service system is complete, or before an engagement's first deliverable on a new offer | service-system | service-system, decision: go live | service-system, service-offer, connection | 5.3 |
 | 5.3.3 | a scheduled run falls due under a live system and a sold service | service-run | service-run | service-system, service-offer, sales-order, relationship | 5.3 |
 | 5.3.4 | a review window of a service level closes, a run is missed, or a support case names a delivered service | service-performance | service-performance, service-run, request: remedy, request: tell the customer | service-run, service-engagement, service-level, support-case, obligation | computed |
-| 5.4.1 | a customer agreement is signed or a sales order for a service offer is recorded | service-engagement | service-engagement | customer-contract, sales-order, service-offer, service-level, service-system, people, obligation, relationship | 5.4 |
-| 5.4.2 | an engagement is active and a deliverable is due to start, or a change is raised | service-engagement | service-engagement, decision: proceed with change, request: buy solution part | service-engagement, service-offer | 5.4 |
-| 5.4.3 | every deliverable is accepted, or a person cancels the engagement | service-engagement | service-engagement, engagement close report, request: bill final amount, request: harvest knowledge, request: close subcontract orders, request: update customer | service-engagement, engagement-margin, invoice, purchase-order, customer-contract | 5.4 |
+| 5.4.1 | a customer agreement is signed or a sales order for a service offer is recorded | service-engagement | service-engagement, customer-requirement | contract, sales-order, service-offer, service-level, service-system, people, obligation, relationship, customer-requirement | 5.4 |
+| 5.4.2 | an engagement is active and a deliverable is due to start, or a change is raised | service-engagement | service-engagement, customer-requirement, service-solution, decision: proceed with change, request: buy solution part | service-engagement, service-offer, customer-requirement, service-solution | 5.4 |
+| 5.4.3 | every deliverable is accepted, or a person cancels the engagement | service-engagement | service-engagement, engagement close report, request: bill final amount, request: harvest knowledge, request: close subcontract orders, request: update customer | service-engagement, engagement-margin, invoice, purchase-order, contract | 5.4 |
 
 ## Findings for other views (not changed here)
 
-- The engagement schema cites PCF ids from before 8.0: "APQC PCF 5.3 (deliver service to customer)" is 5.4 now, and change requests "5.3.2.4 to 5.3.2.5" are 5.4.2.4 to 5.4.2.5 (N4).
 - service-offer holds a price and currency, and Marketing and sales owns price-list (3.3.3). R7 keeps one price, in price-list; the offer cites it (N5, RO2).
 - The engagement's `changes` (scope changes) and IT's change-request (8.6.3) share the word change; they are different records. The glossary should say so.
 - C3's engagement program and this function's engagement shared a word; the rename to service-engagement settles it in the design, and the code still uses `engagement` (route service-delivery/engagements).
@@ -181,3 +182,51 @@ Outbound: what a process asks of another function's owner when its result needs 
 - labor policy: under the decision of 2026-12-21 each function writes its own policies, so 5.1.2.2 writes it, RO3 is retired, and the placement rule puts policy at the venture.
 - activity is written by the command `naive activity --write`, not by any workflow, so contracts count 0 producers; this view counts the command as one.
 
+## Relationships
+
+Views this one names in plain text have no kind on the graph to point at, or are named only as neighbours.
+
+| View | Relationship |
+|---|---|
+| The inputs and requests view | Every handoff of Service delivery is a request (`B8:request`). |
+| The decisions view | The switch, a go-live and a change of scope are decisions or signed acts (`B6:decision`). |
+| The programs view | Each process run is pinned and bounded (`B15:workflow-run`). |
+| The connections view | A service system's parts cite connections (`C5:connection`). |
+| The Strategy view | Owner of goals, the customer profile and the customer experience strategy (`C2.1:goal`). |
+| The Marketing and sales view | Owner of sales orders and the price list; the port to the customer. |
+| The External relationships view | Keeps every contract, a customer's too (EE-598). |
+| The Human capital view | Owner of people, the team plan, skills, shifts and training. |
+| The Finance view | Owner of the forecast, invoices and budget. One forecast: 5.2.1 computes demand and asks for the lines. |
+| The Supply chain view | Owner of requisitions and purchase orders for subcontracted work. The other function that is a switch. |
+| The Customer service view | Owner of the support policy, with its own response targets, and of surveys. |
+| The IT view | Owner of connections. It writes IT's own service levels. |
+| The venture view | Rules R1 to R10; rule R7 keeps one price and one forecast; owner of the function switch, of activity and of policy. |
+| The ownership view | Where the records live for the record types. |
+| [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The shared lifecycle rules the kind model instances. |
+
+## Decisions
+
+Three points the December draft left as choices are settled by rules already decided, and two decisions of Torian's are applied.
+
+| Point | Result | What gives it |
+|---|---|---|
+| Whether the resource plan is a record | the rule gives: computed, so the process group 5.2 stores nothing | no fact is stored twice: the plan is computed from demand, people, the team plan and assignments |
+| Where one delivery of an operated service is recorded | the rule gives: a service run, a new type owned by 5.3 | need N2, accepted 2026-12-15; the placement rule over writers 5.3.3 and 5.3.4 |
+| Who writes a customer's own service level | the rule gives: 5.4.1.1 records it as a term on the engagement, owner 5.4; the standard service level stays with 5.1.1.2 and 5.1.2.1, and because IT writes the type too, its owner is 0, the business | APQC's wording for 5.4.1.1, then the placement rule; no fact is stored twice |
+| Who switches the function on | code computes that the function is needed and raises a decision card; only a person switches it on | Torian, 2026-12-21 08:22Z, decision card cmsg_01TRojivaFzywKqAKrsycdv82a4phDAtuqZXcSjD1V31MM |
+| Who writes the labor policy for delivery | 5.1.2.2 writes it as Service delivery's own policy; the placement rule puts policy at the venture. One outbound request is retired | Torian, 2026-12-21 08:22Z, decision card cmsg_01TRojivaFzywKqAKrsycdv8DsRoCPRjGDczf3VidA6Rst |
+
+| Id | Decision | Agreed |
+|---|---|---|
+| | Needs N1 to N5 are accepted as design. | Torian, 2026-12-15 08:40Z |
+| | The engagement record type is renamed service-engagement. | Torian, 2026-12-14 05:09Z |
+| | A question a decided rule settles is not put to a person; the rule is applied and reported. | Torian, 2026-12-21 07:27Z, message cmsg_01TRojivaFzywKqAKrsycdv8TfcDbXrG7UfFj1WFLAYDpB |
+| EE-348 | Every kind has a build contract. | the kind contract in [`kinds/`](kinds/) |
+
+## Folded out of this view
+
+- The light fold's target-output table is replaced by the processes page and the contract page.
+- The "To re-derive" item is closed. No step of Service delivery writes a handoff: each is replaced by the precise record, a computed output or a request (the contract page, section 10).
+- The draft's four person choices are replaced by the table under Decisions.
+- The draft's checker output and the JSON it was generated from are not brought into the repository. They stay in the project's files until the checker is built here.
+- Earlier folds: the section 6 reference replaced by the decision time; E1 linked to the venture view.

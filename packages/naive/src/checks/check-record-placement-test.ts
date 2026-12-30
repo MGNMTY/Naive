@@ -37,6 +37,12 @@ test("a path is read from the tree, root first, and an element off the tree is t
   assert.deepEqual(pathOf("x", parentOf), v("x"));
 });
 
+test("a step under an activity of our own, in a process with no APQC activity, writes for that process", () => {
+  const ours: Source = { ...base, workflows: [{ function: "strategy", steps: [{ activity: "1.1.2.N1", writes: ["strategy/competitors/[id]"] }] }] };
+  assert.deepEqual(row(ours, "competitor")?.writers, ["1.1.2"]);
+  assert.deepEqual(row(ours, "competitor")?.computed, v("1.0", "1.1"));
+});
+
 test("the owner is the lowest common ancestor of the writers, raised to the process group, and nothing written has no owner", () => {
   assert.equal(owner([]), null);
   assert.equal(lifted([]), null);
@@ -80,6 +86,11 @@ test("writers come from a step's writes on its activity, or its function when it
   assert.equal(settledOut([out("9.7", "stored")]), undefined, "a process group's outputs are computed from its processes");
   assert.equal(settledOut([{ ...el("9.7.4"), outputs: hole("not derived yet") }]), undefined);
   assert.equal(settledOut([{ ...el("9.7.4"), outputs: proposed([{ record: Invoice, type: "stored", place: "inside" }], "a model") }]), undefined, "a proposal is not settled");
+});
+
+test("an activity a process numbers itself writes for that process", () => {
+  const own: Source = { ...base, workflows: [{ function: "strategy", steps: [{ activity: "1.1.2.N3", writes: ["strategy/competitors/[id]"] }] }] };
+  assert.deepEqual([...writersOf(own)].flatMap(([, w]) => w).filter((w) => w.startsWith("1.1.2")), ["1.1.2"]);
 });
 
 test("the tree as declared passes: a function's type proved, the venture's type unproved and listed, an unwritten type listed", () => {

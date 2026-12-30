@@ -34,9 +34,10 @@
       "enum": [
         "category",
         "materials",
-        "distribution"
+        "distribution",
+        "sourcing"
       ],
-      "description": "A category of spend, the materials a period needs, or how stock is held and moved"
+      "description": "A category of spend, the materials a period needs, how stock is held and moved, or what is to be bought and how"
     },
     "name": {
       "type": "string",
@@ -79,7 +80,6 @@
       "items": {
         "type": "object",
         "required": [
-          "item",
           "quantity"
         ],
         "additionalProperties": false,
@@ -100,8 +100,114 @@
           "place": {
             "type": "string",
             "description": "Where it is needed, for a distribution plan"
+          },
+          "firmness": {
+            "type": "string",
+            "enum": [
+              "firm",
+              "planning"
+            ],
+            "description": "Whether a supplier may treat the quantity as firm or only as a planning figure"
+          },
+          "basis": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "What the quantity rests on, so a calculated figure can be told from one a person changed",
+            "properties": {
+              "sources": {
+                "type": "array",
+                "description": "The records it was worked out from, as type/id, such as forecast/2027-q1",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "adjustment": {
+                "type": "number",
+                "description": "How much a person added to or took from the calculated figure, in the item's unit"
+              },
+              "reason": {
+                "type": "string",
+                "description": "Why the figure was changed, in a sentence"
+              }
+            }
+          },
+          "description": {
+            "type": "string",
+            "description": "What is needed, in words, for a service or an item that has no inventory item yet",
+            "minLength": 1
+          },
+          "unit": {
+            "type": "string",
+            "description": "The unit the quantity is counted in, such as each, kg, hour or month"
+          },
+          "estimated_price": {
+            "type": "object",
+            "description": "The expected price of one unit, before any quote is received",
+            "required": [
+              "value",
+              "currency"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            }
+          },
+          "requirements": {
+            "type": "array",
+            "description": "What the good or service must do or be, one requirement per line, in the same words for every supplier",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "text"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+$"
+                },
+                "kind": {
+                  "enum": [
+                    "functional",
+                    "performance",
+                    "technical"
+                  ],
+                  "description": "What it does, how well it does it, or what it physically is, the three specification types public buyers use"
+                },
+                "text": {
+                  "type": "string",
+                  "description": "The requirement, in words a supplier can price from",
+                  "minLength": 1
+                },
+                "mandatory": {
+                  "type": "boolean",
+                  "description": "True when an offer that does not meet it is refused"
+                }
+              }
+            }
           }
-        }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "item"
+            ]
+          },
+          {
+            "required": [
+              "description"
+            ]
+          }
+        ]
       }
     },
     "suppliers": {
@@ -150,6 +256,681 @@
     "review_due": {
       "type": "string",
       "format": "date"
+    },
+    "lanes": {
+      "type": "array",
+      "description": "The standing routes goods move on under a distribution plan, out to customers and back again, each between two places",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "flow",
+          "from_place",
+          "to_place"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "flow": {
+            "enum": [
+              "outbound",
+              "inbound",
+              "transfer",
+              "return"
+            ],
+            "description": "Which way the goods go: out to customers, in from suppliers, between our own places, or back from customers"
+          },
+          "from_place": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where the lane starts"
+          },
+          "to_place": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where the lane ends"
+          },
+          "mode": {
+            "enum": [
+              "maritime",
+              "rail",
+              "road",
+              "air",
+              "mail",
+              "multimodal",
+              "inland-waterway"
+            ],
+            "description": "How goods travel on it (UN/CEFACT Recommendation 19 codes 1 to 5, 6 and 8)"
+          },
+          "carrier": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The supplier id of the carrier that runs it; absent when the business moves the goods itself"
+          },
+          "transit_days": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Days from leaving to arriving, as agreed or as the carrier publishes it"
+          },
+          "frequency": {
+            "enum": [
+              "daily",
+              "weekly",
+              "fortnightly",
+              "monthly",
+              "quarterly",
+              "on-demand"
+            ],
+            "description": "How often it runs"
+          },
+          "fallback": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The lane id used when this one closes"
+          }
+        }
+      }
+    },
+    "selection": {
+      "description": "How suppliers are chosen for this plan: the route to market and what offers are judged on",
+      "type": "object",
+      "required": [],
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "enum": [
+            "open",
+            "selective",
+            "limited"
+          ],
+          "description": "Open to anyone, by invitation to suppliers who qualify, or direct to a chosen supplier (open, selective and limited tendering, WTO Agreement on Government Procurement, Article I)"
+        },
+        "why": {
+          "type": "string",
+          "description": "Why this route, needed most when it is limited"
+        },
+        "criteria": {
+          "type": "array",
+          "description": "What each offer is judged on",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "criterion"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "criterion": {
+                "type": "string",
+                "description": "What is judged, such as quality, delivery or whole cost",
+                "minLength": 1
+              },
+              "weight_percent": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100,
+                "description": "Its share of the score; the weights of the scored criteria add to 100"
+              },
+              "mandatory": {
+                "type": "boolean",
+                "description": "True when a supplier that fails it is not scored at all"
+              }
+            }
+          }
+        }
+      }
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "unconstrained",
+        "constrained"
+      ],
+      "description": "Whether a materials plan is the plain need or has been cut to what suppliers, money and space allow; absent on a category or distribution plan"
+    },
+    "basis": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "The records the plan was worked out from, as type/id: the forecast, the bills of materials and, for a constrained plan, the unconstrained plan it came from"
+    },
+    "commitments": {
+      "type": "array",
+      "description": "What each supplier said it will deliver against the plan, one entry per item and date",
+      "items": {
+        "type": "object",
+        "required": [
+          "supplier",
+          "item",
+          "quantity"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "supplier": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The supplier id that made the commitment"
+          },
+          "item": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The inventory item id"
+          },
+          "quantity": {
+            "type": "number",
+            "minimum": 0,
+            "description": "How many it will deliver, in the item's unit"
+          },
+          "by": {
+            "type": "string",
+            "format": "date",
+            "description": "The date it will deliver by"
+          },
+          "confirmed_on": {
+            "type": "string",
+            "format": "date",
+            "description": "When the supplier said so"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The record it rests on, as type/id, such as an interaction or a purchase order"
+          }
+        }
+      }
+    },
+    "dispatches": {
+      "type": "array",
+      "description": "The runs a distribution plan sends: what leaves, when, on what, the stops in order and what is loaded for each. A shipment that carries one out names it",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "from_place",
+          "stops"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The run's id inside this plan",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "carrier": {
+            "type": "string",
+            "description": "The supplier id of the carrier, when a partner moves it"
+          },
+          "vehicle": {
+            "type": "string",
+            "description": "The fixed asset id of the vehicle, or the carrier's own reference for the vehicle or container"
+          },
+          "driver": {
+            "type": "string",
+            "description": "The person who drives it, by people record id, when the business moves it itself"
+          },
+          "from_place": {
+            "type": "string",
+            "description": "Where it is loaded",
+            "minLength": 1
+          },
+          "departs_at": {
+            "type": "string",
+            "description": "When it is planned to leave",
+            "format": "date-time"
+          },
+          "distance": {
+            "type": "object",
+            "required": [
+              "value",
+              "unit"
+            ],
+            "additionalProperties": false,
+            "description": "How far the whole run goes, as read from a map or measured",
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unit": {
+                "enum": [
+                  "km",
+                  "mi"
+                ]
+              }
+            }
+          },
+          "stops": {
+            "type": "array",
+            "description": "The stops in the order they are visited",
+            "items": {
+              "type": "object",
+              "required": [
+                "place"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "place": {
+                  "type": "string",
+                  "description": "Where the stop is, spelled as in demand[].place",
+                  "minLength": 1
+                },
+                "party": {
+                  "type": "string",
+                  "description": "The party id of whoever receives the goods there"
+                },
+                "arrive_at": {
+                  "type": "string",
+                  "description": "When it is planned or agreed to arrive",
+                  "format": "date-time"
+                },
+                "appointment": {
+                  "type": "string",
+                  "description": "The reference of the unloading slot the receiver gave"
+                }
+              }
+            }
+          },
+          "load": {
+            "type": "array",
+            "description": "What is put on it, line by line",
+            "items": {
+              "type": "object",
+              "required": [
+                "item",
+                "quantity"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "item": {
+                  "type": "string",
+                  "description": "The inventory item id"
+                },
+                "quantity": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "place": {
+                  "type": "string",
+                  "description": "The stop it comes off at, as in stops[].place"
+                },
+                "position": {
+                  "type": "string",
+                  "description": "Where on the vehicle it sits, such as load area 1 or nearest the door"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "why": {
+      "type": "string",
+      "description": "Why the business is buying this, in a sentence: the need it meets and what happens without it",
+      "minLength": 1
+    },
+    "serves": {
+      "type": "array",
+      "description": "The goal ids this plan serves",
+      "items": {
+        "type": "string",
+        "description": "A goal id",
+        "pattern": "^[a-z0-9][a-z0-9-]*$"
+      }
+    },
+    "budget": {
+      "type": "string",
+      "description": "The budget id the plan spends against",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "team": {
+      "type": "array",
+      "description": "The people who work on this plan beside the owner, on either side",
+      "items": {
+        "type": "object",
+        "required": [
+          "who",
+          "does"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "who": {
+            "type": "string",
+            "description": "The person or role, by people record id, role id or, for a supplier, party id",
+            "minLength": 1
+          },
+          "does": {
+            "type": "string",
+            "description": "What they do on it, such as judges offers, approves the spend or speaks for the supplier",
+            "minLength": 1
+          },
+          "supplier": {
+            "type": "string",
+            "description": "The supplier id, when the person speaks for a supplier",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "description": "What is to be done to carry the plan out, by us or by a supplier, in order",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "step"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "step": {
+            "type": "string",
+            "description": "What is to be done",
+            "minLength": 1
+          },
+          "on": {
+            "enum": [
+              "us",
+              "them"
+            ],
+            "description": "Which side does it, as contract.terms[].on"
+          },
+          "supplier": {
+            "type": "string",
+            "description": "The supplier id, when a supplier does it or it is agreed with one",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "owner": {
+            "type": "string",
+            "description": "The person or role who answers for it"
+          },
+          "due": {
+            "type": "string",
+            "description": "When it is to be done",
+            "format": "date"
+          },
+          "done": {
+            "type": "string",
+            "description": "When it was done",
+            "format": "date"
+          }
+        }
+      }
+    },
+    "opportunities": {
+      "type": "array",
+      "description": "The savings and other gains the plan has found, each on its own",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "what"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "what": {
+            "type": "string",
+            "description": "What would change and why it is better",
+            "minLength": 1
+          },
+          "supplier": {
+            "type": "string",
+            "description": "The supplier id it concerns, when it is one supplier",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "value": {
+            "type": "object",
+            "description": "What it is worth in a year",
+            "required": [
+              "value",
+              "currency"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            }
+          },
+          "basis": {
+            "type": "string",
+            "description": "How that figure was reached"
+          },
+          "cost": {
+            "type": "object",
+            "description": "What it costs to make the change",
+            "required": [
+              "value",
+              "currency"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            }
+          },
+          "effort": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "description": "How hard it is to do"
+          },
+          "shared": {
+            "type": "string",
+            "description": "How the gain is measured and split, when a supplier shares it"
+          },
+          "decision": {
+            "enum": [
+              "proceed",
+              "investigate",
+              "reject"
+            ],
+            "description": "What was decided; absent while nobody has decided"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why it was decided so"
+          },
+          "owner": {
+            "type": "string",
+            "description": "The person or role who carries it"
+          },
+          "due": {
+            "type": "string",
+            "description": "When it should be in place",
+            "format": "date"
+          }
+        }
+      }
+    },
+    "position": {
+      "description": "Where the category sits, on a plan of kind category, and what that rests on",
+      "type": "object",
+      "required": [
+        "quadrant"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "quadrant": {
+          "enum": [
+            "routine",
+            "leverage",
+            "bottleneck",
+            "strategic"
+          ],
+          "description": "The Kraljic quadrant of the category: profit impact against supply risk (Kraljic, HBR 1983), the values of supplier.risk_class"
+        },
+        "factors": {
+          "type": "array",
+          "description": "What was scored to place it",
+          "items": {
+            "type": "object",
+            "required": [
+              "factor",
+              "level"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "factor": {
+                "type": "string",
+                "description": "What was judged, such as operational criticality, regulatory risk or impact on customers",
+                "minLength": 1
+              },
+              "level": {
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ]
+              },
+              "why": {
+                "type": "string",
+                "description": "What the level rests on"
+              }
+            }
+          }
+        },
+        "as_of": {
+          "type": "string",
+          "description": "When it was judged",
+          "format": "date"
+        }
+      }
+    },
+    "term_changes": {
+      "type": "array",
+      "description": "Each change in buying terms asked of a supplier, and what was agreed",
+      "items": {
+        "type": "object",
+        "required": [
+          "supplier",
+          "term",
+          "asked"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "supplier": {
+            "type": "string",
+            "description": "The supplier id asked"
+          },
+          "item": {
+            "type": "string",
+            "description": "The inventory item id, when the term is for one item"
+          },
+          "term": {
+            "enum": [
+              "minimum-order-quantity",
+              "lead-time",
+              "delivery-split",
+              "price",
+              "payment-terms",
+              "other"
+            ],
+            "description": "Which term is to change"
+          },
+          "current": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The term as it stands"
+          },
+          "asked": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The term asked for"
+          },
+          "agreed": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The term agreed; absent until the supplier answers"
+          },
+          "agreed_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The date it was agreed"
+          }
+        }
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "description": "What logistics has to achieve so that the promises made to customers hold, one entry per requirement, for a distribution plan",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "requirement",
+          "promise"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "requirement": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What logistics has to achieve, in a sentence"
+          },
+          "promise": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The promise it answers, as service-level/<id>/<target id>"
+          },
+          "minimum": {
+            "type": "number",
+            "description": "The least figure that still keeps the promise"
+          },
+          "target": {
+            "type": "number",
+            "description": "The figure wanted"
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The unit both figures are in, such as percent, hours or days"
+          },
+          "applies_to": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The destinations or the segment it holds for, when it is not the whole plan"
+          },
+          "met_by": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Who has to meet it, as supplier/<id> or contract/<id>, or the role that does when it is done inside"
+          }
+        }
+      }
     },
     "updated": {
       "type": "string",

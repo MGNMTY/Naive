@@ -56,6 +56,7 @@
         "knowledge",
         "compliance",
         "it",
+        "quality",
         "other"
       ],
       "description": "The one subject it governs, so a reader finds the rule by topic instead of reading every policy"
@@ -98,6 +99,20 @@
           "basis": {
             "type": "string",
             "description": "The law, standard clause or decision the rule comes from, cited"
+          },
+          "risks": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "uniqueItems": true,
+            "description": "The risk ids the rule answers"
+          },
+          "who": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Who carries the rule out, by role or people record id. Left out when it binds everybody in scope alike"
           }
         }
       }
@@ -120,6 +135,21 @@
           "name": {
             "type": "string",
             "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "legal",
+              "regulatory",
+              "political",
+              "financial",
+              "operational",
+              "security",
+              "privacy",
+              "strategic",
+              "reputational",
+              "hazard"
+            ],
+            "description": "The kind of risk the limit is for. Left out when the limit holds for every kind, or is not about risk"
           },
           "amount": {
             "type": "object",
@@ -166,6 +196,32 @@
     "decision": {
       "type": "string",
       "description": "The decision record id the person settled it with"
+    },
+    "processes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "uniqueItems": true,
+      "description": "The process ids whose steps carry the rules out"
+    },
+    "breach": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What happens when a rule is broken",
+      "properties": {
+        "report": {
+          "type": "string",
+          "minLength": 1,
+          "description": "How to report it and to whom, including a way that does not give the person's name"
+        },
+        "follows": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What follows for whoever broke it"
+        }
+      }
     },
     "updated": {
       "type": "string",

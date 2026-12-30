@@ -8,6 +8,7 @@ import { Filing } from "../../../../../records/types/filing.record.ts";
 import { Lease } from "../../../../../records/types/lease.record.ts";
 import { LegalMatter } from "../../../../../records/types/legal-matter.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
+import { ObligationAssessment } from "../../../../../records/types/obligation-assessment.record.ts";
 import { Ownership } from "../../../../../records/types/ownership.record.ts";
 import { Permit } from "../../../../../records/types/permit.record.ts";
 import { TaxRegistration } from "../../../../../records/types/tax-registration.record.ts";
@@ -15,7 +16,7 @@ import { TaxRegistration } from "../../../../../records/types/tax-registration.r
 // APQC PCF 8.0, element 16465, name: "Identify applicable regulatory requirements"
 // APQC PCF 8.0, element 16465, definition: "Determining the regulatory requirements that are most appropriate for the organization. Identify goals in order to follow the appropriate rules and regulations, guidelines, and strategies."
 // Ours, printed from the slots below, name: "Identify the obligations on anything the business owns, rents or is licensed to do"
-// Ours, printed from the slots below, definition: "Identify the obligations on anything the business owns, rents or is licensed to do, so that the business does what it must about anything the business owns, rents or is licensed to do, and can show that it did. What must or must not be done is stated by the obligation record. Where it comes from is stated by the obligation record, the ownership record, the lease record, the permit record, the tax registration record and the legal matter record. Who must do it is stated by the obligation record. By when is stated by the obligation record. That it was kept is shown by the obligation record and the filing record. What follows when it is not kept is stated by the obligation record. It starts when the intake of a new business is finished, the weekly compliance check is due, a new lease is added, a new equity grant is added, a new permit is added, a new tax registration is added or a notice from an authority arrives. It reads the ownership, tax registration, permit, lease and legal matter records. It is held to the publication policy and decision rights records. The risk and compliance agent performs it. It writes the obligation record."
+// Ours, printed from the slots below, definition: "Identify the obligations on anything the business owns, rents or is licensed to do, so that the business does what it must about anything the business owns, rents or is licensed to do, and can show that it did. What must or must not be done is stated by the obligation record. Where it comes from is stated by the obligation record, the ownership record, the lease record, the permit record, the tax registration record and the legal matter record. Who must do it is stated by the obligation record. By when is stated by the obligation record. That it was kept is shown by the obligation record and the filing record. What follows when it is not kept is stated by the obligation record. It starts when the intake of a new business is finished, the weekly compliance check is due, a new lease is added, a new equity grant is added, a new permit is added, a new tax registration is added or a notice from an authority arrives. It reads the ownership, tax registration, permit, lease and legal matter records. It is held to the publication policy and decision rights records. The risk and compliance agent performs it. It writes the obligation assessment and obligation records."
 export const e11_2_2_2: Element = {
   id: "11.2.2.2", level: 4, parent: E11_2_2,
   pcf_id: 16465,
@@ -28,8 +29,8 @@ export const e11_2_2_2: Element = {
     shown: proposed([{ record: Obligation }, { record: Filing }], TEMPLATE_DRAFT),
     broken: proposed({ record: Obligation }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: Obligation, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: [{ record: ObligationAssessment, type: "stored", place: "inside" }, { record: Obligation, type: "stored", place: "inside" }],
+  output_types: ["stored"],
   inputs: proposed([
     { record: Ownership, place: "inside" },
     { record: TaxRegistration, place: "inside" },

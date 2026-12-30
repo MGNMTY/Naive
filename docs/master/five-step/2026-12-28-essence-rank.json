@@ -1,0 +1,27 @@
+{
+  "id": "2026-12-28-essence-rank",
+  "date": "2026-12-28",
+  "about": "A build's rank is worked out from the views it realizes and never written (EE-742). Question: can the turn order come from the command instead of being kept by hand? Delete: nothing yet; the hand-kept order ends when the command is used for it. Simplify: it reuses the rank the waiting-line command already works out. Accelerate: none. Automate: the state command prints the rank. Not built: no command prints the whole waiting line in turn from GitHub yet.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/essence/**",
+      "verdict": "add",
+      "why": "The rank of a build and the turn order, their test, and the state command passing the rank on."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "One line registers the test."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/essence-rank.json",
+      "verdict": "add",
+      "why": "The build's record."
+    },
+    {
+      "paths": "docs/debt/not-built/*--packages__daedalus__src__essence__README.md.json",
+      "verdict": "add",
+      "why": "The owners of the README's not-built lines, renamed with the lines."
+    }
+  ]
+}

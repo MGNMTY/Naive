@@ -14,7 +14,7 @@ import { Policy } from "../../../../../records/types/policy.record.ts";
 // APQC PCF 8.0, element 16467, name: "Assess current compliance position and identify weaknesses or shortfalls therein"
 // APQC PCF 8.0, element 16467, definition: "Evaluating current regulatory policies and regulations. Assess their performance. Make necessary changes."
 // Ours, printed from the slots below, name: "Make the assessment of the business's standing with the law"
-// Ours, printed from the slots below, definition: "Make the assessment of the business's standing with the law, so that whether the business's standing with the law is good enough is known from evidence, and something is done about it. What is looked at is stated by the obligation record, the policy record and the control record. It is held against the obligation record and the constraint register record. The evidence is stated by the control test record and the filing record. What was found is stated by compliance position, which activity 11.2.2.4 computes and the audit finding record. Who judges is stated by nothing, because code works out the position and no record names who judges it. What is done about it is stated by the audit finding record. It starts when the obligation record is written or the control record is written. It reads the obligation, policy, control, control test, filing and constraint register records. It is held to the publication policy and decision rights records. The risk and compliance agent performs it. It writes the audit finding record. It computes compliance position."
+// Ours, printed from the slots below, definition: "Make the assessment of the business's standing with the law, so that whether the business's standing with the law is good enough is known from evidence, and something is done about it. What is looked at is stated by the obligation record, the policy record and the control record. It is held against the obligation record and the constraint register record. The evidence is stated by the control test record and the filing record. What was found is stated by compliance position, which activity 11.2.2.4 computes and the audit finding record. Who judges is stated by nothing, because code works out the position and no person judges it. What is done about it is stated by the audit finding record. It starts when the obligation record is written or the control record is written. It reads the obligation, policy, control, control test, filing and constraint register records. It is held to the publication policy and decision rights records. The risk and compliance agent performs it. It writes the audit finding record. It computes compliance position."
 export const e11_2_2_4: Element = {
   id: "11.2.2.4", level: 4, parent: E11_2_2,
   pcf_id: 16467,
@@ -24,7 +24,7 @@ export const e11_2_2_4: Element = {
     against: proposed([{ record: Obligation }, { record: ConstraintRegister }], TEMPLATE_DRAFT),
     evidence: proposed([{ record: ControlTest }, { record: Filing }], TEMPLATE_DRAFT),
     found: proposed([{ computed: CompliancePositionComputation, from: E11_2_2_4 }, { record: AuditFinding }], TEMPLATE_DRAFT),
-    by: proposed({ none: "code works out the position and no record names who judges it" }, TEMPLATE_DRAFT),
+    by: proposed({ none: "code works out the position and no person judges it" }, TEMPLATE_DRAFT),
     next: proposed({ record: AuditFinding }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([

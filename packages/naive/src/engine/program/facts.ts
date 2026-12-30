@@ -7,7 +7,7 @@
 import type { ElementId } from "../../core/element-id.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
 import { asksModel, partsOf } from "./intake.ts";
-import { type Program, type ProgramTrigger, type Holding, type Reaches, type Task, unwritten, writesOfTask } from "./program.ts";
+import { type Program, type ProgramTrigger, type Holding, type IdStarts, type Reaches, type Task, unwritten, writesOfTask } from "./program.ts";
 
 /**
  * One activity of a program, as the readers name it: its id, its title and its tasks' ids. `intake` marks one that creates
@@ -19,7 +19,7 @@ export type ActivityFact = { readonly id: string; readonly title: string; readon
 /** A trigger as the readers name it: a record state's type as the place its records are read from (`strategy/bets`). */
 export type TriggerFact =
   | Exclude<ProgramTrigger, { readonly kind: "record-state" }>
-  | { readonly kind: "record-state"; readonly type: string; readonly during?: "campaign" | "sprint"; readonly where?: Holding } & Reaches;
+  | { readonly kind: "record-state"; readonly type: string; readonly during?: "campaign" | "sprint"; readonly where?: Holding; readonly ids?: IdStarts } & Reaches;
 
 /** One program as the engine reads it. `key` is `<function>/<process>`, the name due, the run log and phases use. */
 export type ProgramFact = {
@@ -92,7 +92,7 @@ const writesOf = (p: Program, names: Names): string[] => [...new Set([
 ])].toSorted();
 
 /** The places a task reads. Pure. */
-const readsOf = (t: Task): readonly string[] => "reads" in t ? t.reads : t.kind === "judge" ? [t.judges] : t.kind === "sources" ? t.of : [];
+export const readsOf = (t: Task): readonly string[] => "reads" in t ? t.reads : t.kind === "judge" ? [t.judges] : t.kind === "sources" ? t.of : [];
 
 /** The places a task makes a first record of: those it writes and does not read, or creates by its act. Pure. */
 const madeBy = (t: Task): readonly string[] => { const reads = readsOf(t); return t.kind === "person" ? [] : writesOfTask(t).map((w) => w.replace(/\/\[id\]$/, "")).filter((w) => ("act" in t && t.act?.act === "create") || !reads.includes(w)); };

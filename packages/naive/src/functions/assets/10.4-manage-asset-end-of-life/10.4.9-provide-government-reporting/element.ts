@@ -5,12 +5,14 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { ReportTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { AssetReturnDocument, AssetsAgent, PartDisposition } from "../../../shared/owed.ts";
+import { AssetReturnDocument, AssetsAgent } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
 import { Lease } from "../../../../records/types/lease.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
+import { PartDisposition } from "../../../../records/types/part-disposition.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { WasteManifest } from "../../../../records/types/waste-manifest.record.ts";
 
 const FileReturnRequest = owed("file-return", "request", "a request kind with no module yet", "file return");
@@ -20,7 +22,7 @@ const ReportingObligationDue = owed("reporting-obligation-due", "trigger", "a sc
 // APQC PCF 8.0, element 12722, name: "Provide government reporting"
 // APQC PCF 8.0, element 12722, definition: "Preparing and distributing government reports."
 // Ours, printed from the slots below, name: "Prepare the report on what a government must be told about assets and waste"
-// Ours, printed from the slots below, definition: "Prepare the report on what a government must be told about assets and waste, so that its readers know how what a government must be told about assets and waste stands, and can trust the figures without asking again. Who reads it is stated by the obligation record. What they decide with it is stated by nothing, because no record says what the authority decides with it. The period it covers is stated by the obligation record. What it says is stated by the asset return record. Its figures come from the fixed asset record, the lease record, the waste manifest record and the part disposition record. When it is due is stated by the obligation record. Who stands behind it is stated by the obligation record. It starts when an obligation to report falls due. It reads the obligation, fixed asset, lease, waste manifest and part disposition records. It is held to the publication policy record and the rule that only a person files with a government body. The assets agent performs it. It raises a request to file return. It compiles asset return."
+// Ours, printed from the slots below, definition: "Prepare the report on what a government must be told about assets and waste, so that its readers know how what a government must be told about assets and waste stands, and can trust the figures without asking again. Who reads it is stated by the obligation record. What they decide with it is stated by nothing, because no record says what the authority decides with it. The period it covers is stated by the obligation record. What it says is stated by the asset return record. Its figures come from the fixed asset record, the lease record, the waste manifest record and the part disposition record. When it is due is stated by the obligation record. Who stands behind it is stated by the obligation record. It starts when an obligation to report falls due. It reads the obligation, fixed asset, lease, waste manifest and part disposition records. It is held to the publication policy record and the rule that only a person files with a government body. The assets agent performs it. It writes the request record. It raises a request to file return. It compiles asset return."
 export const e10_4_9: Element = {
   id: "10.4.9", level: 3, parent: E10_4,
   pcf_id: 12722,
@@ -37,6 +39,7 @@ export const e10_4_9: Element = {
   outputs: proposed([
     { record: AssetReturnDocument, type: "compiled", place: "inside" },
     { record: FileReturnRequest, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["compiled","stored"], VIEW_DRAFT),
   inputs: proposed([

@@ -9,8 +9,8 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Serves | FD4 (APQC levels and contracts), FD3 (Naive decides within the business's limits, and a person where the law or the business asks for one), FD1 (one live model of the business) |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
-| Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Document, Program, Register and Request lifecycle shapes |
-| Evidence | the two pages beside this file; [`kinds/`](kinds/), one build contract per kind that exists |
+| Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Case, Document, Improvement, Program, Register and Request lifecycle shapes, and on Process and Postmortem |
+| Evidence | the three pages beside this file; [`kinds/`](kinds/), one build contract per kind that exists |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | APQC PCF 8.0, 13.0 Develop and Manage Business Capabilities, Definitions and Key Measures; the record schemas on main |
@@ -20,14 +20,16 @@ Up: [the master design](../README.md)
 
 Capabilities is function 13.0 of the 13. It holds how the business runs and improves its own work: which processes it adopts and who owns each, its one-off work as projects, its quality plan, its changes, what it knows, how it measures itself, its analytics, and its duties to the environment and to people's safety.
 
-This view is the function's contract. The detail sits on two pages:
+This view is the function's contract. The detail sits on three pages:
 
 - [The element tree, definitions and processes](processes.md): 10 process groups and 46 processes, each with our definition and APQC's text word for word. The processes of each process group are on a page of their own, listed there.
 - [Owners, boundary, requests and needs](contract.md): where each record type is owned, the inputs, the inbound and outbound requests, the 8 needs, the reads deleted, and one contract row per process.
+- [The moves and scenarios of a business process and a postmortem](scenarios.md): the moves each may make and who makes them, and two people acting on one at once.
+- [The kinds](kinds.md): the 15 kinds, the lifecycle each follows, and what each of the nine new ones holds.
 
-No element is added to APQC's tree. Three things mark this function. First, a measure's figure is never stored: code computes it on read from the records the measure's definition names. Only the definition is stored, and each function declares its own. Second, a project is written here and in IT, so the venture owns it. Third, four process groups (13.2, 13.5, 13.8 and 13.10) own no stored record: their results are decisions, computed and compiled outputs, and requests.
+No element is added to APQC's tree. Three things mark this function. First, a measure's figure is never stored: code computes it on read from the records the measure's definition names. Only the definition is stored, and each function declares its own. Second, a project is written here and in IT, so the venture owns it. Third, three process groups (13.2, 13.5 and 13.10) own no stored record: their results are decisions, computed and compiled outputs, and requests.
 
-Not built; owner F-master: the re-derived contract of Capabilities. The code today holds the four kinds listed under Build contracts, and no workflow writes or reads a project.
+The code holds the 15 kinds on [the kinds page](kinds.md). No program writes or reads a project yet.
 
 ## Stakeholders and concerns
 
@@ -85,7 +87,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 | Purpose | The business knows how it works, measures itself the same way every time, and improves on purpose. | Goals and weights from Strategy, read as records: `C2.1:goal`. |
 | Function | 46 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
 | Authority | A person adopts and retires processes, activates projects, accepts the quality plan, approves changes, sets targets and approves what is published. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
-| Behavior | Lifecycles of the four kinds under Build contracts, in four shapes; the improvement project's statechart of decision EE-346. | Runs pinned to a program version: `B15:workflow-run`. |
+| Behavior | Lifecycles of the 15 kinds under Build contracts: six shared shapes, and two of their own. | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | Record types owned at a process group, at 13.0 or at the venture (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. Content systems: `C5:connection`. |
 | Derivation | Computed: every measure's figure, performance trends, the portfolio view, change adoption, quality evaluations. Compiled: the status report, the performance report, the safety report, the sustainability statement. | The computed state of a measure: `B17:metric-state`. Budget and the money summary, both Finance's. |
 | Effects | None of its own. A statement leaves through External relationships. | None. |
@@ -108,39 +110,17 @@ How the function meets each aspect, with its binding.
 
 ### Build contracts
 
-Each kind below is generated from its record schema's transitions block, so its machine is the schema's table. Its contract declares the rest a builder needs (D11, EE-348). The writer is the lowest element that writes the record, and the owner is that element or its level 2 parent, never below level 2 (T8).
-
-| Kind | Lifecycle model | Writer | Owner | Contract |
-|---|---|---|---|---|
-| `element-retirement` | Request | 13.1 | 13.1 | [element-retirement.json](kinds/element-retirement.json) |
-| `project` | Program | 13.0 | 13.0 | [project.json](kinds/project.json) |
-| `project-stakeholder-register` | Register | 13.2 | 13.2 | [project-stakeholder-register.json](kinds/project-stakeholder-register.json) |
-| `knowledge-article` | Document | 13.0 | 13.0 | [knowledge-article.json](kinds/knowledge-article.json) |
-
-Every contract gives each event one sender by the same rule:
-
-- A program writes a draft (`cancel-draft`, `create`, `retire-proposed`, `revise`, `submit`) after a model step whose output passed the schema check. The sender is code.
-- Every other act (`complete`, `fulfil`, `pause`) is a person's.
-- An event the schema gives to a person stays a person's.
-
-The code holds this too: none of these kinds has an event open to `anyone` in the resolved tables of [`blocks.ts`](../../../packages/naive/src/engine/kinds/blocks.ts), so an agent's own attempt is held.
-
-The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code before that was narrowed.
-
-| Model | Design config | Bug config |
-|---|---|---|
-| [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla) | Document-design.cfg holds | Document-anyone.cfg breaks AgentNeverMoves |
-| [Program](../D2-element-and-record-type-modules-in-effect/models/record-types/Program.tla) | Program-design.cfg holds | Program-anyone.cfg breaks AgentNeverMoves |
-| [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla) | Register-design.cfg holds | Register-anyone.cfg breaks AgentNeverMoves |
-| [Request](../D2-element-and-record-type-modules-in-effect/models/record-types/Request.tla) | Request-design.cfg holds | Request-anyone.cfg breaks AgentNeverMoves |
-
-Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
-
-The table's owner column for two kinds is older than this re-derivation. The placement rule gives the venture for `project`, because 13.2.3 and IT's 8.2.2 both write it, and 13.6 for `knowledge-article`, whose writers all sit in 13.6. The two contracts change with the build that declares those writers (Open work).
+The function has 15 node kinds, and each has a build contract in [`kinds/`](kinds/).
+[The kinds page](kinds.md) lists them with their lifecycle, writer and owner, draws the lifecycle of an improvement, and says what each new kind does when something goes wrong.
 
 ### Improvement (EE-346)
 
 How the business improves its own processes (13.4.4 Sustain improvement) is a `project` of subtype `improvement` with a statechart: proposed, applied, measured, kept or reverted. It names one metric that code reads (for Naive's own engineering, the cycle times the ship steward measures). A change measured twice with no move in its metric is reverted by a guard, and a change that made any metric worse is reverted at once. The self-improve and ship-loop ledgers become these records. Not built (owner F-master): the subtype, its kind and the migration of the two ledgers.
+EE-621 has since replaced its first part: the improvement is a record type and kind of its own, `process-improvement`, and no subtype of `project`. The guard is condition CP-8 below, and the two ledgers still stand where they were.
+
+A business process and a postmortem have lifecycles of their own, not one of the shared four: [how each moves](scenarios.md#the-moves).
+
+Not built (owner F-master): the guard that a postmortem closes only when each of its actions is done or dropped. An action has a status and no id, so it cannot be a node of its own until its schema gives it one.
 
 ## Runtime view
 
@@ -165,7 +145,7 @@ sequenceDiagram
 
 1. 13.0 runs as a workflow run. Its model step answers the project generator's questions, and code validates the answer against the project schema. Node `project`: absent to proposed (`create`, code).
 2. A person reads it and acts in the web app. Node `project`: proposed to active (`activate`, person).
-3. Failure, the bug path of Program-anyone.cfg: an agent fires `create` itself, with no schema check and no person. TLC's path is two states long: absent, then proposed with `by = agent`. Under the design (Program-design.cfg) the agent's attempt is held and the node stays absent. The same path breaks Document-anyone.cfg, Register-anyone.cfg and Request-anyone.cfg for the other kinds of this view, and their design configs hold (Document-design.cfg, Register-design.cfg and Request-design.cfg).
+3. Failure, the bug path of Program-anyone.cfg: an agent fires `create` itself, with no schema check and no person. TLC's path is two states long: absent, then proposed with `by = agent`. Under the design (Program-design.cfg) the agent's attempt is held and the node stays absent. The same path breaks Case-anyone.cfg, Document-anyone.cfg, Improvement-anyone.cfg, Register-anyone.cfg and Request-anyone.cfg for the other kinds of this view, and their design configs hold (Case-design.cfg, Document-design.cfg, Improvement-design.cfg, Register-design.cfg and Request-design.cfg).
 4. A write that fails the schema or is refused ends with nothing appended. A stale base fails with `VersionConflict`, and the writer reads again.
 5. End: the node is active.
 
@@ -205,6 +185,8 @@ sequenceDiagram
 6. A figure that crosses its measure's decision line opens a run of 13.1.5 or raises a request to the owner of the work measured. The request is a node of the inputs and requests view.
 7. End: the measure is active, its figures are reproducible from records, and no figure is stored.
 
+On [a page of its own](scenarios.md): [two people act on one postmortem, and a process dies (13.3.3)](scenarios.md#scenario-3-two-people-act-on-one-postmortem-and-a-process-dies-1333). It fails when an agent acts (Process-anyone, Postmortem-anyone), nothing is compared (Process-norecheck, Postmortem-norecheck) or the timeline is written first (Process-logfirst, Postmortem-logfirst).
+
 ## Relationships
 
 Views this one names in plain text have no kind on the graph to point at, or are named only as neighbours.
@@ -226,15 +208,24 @@ Views this one names in plain text have no kind on the graph to point at, or are
 
 ## Models
 
-| Model and config | What it allows | Result (TLC) |
-|---|---|---|
-| [Program](../D2-element-and-record-type-modules-in-effect/models/record-types/Program.tla), Program-design.cfg | only a person activates a project; code drafts it | holds |
-| Program-anyone.cfg | an agent may fire those events | breaks AgentNeverMoves |
-| [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla), Document-design.cfg | the same rule for knowledge articles | holds |
-| [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), Register-design.cfg | the same rule for the project stakeholder register | holds |
-| [Request](../D2-element-and-record-type-modules-in-effect/models/record-types/Request.tla), Request-design.cfg | the same rule for element retirements | holds |
+The [kinds page](kinds.md#build-contracts) links each model.
 
-The measure, the process record, the postmortem, the improvement project and the four new types have no model (Open work).
+| Config | What it allows | Result (TLC) |
+|---|---|---|
+| Program-design.cfg | only a person activates a project, a project step or an organizational change; code drafts it | holds |
+| Program-anyone.cfg | an agent may fire those events | breaks AgentNeverMoves |
+| Document-design.cfg | the same rule for knowledge articles and emergency plans | holds |
+| Register-design.cfg | the same rule for the project stakeholder register, content groups, data sets, environmental aspects and quality characteristics | holds |
+| Request-design.cfg | the same rule for element retirements | holds |
+| Case-design.cfg | the same rule for safety and environmental events | holds |
+| Improvement-design.cfg | the same rule for process improvements, and nothing is kept that was not measured first | holds, 27 distinct states |
+| Improvement-anyone.cfg | an agent may propose, measure or put back an improvement | breaks AgentNeverMoves in two states |
+| [Process](../D2-element-and-record-type-modules-in-effect/models/record-types/Process.tla), Process-design.cfg | only a person makes a person's move of a business process, two people at once and a death halfway included | holds |
+| Process-anyone.cfg, Process-norecheck.cfg, Process-logfirst.cfg | an agent moves it, a write skips the compare, the line is written first | break AgentNeverMoves, EveryMoveHasARow and LineIsNeverAhead |
+| [Postmortem](../D2-element-and-record-type-modules-in-effect/models/record-types/Postmortem.tla), Postmortem-design.cfg | only a person makes a person's move of a postmortem, two people at once and a death halfway included | holds |
+| Postmortem-anyone.cfg, Postmortem-norecheck.cfg, Postmortem-logfirst.cfg | an agent moves it, a write skips the compare, the line is written first | break AgentNeverMoves, EveryMoveHasARow and LineIsNeverAhead |
+
+The measure has no model (Open work).
 
 ## Quality
 
@@ -242,7 +233,7 @@ The measure, the process record, the postmortem, the improvement project and the
 |---|---|---|
 | One owner per record type | every record type of Capabilities has one owner, equal to the placement rule over its writers | the checker script of 2026-12-15, outside the repository; the record placement check lists them as having no declared writer in code yet |
 | No orphan read | every input has a writer, a computing element, a request or a need | the same script |
-| A person commits | no agent adopts a process, activates a project or sets a target | the design configs of the four shapes |
+| A person commits | no agent adopts a process, activates a project or sets a target | the design configs of the six shapes, of Process and of Postmortem |
 | One fact, one place | a figure is computed from records and stored nowhere | not measured yet |
 
 ### Conditions
@@ -266,20 +257,13 @@ The measure, the process record, the postmortem, the improvement project and the
 
 ## Decisions
 
-One point the December draft left as a choice was decided by Torian, and two are settled by rules already decided.
-
-| Point | Result | What gives it |
-|---|---|---|
-| Who writes a measure | each function declares its own measure definitions, so the placement rule gives the venture as owner; 13.7 declares the measures of the whole business | Torian, 2026-12-21 08:35Z, decision card cmsg_01TRojivaFzywKqAKrsycdv8C9z1ewQ7ERWbtyVAq1tRBX |
-| Whether a figure is stored | the rule gives: no. A figure is computed on read by 13.7.3.4 and has no record type; a target is a person's signed commitment | no fact is stored twice, and code decides what a rule can settle; Torian asked for exactly this on 2026-12-21 08:31Z |
-| Who owns the project | the rule gives the venture | the decided writes at 13.2.3 and IT's 8.2.2, then the placement rule; the draft's proposal to reopen this is dropped |
-| Who sets a content system of record | the rule gives: a person's decision record; 13.6.3 only proposes | only a person makes a commitment, and a vendor choice is a decision record |
+The points the December draft left open are settled on [the contract page](contract.md#points-settled).
 
 | Id | Decision | Agreed |
 |---|---|---|
 | | Needs N1 to N8 are accepted as design. | Torian, 2026-12-15 08:40Z |
 | | A question a decided rule settles is not put to a person; the rule is applied and reported. | Torian, 2026-12-21 07:27Z, message cmsg_01TRojivaFzywKqAKrsycdv8TfcDbXrG7UfFj1WFLAYDpB |
-| EE-346 | An improvement is a project of subtype improvement with its own statechart. | decision EE-346 |
+| EE-621 | An improvement is a record type of its own, with the states EE-346 names. It replaces item 4 of EE-346. | Torian, 2026-12-23 05:51Z and 2026-12-26 15:52Z |
 | EE-348 | Every kind has a build contract. | the kind contracts in [`kinds/`](kinds/) |
 
 ## Gap table
@@ -301,10 +285,98 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 11 | open | not built (owner F-master): a project or a change stopped part way, and what state its change plan and its measures are left in; decided: it goes on hold with its unfinished items listed, and a person closes it (EE-593) |
 | 12 | answered | a person adopts, activates, accepts and sets targets; drafts are an agent's and are held ([Black box](#black-box), Authority) |
 
+### Gap table for the `process` kind
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | a table of moves changes only by a Naive pull request ([its contract](kinds/process.json)) |
+| 2 | open | not built (owner F-master): an adopted process is not looked at again when a function or a measure it names changes |
+| 3 | answered | its drafting step [writes the draft](#build-contracts); it never starts itself |
+| 4 | answered | [a request to its owner](contract.md#6-requests-b8-replacing-every-handoff) |
+| 5 | not applicable | a draft has no date to be adopted by; it stays a draft until a person decides |
+| 6 | answered | a move made twice has no row the second time ([the moves](scenarios.md#the-moves)) |
+| 7 | answered | code checks the draft against the schema, then a person makes the next move ([the moves](scenarios.md#the-moves)) |
+| 8 | answered | one model step per draft, in its run's budget ([Programs](../B15-programs/README.md)) |
+| 9 | not applicable | a process description stays inside the business |
+| 10 | answered | the first write lands and the second is refused ([scenario](scenarios.md#scenario-3-two-people-act-on-one-postmortem-and-a-process-dies-1333)) |
+| 11 | answered | code drops a draft, only a person retires an adopted process, and retired is final ([the moves](scenarios.md#the-moves)) |
+| 12 | answered | code makes the moves marked `!`, a person every other ([the moves](scenarios.md#the-moves)) |
+
+### Gap table for the `postmortem` kind
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | a table of moves changes only by a Naive pull request ([its contract](kinds/postmortem.json)) |
+| 2 | not applicable | it records what happened on one day, which does not change |
+| 3 | answered | its drafting step [writes the draft](#build-contracts); it never starts itself |
+| 4 | answered | [a request to its owner](contract.md#6-requests-b8-replacing-every-handoff) |
+| 5 | open | not built (owner F-master): nobody is reminded of a postmortem that waits for its review or of an action past its date |
+| 6 | answered | a move made twice has no row the second time ([the moves](scenarios.md#the-moves)) |
+| 7 | answered | code checks the draft against the schema, then a person makes the next move ([the moves](scenarios.md#the-moves)) |
+| 8 | answered | one model step per draft, in its run's budget ([Programs](../B15-programs/README.md)) |
+| 9 | not applicable | a postmortem stays inside the business |
+| 10 | answered | the first write lands and the second is refused ([scenario](scenarios.md#scenario-3-two-people-act-on-one-postmortem-and-a-process-dies-1333)) |
+| 11 | answered | a person sends a review back or closes it, and closed is final ([the moves](scenarios.md#the-moves)) |
+| 12 | answered | code makes the moves marked `!`, a person every other ([the moves](scenarios.md#the-moves)) |
+
+### Gap table for the `organizational-change` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for a second change opened for one `project` |
+
+### Gap table for the `project-step` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for a second step of one `project` that says the same `what` |
+
+### Gap table for the `quality-characteristic` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for a second entry for the same `trait` of the same `of` |
+
+### Gap table for the `content-group` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for the same group under another `name`, or under a word in `also_called` |
+
+### Gap table for the `data-set` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for the same subject over the same dates, by `covers` and `period` |
+
+### Gap table for the `environmental-aspect` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for the same effect of the same `source` |
+
+### Gap table for the `emergency-plan` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | [rules 1 and 2](../README.md#rules-for-two-records-about-the-same-thing), for two plans of one `place`. A new version names the plan it replaces |
+
+### Gap table for the `ehs-event` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for one event reported twice, by its `happened_on`, `time` and `place` |
+
+### Gap table for the `process-improvement` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for a second improvement of one `process` for the same problem |
+
 ## Open work
 
-- Not built; owner F-master: record schemas for the new types of the needs, the measure definition with no stored reading, and the improvement subtype.
-- One build contract each for the measure, the process record, the postmortem, the benchmark comparison and the new types, with lifecycle models; the project and knowledge-article contracts brought to the owners the placement rule gives.
+- A measure definition with no stored reading: the code still holds a metric reading as a record.
+- One build contract each for the measure and the benchmark comparison, with lifecycle models; the project and knowledge-article contracts brought to the owners the placement rule gives.
 - The writers of every record type declared as element outputs in code, so the record placement check proves each owner.
 - The words: main's code says metric where this view and APQC say measure. One noun is chosen through the term engine before the schemas are written.
 - The checker script and its rule tests brought into the repository.
@@ -315,6 +387,6 @@ The 12 questions of the [gap table](../README.md#gap-table).
 
 - The light fold's target-output table is replaced by the processes page and the contract page. Its rows naming a stored metric reading are corrected: a figure is computed, never stored.
 - The "To re-derive" list is closed. Its items are resolved on the contract page, section 10.
-- The draft's two person choices are replaced by the table under Decisions. The request to define a new measure (RO13) is retired.
+- The draft's two person choices are replaced by the table of points settled on the contract page. The request to define a new measure (RO13) is retired.
 - The draft's checker output and the JSON it was generated from are not brought into the repository. They stay in the project's files until the checker is built here.
 - Earlier folds: the measurement line moved to the assessments; rule R7 links the venture view; 13.1.2 links the needs view.

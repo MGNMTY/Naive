@@ -27,7 +27,7 @@ Definition: Chooses how each class of asset is maintained and why, predicts what
 | Trigger | an asset is registered, a period starts, or the forecast changes |
 | End state | a maintenance plan accepted, with an approach for every class on the register |
 | Primary output | maintenance-plan |
-| Outputs | maintenance-plan (Stored); maintenance-forecast (Computed); request: replace instead of repair (Request) |
+| Outputs | maintenance-plan (Stored); maintenance-forecast (Computed); request: replace instead of repair (Request); maintenance-procedure (Stored) |
 | Inputs | fixed-asset (function); work-order (function); lease (function); supplier (boundary); budget (boundary) |
 | Controls | decision rights (set-priorities, spend-money) |
 | Mechanisms | assets agent (generate, judge); code (store, compute, compile); founder (decide, person store) |
@@ -55,8 +55,8 @@ Definition: Runs the maintenance the plan calls for: schedules and resources eac
 | Trigger | the schedule brings a job due, or a work order finishes |
 | End state | every due job is scheduled, resourced and checked, and every register entry matches its last work order |
 | Primary output | work-order |
-| Outputs | work-order (Stored); fixed-asset (Stored); maintenance-plan (Stored); maintenance-performance (Computed); request: report hazard (Request) |
-| Inputs | maintenance-plan (own); fixed-asset (function); supplier (boundary); supplier-contract (boundary); people (boundary); risk (boundary) |
+| Outputs | work-order (Stored); fixed-asset (Stored); maintenance-plan (Stored); maintenance-performance (Computed); request: report hazard (Request); asset-booking (Stored); job-readiness (Stored); safe-work-permit (Stored); request (Stored) |
+| Inputs | maintenance-plan (own); fixed-asset (function); supplier (boundary); supplier-contract (boundary); people (boundary); risk (boundary); contract; metric; metric-reading |
 | Controls | decision rights (spend-money, set-priorities, cancel-or-downgrade); only a person sets a target |
 | Mechanisms | assets agent (generate, judge); code (store, compute, compile); founder (decide, person store) |
 | Measures | days items are out of use; repeat failures on one item |
@@ -81,7 +81,7 @@ Definition: Does the maintenance work, preventive, routine, corrective and unpla
 | Trigger | a work order is scheduled, or a fault is reported |
 | End state | each job done is recorded as performed, and each open fault is a work order |
 | Primary output | work-order |
-| Outputs | work-order (Stored); decision: repair spend (Decision) |
+| Outputs | work-order (Stored); decision: repair spend (Decision); asset-condition (Stored) |
 | Inputs | work-order (function); maintenance-plan (function); fixed-asset (function) |
 | Controls | decision rights (spend-money); licensed work only by a licensed supplier |
 | Mechanisms | assets agent (generate, judge); founder (decide, person store) |

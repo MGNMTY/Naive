@@ -16,6 +16,7 @@ import { Metric } from "../../../../records/types/metric.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
+import { QualityCharacteristic } from "../../../../records/types/quality-characteristic.record.ts";
 import { Requirement } from "../../../../records/types/requirement.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 import { Values } from "../../../../records/types/values.record.ts";
@@ -27,7 +28,7 @@ const SupportCasesCrossedLine = owed("support-cases-crossed-line", "trigger", "a
 // APQC PCF 8.0, element 17472, name: "Establish quality requirements"
 // APQC PCF 8.0, element 17472, definition: "Determining essential activities, processes, and attributes for securing enterprise quality. Outline critical characteristics for quality. Outline activities encouraging the preservation of quality. Create quality controls. Confirm capabilities in accordance with quality requirements. Finalize the plan for quality maintenance."
 // Ours, printed from the slots below, name: "Set each requirement of good quality in a product or a process"
-// Ours, printed from the slots below, definition: "Set each requirement of good quality in a product or a process, so that whoever makes good quality in a product or a process, and whoever checks it, mean the same thing by done. What must hold is stated by the quality plan record. Where it comes from is stated by the requirement record, the obligation record and the support case record. What must meet it is stated by the product record and the process record. By when it must hold is stated by the requirement record. That it holds is shown by the quality plan record. It is changed or dropped only by the decision rights record. It starts when a process is published, a requirement is accepted in Products or support cases on one product cross a line. It reads the requirement, product, support case, bug, obligation and process records. It is held to the values and decision rights records. The capabilities agent performs it. It writes the quality plan and metric records. It raises a product requirement request."
+// Ours, printed from the slots below, definition: "Set each requirement of good quality in a product or a process, so that whoever makes good quality in a product or a process, and whoever checks it, mean the same thing by done. What must hold is stated by the quality plan record. Where it comes from is stated by the requirement record, the obligation record and the support case record. What must meet it is stated by the product record and the process record. By when it must hold is stated by the requirement record. That it holds is shown by the quality plan record. It is changed or dropped only by the decision rights record. It starts when a process is published, a requirement is accepted in Products or support cases on one product cross a line. It reads the requirement, product, support case, bug, obligation and process records. It is held to the values and decision rights records. The capabilities agent performs it. It writes the quality plan, metric and quality characteristic records. It raises a product requirement request."
 export const e13_3_1: Element = {
   id: "13.3.1", level: 3, parent: E13_3,
   pcf_id: 17472,
@@ -44,6 +45,7 @@ export const e13_3_1: Element = {
     { record: QualityPlan, type: "stored", place: "inside" },
     { record: Metric, type: "stored", place: "inside" },
     { record: ProductRequirementRequest, type: "stored", place: "inside" },
+    { record: QualityCharacteristic, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([

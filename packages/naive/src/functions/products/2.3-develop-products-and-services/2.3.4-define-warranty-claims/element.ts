@@ -21,13 +21,14 @@ import { Supplier } from "../../../../records/types/supplier.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 import { SupportPolicy } from "../../../../records/types/support-policy.record.ts";
 import { ValidationPricing } from "../../../../records/types/validation-pricing.record.ts";
+import { WarrantyClaimCode } from "../../../../records/types/warranty-claim-code.record.ts";
 
 const WarrantyClaimsCrossedLine = owed("warranty-claims-crossed-line", "trigger", "an event with no module yet", "warranty claims cross a line");
 
 // APQC PCF 8.0, element 20089, name: "Define warranty claims"
 // APQC PCF 8.0, element 20089, definition: "Determining the exact terms and conditions under which specific warranties apply to certain goods or services."
 // Ours, printed from the slots below, name: "Define the policy on a product that fails after it is sold"
-// Ours, printed from the slots below, definition: "Define the policy on a product that fails after it is sold, so that every case of a product that fails after it is sold is decided the same way, without asking each time. The rules are stated by the warranty policy record and the obligation record. Whom and what they bind is stated by the product record and the supplier record. The figures it fixes are stated by the warranty policy record. A departure from a rule is allowed only by the policy exception record. A broken rule is seen from warranty performance, which activity 6.5.4.2 computes. It is approved, and changed, only by the decision rights record. When it is read again is stated by nothing, because the warranty policy is opened again when claims cross a line, and no date is set. It starts when a capability is about to launch or warranty claims cross a line. It reads the warranty policy, product, product capability, bug, support policy, support case, obligation, risk, validation pricing, supplier, marketing message and money summary records. It is held to the obligation and publication policy records. The products agent performs it. It writes the warranty policy record. It records the warranty promise decision. It raises a supplier warranty terms request and a request to communicate warranty."
+// Ours, printed from the slots below, definition: "Define the policy on a product that fails after it is sold, so that every case of a product that fails after it is sold is decided the same way, without asking each time. The rules are stated by the warranty policy record and the obligation record. Whom and what they bind is stated by the product record and the supplier record. The figures it fixes are stated by the warranty policy record. A departure from a rule is allowed only by the policy exception record. A broken rule is seen from warranty performance, which activity 6.5.4.2 computes. It is approved, and changed, only by the decision rights record. When it is read again is stated by nothing, because the warranty policy is opened again when claims cross a line, and no date is set. It starts when a capability is about to launch or warranty claims cross a line. It reads the warranty policy, product, product capability, bug, support policy, support case, obligation, risk, validation pricing, supplier, marketing message and money summary records. It is held to the obligation and publication policy records. The products agent performs it. It writes the warranty policy and warranty claim code records. It records the warranty promise decision. It raises a supplier warranty terms request and a request to communicate warranty."
 export const e2_3_4: Element = {
   id: "2.3.4", level: 3, parent: E2_3,
   pcf_id: 20089,
@@ -43,6 +44,7 @@ export const e2_3_4: Element = {
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: WarrantyPolicy, type: "stored", place: "inside" },
+    { record: WarrantyClaimCode, type: "stored", place: "inside" },
     { record: WarrantyPromiseDecision, type: "stored", place: "inside" },
     { record: SupplierWarrantyTermsRequest, type: "stored", place: "inside" },
     { record: CommunicateWarrantyRequest, type: "stored", place: "inside" },

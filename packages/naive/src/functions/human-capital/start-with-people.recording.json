@@ -1,0 +1,85 @@
+{
+  "use": "start-with-people",
+  "who": "a founder who wants to tell the team what a study of the people here found, and has worked out no strategy for people",
+  "wants": "A founder starts with any part of the work on people",
+  "commit": "1616024d0e04fe5cc9655a7221b95012abc8132f",
+  "changed": true,
+  "at": "2026-12-29T06:07:43.736Z",
+  "steps": [
+    {
+      "step": "Type",
+      "says": "I start my business",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "node packages/naive/src/interfaces/cli/naive.ts new magnanimity --yes --skip-install",
+      "exit": 0,
+      "saw": "Creating a new software startup in <folder>/magnanimity, with Founder as its founder, wearing every hat.\n\n\nSuccess! Created magnanimity at <folder>/magnanimity\nWorkspace: Naive workspace at <folder> (naive-workspace.json), clock in UTC\nGit: initialized, with a first commit\nLegal documents: none connected yet. Point Naive at them later with --source legal=google-drive:<folder> (or docusign, local-folder), and draft the founder agreement with the founding-agreement kit.\n\nInside that directory, you can run:\n\n  npm run dev\n    Opens the board at http://127.0.0.1:4331 and checks each record as you save it.\n\n  npm run check\n    Runs every check that applies to the venture.\n\n  npm run build\n    Checks every package and writes a release.\n\nWe suggest that you begin by typing:\n\n  cd magnanimity\n  npm run dev",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I ask it to tell the team what a study found, and it asks me for the study",
+      "at": [
+        "harness",
+        "work-catalogue",
+        "order"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 7.7.8",
+      "exit": 5,
+      "saw": "Question pg6dk. Implement workforce analytics (7.7.8). Asked on 29 December 2026.\n\n  The research synthesis is not written down yet, and only a person can give the first one. The work that waits goes on once validation/research-syntheses holds a study that a person approved. Its status has to be approved.\n\n  Waiting for it: Communicate workforce analysis outcomes.\n\n  What it needs:\n    question (needed): What the research set out to answer\n    findings (needed)\n    conclusion (needed): What the business takes from all of it, in plain words\n    status (the waiting work checks it): Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows\n\n  naive process yes pg6dk --by <you> --set question=\"...\" --set findings=\"...\" --set conclusion=\"...\" --set status=\"...\"\n  naive process no pg6dk --by <you>   if you do not have it yet",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I start on how the first weeks go, without finishing anything else",
+      "at": [
+        "harness",
+        "work-catalogue",
+        "order"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 7.3.1",
+      "exit": 5,
+      "saw": "Question ebk8x. Manage employee onboarding (7.3.1). Asked on 29 December 2026.\n\n  The training record is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Monitor and update employee onboarding program.\n\n  What it needs:\n    person (needed): The person of the business who was trained, its xAPI actor\n    title (needed): What the training was, its xAPI object\n    verb (needed): What happened, its xAPI verb\n    completed_on (needed): The day it happened, its xAPI timestamp\n\n  naive process yes ebk8x --by <you> --set person=\"...\" --set title=\"...\" --set verb=\"...\" --set completed_on=\"...\"\n  naive process no ebk8x --by <you>   if you do not have it yet\n\nQuestion frm95. Manage employee onboarding (7.3.1). Asked on 29 December 2026.\n\n  The training plan is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Monitor and update employee onboarding program.\n\n  What it needs:\n    name (needed)\n    needs (needed): ISO 10015 defining needs: each competency gap, who has it and what it blocks\n\n  naive process yes frm95 --by <you> --set name=\"...\" --set needs=\"...\"\n  naive process no frm95 --by <you>   if you do not have it yet",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I record the study, as approved",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "env -C magnanimity sh -c 'printf %s \"$1\" > record.json; shift; \"$@\" --input record.json --as person' sh '{\"id\":\"test-study\",\"question\":\"TEST ONLY why do people stay?\",\"findings\":[{\"id\":\"f1\",\"statement\":\"TEST ONLY finding\"}],\"conclusion\":\"TEST ONLY conclusion\",\"status\":\"approved\"}' node packages/naive/src/interfaces/cli/naive.ts validation/research-syntheses/test-study write",
+      "exit": 0,
+      "saw": "{\n  \"written\": \"validation/research-syntheses/test-study.json\",\n  \"draft\": false,\n  \"gate\": null,\n  \"provenance\": \"b49d3b0d873022a33a7b50d3d4d126fb94fd1e00d540edc721c8e8c954ff1e14\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"research-synthesis\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"validation\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": [\n      {\n        \"record\": \"research-synthesis\",\n        \"from\": \"layer off\",\n        \"to\": \"held\"\n      }\n    ]\n  },\n  \"next\": {\n    \"route\": \"evidence/[id]\",\n    \"action\": \"write\",\n    \"command\": \"mentura evidence/<id> write --venture magnanimity --input <file>\",\n    \"why\": \"the next optional record in Validation that moves now\"\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I run it again, and the summary is written",
+      "at": [
+        "harness",
+        "work-catalogue",
+        "rules"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 7.7.8",
+      "exit": 4,
+      "saw": "Implement workforce analytics (7.7.8) did what it can do for now.\n  Done: \"Communicate workforce analysis outcomes\": summary-test-study is written.\n  2 later parts of this process are not in Naive yet, so nothing is asked of you there.",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I look at the summary",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts interface/artifact/summary-test-study read",
+      "exit": 0,
+      "saw": "{\n  \"id\": \"summary-test-study\",\n  \"kind\": \"document\",\n  \"title\": \"TEST ONLY why do people stay?\",\n  \"audience\": [\n    \"team\"\n  ],\n  \"built_at\": \"2026-12-29T06:07:42Z\",\n  \"built_from\": [\n    {\n      \"record\": \"validation/research-syntheses/test-study\"\n    }\n  ]\n}",
+      "missing": []
+    }
+  ]
+}

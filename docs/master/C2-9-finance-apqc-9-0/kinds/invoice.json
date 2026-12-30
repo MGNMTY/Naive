@@ -54,7 +54,7 @@
     {
       "name": "never overpaid",
       "tla": "NeverOverpaid",
-      "predicate": "not built: no code counts the approved payments against an invoice (owner F-master)"
+      "predicate": "overpays in packages/naive/src/engine/kinds/payment.ts, asked at each payment's write; an invoice's own write counts no payment"
     },
     {
       "name": "settled only when fully paid",
@@ -185,7 +185,7 @@
       "test_layer": "ProvenanceLog over MemoryFs"
     },
     {
-      "service": "Connection (the one connection port, not built)",
+      "service": "Connection (the one connection port, built for Gmail only)",
       "methods": [
         "pull"
       ],

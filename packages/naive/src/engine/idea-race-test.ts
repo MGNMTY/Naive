@@ -15,7 +15,7 @@ import type { NaiveError } from "../core/effect/errors.ts";
 import { nodeFs, VentureFs, type VentureFsShape } from "../core/effect/fs.ts";
 import { runPromise } from "../core/effect/run.ts";
 import type { IdeaProfile } from "../records/types/records.d.ts";
-import { actOnSlot, listen, type ActInput } from "./idea.ts";
+import { actOnSlot, listen, readingId, type ActInput } from "./idea.ts";
 
 for (const v of ["MENTURA_ACTOR", "MENTURA_ACTOR_ID", "MENTURA_MODEL"]) Reflect.deleteProperty(process.env, v);
 type Op = (...args: unknown[]) => Effect.Effect<unknown, unknown>;
@@ -49,7 +49,12 @@ function workspace() {
     lines: (): number => readFileSync(join(ws, "provenance.jsonl"), "utf8").trim().split("\n").length,
     read: (slot: string, value: unknown) => act({ slot, event: "read", value, words: "avocados", confidence: 0.9, agent: { id: "idea-slots" } }),
     set: (slot: string, value: unknown) => act({ slot, event: "set", value, by: "p-1" }),
-    confirm: (slot: string) => act({ slot, event: "confirm", by: "p-1" }),
+    // A person confirms the reading they were shown: the one the slot holds when they are asked.
+    confirm: (slot: keyof IdeaProfile["slots"]) => {
+      const shown = (JSON.parse(readFileSync(file, "utf8")) as IdeaProfile).slots[slot];
+      assert.ok(shown, `${slot} holds no reading to show`);
+      return act({ slot, event: "confirm", by: "p-1", reading: readingId(shown) });
+    },
     clear: (slot: string) => act({ slot, event: "clear", by: "p-1" }),
   };
 }

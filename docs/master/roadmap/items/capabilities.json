@@ -9,5 +9,9 @@
   "views": [
     "C2.13"
   ],
+  "builds": [
+    "capabilities-kinds",
+    "capabilities-record-types"
+  ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
 }

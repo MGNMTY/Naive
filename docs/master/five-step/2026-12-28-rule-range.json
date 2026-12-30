@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-28-rule-range",
+  "date": "2026-12-28",
+  "about": "A rule that compares two commits is given them (EE-758). It follows the build check-all and stands on it. Question: two rules in force, lost sentences and preflight, are written in the registry with the names {base} and {head} where the commits go, and nothing fills them in, so each was started with the names themselves. Delete: nothing. Simplify: the dispatch takes the two commits as one more input, puts them in place of the names, does not start such a rule when it is given none and says what it needs, and refuses a commit written as an option. The kit's run of one rule and of every rule, and the command line, the MCP tool and the HTTP port, hand the commits on. Accelerate: none. Automate: the test is a step of node test.ts. The locked test of check-all is corrected in the same build, in the two cases EE-758 names.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/rules/**",
+      "verdict": "keep",
+      "why": "The dispatch gains the two commits as an input."
+    },
+    {
+      "paths": "packages/daedalus/src/ports/**",
+      "verdict": "keep",
+      "why": "The kit and the three ports hand the commits on; their test; two cases of check-all's test corrected under EE-758."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "The new test is a step of the whole run."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/rule-range.json",
+      "verdict": "add",
+      "why": "The build record."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/check-all.json",
+      "verdict": "keep",
+      "why": "Gains the corrections entry naming EE-758."
+    },
+    {
+      "paths": "docs/master/roadmap/items/maintenance.json",
+      "verdict": "keep",
+      "why": "Every build record is listed by a roadmap item."
+    },
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "keep",
+      "why": "Pinned claims of the README beside the code follow its new lines."
+    }
+  ]
+}

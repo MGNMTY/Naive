@@ -55,10 +55,7 @@ A working copy is an editable rendered document kept inside the box for design w
 
 ### 4.3 Rungs, copy elements, publications, and AI controls
 
-- **Document rungs ([document](kinds/document.json)):** ladder of missing, drafted, approved, stale, published; drafting a higher rung requires the rung below to be approved (LadderHolds).
-- **Copy elements ([copy-element](kinds/copy-element.json)):** marketing words move on Decisions view events (decide, withdraw, reopen); the copy gate advises only valid moves (AdviceWorks) and rechecks at build time so the manifest never records a retracted choice (RecordTrue).
-- **Publications ([publication](kinds/publication.json)):** move through unpublished, requested, deploying, live, stale, failed; a publication needs a decided public-commitment decision covering the exact sha256 (PublishedNeedsDecision, LiveWasDecided) and moves to live only after read-back confirms the host serves those bytes (LiveIsServed).
-- **AI publication controls (EE-400, EE-401):** every publication computes its AI share from timeline entry classes (EE-387); policy fields cap AI share (LiveWithinCap), require two distinct person approvers above the second-approver line (EnoughApprovers), and recheck policy before going live. See [runtime-and-controls.md](runtime-and-controls.md) for the full policy table and EU AI Act labelling rule.
+The rules of each: [rungs, copy elements, publications and AI controls](working-copies-and-design.md#rungs-copy-elements-publications-and-ai-controls).
 
 ### 4.4 Waits and endings
 
@@ -85,7 +82,7 @@ A rendering presents records and adds no facts; its three kinds are the document
 
 Built or not: the router, gate, decisions, delegation, permission configuration and read-back of edits are built. The documents of a set and their cover, key document views, working copies, per-passage permissions and drift detection are not built.
 
-Not built (owner F-master): code as the one sender of a draft, because the code still lets anyone draft; the door admitting an artifact write through the rung, so the ladder is still checked at rest; and a superseded state for a rung that a newer document replaces.
+Not built (owner F-master): code as the one sender of a draft, because the code still lets anyone draft; the door asking a rung's two rules at a write, so the ladder is still checked at rest; and a superseded state for a rung that a newer document replaces.
 
 Not built (owner F-master): the drafter as the one sender of a draft and a person as the one sender of a merge, because the code still lets anyone fire both; element events on the timeline, because the state is read back from the business folder on each call; and the door admitting a message record's write through the element.
 
@@ -108,6 +105,12 @@ Declared in [interface.json](interface.json):
 
 Full Mermaid sequence diagrams for all four scenarios are in [runtime-and-controls.md](runtime-and-controls.md). Summary and TLC failure paths:
 
+The component's scenario is on that page too, [a competitors passage is filled, approved and computed](runtime-and-controls.md#runtime-view-a-competitors-passage-is-filled-approved-and-computed): `Component.cfg`, `ComponentDerived.cfg` and `ComponentPinned.cfg` hold; `ComponentLoose.cfg`, `ComponentNoStale.cfg`, `ComponentFromNothing.cfg` and `ComponentPinnedGoesStale.cfg` break.
+
+Who may do each step of it is the second model, [who may act on a passage](runtime-and-controls.md#runtime-view-who-may-act-on-a-passage): `ComponentWho.cfg`, `ComponentWhoLaw.cfg`, `ComponentWhoComputed.cfg` and `ComponentWhoPinned.cfg` hold; `ComponentWhoOpenFill.cfg`, `ComponentWhoOpenCompute.cfg`, `ComponentWhoNameInMessage.cfg`, `ComponentWhoLimitInMessage.cfg`, `ComponentWhoComputeAnything.cfg`, `ComponentWhoAnyVersion.cfg`, `ComponentWhoLimitOverLaw.cfg`, `ComponentWhoApprovesAgain.cfg` and `ComponentWhoToldNotCompared.cfg` break.
+
+When Naive approves by itself is the third model, [Naive approves a passage that only repeats approved records](runtime-and-controls.md#runtime-view-naive-approves-a-passage-that-only-repeats-approved-records): `PassageLimit.cfg` and `PassageLimitOwnWords.cfg` hold; `PassageLimitSaysMore.cfg`, `PassageLimitAnybodysYes.cfg`, `PassageLimitAnOlderYes.cfg`, `PassageLimitOneRecordIsEnough.cfg`, `PassageLimitAMovedRecord.cfg`, `PassageLimitCannotBeTurnedOff.cfg` and `PassageLimitLimitReadBefore.cfg` break.
+
 ### 7.1 A team member restyles the pitch deck (working copy)
 
 A team member takes a working copy of the pitch deck, restyles freely (design permission), rewords the mission (wording permission), and proposes the edit to the founder, who accepts. Failure paths: [NoBase.cfg](models/snapshot/NoBase.cfg) breaks NoLostUpdate in 3 steps (refused by base-hash check, refiling with both versions); [NoWordingPerm.cfg](models/snapshot/NoWordingPerm.cfg) breaks NoLockedReword in 1 step (refused before reword); [NoRecordAuth.cfg](models/snapshot/NoRecordAuth.cfg) breaks NoUnauthorizedWrite in 2 steps (files proposal instead of writing); [NoMark.cfg](models/snapshot/NoMark.cfg) breaks EditedIsMarked in 1 step (every reword is marked edited).
@@ -123,6 +126,8 @@ Records compile through the document-rung ladder, a person approves and signs a 
 ### 7.4 A blog post an agent mostly wrote (AI publication controls)
 
 An agent drafts a blog post whose AI share exceeds the second-approver line; two distinct people decide on the exact sha256 and label line, and the deploy recheck confirms policy version and cap before live. Failure paths: [AiShareNoRecheckCap.cfg](models/ai-share/AiShareNoRecheckCap.cfg) breaks LiveWithinCap in 6 steps (tighter cap signed mid-deploy); [AiShareNoRecheck.cfg](models/ai-share/AiShareNoRecheck.cfg) breaks EnoughApprovers in 5 steps (policy raised mid-deploy); [AiShareSamePerson.cfg](models/ai-share/AiShareSamePerson.cfg) breaks EnoughApprovers in 6 steps (one person counted twice; refused because deciders are a set).
+
+[Section records](section-records.md): `Subject.cfg` holds; `SubjectNoBinding.cfg`, `SubjectFallsBack.cfg`, `SubjectFromRequest.cfg`, `SubjectTwoStatements.cfg` break.
 
 ## 8. Models
 
@@ -156,13 +161,8 @@ Cross-view rung model: [Document.cfg](../C5-channels-activities-conversations-id
 
 ## 11. Decisions
 
-- **Working copy versus snapshot (2026-12-15 13:45Z):** editable in-box design copy is a working copy; snapshot means only the frozen copy leaving the box ([B4](../B4-output-types-and-derivation/README.md) rule 2).
 - **A set of documents, not one master document (2026-12-26, [EE-566](../../decisions/EE-566.json)):** each process group has a set of documents and a one-page cover that lists them. This replaces the one master document per process group of 2026-12-15. The group keeps no master record behind the set ([EE-641](../../decisions/EE-641.json)). Key documents are Compiled outputs and may be declared by a function or by the view owning a bound node kind (EE-380).
-- **AI publication controls (EE-400, EE-401, 2026-12-17):** AI share is computed from timeline entry classes, enforced at request and deploy recheck, with distinct-person approver sets.
-- **Renderings, document kind parts, issuance and exports (2026-12-15 07:07Z to 07:41Z, Torian):** defined in [document-kinds.md](document-kinds.md). The box lives only on the Naive platform, so every export is a snapshot (card, 07:33Z).
-- **Platform-independent separation:** React/Next.js rendering and outside design tools (Google Slides, PPTX, Canva, Gamma, Figma) belong in binding views ([D8](../D8-outside-design-tools/README.md)).
-- **Proposed EE: Promote the publication policy to a first-class node kind.** Give policy versions a statechart (`in-force` to `superseded`) so deploy rechecks pin policy version ids cleanly.
-- **Proposed EE: Serialize concurrent publishes per channel.** Add a channel publish lock so two publishes to one channel cannot race on the publications manifest.
+- The working copy, AI publication controls, renderings and exports, and outside design tools: [four more decisions](working-copies-and-design.md#decisions-on-copies-publishing-exports-and-design-tools).
 
 ## 12. Gap table
 
@@ -183,29 +183,54 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 11 | answered | [Section 4.4](#44-waits-and-endings) rule 2, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla) |
 | 12 | answered | [Section 4.2](#42-working-copies-permissions-and-edit-ask-update) (design, wording, record; a lock covers wording, never presence); grants never exceed the grantor's and every chain reaches the founder (EE-308); the owner decides a proposal. |
 
+## 12.1 Gap table for the `component` kind
+
+The component node kind ([the component](models/component/README.md), [its table](../../../packages/naive/src/engine/kinds/component.ts), [its contract](kinds/component.json)) is one passage of a document bound to record fields: void, empty, derived, waiting, held or stale. Code fills or computes it, a person approves the version they read, Naive approves only within a limit the business set, and an agent's yes is kept as a draft ([who may act on a passage](runtime-and-controls.md#runtime-view-who-may-act-on-a-passage), EE-622).
+
+| # | State | Answer |
+|---|---|---|
+| 1 | open | A held component keeps its binding, and nothing restales it when the document's own definition rebinds that passage to another field. The record changing is row 2; the binding changing is not built, and follows this view's row 1. The door admits no component write either, so no approval is stored that could be restaled (not built). |
+| 2 | answered | A write to a bound record moves a waiting or held component to stale, unless its figures are stored, and an old yes no longer fits the passage made next ([the component](models/component/README.md), `FactWritten` and `FactMoves`; the `bound-record-changed` move). |
+| 3 | answered | The activity that writes the bound record produces the component, which is a `binds` edge from the activity's own node; a computed component is derived on read and nothing starts itself. The projector fires `fill` and `compute`, and a person or a limit answers ([section 4.1](#41-two-kinds-of-document-one-kind-of-view)). |
+| 4 | answered | A component whose record is not there is empty, and `fill` is refused without one that carries its hash (`has-a-record`), so an empty passage is a state and never a blank that reads as a fact ([the component](models/component/README.md), `HeldOnSomething`). |
+| 5 | answered | A component waits in `waiting` until a person approves, or Naive does within its limit; nothing times it out ([the component](models/component/README.md), `PersonApproves` and `NaiveApproves`). |
+| 6 | answered | The moves are idempotent: a second fill leaves it waiting and a second approval leaves it held, a second `take-back` leaves it waiting, and every act is admitted once by act id ([B12](../B12-authority-and-threat-model/README.md) check 1). |
+| 7 | answered | A wrong figure is the record's, not the passage's: the passage says what the record says, and writing the record again restales it so it is approved afresh. A wrong yes is taken back by a person, theirs or Naive's, and Naive does not give it again for that version ([the component](models/component/README.md), `NothingHeldOnAMovedFact` and `TakenBackStaysWithAPerson`). |
+| 8 | not applicable | A component is a passage, computed by code with no model call; its cost belongs to the activity that produces it. |
+| 9 | not applicable | A component never leaves the box. The document that references it does, which is this view's row 9. |
+| 10 | answered | One node per activity and name (`component/<activity>#<name>`), so two writers are two events on one node and the door orders them ([its table](../../../packages/naive/src/engine/kinds/component.ts), `componentNode`). |
+| 11 | answered | A component dropped from a document is retired with its passage ([section 4.4](#44-waits-and-endings) rule 2, model [Retire](../B15-programs/models/retire/Retire.tla)). |
+| 12 | answered | One party for each event: the projector fills and computes, a person approves and takes back, and Naive's door approves within a limit the business set, never over what the law leaves to a person. An agent's yes is held as a draft. The passage keeps who approved, a person or Naive, and the version the yes was for, and the timeline's line keeps the name ([the component](models/component/README.md), `NaiveOnlyWithinItsLimit`, `TheNameIsTrue`, `ApprovedWhatWasRead`, `TheLawKeepsAPerson`). |
+
+## 12.2 Gap table for the `limit` kind
+
+A limit ([its table](../../../packages/naive/src/engine/kinds/limit.ts), [its contract](kinds/limit.json)) is one thing Naive may decide by itself, in force or off ([scenario](runtime-and-controls.md#runtime-view-naive-approves-a-passage-that-only-repeats-approved-records), EE-643).
+
+| # | State | Answer |
+|---|---|---|
+| 1 | not applicable | It is one setting and holds no fact that can move under it. |
+| 2 | answered | A change alters the next answer and no earlier one; a person may take each yes back ([the component](models/component/README.md), `TurningOffKeepsAYes`). |
+| 3 | answered | A person turns it, and Naive's door reads it when a passage waits ([its table](../../../packages/naive/src/engine/kinds/limit.ts)). |
+| 4 | answered | Settings that say nothing leave it on; settings that cannot be read count as off ([its table](../../../packages/naive/src/engine/kinds/limit.ts), `limitAt`). |
+| 5 | not applicable | It waits on nothing. |
+| 6 | answered | Turning off what is off has no row and changes nothing ([its table](../../../packages/naive/src/engine/kinds/limit.ts)). |
+| 7 | answered | A person turns it back, and takes back a yes given meanwhile ([who may act](runtime-and-controls.md#runtime-view-who-may-act-on-a-passage)). |
+| 8 | not applicable | Reading it is code, with no model call. |
+| 9 | not applicable | It never leaves the business. |
+| 10 | answered | Whoever stores the approval reads it under the same lock; `PassageLimitLimitReadBefore.cfg` is the bug path ([the component](models/component/README.md)). |
+| 11 | not applicable | It is never deleted; one Naive stops shipping leaves the settings' schema. |
+| 12 | answered | Only a person turns it. An agent's write is a draft, a function agent's is refused ([the test](../../../packages/naive/src/engine/passage-limit-test.ts)). |
+
 ## 13. Open work
 
 All tracked unbuilt items belong to owner F-master:
 
-1. **The documents of a set, key document views, working copies, and drift detection:** implement compiled views, per-passage permissions, drift detection, and R5 rebinding when a document definition or bound field schema changes (row 1).
-2. **Door admission for rungs and copy elements:** enforce code-only draft senders, drafter/person senders on copy elements, timeline element events, and superseded rung state.
-3. **Channel publish serialization and hosted deploy hook:** serialize concurrent publishes per channel and wire the hosted deploy host hook.
-4. **AI publication controls and publication policy kind (EE-400, EE-401):** implement AI policy fields as a node kind, AI-share derivation, request guard, deploy recheck, publish card share line, and detector step, plus close outgoing requests AP1 and AP2.
+- [The four items](working-copies-and-design.md#open-work).
 
 ## Folded out of this view
 
-- [working-copies-and-design.md](working-copies-and-design.md): full prose for two kinds of document, working copies and permissions, document rungs, copy elements, publications, design tools, waits and endings, interfaces, and design.
-- [document-kinds.md](document-kinds.md): renderings, the 19 parts of a document kind, issuance, exports and the conditions table, folded in on 2026-12-21 from the 2026-12-15 outputs draft (sections 4, 5 and 7).
-- [runtime-and-controls.md](runtime-and-controls.md): the four Mermaid sequence diagrams and walkthroughs, AI publication controls, AI-share model check, and EU labelling rules.
+- [working-copies-and-design.md](working-copies-and-design.md): two kinds of document, working copies, permissions, rungs, copy elements, publications, design tools, waits, endings and interfaces.
+- [document-kinds.md](document-kinds.md): renderings, a document kind's 19 parts, issuance, exports and the conditions table.
+- [runtime-and-controls.md](runtime-and-controls.md): the sequence diagrams, AI publication controls, AI-share model check, and EU labelling rules.
 
-- Torian's ask of 2026-12-17 09:22Z and his 10:26Z instruction to take recommendations (EE-400, EE-401): AI publication controls added as their own section.
-- 2026-12-17: added the Interfaces and Design sections (EE-376, EE-379); a key document may be declared by the view that owns its bound node kind as well as by a function (EE-380).
-- Torian's yes 2026-12-15 13:45Z (pstack review renames): the editable design copy is a "working copy". "Snapshot" now means only the frozen copy that leaves the box ([B4](../B4-output-types-and-derivation/README.md) rule 2). The model file keeps its name.
-- pstack review 2026-12-15: the runtime view writes the mission at strategy/business-strategy#mission ("foundation" was retired); the chart gains accept, decline and refile; the open questions were dropped.
-- "React view in the web app (Next.js and shadcn)" now reads "rendered view", with the React and Next.js realization noted as binding, so the metamodel names no web framework.
-- 2026-12-26: the one master document per process group, with a section per process, left this view; a set of documents with a cover replaces it ([EE-566](../../decisions/EE-566.json)).
-- Master document reads now name the process group's master record (section 20, decided 15:15Z to 15:23Z, after section 18). (confirmed by Torian 04:18Z) that a master document is the rendering of its process group's master record.
-- Key documents are marked as compiled outputs (section 22's output types, Compiled), linking [B4](../B4-output-types-and-derivation/README.md).
-- References to sections 14, 16 and 17 now link [C5](../C5-channels-activities-conversations-identity-and-con/README.md), [B8](../B8-inputs-import-fail-request/README.md) and [B1](../B1-levels-0-to-6/README.md); internal section numbers removed; the runtime view's hosted box now names the Naive platform.
-- Phase A (per-audience rendering and the send log, the fifth step of section 18) is built and its disclosure lifecycle is designed in [C2.11](../C2-11-risk-and-compliance-apqc-11-0/README.md); this view's stage line still says the send log is implemented, evidence to link.
-- (confirmed by Torian 04:18Z) "Design tools" names specific outside tools (Google Slides, PPTX, Canva, Gamma, Figma): it is specific to those tools, so it may belong in a binding view rather than the metamodel.
+The 11 fold notes and two proposed decisions moved word for word to [working-copies-and-design.md](working-copies-and-design.md#fold-notes-moved-out-of-the-readme).

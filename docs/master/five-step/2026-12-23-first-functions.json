@@ -54,6 +54,11 @@
       "why": "Counted fixtures say what the new writers fill."
     },
     {
+      "paths": "packages/daedalus/src/testing/shard-seconds.ts",
+      "verdict": "keep",
+      "why": "A function that lands with its tests also writes down how long each takes, because at most one step in ten may have no recorded time."
+    },
+    {
       "paths": "packages/naive/src/engine/kinds/*",
       "verdict": "keep",
       "why": "The door of a generated kind reads who may act from the record's own table, and a run keeps what it asked. No second registry is added."
@@ -167,6 +172,11 @@
       "paths": "packages/daedalus/src/rules/registry.ts",
       "verdict": "keep",
       "why": "The rules a check enforces. The check that a record names records the business holds joins it, as every check in the corpus must."
+    },
+    {
+      "paths": "packages/naive/src/store/postgres/person-moves.json",
+      "verdict": "keep",
+      "why": "The list of moves only a person makes is generated from the record types, so a slice that adds a type or a field with such a move writes it again."
     },
     {
       "paths": "doc-claims.lock.json",

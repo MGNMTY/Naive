@@ -31,7 +31,7 @@ test("the prompt holds the columns, the saved-view schema and the request, and n
     promptColumns(readSchema("product-capability") as never), readSchema("saved-view") as never);
   assert.match(prompt, /a board of capabilities by status/);
   assert.match(prompt, /"key": "status"/);
-  assert.match(prompt, /"options": \[\s*"live",\s*"building",\s*"retired"\s*\]/);
+  assert.match(prompt, /"options": \[\s*"proposed",\s*"building",\s*"live",\s*"retired"\s*\]/);
   assert.match(prompt, /"\$id": "saved-view.schema.json"/);
   assert.match(prompt, /Use the layout board/);
   assert.doesNotMatch(prompt, /Changelog from commits|releasing-agent/, "a record's value reached the prompt");

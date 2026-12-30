@@ -33,6 +33,8 @@ await import(join(new URL("../../", import.meta.url).pathname, "router/router.ts
 const ORDERS = placeOf(PurchaseOrder), REQUESTS = placeOf(Request);
 type Value = Rec["value"];
 const order: Value = { id: "po-1", supplier: "sup-1", currency: "USD", lines: [{ item: "Box", quantity: 10, unit_price: 2 }], status: "draft" };
+/** This business holds every order for a person, by a rule of its own. A program would otherwise keep its own draft of one live (EE-531). */
+const HOLDS = { gate: { rules: [{ id: "all-orders", routes: [`${ORDERS}/**`], actors: ["agent"], then: "draft", why: "Ana reads every order" }] } };
 const orders = (f: Facts): readonly Rec[] => f.records.get(ORDERS) ?? [];
 /** What each task was given of the orders, live or held. A replay works a task out again from the same reads, so each is kept once. */
 const seen = new Map<string, readonly string[]>();
@@ -66,7 +68,7 @@ const business = (runs: Program, over: { readonly dir?: string; readonly config?
   if (over.dir === undefined) {
     put("venture.json", { id: "acme", name: "Acme", parent: null, phase: "beachhead", owner: "self", status: "active", layers: { purpose: true, knowledge: true, operations: true, evidence: true } });
     put(`${placeOf(Supplier)}/sup-1.json`, { id: "sup-1", name: "Boxes Ltd", status: "approved" });
-    if (over.config !== undefined) put("naive.config.json", over.config);
+    put("naive.config.json", over.config ?? HOLDS);
   }
   const model = ModelFake(() => ({ text: over.model ?? "", calls: [], usage: null, model: "stand-in" }));
   /** Each call is a runtime of its own over the run's journal on disk, as each command a founder gives is a process of its own. */
@@ -214,7 +216,7 @@ test("an order accepted outside the run carries what was built on it, and a run 
 });
 
 const agree: Task = task.person({ title: "Agree the room", act: modify(Request, ["status"]), reads: [Request], asks: { id: "room", text: "Make room?" }, confirm: { status: "approved" } });
-const guarded = { gate: { fail_closed: [REQUESTS] } };
+const guarded = { gate: { ...HOLDS.gate, fail_closed: [REQUESTS] } };
 
 test("a guarded record built on another that waits is asked about only once the first is live", async () => {
   const b = business(of({ "4.2.4.1": buying({ N1: start, N2: fill("terms", "payment_terms", "net 30"), N3: fill("day", "delivery_date", "2027-01-30"), N4: room, N5: agree, N6: approve, N7: agree }) }), { config: guarded });
