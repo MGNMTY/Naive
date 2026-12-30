@@ -6,7 +6,7 @@ import { e11_1_3 } from "./element.ts";
 import { askWhenASignTurns } from "./11.1.3.5-monitor-risks/what-it-writes.ts";
 import { eachRequestNames } from "../each-request-names-its-records.ts";
 import { create, placeOf, ownRaised } from "../../../../engine/program/acts.ts";
-import { activity, has, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { activity, has, process, reaches, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E11_1_3_5 } from "../../handles.ts";
 import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
 import { Metric } from "../../../../records/types/metric.record.ts";
@@ -67,5 +67,5 @@ export const program = process(e11_1_3, {
       tasks: {},
     }),
   },
-  triggers: [{ kind: "request" }],
+  triggers: [reaches(MetricReading, "created", {}), { kind: "request" }],
 });

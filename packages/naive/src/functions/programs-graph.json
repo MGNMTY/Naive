@@ -13510,7 +13510,8 @@
       "function": "risk-and-compliance",
       "title": "Manage business unit and function risk",
       "trigger": {
-        "kind": "request"
+        "kind": "event",
+        "route": "capabilities/metric-readings"
       },
       "reads": [],
       "steps": [
@@ -13690,7 +13691,7 @@
       "title": "Identify/dedicate resources",
       "trigger": {
         "kind": "event",
-        "route": "decisions"
+        "route": "legal/corrective-actions"
       },
       "reads": [],
       "steps": [
@@ -13789,7 +13790,8 @@
       "function": "risk-and-compliance",
       "title": "Share knowledge of specific risks across other parts of the organization",
       "trigger": {
-        "kind": "request"
+        "kind": "event",
+        "route": "legal/corrective-actions"
       },
       "reads": [],
       "steps": [

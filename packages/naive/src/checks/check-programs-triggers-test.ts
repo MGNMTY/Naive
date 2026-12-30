@@ -17,6 +17,7 @@ import { Handoff } from "../records/types/handoff.record.ts";
 import { BillOfMaterials } from "../records/types/bill-of-materials.record.ts";
 import { HazardousSubstance } from "../records/types/hazardous-substance.record.ts";
 import { Connection } from "../records/types/connection.record.ts";
+import { CorrectiveAction } from "../records/types/corrective-action.record.ts";
 import { FinancialStatement } from "../records/types/financial-statement.record.ts";
 import { FixedAsset } from "../records/types/fixed-asset.record.ts";
 import { Interaction } from "../records/types/interaction.record.ts";
@@ -97,7 +98,10 @@ test("the shipped record-state triggers, each listed here, name their record typ
     ["10.4.10", "lease", undefined], ["10.4.10", "obligation", undefined], ["10.4.10", "permit", undefined],
     ["10.4.11", "hazardous-substance", undefined], ["10.4.11", "obligation", undefined], ["10.4.11", "supplier", undefined], ["10.4.11", "waste-manifest", undefined], ["10.4.11", "work-order", undefined],
     ["10.4.9", "fixed-asset", undefined], ["10.4.9", "lease", undefined], ["10.4.9", "obligation", undefined], ["10.4.9", "waste-manifest", undefined],
-    ["11.3.3", "decision-record", undefined],
+    ["11.1.1", "policy", "approved"],
+    ["11.1.3", "metric-reading", "created"],
+    ["11.3.3", "corrective-action", undefined], ["11.3.3", "corrective-action", "active"], ["11.3.3", "corrective-action", "created"], ["11.3.3", "decision-record", undefined],
+    ["11.4.5", "corrective-action", "completed"],
     ["13.1.4", "process", undefined], ["13.1.4", "skill", undefined],
     ["13.1.5", "benchmark-comparison", undefined], ["13.1.5", "decision-record", undefined], ["13.1.5", "goal", undefined], ["13.1.5", "metric", undefined], ["13.1.5", "metric-reading", undefined], ["13.1.5", "postmortem", undefined], ["13.1.5", "process", undefined], ["13.1.5", "process-improvement", undefined], ["13.1.5", "project", undefined],
     ["13.10.1", "contract", undefined], ["13.10.1", "decision-record", undefined], ["13.10.1", "metric", undefined], ["13.10.1", "process", undefined], ["13.10.1", "supplier", undefined],
@@ -166,7 +170,7 @@ test("the shipped record-state triggers, each listed here, name their record typ
     ["9.2.5", "decision-record", undefined], ["9.2.5", "support-case", "created"],
     ["9.6.1", "interaction", "created"], ["9.6.1", "invoice", "issued"],
   ]);
-  for (const [, type, state] of found) if (state !== undefined) assert.equal(type, [Bet, BillOfMaterials, Campaign, Connection, FinancialStatement, FixedAsset, Handoff, HazardousSubstance, Interaction, Invoice, JournalEntry, Lease, MetricReading, Policy, ProductionOrder, Request, ServiceEngagement, ServiceOffer, ServiceRun, ServiceSystem, Supplier, SupportCase].find((h) => h.id === type.id));
+  for (const [, type, state] of found) if (state !== undefined) assert.equal(type, [Bet, BillOfMaterials, Campaign, Connection, CorrectiveAction, FinancialStatement, FixedAsset, Handoff, HazardousSubstance, Interaction, Invoice, JournalEntry, Lease, MetricReading, Policy, ProductionOrder, Request, ServiceEngagement, ServiceOffer, ServiceRun, ServiceSystem, Supplier, SupportCase].find((h) => h.id === type.id));
 });
 test("every shipped record-state trigger names its record type by handle, and each field it waits for is one the schema has", async () => {
   const found = allPrograms.flatMap((p) => (p.triggers ?? []).flatMap((t) => t.kind === "record-state" ? [{ id: p.id, type: t.type, state: t.state, fields: t.fields }] : []));

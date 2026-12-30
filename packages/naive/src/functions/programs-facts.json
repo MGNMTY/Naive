@@ -14788,6 +14788,20 @@
           "every": "once"
         },
         {
+          "kind": "schedule",
+          "every": "quarterly"
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/policies",
+          "state": "approved",
+          "where": {
+            "topic": [
+              "risk"
+            ]
+          }
+        },
+        {
           "kind": "request"
         }
       ],
@@ -14951,6 +14965,12 @@
       "process": "11.1.3",
       "title": "Manage business unit and function risk",
       "triggers": [
+        {
+          "kind": "record-state",
+          "type": "capabilities/metric-readings",
+          "state": "created",
+          "where": {}
+        },
         {
           "kind": "request"
         }
@@ -15195,9 +15215,31 @@
       "triggers": [
         {
           "kind": "record-state",
+          "type": "legal/corrective-actions",
+          "state": "created",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/corrective-actions",
+          "state": "active",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/corrective-actions",
+          "fields": [
+            "steps"
+          ]
+        },
+        {
+          "kind": "record-state",
           "type": "decisions",
           "fields": [
             "answer"
+          ],
+          "ids": [
+            "set-aside-for-"
           ]
         },
         {
@@ -15394,6 +15436,12 @@
       "process": "11.4.5",
       "title": "Share knowledge of specific risks across other parts of the organization",
       "triggers": [
+        {
+          "kind": "record-state",
+          "type": "legal/corrective-actions",
+          "state": "completed",
+          "where": {}
+        },
         {
           "kind": "request"
         }

@@ -9,7 +9,7 @@ import { hasBoard, putRiskBeforeTheBoard } from "./11.1.1.5-prepare-and-report-e
 import { eachRequestNames } from "../each-request-names-its-records.ts";
 import { reportEnterpriseRiskCheckCitationsRule } from "./owes-a-risk-report.ts";
 import { create, placeOf, ownRaised } from "../../../../engine/program/acts.ts";
-import { activity, asWhen, process, task, unchecked, unwritten, type Facts, type Guard, type Rec } from "../../../../engine/program/program.ts";
+import { activity, asWhen, process, task, reaches, unchecked, unwritten, type Facts, type Guard, type Rec } from "../../../../engine/program/program.ts";
 import { E11_1_1_4, E11_1_1_5 } from "../../handles.ts";
 import type { RecordHandle } from "../../../../records/record-type.ts";
 import { BoardMeeting } from "../../../../records/types/board-meeting.record.ts";
@@ -85,5 +85,5 @@ export const program = process(e11_1_1, {
     }),
   },
   unplaced: [reportEnterpriseRiskCheckCitationsRule],
-  triggers: [{ kind: "schedule", every: "once" }, { kind: "request" }],
+  triggers: [{ kind: "schedule", every: "once" }, { kind: "schedule", every: "quarterly" }, reaches(Policy, "approved", { topic: ["risk"] }), { kind: "request" }],
 });
