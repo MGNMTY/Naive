@@ -78,6 +78,8 @@ test("a promise to reduce or shorten something is kept by a reading below its ta
     const { wrote } = runs(factsOf(TODAY, ...without(finished, "test-press"), but(press, { benefits: [{ what, metric: "test-parts-a-day", target: 50 }] })), addsResults);
     match(JSON.stringify(each(wrote, "outcomes")), /"actual":"42","result":"met"/, what);
   }
+  const more = runs(factsOf(TODAY, ...without(finished, "test-press"), but(press, { benefits: [{ what: "Win a few more customers", metric: "test-parts-a-day", target: 40 }] })), addsResults);
+  match(JSON.stringify(each(more.wrote, "outcomes")), /"actual":"42","result":"met"/, "a few more is no promise of less");
 });
 
 test("a bank's fee bill is checked when the account and the price list name the party behind the supplier", () => {
