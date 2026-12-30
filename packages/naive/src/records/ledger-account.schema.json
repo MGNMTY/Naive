@@ -105,6 +105,11 @@
       ],
       "description": "How tax treats what is posted here: as the books do, in a different year, or never"
     },
+    "cost_driver_evidence": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What shows that the driver really moves this cost"
+    },
     "updated": {
       "type": "string",
       "format": "date",

@@ -41,7 +41,7 @@ Definition: Accounts for each approved capital project from its first cost to it
 |---|---|
 | 9.4.2.1 Create project account codes | project account codes as ledger accounts |
 | 9.4.2.2 Record project-related transactions | project journal entries |
-| 9.4.2.3 Monitor and track capital projects and budget spending | the computed project spend against its budget |
+| 9.4.2.3 Monitor and track capital projects and budget spending | the computed project spend against its budget; a variance explanation when a project is off its budget |
 | 9.4.2.4 Close/capitalize projects | capitalization entries, with a request to Assets to register the asset |
 | 9.4.2.5 Measure financial returns on completed capital projects | the computed return on the completed project |
 
@@ -50,7 +50,7 @@ Definition: Accounts for each approved capital project from its first cost to it
 | Trigger | a capital project is approved |
 | End state | the project capitalized and its return measured |
 | Primary output | journal-entry |
-| Outputs | journal-entry (Stored); ledger-account (Stored); capital-project-spend (Computed); capital-project-return (Computed); request: register asset (Request) |
+| Outputs | journal-entry (Stored); ledger-account (Stored); capital-project-spend (Computed); capital-project-return (Computed); request: register asset (Request); variance-explanation (Stored) |
 | Inputs | project (boundary); purchase-order (boundary); fixed-asset (boundary); invoice (function); payment (function); budget (function) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile, sync); finance agent (generate, judge) |
