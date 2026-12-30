@@ -27,6 +27,24 @@
       ],
       "description": "Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows"
     },
+    "ranks": {
+      "enum": [
+        "market-opportunity",
+        "it-opportunity",
+        "outcome",
+        "project",
+        "risk",
+        "opportunity",
+        "maintenance-task",
+        "other"
+      ],
+      "description": "The kind of thing the model is for"
+    },
+    "set_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the criteria were settled, which comes before any score"
+    },
     "criteria": {
       "type": "array",
       "minItems": 1,
@@ -45,6 +63,11 @@
             "type": "string",
             "pattern": "^[a-z0-9-]+$",
             "description": "The criterion's id, which a score names"
+          },
+          "goal": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The goal the criterion comes from, by id"
           },
           "definition": {
             "type": "string",

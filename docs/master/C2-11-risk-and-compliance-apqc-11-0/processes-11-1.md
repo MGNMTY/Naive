@@ -17,7 +17,7 @@ Definition: Sets the rules the business manages risk by: how much risk it will c
 | 11.1.1.1 Determine risk tolerance for organization | tolerance figures as limits on the risk policy, set by a person |
 | 11.1.1.2 Develop and maintain enterprise risk policies and procedures | the risk policy's rules and procedures |
 | 11.1.1.3 Identify and implement enterprise risk management tools | the tool that holds the register, named on the policy, with a request to IT |
-| 11.1.1.4 Coordinate the sharing of risk knowledge across the organization | a request to each function to take the risk policy as a control |
+| 11.1.1.4 Coordinate the sharing of risk knowledge across the organization | a request, for each approved risk policy, to tell everybody it binds |
 | 11.1.1.5 Prepare and report enterprise risk to executive management and board | the compiled risk register document, with a request to the venture to put it on the board's agenda |
 
 | Contract (drafted, person confirms) | Value |
@@ -25,7 +25,7 @@ Definition: Sets the rules the business manages risk by: how much risk it will c
 | Trigger | the function's intake, the risk policy's review date, or a change to the goals |
 | End state | the risk policy accepted, with tolerance figures a person set |
 | Primary output | policy |
-| Outputs | policy (Stored, control); decision: risk tolerance (Decision); risk-register document (Compiled); request: board agenda (Request); request: risk tool (Request); request: adopt risk policy (Request) |
+| Outputs | policy (Stored, control); decision: risk tolerance (Decision); risk-register document (Compiled); request: board agenda (Request); request: risk tool (Request); request: adopt risk policy (Request); request (Stored) |
 | Inputs | goal (boundary); money-summary (computed); risk (own); decision-rights (venture) |
 | Controls | decision rights; venture phase |
 | Mechanisms | risk and compliance agent (generate, judge); code (store, compute, compile, check); founder (decide, sign, file, pay, answer an authority) |
@@ -53,11 +53,11 @@ Definition: Keeps the enterprise risk register: finds the risks that could stop 
 | 11.1.2.1 Identify enterprise level risks | enterprise-level risks on the register |
 | 11.1.2.2 Assess risks to determine which to mitigate | likelihood and impact as 90% ranges, the computed expected loss, and the treatment decision |
 | 11.1.2.3 Develop risk mitigation and management strategy and integrate with existing performance management processes | the treatment plan on each risk, and a request to Strategy 1.2.6 when treating a risk needs an objective |
-| 11.1.2.4 Verify business unit and functional risk mitigation plans are implemented | a computed check that each risk under treatment has an active control |
-| 11.1.2.5 Ensure risks and risk mitigation actions are monitored | a computed list of risks and treatments due for review |
+| 11.1.2.4 Verify business unit and functional risk mitigation plans are implemented | a finding for each late treatment with no active control and no finished repair, and for each treatment with no day |
+| 11.1.2.5 Ensure risks and risk mitigation actions are monitored | a finding for each missed review |
 | 11.1.2.6 Report on enterprise risk activities | the enterprise section of the risk register document |
 | 11.1.2.7 Coordinate business unit and functional risk management activities | requests to each function to review the risks tied to its records |
-| 11.1.2.8 Ensure that each business unit/function follows the enterprise risk management process | a computed check that each function's risks follow the process (owner, ranges, review date) |
+| 11.1.2.8 Ensure that each business unit/function follows the enterprise risk management process | a finding for each risk whose chance has no basis or judge, or that is kept as an open decision |
 | 11.1.2.9 Ensure that each business unit/function follows the enterprise risk reporting process | a computed check that each function's risks are reported on time |
 
 | Contract (drafted, person confirms) | Value |
@@ -65,7 +65,7 @@ Definition: Keeps the enterprise risk register: finds the risks that could stop 
 | Trigger | the risk policy is accepted, a quarter ends (today's quarterly-risk-review), or an incident, finding or exercise names a new risk |
 | End state | every enterprise risk has an owner, ranges, a treatment and a review date, and each over tolerance has a person's decision |
 | Primary output | risk |
-| Outputs | risk (Stored, control); expected-loss (Computed); decision: risk treatment (Decision); risk-treatment-status (Computed); risks-due (Computed); risk-process-conformance (Computed); risk-register document (Compiled); request: review function risks (Request); request: objective (Request) |
+| Outputs | risk (Stored, control); expected-loss (Computed); decision: risk treatment (Decision); risk-treatment-status (Computed); risks-due (Computed); risk-process-conformance (Computed); risk-register document (Compiled); request: review function risks (Request); request: objective (Request); audit-finding (Stored); request (Stored) |
 | Inputs | policy (venture); goal (boundary); constraints (boundary); money-summary (computed); incident (boundary); audit-finding (function); exercise (function); control (venture) |
 | Controls | the risk policy's tolerance limits; decision rights |
 | Mechanisms | risk and compliance agent (generate, judge); code (store, compute, compile, check); founder (decide, sign, file, pay, answer an authority) |
@@ -99,7 +99,7 @@ Definition: Finds and treats the risks each function faces, ranks them by expect
 | 11.1.3.3 Develop mitigation plans for risks | the mitigation plan on each risk |
 | 11.1.3.3.1 Assess adequacy of insurance coverage (task) | insurance coverage as a transfer treatment on the risk (N1) |
 | 11.1.3.4 Implement mitigation plans for risks | for a risk of Risk and compliance, its own control; for another function's risk, a request to that function to write the control that carries the reduce treatment |
-| 11.1.3.5 Monitor risks | a computed watch on each risk's review date and measures |
+| 11.1.3.5 Monitor risks | a request to assess a risk again when a warning sign reaches its level |
 | 11.1.3.6 Analyze risk activities and update plans | risks updated after a review |
 | 11.1.3.7 Report on risk activities | the function sections of the risk register document |
 
@@ -108,7 +108,7 @@ Definition: Finds and treats the risks each function faces, ranks them by expect
 | Trigger | a function's processes or records change, a function's owner asks, or a review date falls due |
 | End state | each function's risks ranked by expected loss, each treated or accepted by a person |
 | Primary output | risk |
-| Outputs | risk (Stored, control); insurance-review (Stored); risk-activity-review (Stored); control (Stored, control, its own only); risks-due (Computed); risk-register document (Compiled); request: control for a treatment (Request) |
+| Outputs | risk (Stored, control); insurance-review (Stored); risk-activity-review (Stored); control (Stored, control, its own only); risks-due (Computed); risk-register document (Compiled); request: control for a treatment (Request); request (Stored) |
 | Inputs | policy (venture); process (boundary); money-summary (computed); control (venture) |
 | Controls | the risk policy's tolerance limits; decision rights |
 | Mechanisms | risk and compliance agent (generate, judge); code (store, compute, compile, check); founder (decide, sign, file, pay, answer an authority) |

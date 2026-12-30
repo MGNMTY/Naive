@@ -4,12 +4,10 @@ import { type Element, derived, objectOf, proposed } from "../../../../../metamo
 import { RequirementTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
 import { CapabilitiesAgent, DisclosureObligationsRequest, SustainabilityPolicyDecision, SustainabilityStatementDocument } from "../../../../../shared/owed.ts";
-import { owed } from "../../../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../../../records/types/decision-rights.record.ts";
 import { Obligation } from "../../../../../../records/types/obligation.record.ts";
 import { PublicationPolicy } from "../../../../../../records/types/publication-policy.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 21591, name: "Define sustainability disclosure requirements"
 // APQC PCF 8.0, element 21591, definition: "Defining and communicating sustainability disclosure requirements. Clarify and align disclosure requirements to other organizational reporting requirements and needs. Integrate preparation and reporting activities."

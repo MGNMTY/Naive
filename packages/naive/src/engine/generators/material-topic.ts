@@ -1,4 +1,4 @@
-// Record generator for material topic (EFRAG IG 1 Materiality assessment implementation guidance, impact materiality), generated from packages/naive/src/functions/strategy/record-types.json by packages/naive/importers/record-catalog.ts.
+// Record generator for material topic (EFRAG IG 1 Materiality assessment implementation guidance, impact materiality), generated from packages/naive/src/functions/shared/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

@@ -3319,6 +3319,56 @@
       },
       "why": "A gap says that an initiative is behind and never why, and the why is lost unless the person who knows it writes it down at the time"
     },
+    "consent": {
+      "base": {
+        "discovery": 0.2,
+        "validation": 0.4,
+        "beachhead": 0.7,
+        "scale": 0.9,
+        "platform": 0.9
+      },
+      "why": "From the first waiting list or selling email, a business may write only to those who may be written to, and has to show who said yes, to what and when, and stop when they say stop"
+    },
+    "people-program": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.05,
+        "beachhead": 0.2,
+        "scale": 0.5,
+        "platform": 0.8
+      },
+      "why": "Once the business hires, how people are found, welcomed, picked and thanked has to be the same for everyone and has to be seen to work; before that there is nobody to run a program for"
+    },
+    "employee-communication": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.4,
+        "platform": 0.6
+      },
+      "why": "While a few people share a room everyone hears the news; once there are groups that do not meet, someone has to plan who is told what, when and by whom, or some hear it late or not at all"
+    },
+    "relationship": {
+      "base": {
+        "discovery": 0.5,
+        "validation": 0.7,
+        "beachhead": 0.8,
+        "scale": 0.8,
+        "platform": 0.8
+      },
+      "why": "From the first person it talks to, a business has to know whom it has and whom it could have in each role, who looks after them and what happens next, or people go quiet and nobody notices"
+    },
+    "ranking": {
+      "base": {
+        "discovery": 0.1,
+        "validation": 0.2,
+        "beachhead": 0.4,
+        "scale": 0.7,
+        "platform": 0.8
+      },
+      "why": "When there are more openings, projects, risks or jobs than money and people, putting them on one list by one stated rule is how the business says what it does first and what it leaves"
+    },
     "customer-merge": {
       "base": {
         "discovery": 0,

@@ -4,15 +4,13 @@ import { RelationshipTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { E11_2_2 } from "../../../handles.ts";
 import { Founder, RegulatorRelationshipRequest } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { AuthorityNotice } from "../../../../../records/types/authority-notice.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Filing } from "../../../../../records/types/filing.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { Partner } from "../../../../../records/types/partner.record.ts";
 import { PublicationPolicy } from "../../../../../records/types/publication-policy.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 16470, name: "Maintain relationships with regulators as appropriate"
 // APQC PCF 8.0, element 16470, definition: "Developing and preserving relationships with the regulators, without compromising the legal basis of the relationship."

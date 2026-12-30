@@ -9,11 +9,12 @@ import { MarketAnalysis } from "../../../../../records/types/market-analysis.rec
 import { MarketStudy } from "../../../../../records/types/market-study.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
 import { PublicationPolicy } from "../../../../../records/types/publication-policy.record.ts";
+import { Ranking } from "../../../../../records/types/ranking.record.ts";
 
 // APQC PCF 8.0, element 10111, name: "Analyze competing organizations, competitive/substitute products/services"
 // APQC PCF 8.0, element 10111, definition: "Examining the strengths and weaknesses of competing organizations. Assess competing organizations for offerings, product strategy, marketing and delivery channels, etc. Analyze the usability experience, durability, USP, and other key attributes of competing and substitute products. Gather competitive intelligence and consider enlisting professional services."
 // Ours, printed from the slots below, name: "Analyze each competitor of the business's products"
-// Ours, printed from the slots below, definition: "Analyze each competitor of the business's products, so that the business sees whom its customers could choose in its place, and why they would. The customers both serve are stated by the competitor record. What it offers them is stated by the competitor record. What it does and does not do beside the product is stated by the competitor record and the market study record. What it is likely to do next is stated by the competitor record. It starts when the customer stakeholder profile is approved or a study's review date falls due. It reads the competitor, market analysis and product records. It is held to the publication policy record. The marketing and sales agent performs it. It writes the market study record. It raises a request to add competitor."
+// Ours, printed from the slots below, definition: "Analyze each competitor of the business's products, so that the business sees whom its customers could choose in its place, and why they would. The customers both serve are stated by the competitor record. What it offers them is stated by the competitor record. What it does and does not do beside the product is stated by the competitor record and the market study record. What it is likely to do next is stated by the competitor record. It starts when the customer stakeholder profile is approved or a study's review date falls due. It reads the competitor, market analysis and product records. It is held to the publication policy record. The marketing and sales agent performs it. It writes the market study and ranking records. It raises a request to add competitor."
 export const e3_1_1_4: Element = {
   id: "3.1.1.4", level: 4, parent: E3_1_1,
   pcf_id: 10111,
@@ -27,6 +28,7 @@ export const e3_1_1_4: Element = {
   outputs: proposed([
     { record: MarketStudy, type: "stored", place: "inside" },
     { record: AddCompetitorRequest, type: "stored", place: "inside" },
+    { record: Ranking, type: "stored", place: "inside" },
   ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([

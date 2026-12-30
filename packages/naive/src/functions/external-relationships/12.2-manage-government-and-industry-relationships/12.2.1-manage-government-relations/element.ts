@@ -18,9 +18,9 @@ import { Party } from "../../../../records/types/party.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
 import { RelationshipAssessment } from "../../../../records/types/relationship-assessment.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const AffectingRuleNamed = owed("affecting-rule-named", "trigger", "an event with no module yet", "a rule that affects the business is named by an obligation or a risk");
 const AffectingAuthorityNamed = owed("affecting-authority-named", "trigger", "an event with no module yet", "an authority that affects the business is named by an obligation or a risk");
 const RelationshipReviewDue = owed("relationship-review-due", "trigger", "a schedule with no module yet", "a relationship's review falls due");

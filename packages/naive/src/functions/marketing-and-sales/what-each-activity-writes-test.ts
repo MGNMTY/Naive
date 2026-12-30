@@ -34,6 +34,15 @@ void test("what an activity waits for, a type or a field, is not there yet", () 
   }
 });
 
+void test("what is still to be built names a record type that is there, and nothing writes that type for the activity yet", () => {
+  const toBuild = [...LEFT.flatMap((l) => (l.why === "to-be-built" ? l.types.map((t) => ({ activity: l.activity, type: t.id })) : [])), ...SPECIFIED.flatMap((s) => (s.toBeBuilt ?? []).map((b) => ({ activity: s.activity, type: b.record.id })))];
+  for (const { activity, type } of toBuild) {
+    assert.ok(readDataModel().records.some((r) => r.id === type), `${activity} is to write ${type}, which is no record type`);
+    const written = [...(SPECIFIED.find((s) => s.activity === activity)?.writes.map((w) => w.act.record.id) ?? []), ...(register.rows.find((r) => r.activity === activity)?.writes ?? [])];
+    assert.ok(!written.includes(type), `${activity} writes ${type} now, so it is no longer to be built`);
+  }
+});
+
 // Two activities that fill one field of one record overwrite each other. A pair that shares a field says how in both places:
 // by the kind of record it leaves to the other, or by handing one question on. 3.4.2.10 fills the days of a trade program,
 // and 3.2.6.1 those of every other campaign. In the other pairs the first activity starts a question as `deferred`, and the

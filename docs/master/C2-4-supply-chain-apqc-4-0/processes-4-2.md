@@ -52,7 +52,7 @@ Definition: Plans each category of spend: where it stands, what it will need by 
 | End state | a category plan accepted for every category over the line |
 | Primary output | procurement-plan |
 | Outputs | procurement-plan (Stored) |
-| Inputs | spend-profile (computed); purchase-order (own); supplier (own); forecast (boundary); budget (boundary) |
+| Inputs | spend-profile (computed); purchase-order (own); supplier (own); forecast (venture); budget (boundary) |
 | Controls | the switch-on decision (a person signed this element on) |
 | Mechanisms | supply chain agent (generate, judge); code (rules, store, compute, compile); founder or a delegated person (decide, approve, sign) |
 | Measures | spend covered by a category plan |

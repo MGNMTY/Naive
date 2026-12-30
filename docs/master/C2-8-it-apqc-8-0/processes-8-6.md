@@ -54,7 +54,7 @@ Definition: Plans each change: its risk, schedule, rollout sequence, testing and
 | Trigger | a change is raised |
 | End state | each change planned with a window and a rollback |
 | Primary output | change-request |
-| Outputs | change-request (Stored); request: training (Request); implementation-communications (Compiled); system-test (Stored); training-plan (Stored); request (Request) |
+| Outputs | change-request (Stored); employee-communication (Stored); request: training (Request); implementation-communications (Compiled); system-test (Stored); training-plan (Stored); request (Request) |
 | Inputs | product (boundary); team-plan (boundary); configuration-item (function); service (function); skill (boundary) |
 | Controls | none |
 | Mechanisms | IT agent (generate, judge); code (store, compute, compile) |

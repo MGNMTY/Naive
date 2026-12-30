@@ -4,12 +4,10 @@ import { InformationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { ConsensusForecastAndMethodDecision, DemandForecastRequest, SupplyChainAgent } from "../../../../shared/owed.ts";
 import { E4_1_2, E4_1_2_2 } from "../../../handles.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
 import { Permission } from "../../../../../records/types/permission.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10236, name: "Collaborate demand with customers"
 // APQC PCF 8.0, element 10236, definition: "Working closely with the organization's customers to understand their drives and behavior, with the objective of estimating future demand. Reach out to customers through various means to understand their behavior patterns, usage elasticity, and degree of variability--and ultimately determine demand for each offering."

@@ -4,13 +4,11 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { ProcessTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { HumanCapitalAgent, SelectionDecision, SelectionToolsFixedBeforeTheFirstInterviewControl } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { Role } from "../../../../../records/types/role.record.ts";
 import { Skill } from "../../../../../records/types/skill.record.ts";
 import { AssessmentTool } from "../../../../../records/types/assessment-tool.record.ts";
 import { JobRequisition } from "../../../../../records/types/job-requisition.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10456, name: "Identify and deploy candidate selection tools"
 // APQC PCF 8.0, element 10456, definition: "Identifying and implementing tools for the selection of candidates. Recognize candidate selection tools such as screening, telephone interviews, hiring manager interviews, drug testing, and skills assessment. Effectively deploy these tools to check if the candidates fit in the workplace or not, as well as to ensure workplace safety."

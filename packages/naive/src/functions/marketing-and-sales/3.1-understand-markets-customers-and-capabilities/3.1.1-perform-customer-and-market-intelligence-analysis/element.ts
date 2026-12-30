@@ -16,6 +16,7 @@ import { MarketStudy } from "../../../../records/types/market-study.record.ts";
 import { MarketingPlan } from "../../../../records/types/marketing-plan.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { Ranking } from "../../../../records/types/ranking.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 import { Segment } from "../../../../records/types/segment.record.ts";
 import { ValidationInterview } from "../../../../records/types/validation-interview.record.ts";
@@ -26,7 +27,7 @@ const StudyReviewDue = owed("study-review-due", "trigger", "a schedule with no m
 // APQC PCF 8.0, element 10106, name: "Perform customer and market intelligence analysis"
 // APQC PCF 8.0, element 10106, definition: "Gathering intelligence on the market and customers. Closely examine the inherent attributes and collective behavior of the various market and customer segments. Track trends in the market. Determine what drives the customers to make purchasing decisions in order to identify opportunities in the market."
 // Ours, printed from the slots below, name: "Gather and analyze the information about the customers, competitors and trends in each market"
-// Ours, printed from the slots below, definition: "Gather and analyze the information about the customers, competitors and trends in each market, so that anyone who may see it can rely on what is on record about the customers, competitors and trends in each market. What it says is stated by the market anatomy record, the market study record and the segment record. Where it comes from is stated by the market study record. What it is used for is stated by the market study record and the marketing plan record. That it is right is shown by the market study record. Who may see and change it is stated by the access and retention decision. How long it is kept is stated by the access and retention decision. It starts when the customer stakeholder profile is approved or a study's review date falls due. It reads the stakeholder profile, market analysis, industry anatomy, competitor, product, validation interview and sales order records. It is held to the publication policy and consent rule records. The marketing and sales agent performs it. It writes the market anatomy, market study and segment records. It raises a request to add competitor. It computes market share."
+// Ours, printed from the slots below, definition: "Gather and analyze the information about the customers, competitors and trends in each market, so that anyone who may see it can rely on what is on record about the customers, competitors and trends in each market. What it says is stated by the market anatomy record, the market study record and the segment record. Where it comes from is stated by the market study record. What it is used for is stated by the market study record and the marketing plan record. That it is right is shown by the market study record. Who may see and change it is stated by the access and retention decision. How long it is kept is stated by the access and retention decision. It starts when the customer stakeholder profile is approved or a study's review date falls due. It reads the stakeholder profile, market analysis, industry anatomy, competitor, product, validation interview and sales order records. It is held to the publication policy and consent rule records. The marketing and sales agent performs it. It writes the market anatomy, market study, segment and ranking records. It raises a request to add competitor. It computes market share."
 export const e3_1_1: Element = {
   id: "3.1.1", level: 3, parent: E3_1,
   pcf_id: 10106,
@@ -45,6 +46,7 @@ export const e3_1_1: Element = {
     { record: Segment, type: "stored", place: "inside" },
     { record: MarketShare, type: "computed", place: "inside", by: MarketShareComputation },
     { record: AddCompetitorRequest, type: "stored", place: "inside" },
+    { record: Ranking, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([

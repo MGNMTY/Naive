@@ -31,5 +31,5 @@ export const program = process(e6_5_5, {
       tasks: Object.fromEntries(Object.entries(tasks).map(([id, t]) => [id.replace("6.5.5.", "6.5.5.N1."), t])),
     }),
   },
-  triggers: [{ kind: "request" }, changed(Recall, ["hazard", "remedied", "review", "status", "units"]), changed(Metric, ["status"])],
+  triggers: [{ kind: "request" }, changed(Recall, ["hazard", "remedied", "review", "status", "units"]), changed(Metric, ["status"], { ids: [REMEDIED] })],
 });

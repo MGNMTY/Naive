@@ -221,6 +221,30 @@
       "type": "string",
       "description": "The payment id that settled the duty and tax"
     },
+    "customs_decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "outcome": {
+          "enum": [
+            "released",
+            "held-for-inspection",
+            "refused",
+            "seized"
+          ]
+        },
+        "decided_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The date of the decision"
+        },
+        "reason": {
+          "type": "string",
+          "description": "The reason given, where not released"
+        }
+      },
+      "description": "What customs decided on the declaration"
+    },
     "declared_by": {
       "type": "string",
       "description": "The people id of the person who certified the declaration, or of the person who authorised the broker to",

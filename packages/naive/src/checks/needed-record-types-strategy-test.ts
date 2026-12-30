@@ -22,7 +22,7 @@ const types = readDataModel().records;
 const rows = (JSON.parse(readFileSync(join(ROOT, "packages/naive/src/functions/strategy/document-contents.json"), "utf8")) as Register).rows;
 
 for (const n of NEEDED) {
-  test(`${n.id}: the data model has it, owned by ${n.function}, as a ${n.data} record`, () => assert.deepEqual(modelProblems(n, types), []));
+  test(`${n.id}: the data model has it, owned by ${n.function ?? "the business"}, as a ${n.data} record`, () => assert.deepEqual(modelProblems(n, types), []));
   test(`${n.id}: its schema defines the fields the register's notes name, and stores no computed figure`, () => assert.deepEqual(schemaProblems(n, definesPath), []));
   test(`${n.id}: activity ${n.writer} writes it`, () => assert.deepEqual(writerProblems(n, rows, types), []));
   test(`${n.id}: the register's contents it was specified for are held by its fields`, () => assert.deepEqual(heldProblems(n, rows), []));

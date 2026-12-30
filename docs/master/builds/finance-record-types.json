@@ -25,8 +25,8 @@
     "corrections": [
       {
         "file": "packages/naive/src/functions/finance/new-types.ts",
-        "at": "2d0b1bf3d8aceec5c1a2d56d2ccdf639818d12e4",
-        "what": "Housekeeping: only comments changed, which called the types a proposal nobody had built. No line of code changed, so no requirement is easier",
+        "at": "a3dac1f959e891795116546f219afc47e52f57af",
+        "what": "Housekeeping: only comments changed, which called the types a proposal nobody had built. No line of code changed, so no requirement is easier. A note and a comment that named another function as the owner of interaction now say only that Finance does not own it.",
         "agreed_by": "EE-689"
       },
       {
@@ -43,8 +43,8 @@
       },
       {
         "file": "packages/naive/src/functions/finance/new-types-acceptance-test.ts",
-        "at": "6c5d0d7a4d88e4e8ddec1773ff5f90cbaf018968",
-        "what": "Housekeeping: the test also reads an element's outputs where they are a settled plain list, and not only where they are proposed. The comment on top no longer calls 18 tests red. No requirement is easier.",
+        "at": "a3dac1f959e891795116546f219afc47e52f57af",
+        "what": "Housekeeping: the test also reads an element's outputs where they are a settled plain list, and not only where they are proposed. The comment on top no longer calls 18 tests red. No requirement is easier. A note and a comment that named another function as the owner of interaction now say only that Finance does not own it.",
         "agreed_by": "EE-689"
       }
     ]

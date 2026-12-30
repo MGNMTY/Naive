@@ -256,6 +256,8 @@
     "rule-range",
     "pins-left-alone",
     "erased-words-leave-the-files",
+    "shared-record-types-first-part",
+    "section-filter",
     "section-filter",
     "persons-act-held"
   ],

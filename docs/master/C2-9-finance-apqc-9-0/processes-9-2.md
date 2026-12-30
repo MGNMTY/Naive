@@ -15,20 +15,20 @@ Definition: Decides how much credit each customer gets, under a credit policy, a
 | Activity | What it adds |
 |---|---|
 | 9.2.1.1 Establish credit policies | the credit policy |
-| 9.2.1.2 Analyze/Approve new account applications | a credit decision for each new account |
-| 9.2.1.3 Analyze credit scoring history | the computed credit score from payment history; a credit review of what outside reports say |
-| 9.2.1.4 Forecast credit scoring requirement | forecast credit needs, in the computed score view |
-| 9.2.1.5 Review existing accounts | review decisions on existing accounts; a new credit review of each |
-| 9.2.1.6 Produce credit/collection reports | the compiled credit and collection report |
-| 9.2.1.7 Reinstate or suspend accounts based on credit policies | a request to Marketing and Sales, owner of the customer, to suspend or reinstate an account |
+| 9.2.1.2 Analyze/Approve new account applications | the open question how much credit each new customer gets, which a person answers |
+| 9.2.1.3 Analyze credit scoring history | how promptly each customer paid, computed on every read; a credit review of what outside reports say, which no program writes |
+| 9.2.1.4 Forecast credit scoring requirement | the credit checks coming up, by month and size, computed on every read |
+| 9.2.1.5 Review existing accounts | the open question whether each customer's credit stays, once a month at most; a new credit review of each, which no program writes |
+| 9.2.1.6 Produce credit/collection reports | the figures of the credit and collection report for the last full month |
+| 9.2.1.7 Reinstate or suspend accounts based on credit policies | a request to Marketing and Sales, owner of the customer, to stop or restore the credit a person decided on |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | a new customer asks for terms, or a scheduled review falls due |
 | End state | a credit decision per customer that asked, under the policy |
-| Primary output | decision: credit |
-| Outputs | decision: credit (Decision); policy (Stored); credit-score (Computed); credit and collection report (Compiled); request: account status (Request); credit-review (Stored) |
-| Inputs | opportunity (boundary); invoice (function); payment (function); receivables (computed); customer-account (boundary) |
+| Primary output | decision-record |
+| Outputs | decision-record (Stored, how much credit a customer gets); policy (Stored); credit-score (Computed); credit and collection report (Compiled); request (Stored, to stop or restore credit); credit-review (Stored) |
+| Inputs | opportunity (boundary); party (boundary); customer (boundary); invoice (function); payment (function); interaction (boundary); journal-entry (function); legal-matter (boundary); receivables (computed) |
 | Controls | credit policy; decision rights |
 | Mechanisms | finance agent (generate, judge); code (store, compute, compile, sync); founder (decide, approve, sign) |
 | Measures | cycle time in days for credit approval; bad debt as a share of revenue |
@@ -42,7 +42,7 @@ Definition: Bills customers for what they bought, sends the bill, posts it to th
 
 | Activity | What it adds |
 |---|---|
-| 9.2.2.1 Maintain customer/product master files | requests to the owners of the customer and product records to fix billing data |
+| 9.2.2.1 Maintain customer/product master files | one request to the owner of each customer, party, price or offer record that lacks something a bill needs |
 | 9.2.2.2 Generate customer billing data | invoices with lines, tax and terms |
 | 9.2.2.3 Transmit billing data to customers | the invoice marked sent, with the delivery record |
 | 9.2.2.4 Post receivable entries | receivable journal entries |
@@ -53,8 +53,8 @@ Definition: Bills customers for what they bought, sends the bill, posts it to th
 | Trigger | a sale is won, a service milestone is accepted, or a billing period ends |
 | End state | every billable item invoiced and posted |
 | Primary output | invoice |
-| Outputs | invoice (Stored); journal-entry (Stored); request: fix billing data (Request) |
-| Inputs | product (boundary); service-offer (boundary); service-engagement (boundary); support-case (boundary); ledger-account (function); tax-registration (function); exchange-rate (function); customer-account (boundary) |
+| Outputs | invoice (Stored); journal-entry (Stored); request (Stored, to mend what a bill needs) |
+| Inputs | customer (boundary); party (boundary); product (boundary); price-list (boundary); service-offer (boundary); service-engagement (boundary); support-case (boundary); ledger-account (function); tax-registration (function); exchange-rate (function) |
 | Controls | none |
 | Mechanisms | finance agent (generate, judge); code (store, compute, compile, sync); outside rail (bank, card, billing, accounting or payroll sync); founder (decide, approve, sign) |
 | Measures | cycle time in days to generate correct billing data; invoices corrected after sending |
@@ -70,7 +70,6 @@ Definition: Receives customer payments, applies them to invoices and posts recei
 |---|---|
 | 9.2.3.1 Establish AR policies | the AR policy |
 | 9.2.3.2 Receive/Deposit customer payments | incoming payments, recorded by a person until a bank is connected, then from the bank sync (EE-613) |
-| 9.2.3.3 Apply cash remittances | each payment applied to the invoices it settles |
 | 9.2.3.3 Apply cash remittances | each payment applied to the invoices it settles; a payment application for each sum laid against bills |
 | 9.2.3.4 Prepare AR reports | the computed receivables view and its aging |
 | 9.2.3.5 Post AR activity to the general ledger | journal entries for AR activity |
@@ -81,7 +80,7 @@ Definition: Receives customer payments, applies them to invoices and posts recei
 | End state | every incoming payment applied or flagged |
 | Primary output | payment |
 | Outputs | payment (Stored); policy (Stored); receivables (Computed); journal-entry (Stored); payment-application (Stored) |
-| Inputs | invoice (function); money-account (function); connection (boundary); customer-account (boundary) |
+| Inputs | invoice (function); journal-entry (function); money-account (function); connection (boundary); customer (boundary) |
 | Controls | AR policy |
 | Mechanisms | code (store, compute, compile, sync); outside rail (bank, card, billing, accounting or payroll sync); finance agent (generate, judge) |
 | Measures | days sales outstanding; unapplied payments |
@@ -96,20 +95,20 @@ Definition: Chases late payment under a delinquency policy, agrees resolutions a
 | Activity | What it adds |
 |---|---|
 | 9.2.4.1 Establish policies for delinquent accounts | the delinquency policy |
-| 9.2.4.2 Analyze delinquent account balances | late balances read from the computed receivables |
-| 9.2.4.3 Correspond/Negotiate with delinquent accounts | messages to the customer, sent by the founder |
-| 9.2.4.4 Discuss account resolution with internal parties | a request to the owner of the customer relationship |
+| 9.2.4.2 Analyze delinquent account balances | the open question what to do next about each overdue bill |
+| 9.2.4.3 Correspond/Negotiate with delinquent accounts | the payment plan both sides agreed, the open question on terms beyond the policy, and a request to get the terms signed |
+| 9.2.4.4 Discuss account resolution with internal parties | a meeting on the overdue accounts, a week apart at least, with what was said as reasons on the open questions |
 | 9.2.4.5 Process adjustments/write off balances | write-off and adjustment entries |
-| 9.2.4.6 Perform recovery workout | a request to Risk and compliance for a recovery matter |
-| 9.2.4.7 Manage default accounts | decisions on accounts in default |
+| 9.2.4.6 Perform recovery workout | the loan that replaces a bill, and a request for the agreement or the legal matter |
+| 9.2.4.7 Manage default accounts | the open question what to do about each broken arrangement to pay |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | an invoice passes its due date |
 | End state | each late balance collected, agreed, written off or sent for recovery |
-| Primary output | decision: collection |
-| Outputs | decision: collection (Decision); policy (Stored); journal-entry (Stored); request: recovery (Request) |
-| Inputs | receivables (computed); invoice (function); payment (function); customer-account (boundary) |
+| Primary output | decision-record |
+| Outputs | decision-record (Stored, what to do about a late bill); policy (Stored); journal-entry (Stored); request (Stored, for a contract or a legal matter); invoice (Stored, the agreed payment plan); financial-instrument (Stored, the loan that replaces a bill); meeting (Stored) |
+| Inputs | receivables (computed); invoice (function); payment (function); customer (boundary); interaction (boundary); contract (boundary) |
 | Controls | delinquency policy; decision rights |
 | Mechanisms | finance agent (generate, judge); code (store, compute, compile, sync); founder (decide, approve, sign) |
 | Measures | share of receivables over 90 days; recovered as a share of written off |
@@ -124,9 +123,9 @@ Definition: Settles what customers deduct or dispute: decides each adjustment an
 | Activity | What it adds |
 |---|---|
 | 9.2.5.1 Establish policies/procedures for adjustments | the adjustments policy |
-| 9.2.5.2 Analyze adjustments | a decision on each adjustment |
+| 9.2.5.2 Analyze adjustments | the open question what to do about each disputed bill, with every way to settle it and its amount |
 | 9.2.5.3 Correspond/Negotiate with customer | a request to Customer service to answer the customer |
-| 9.2.5.4 Discuss resolution with internal parties | notes from internal parties, as evidence on the decision |
+| 9.2.5.4 Discuss resolution with internal parties | a meeting on each disputed bill, with what was said as reasons on the open question |
 | 9.2.5.5 Prepare chargeback invoices | chargeback invoices or credit notes |
 | 9.2.5.6 Process related entries | adjustment journal entries |
 
@@ -135,8 +134,8 @@ Definition: Settles what customers deduct or dispute: decides each adjustment an
 | Trigger | a customer short-pays or disputes an invoice |
 | End state | each deduction decided and its entries posted |
 | Primary output | invoice |
-| Outputs | invoice (Stored); decision: adjustment (Decision); policy (Stored); journal-entry (Stored); request: answer customer (Request) |
-| Inputs | invoice (function); payment (function); support-case (boundary); service-offer (boundary); product (boundary); customer-account (boundary) |
+| Outputs | invoice (Stored); decision-record (Stored, how a disputed bill is settled); policy (Stored); journal-entry (Stored); request (Stored, to answer the customer); meeting (Stored) |
+| Inputs | invoice (function); payment (function); support-case (boundary); service-offer (boundary); product (boundary); customer (boundary) |
 | Controls | adjustments policy |
 | Mechanisms | finance agent (generate, judge); founder (decide, approve, sign) |
 | Measures | days to resolve a deduction |

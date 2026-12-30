@@ -72,7 +72,7 @@ export const NEEDED: readonly Needed[] = [
   {
     // One environmental, social or governance topic the business judged material: a lasting fact, so a master record.
     // A topic can be listed before it is scored, so the impact may be left out, and an impact always has its score.
-    id: "material-topic", function: "strategy", data: "master", writer: "1.2.2.8",
+    id: "material-topic", function: null, data: "master", writer: "1.2.2.8",
     fields: {
       name: must(text),
       pillar: must(one("environmental", "social", "governance")),
