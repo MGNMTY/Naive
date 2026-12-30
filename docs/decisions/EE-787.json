@@ -25,7 +25,8 @@
     }
   ],
   "enforcer": {
-    "kind": "check",
-    "target": "packages/daedalus/scripts/preflight.ts"
+    "kind": "needs-judgment",
+    "breaks": "A commit that git takes although no build record covers its code, or a change that lands with a function no test holding a rule has run.",
+    "owner": "F-master"
   }
 }

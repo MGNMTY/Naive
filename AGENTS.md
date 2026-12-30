@@ -235,7 +235,7 @@ Each moves with its pin in one pull request, or `node packages/daedalus/scripts/
   The preflight workflow checks both on every pull request labelled `open-build`.
 - Before a builder pauses, stops or lets a claim go, it comments on its pull request under the heading `Where I stopped`: the acceptance tests that pass and fail, the last command it ran and its result, what it would do next, and anything it found wrong in the spec.
   The next builder starts from that comment.
-- One item per pull request, except small builds by one owner on one subject while the pile of open pull requests lasts (EE-760).
+- One item per pull request, except small builds by one owner on one subject while the pile of open pull requests lasts (EE-760), and Daedalus's six that EE-792 names.
   Never push to main.
   No force-push to a shared branch.
 - Open the pull request ready, which starts CI.
