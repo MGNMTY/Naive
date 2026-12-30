@@ -1,7 +1,7 @@
 {
   "id": "EE-654",
   "date": "2026-12-27",
-  "decision": "When something a record rests on changes after the record was handed on, the later process answers the change and closes the request for it itself. If there is no later process, the record's owner is asked. The agents added how it is held: the request gets a state of its own, answered, which Naive's code may set only on a request for such a change. A person still grants, refuses or withdraws every request. A further change is said in the request that is still open, and once that one is settled it is asked for in a new one with the next number. The check on programs refuses a record type of which changes are asked for and that nobody, or more than one process, closes the requests of. Not built on main.",
+  "decision": "When something a record rests on changes after the record was handed on, the later process answers the change and closes the request for it itself. If there is no later process, the record's owner is asked. The agents added how it is held: the request gets a state of its own, answered, which Naive's code may set only on a request for such a change. A person still grants, refuses or withdraws every request. A further change is said in the request that is still open, and once that one is settled it is asked for in a new one with the next number. The check on programs refuses a record type of which changes are asked for and whose requests nobody closes, or more than one process closes without each naming its own records by id.",
   "why": "Torian was asked on 2026-12-27 as number 34 of a list: \"may the later process answer them and close the request itself? If there isn't one, the record's owner is asked.\" with a yes recommended (cmsg_01TRojivaFzywKqAKrsycdv89igs7YKzpZGfByqCXxzonA). At 03:17Z Torian answered \"Go with all of your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8CpBr7SQsJnWTj7gtjXMkdQ). EE-646 left open who answers the request that the first process raises. Until then only a person could close one, so each of these would have waited for a person after the work was done. Closing a request without comparing its words would let a change go unseen that arrived while the work was under way, and a request that is never asked again after it was settled would lose the next change.",
   "status": "in-force",
   "related": [
@@ -22,8 +22,7 @@
     }
   ],
   "enforcer": {
-    "kind": "needs-judgment",
-    "breaks": "A request for a change after a hand-over that waits for a person though a later process did the work, or that nobody is asked about.",
-    "owner": "F-master"
+    "kind": "test",
+    "target": "packages/naive/src/engine/program/change-after-test.ts"
   }
 }
