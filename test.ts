@@ -872,6 +872,7 @@ export const steps: Step[] = [
   ["a build's rank (EE-742): worked out from the views it realizes, and the turn order that follows from it", "node", ["packages/daedalus/src/essence/rank-test.ts"]],
   ["the waiting line (EE-742): every open pull request with a build record, read from GitHub and put in turn by rank", "node", ["packages/daedalus/src/essence/line-test.ts"]],
   ["ready first, then rank, then age: the waiting line puts first what waits on nothing, and says what each of the others waits on", "node", ["packages/daedalus/src/essence/line-ready-test.ts"]],
+  ["the waiting line asks main only for the decisions and plan lines a pull request does not bring itself (EE-777)", "node", ["packages/daedalus/src/essence/line-brought-test.ts"]],
   ["ready means ready to merge (EE-744): the waiting line also waits on each required check, the verifier and a draft", "node", ["packages/daedalus/src/essence/line-checks-test.ts"]],
   ["what else keeps a green pull request out of main (EE-744): the waiting line reads the hold label, a merge conflict and the merge queue", "node", ["packages/daedalus/src/essence/line-held-test.ts"]],
   ["the merge queue in the waiting line (EE-744): a pull request the queue is testing says so", "node", ["packages/daedalus/src/essence/line-queued-test.ts"]],

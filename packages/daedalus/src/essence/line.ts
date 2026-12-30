@@ -2,8 +2,8 @@
 // views its builds realize (./rank.ts), a tie to the lower number. It reads GitHub and nothing a person keeps. The
 // command is packages/daedalus/scripts/essence-line.ts, a tool of this repository.
 //
-// The ready go first (EE-744): a pull request whose base is main and whose decisions and plan lines are on main.
-// Each other one says what it waits on. One that waits on none of those is asked for its head's
+// The ready go first (EE-744): a pull request whose base is main and whose decisions and plan lines are on main or
+// come with it (EE-777). Each other one says what it waits on. One that waits on none of those is asked for its head's
 // required checks and the verifier's verdict, so ready means ready to merge. A hold label and a merge conflict with main
 // are named too, and a pull request already set to merge by itself, or that the merge queue is testing, says so. It
 // gives no turn.
@@ -15,7 +15,7 @@ import { FIVE_STEP } from "../deletions.ts";
 import { inTurn } from "./rank.ts";
 
 const Pulls = Schema.Array(Schema.Struct({ number: Schema.Number, title: Schema.String, draft: Schema.Boolean, head: Schema.Struct({ sha: Schema.String }), base: Schema.optional(Schema.Struct({ ref: Schema.String })), labels: Schema.optional(Schema.Array(Schema.Struct({ name: Schema.String }))) }));
-const Files = Schema.Array(Schema.Struct({ filename: Schema.String }));
+const Files = Schema.Array(Schema.Struct({ filename: Schema.String, status: Schema.optional(Schema.String) }));
 const Content = Schema.Struct({ content: Schema.String });
 /** What the line needs of a build record. The preflight holds the whole record to its shape. */
 const Record = Schema.Struct({ id: Schema.String, realizes: Schema.Array(Schema.String), five_step: Schema.String, decisions: Schema.Array(Schema.String) });
@@ -46,7 +46,9 @@ export interface Line { readonly waiting: readonly Waiting[]; readonly noRecord:
 export const waitingLine = Effect.fn("essence.waitingLine")(function* (root: string, repo: string, rank: ReadonlyMap<string, number>) {
   const found: { pr: number; title: string; draft: boolean; builds: string[]; realizes: string[]; head: string; base?: string; decisions: string[]; planLines: string[]; held: boolean }[] = [], noRecord: number[] = [];
   for (const pull of yield* pages(root, Pulls, `repos/${repo}/pulls?state=open`)) {
-    const records = (yield* pages(root, Files, `repos/${repo}/pulls/${pull.number}/files`)).map((f) => f.filename).filter((f) => buildIdOf(f) !== undefined);
+    // A record this pull request deletes is no build of it, and a decision or plan line it deletes doesn't come with it.
+    const files = new Set((yield* pages(root, Files, `repos/${repo}/pulls/${pull.number}/files`)).filter((f) => f.status !== "removed").map((f) => f.filename));
+    const records = [...files].filter((f) => buildIdOf(f) !== undefined);
     if (records.length === 0) { noRecord.push(pull.number); continue; }
     const builds: string[] = [], realizes: string[] = [], decisions: string[] = [], planLines: string[] = [];
     for (const path of records) {
@@ -55,8 +57,9 @@ export const waitingLine = Effect.fn("essence.waitingLine")(function* (root: str
         .pipe(Effect.flatMap((raw) => Schema.decodeUnknownEffect(Record)(raw)), Effect.mapError((e) => (e instanceof CannotRun ? e : new CannotRun({ message: `${path} of #${pull.number}: ${String(e)}` }))));
       builds.push(record.id);
       for (const view of record.realizes) if (!realizes.includes(view)) realizes.push(view);
-      for (const d of record.decisions) if (!decisions.includes(d)) decisions.push(d);
-      if (!planLines.includes(record.five_step)) planLines.push(record.five_step);
+      // A decision or a plan line may arrive with the code that rests on it (EE-777), so only the others are asked of main.
+      for (const d of record.decisions) if (!decisions.includes(d) && !files.has(`docs/decisions/${d}.json`)) decisions.push(d);
+      if (!planLines.includes(record.five_step) && !files.has(`${FIVE_STEP}/${record.five_step}.json`)) planLines.push(record.five_step);
     }
     found.push({ pr: pull.number, title: pull.title, draft: pull.draft, builds, realizes, head: pull.head.sha, ...(pull.base ? { base: pull.base.ref } : {}), decisions, planLines, held: (pull.labels ?? []).some((l) => l.name === HOLD) });
   }
