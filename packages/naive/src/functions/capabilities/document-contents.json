@@ -4,10 +4,10 @@
  "function": "capabilities",
  "baseline": {
   "items": 1335,
-  "held": 398,
+  "held": 400,
   "partly": 65,
-  "absent": 872,
-  "noHolder": 52,
+  "absent": 870,
+  "noHolder": 49,
   "uncovered": 0
  },
  "rows": [
@@ -19,7 +19,10 @@
    "alternative": "Charter of a process steering group",
    "basis": "sourced",
    "source": "https://www.bnm.md/files/General%20framework%20on%20the%20business%20process%20management%20system%20(Excerpt_framework)_fin.pdf",
-   "writes": [],
+   "writes": [
+    "metric",
+    "request"
+   ],
    "contents": [
     {
      "item": "What process management is for and which processes it covers",
@@ -246,7 +249,11 @@
    "alternative": "Yearly confirmation signed by each process owner",
    "basis": "sourced",
    "source": "https://www.nao.org.uk/wp-content/uploads/2013/03/Process_Management.pdf",
-   "writes": [],
+   "writes": [
+    "knowledge-article",
+    "metric-reading",
+    "request"
+   ],
    "contents": [
     {
      "item": "Which processes were reviewed, by whom and over what period",
@@ -970,7 +977,9 @@
    "alternative": "Training needs table, one row per process",
    "basis": "sourced",
    "source": "https://doit.maryland.gov/MITDP-Oversight/Documents/Training%20Plan.docx",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "The need: what people running the process cannot do yet and what that blocks",
@@ -1236,7 +1245,9 @@
    "basis": "sourced",
    "source": "https://qcoss.org.au/wp-content/uploads/2024/10/2024_Template_Continuous_Improvement_Register_HSQF.docx",
    "writes": [
-    "process-improvement"
+    "decision-record",
+    "process-improvement",
+    "project"
    ],
    "contents": [
     {
@@ -1319,7 +1330,10 @@
    "alternative": "Method comparison table",
    "basis": "standard",
    "source": "Lean Government Methods Guide, US Environmental Protection Agency: the section on finding the method that is right for your improvement goals, Figure 1 and Table 1",
-   "writes": [],
+   "writes": [
+    "knowledge-article",
+    "request"
+   ],
    "contents": [
     {
      "item": "The problem the method has to fit: its size and what is known about it",
@@ -1388,7 +1402,9 @@
    "basis": "sourced",
    "source": "https://cfo.ufl.edu/wp-content/uploads/2021/06/Project-Charter-Template.docx",
    "writes": [
-    "project"
+    "project",
+    "project-stakeholder-register",
+    "request"
    ],
    "contents": [
     {
@@ -1560,7 +1576,10 @@
    "alternative": "Portfolio handbook with its objectives and selection criteria",
    "basis": "standard",
    "source": "Government Functional Standard GovS 002 Project delivery, portfolio management, as set out in the UK Infrastructure and Projects Authority assurance workbook on portfolios (version 1.0, July 2021), section Strategic alignment and definition",
-   "writes": [],
+   "writes": [
+    "metric",
+    "request"
+   ],
    "contents": [
     {
      "item": "What the whole set of projects is for and which business goals it serves",
@@ -1636,7 +1655,11 @@
    "alternative": "Portfolio handbook, with the governance roles and the processes in one document",
    "basis": "sourced",
    "source": "https://corporate-services.ed.ac.uk/our-departments/strategic-change-service/university-initiatives-portfolio-board/terms-of-reference",
-   "writes": [],
+   "writes": [
+    "metric",
+    "process",
+    "request"
+   ],
    "contents": [
     {
      "item": "What the governance is for and which projects come under it",
@@ -2105,7 +2128,10 @@
    "basis": "sourced",
    "source": "https://pm2.europa.eu/document/download/da0bc7d0-269b-4a27-8e3a-bd2bc954cce7_en?filename=PM%C2%B2-PgM%20v1.0.0.zip",
    "writes": [
-    "performance-assessment"
+    "performance-assessment",
+    "decision-record",
+    "project",
+    "request"
    ],
    "contents": [
     {
@@ -2284,7 +2310,11 @@
    "alternative": "The approach section of a project handbook",
    "basis": "sourced",
    "source": "https://www.agilebusiness.org/wp-content/uploads/2026/05/DSDM-Agile-Project-Framework-Handbook.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record",
+    "project",
+    "request"
+   ],
    "contents": [
     {
      "item": "The ways of running the project that were considered, with the case for and against each",
@@ -2542,7 +2572,11 @@
    "basis": "sourced",
    "source": "https://dir.texas.gov/sites/default/files/2026-04/Monitoring%20Report%20Template_2026%20%281%29.docx",
    "writes": [
-    "performance-assessment"
+    "performance-assessment",
+    "metric-reading",
+    "project",
+    "decision-record",
+    "request"
    ],
    "contents": [
     {
@@ -2721,7 +2755,9 @@
    "basis": "sourced",
    "source": "https://showmeexcellence.mo.gov/wp-content/uploads/Voice-of-the-Customer-VOC.pdf",
    "writes": [
-    "quality-characteristic"
+    "quality-characteristic",
+    "metric",
+    "request"
    ],
    "contents": [
     {
@@ -2796,7 +2832,11 @@
    "alternative": "Quality risk list with the preventive action for each",
    "basis": "sourced",
    "source": "https://www.cms.gov/medicare/provider-enrollment-and-certification/qapi/downloads/guidanceforfmea.pdf",
-   "writes": [],
+   "writes": [
+    "process",
+    "metric",
+    "request"
+   ],
    "contents": [
     {
      "item": "The process or product examined and the requirement it could miss",
@@ -2964,7 +3004,11 @@
    "alternative": "Calibration certificate with a process capability summary",
    "basis": "standard",
    "source": "NIST/SEMATECH e-Handbook of Statistical Methods, section 2.4 (gauge repeatability and reproducibility studies) and section 6.1.6 (process capability)",
-   "writes": [],
+   "writes": [
+    "metric",
+    "metric-reading",
+    "request"
+   ],
    "contents": [
     {
      "item": "What is measured or judged, and the tool or method under study",
@@ -3032,7 +3076,12 @@
    "alternative": "Quality section of the project or product plan",
    "basis": "sourced",
    "source": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Planning_Templates_with_Instructions/Quality_Management_Plan_Template_with_Instructions.docx",
-   "writes": [],
+   "writes": [
+    "decision-record",
+    "metric",
+    "process",
+    "request"
+   ],
    "contents": [
     {
      "item": "What the plan covers, the period it holds for and the requirements, controls and checks it brings together",
@@ -3108,7 +3157,10 @@
    "alternative": "Inspection record",
    "basis": "sourced",
    "source": "https://www.hud.gov/sites/documents/test_rept.docx",
-   "writes": [],
+   "writes": [
+    "metric-reading",
+    "request"
+   ],
    "contents": [
     {
      "item": "What was tested",
@@ -3669,7 +3721,11 @@
    "alternative": "Quality policy statement with the responsibilities listed under it",
    "basis": "sourced",
    "source": "https://www.epa.gov/system/files/documents/2025-06/r1-qmp-guidance-appendix-b-qmp-completion-checklist-2025-final.docx",
-   "writes": [],
+   "writes": [
+    "decision-record",
+    "process",
+    "request"
+   ],
    "contents": [
     {
      "item": "What quality means here and the commitment made to it",
@@ -3737,7 +3793,13 @@
    "alternative": "Quality improvement workplan, one table of objectives with steps, dates and owners",
    "basis": "standard",
    "source": "ISO 9001:2015, clause 4.3 (scope of the quality management system) and clause 6.2 (quality objectives and planning to achieve them)",
-   "writes": [],
+   "writes": [
+    "metric",
+    "metric-reading",
+    "process",
+    "project",
+    "request"
+   ],
    "contents": [
     {
      "item": "The products, work and sites the quality system covers, with anything left out and why",
@@ -3805,7 +3867,11 @@
    "alternative": "Turtle diagram, one page per process",
    "basis": "standard",
    "source": "ISO 9001:2015, clause 4.4.1 (the quality management system and its processes)",
-   "writes": [],
+   "writes": [
+    "metric",
+    "process",
+    "request"
+   ],
    "contents": [
     {
      "item": "Which processes quality depends on most and why each was picked",
@@ -3865,7 +3931,11 @@
    "alternative": "A set of separate policies and procedures with one index page",
    "basis": "sourced",
    "source": "https://cdn.who.int/media/docs/default-source/laboratory/quality-manual/quality_manual.zip?sfvrsn=92bbe665_22&download=true",
-   "writes": [],
+   "writes": [
+    "metric",
+    "process",
+    "request"
+   ],
    "contents": [
     {
      "item": "The quality policy, with who approved it and from when it holds",
@@ -3942,7 +4012,11 @@
    "basis": "sourced",
    "source": "https://www.aphis.usda.gov/sites/default/files/bqms_2016_module_management_review_form_4.docx",
    "writes": [
-    "performance-assessment"
+    "decision-record",
+    "metric-reading",
+    "performance-assessment",
+    "project",
+    "request"
    ],
    "contents": [
     {
@@ -4021,7 +4095,11 @@
    "alternative": "Training and communication sections inside the quality improvement workplan",
    "basis": "sourced",
    "source": "https://dpbh.nv.gov/uploadedFiles/dpbhnvgov/content/About/Quality-Improvement-Plan.pdf",
-   "writes": [],
+   "writes": [
+    "knowledge-article",
+    "project-stakeholder-register",
+    "request"
+   ],
    "contents": [
     {
      "item": "How well quality is practised today, on a scale that can be read again",
@@ -4188,7 +4266,11 @@
    "alternative": "Force field map used as a go or wait check",
    "basis": "sourced",
    "source": "https://www.cdt.ca.gov/wp-content/uploads/2017/02/OCM-Readiness-Guide.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record",
+    "metric",
+    "metric-reading"
+   ],
    "contents": [
     {
      "item": "The change being assessed and what it will produce",
@@ -4249,7 +4331,9 @@
    "basis": "sourced",
    "source": "https://www.va.gov/WHOLEHEALTH/docs/Clinical_Champion_Lessons_Learned_from_Flagship_Sites_FINAL_06012021.pdf",
    "writes": [
-    "organizational-change"
+    "organizational-change",
+    "decision-record",
+    "request"
    ],
    "contents": [
     {
@@ -4330,7 +4414,8 @@
    "source": "https://www.astho.org/globalassets/pdf/accreditation/performance-gap-analysis/project-team-charter-template.docx",
    "writes": [
     "organizational-change",
-    "project"
+    "project",
+    "decision-record"
    ],
    "contents": [
     {
@@ -4413,7 +4498,8 @@
    "source": "https://it.ucmerced.edu/sites/it.ucmerced.edu/files/page/documents/project_name_-_scope_statement.pdf",
    "writes": [
     "organizational-change",
-    "project"
+    "project",
+    "decision-record"
    ],
    "contents": [
     {
@@ -4497,7 +4583,12 @@
    "basis": "sourced",
    "source": "https://utm.utoronto.ca/pmo/sites/files/pmo/documents/2024-09/UTM_A3.pdf",
    "writes": [
-    "performance-assessment"
+    "performance-assessment",
+    "process",
+    "project",
+    "metric",
+    "metric-reading",
+    "request"
    ],
    "contents": [
     {
@@ -4561,7 +4652,9 @@
    "basis": "sourced",
    "source": "https://vita.ar.virginia.gov/media/vitavirginiagov/it-governance/pm-templates/doc/OCM-Plan-Directions-.docx",
    "writes": [
-    "organizational-change"
+    "organizational-change",
+    "process",
+    "request"
    ],
    "contents": [
     {
@@ -4640,7 +4733,9 @@
    "alternative": "A page of the risk register filtered to the change",
    "basis": "sourced",
    "source": "https://www.sei.cmu.edu/documents/786/2007_005_001_14885.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "What counts as a small, middling or serious loss here, and which kinds of loss matter most",
@@ -4709,7 +4804,10 @@
    "basis": "sourced",
    "source": "https://www.csus.edu/college/social-sciences-interdisciplinary-studies/public-policy-administration/_internal/_documents/thesis-bank/thesis-bank-2013-fox.pdf",
    "writes": [
-    "organizational-change"
+    "organizational-change",
+    "metric",
+    "metric-reading",
+    "request"
    ],
    "contents": [
     {
@@ -4852,7 +4950,8 @@
    "source": "https://docs.aws.amazon.com/prescriptive-guidance/latest/oca-framework-align-leaders/impact-assessment.html",
    "writes": [
     "organizational-change",
-    "project-stakeholder-register"
+    "project-stakeholder-register",
+    "request"
    ],
    "contents": [
     {
@@ -4919,7 +5018,11 @@
    "alternative": "Sponsor and manager action list",
    "basis": "sourced",
    "source": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Initiating_Templates_with_Instructions/RACI_Matrix_Template_with_Instructions.xlsx",
-   "writes": [],
+   "writes": [
+    "project",
+    "project-stakeholder-register",
+    "request"
+   ],
    "contents": [
     {
      "item": "The pieces of work the change calls for",
@@ -4988,7 +5091,9 @@
    "basis": "sourced",
    "source": "https://www.england.nhs.uk/improvement-hub/wp-content/uploads/sites/44/2018/06/Force-Field-Analysis-Instructions.pdf",
    "writes": [
-    "organizational-change"
+    "organizational-change",
+    "project-stakeholder-register",
+    "request"
    ],
    "contents": [
     {
@@ -5058,7 +5163,10 @@
    "basis": "sourced",
    "source": "https://learn.nes.nhs.scot/2338",
    "writes": [
-    "organizational-change"
+    "organizational-change",
+    "project-stakeholder-register",
+    "project",
+    "request"
    ],
    "contents": [
     {
@@ -5226,7 +5334,9 @@
    "alternative": "Dependency map, one picture of which work waits on which",
    "basis": "sourced",
    "source": "https://democracy.cityoflondon.gov.uk/documents/s222692/10%20App%204d%20Dependencies.pdf",
-   "writes": [],
+   "writes": [
+    "project"
+   ],
    "contents": [
     {
      "item": "Each other piece of work the change depends on, or that depends on the change",
@@ -5280,7 +5390,9 @@
    "source": "https://content-v2.api.worksafe.vic.gov.au/sites/default/files/2019-02/Change%20Management%20Plan%20Template.docx",
    "writes": [
     "organizational-change",
-    "project"
+    "project",
+    "project-stakeholder-register",
+    "request"
    ],
    "contents": [
     {
@@ -5361,7 +5473,9 @@
    "alternative": "Training needs table, one row per role",
    "basis": "sourced",
    "source": "https://www.energy.gov/sites/prod/files/cioprod/documents/traintem.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "The skills the change calls for, who lacks them and to what level they are needed",
@@ -5429,7 +5543,10 @@
    "alternative": "Message calendar, one row per message",
    "basis": "sourced",
    "source": "https://www.k-state.edu/it/projects/documents/Change%20Communications%20-%20Template.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record",
+    "project-stakeholder-register"
+   ],
    "contents": [
     {
      "item": "The key messages: what is happening, why, what is known now and what will be told later",
@@ -5506,7 +5623,10 @@
    "basis": "sourced",
    "source": "https://www.colorado.edu/hr/time-labor-change-champion-network",
    "writes": [
-    "organizational-change"
+    "decision-record",
+    "organizational-change",
+    "process",
+    "request"
    ],
    "contents": [
     {
@@ -5573,7 +5693,11 @@
    "alternative": "Award program form, one per award",
    "basis": "sourced",
    "source": "https://www.biomedical.sc.edu/about/offices_and_divisions/human_resources/docs/employee_recognition_program_guidelines_columbia_campus.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record",
+    "process",
+    "request"
+   ],
    "contents": [
     {
      "item": "What the rewards are meant to bring about",
@@ -5728,7 +5852,9 @@
    "alternative": "Before and after responsibility chart (RACI) for the work that changes",
    "basis": "sourced",
    "source": "https://staff.flinders.edu.au/content/dam/staff/pc/staff-appointment-resource-kit/position-description-user-guide.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "The name of the role and why it exists",
@@ -5796,7 +5922,11 @@
    "alternative": "Position request form, one per role",
    "basis": "sourced",
    "source": "https://www.cscc.edu/employee/hr/pdf/FT%20Hire%20Approval%20Form.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record",
+    "project",
+    "request"
+   ],
    "contents": [
     {
      "item": "What the money is for and why it is needed",
@@ -5818,7 +5948,7 @@
      "item": "What each new role costs in pay",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type can hold it: job-requisition is drafted: pay.min, max and per hold the pay offered for the one role, and openings how many people. budget.lines[] holds one amount for each category and month, so the pay of one role is lost in the payroll total",
+     "note": "job-requisition.pay.min, max and per hold the pay offered for the one role, and openings how many people. budget.lines[] holds one amount for each category and month, so the pay of one role is lost in the payroll total",
      "fields": [],
      "holder": null
     },
@@ -5864,7 +5994,9 @@
    "alternative": "Case for change, tailored to each audience",
    "basis": "sourced",
    "source": "https://hr.berkeley.edu/sites/default/files/change_management_toolkit.pdf",
-   "writes": [],
+   "writes": [
+    "project-stakeholder-register"
+   ],
    "contents": [
     {
      "item": "Why the business is changing now and what happens if it does not",
@@ -5932,7 +6064,11 @@
    "alternative": "Side by side map of the process today and the process wanted",
    "basis": "sourced",
    "source": "https://projectresources.cdt.ca.gov/wp-content/uploads/sites/50/2019/09/Business_Process_Modeling_Tool.docx",
-   "writes": [],
+   "writes": [
+    "process",
+    "metric",
+    "request"
+   ],
    "contents": [
     {
      "item": "What the redesigned process must achieve and for whom",
@@ -6009,7 +6145,10 @@
    "basis": "standard",
    "source": "South East Coast Ambulance Service NHS Foundation Trust, Organisational Change Policy and Procedure, section 9 (what the consultation document holds) and section 12.3 (what the closure paper holds)",
    "writes": [
-    "organizational-change"
+    "decision-record",
+    "project",
+    "organizational-change",
+    "request"
    ],
    "contents": [
     {
@@ -6050,7 +6189,7 @@
      "item": "For each person who leaves: the last day, the terms and the help they get",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type can hold it: departure is drafted, and its last_day, offer.gives[] and help_after[] hold the day, the terms and the help. Help to find new work is in outplacement-help, which is drafted too; job-transition only says that the person leaves and points to where the terms are kept.",
+     "note": "departure.last_day, offer.gives[] and help_after[] hold the day, the terms and the help, and new_work the help to find new work. job-transition only says that the person leaves and points to where the terms are kept.",
      "fields": [],
      "holder": null
     },
@@ -6088,7 +6227,11 @@
    "alternative": "Change status report with a readiness check per group",
    "basis": "sourced",
    "source": "https://hr.berkeley.edu/sites/default/files/change_management_toolkit.pdf",
-   "writes": [],
+   "writes": [
+    "metric-reading",
+    "project-stakeholder-register",
+    "project"
+   ],
    "contents": [
     {
      "item": "What is changing and the measure that shows people have taken it up",
@@ -6156,7 +6299,13 @@
    "alternative": "Project closure report",
    "basis": "sourced",
    "source": "https://publicsector.sa.gov.au/__data/assets/pdf_file/0005/1413464/Post-implementation-review.pdf",
-   "writes": [],
+   "writes": [
+    "project",
+    "metric-reading",
+    "process",
+    "postmortem",
+    "project-stakeholder-register"
+   ],
    "contents": [
     {
      "item": "What changed, who sponsored it and when it ran",
@@ -6232,7 +6381,11 @@
    "alternative": "Process control plan, with a trigger and a response for each measure",
    "basis": "sourced",
    "source": "https://projectresources.cdt.ca.gov/wp-content/uploads/sites/50/2017/08/BPR_Performance_Report_Template_with_Instructions.xlsx",
-   "writes": [],
+   "writes": [
+    "metric",
+    "metric-reading",
+    "request"
+   ],
    "contents": [
     {
      "item": "Each improved process and the measure read on it",
@@ -6292,7 +6445,10 @@
    "alternative": "Case study of the change, written for reuse",
    "basis": "sourced",
    "source": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Closing_Templates_with_Instructions/Lessons_Learned_Template_with_Instructions.docx",
-   "writes": [],
+   "writes": [
+    "postmortem",
+    "knowledge-article"
+   ],
    "contents": [
     {
      "item": "Which change the lessons come from",
@@ -6369,7 +6525,9 @@
    "basis": "sourced",
    "source": "https://projectresources.cdt.ca.gov/wp-content/uploads/sites/50/2019/09/BPR_Improvement_Plan_Template_with_Instructions.docx",
    "writes": [
-    "process-improvement"
+    "process",
+    "process-improvement",
+    "request"
    ],
    "contents": [
     {
@@ -6444,7 +6602,10 @@
    "alternative": "Knowledge governance charter",
    "basis": "sourced",
    "source": "https://assets.science.nasa.gov/content/dam/science/cds/ames-directives/documents/APD7120.6.pdf",
-   "writes": [],
+   "writes": [
+    "process",
+    "request"
+   ],
    "contents": [
     {
      "item": "What the policy is for and who it binds",
@@ -6512,7 +6673,9 @@
    "alternative": "Responsibility assignment matrix (RACI), one row per knowledge task",
    "basis": "sourced",
    "source": "https://www.nrc.gov/docs/ML0620/ML062060110.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "Each role in the core group and what it answers for",
@@ -6580,7 +6743,10 @@
    "alternative": "Business case for a knowledge management budget",
    "basis": "sourced",
    "source": "https://archive.legmt.gov/content/Publications/fiscal/2021-Interim/Dec-2019/HB-633-Funding-options.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record",
+    "request"
+   ],
    "contents": [
     {
      "item": "What the money keeps running and why it is asked for",
@@ -6656,7 +6822,10 @@
    "alternative": "Goal alignment matrix, one row per initiative",
    "basis": "sourced",
    "source": "https://webapps.ifad.org/members/eb/126/docs/EB-2019-126-R-2-Rev-1.pdf?attach=1",
-   "writes": [],
+   "writes": [
+    "metric",
+    "project"
+   ],
    "contents": [
     {
      "item": "Each main initiative that knowledge work bears on, what it changes and who answers for it",
@@ -6724,7 +6893,12 @@
    "alternative": "Standard operating procedure for capturing and reusing knowledge",
    "basis": "sourced",
    "source": "https://archive.org/download/MManuals/Fm6-01.1KnowledgeManagementSection.pdf",
-   "writes": [],
+   "writes": [
+    "knowledge-article",
+    "metric",
+    "process",
+    "request"
+   ],
    "contents": [
     {
      "item": "What the process is for, what starts it and who owns it",
@@ -6793,6 +6967,7 @@
    "basis": "sourced",
    "source": "https://www.opm.gov/about-us/open-government/reference-materials/knowledge-management-system-requirements.pdf",
    "writes": [
+    "request",
     "project"
    ],
    "contents": [
@@ -6800,7 +6975,7 @@
      "item": "The need behind the request and how the requirements were gathered",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type can hold it: it-customer-need is drafted and it-customer-need.wants, gets and costs hold the need, with learned[] for how it was gathered. request.about and basis only ask another part of the business for a record.",
+     "note": "it-customer-need.wants, gets and costs hold the need, and requirements names what was written because of it. How the requirements were gathered has no field there. request.about and basis only ask another part of the business for a record.",
      "fields": [],
      "holder": null
     },
@@ -6872,7 +7047,10 @@
    "alternative": "Two plans, one for training and one for telling people",
    "basis": "sourced",
    "source": "https://assets.publishing.service.gov.uk/media/57a08c7840f0b6497400123a/R8381AnnB2.3.pdf",
-   "writes": [],
+   "writes": [
+    "request",
+    "project-stakeholder-register"
+   ],
    "contents": [
     {
      "item": "What each group of people needs to learn",
@@ -6949,7 +7127,10 @@
    "basis": "sourced",
    "source": "https://vita.ar.virginia.gov/media/vitavirginiagov/it-governance/pm-templates/doc/OCM-Plan-Word-Template.docx",
    "writes": [
-    "organizational-change"
+    "organizational-change",
+    "project",
+    "project-stakeholder-register",
+    "request"
    ],
    "contents": [
     {
@@ -7132,7 +7313,9 @@
    "basis": "sourced",
    "source": "https://personal.ntu.edu.sg/peelg/publications/A%20Model%20of%20Organizational%20Knowledge%20Management%20Maturity%20based%20on%20People,%20Process,%20and%20Technology.pdf",
    "writes": [
-    "performance-assessment"
+    "metric-reading",
+    "performance-assessment",
+    "project"
    ],
    "contents": [
     {
@@ -7200,7 +7383,9 @@
    "basis": "sourced",
    "source": "https://www.tigta.gov/sites/default/files/reports/2025-08/202330024fr.pdf",
    "writes": [
-    "performance-assessment"
+    "benchmark-comparison",
+    "performance-assessment",
+    "request"
    ],
    "contents": [
     {
@@ -7281,7 +7466,9 @@
    "alternative": "Gap table, one row per knowledge area",
    "basis": "sourced",
    "source": "https://webapps.ifad.org/members/eb/126/docs/EB-2019-126-R-2-Rev-1.pdf?attach=1",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "How the gaps were looked for and who was asked",
@@ -7349,7 +7536,10 @@
    "alternative": "Written procedure for capturing, checking and reusing answers",
    "basis": "sourced",
    "source": "https://www.nrf.go.ke/wp-content/uploads/2025/06/KM-Policy-Template.pdf",
-   "writes": [],
+   "writes": [
+    "process",
+    "request"
+   ],
    "contents": [
     {
      "item": "What the policy is for and what it should achieve",
@@ -7425,7 +7615,9 @@
    "alternative": "Staffing request to Human Capital, one line per role",
    "basis": "sourced",
    "source": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Planning_Templates_with_Instructions/HR_and_Staff_Management_Plan_Template_with_Instructions.docx",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "Each role that keeps knowledge going and what its holder answers for",
@@ -7502,8 +7694,10 @@
    "basis": "sourced",
    "source": "https://www.nrc.gov/docs/ML0620/ML062060123.pdf",
    "writes": [
+    "request",
     "organizational-change",
-    "process-improvement"
+    "process-improvement",
+    "project"
    ],
    "contents": [
     {
@@ -7586,7 +7780,10 @@
    "alternative": "Options paper: use what we have, buy or build",
    "basis": "sourced",
    "source": "https://www.opm.gov/about-us/open-government/reference-materials/knowledge-management-system-requirements.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record",
+    "request"
+   ],
    "contents": [
     {
      "item": "What the system is for and who will use it",
@@ -7616,7 +7813,7 @@
      "item": "Where each requirement came from",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type can hold it: it-customer-need is drafted: learned[].how, on and from hold how each need was learned, when and from which record, and speaks_for who speaks for those who have it. requirement.derives_from[] takes only goal and measure ids. Part of this is not in the source of this row (the origin of each single requirement): our own addition.",
+     "note": "it-customer-need.requirements names the requirements a need led to, raised_by who raised the need and groups who has it. How the need was learned has no field there. requirement.derives_from[] takes only goal and measure ids. Part of this is not in the source of this row (the origin of each single requirement): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -7856,7 +8053,12 @@
    "alternative": "Calendar of messages to staff",
    "basis": "sourced",
    "source": "https://www.health.mn.gov/communities/environment/water/docs/toolkit/commplan.docx",
-   "writes": [],
+   "writes": [
+    "request",
+    "knowledge-article",
+    "metric",
+    "project-stakeholder-register"
+   ],
    "contents": [
     {
      "item": "What the effort should change, stated so it can be measured",
@@ -7932,7 +8134,11 @@
    "alternative": "Request to IT for more room, seats or speed",
    "basis": "sourced",
    "source": "https://ncifrederick.cancer.gov/programs/itg/media/documents/eplc_capacity_planning_template.doc",
-   "writes": [],
+   "writes": [
+    "decision-record",
+    "request",
+    "metric"
+   ],
    "contents": [
     {
      "item": "How much use the system must carry and how well it must answer",
@@ -8008,7 +8214,10 @@
    "alternative": "Content strategy document: vision, current state, guiding principles, recommendations and roadmap",
    "basis": "sourced",
    "source": "https://metrocouncil.org/getattachment/Council-Meetings/Committees/Management-Committee/2016/5-11-16/Agenda/INFO-1.pdf.aspx",
-   "writes": [],
+   "writes": [
+    "project",
+    "request"
+   ],
    "contents": [
     {
      "item": "Each objective for content, said as what will be true once it is met",
@@ -8068,7 +8277,9 @@
    "alternative": "Responsibility chart (RACI) for content, one row per task",
    "basis": "sourced",
    "source": "https://htmlscript.auburn.edu/oit/pdfs/au_sp_governance_final.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "What the governance covers, what it is for and whom it binds",
@@ -8144,7 +8355,11 @@
    "alternative": "Budget decision package for the year",
    "basis": "sourced",
    "source": "https://www.dpconline.org/digipres/implement-digipres/business-case-toolkit/template-business-case",
-   "writes": [],
+   "writes": [
+    "decision-record",
+    "project",
+    "request"
+   ],
    "contents": [
     {
      "item": "What the money is for and the problem it answers",
@@ -8174,7 +8389,7 @@
      "item": "Which costs come once and which go on after the first year",
      "state": "absent",
      "fix": "add-field",
-     "note": "budget gains lines[].recurs (whether the cost is met once or goes on after the budget ends); lines[].period places a cost in a month and says nothing of what follows, spend-register.cadence covers only money already being paid, and the drafted cost-estimate is for building work and the like",
+     "note": "budget gains lines[].recurs (whether the cost is met once or goes on after the budget ends); lines[].period places a cost in a month and says nothing of what follows, spend-register.cadence covers only money already being paid, and cost-estimate is for building work and the like",
      "fields": [],
      "holder": "budget"
     },
@@ -8220,7 +8435,12 @@
    "alternative": "Content standard with a template and checklist for each type of content",
    "basis": "sourced",
    "source": "https://www.dot.mn.gov/designsystem/contentlifecycle.html",
-   "writes": [],
+   "writes": [
+    "knowledge-article",
+    "metric",
+    "process",
+    "request"
+   ],
    "contents": [
     {
      "item": "The stages content goes through, from assessing the need to taking it down",
@@ -8296,7 +8516,11 @@
    "alternative": "Business requirements document for a content system",
    "basis": "sourced",
    "source": "https://www.downstate.edu/about/our-administration/information-services-technology/_documents/is-project-form-021319.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record",
+    "project-stakeholder-register",
+    "request"
+   ],
    "contents": [
     {
      "item": "What the business needs from its content tools, and who is asking",
@@ -8373,7 +8597,9 @@
    "basis": "sourced",
    "source": "https://www.vita.virginia.gov/media/vitavirginiagov/it-governance/pm-templates/doc/OCM-Plan-Word-Template.docx",
    "writes": [
-    "organizational-change"
+    "organizational-change",
+    "project-stakeholder-register",
+    "request"
    ],
    "contents": [
     {
@@ -8556,7 +8782,11 @@
    "alternative": "Search and page analytics report",
    "basis": "standard",
    "source": "Knowledge Domain Analysis, technique 5.9 of the Knowledge-Centered Service v6 Practices Guide (Consortium for Service Innovation)",
-   "writes": [],
+   "writes": [
+    "knowledge-article",
+    "metric-reading",
+    "request"
+   ],
    "contents": [
     {
      "item": "What people searched for, how often, and whether they found an answer",
@@ -8624,7 +8854,9 @@
    "alternative": "Requirements chapter in a system specification",
    "basis": "sourced",
    "source": "https://www.archives.gov/files/records-mgmt/policy/nara-universal-erm-requirements-version3.xlsx",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "Each requirement as one sentence that can be tested",
@@ -8785,7 +9017,9 @@
    "alternative": "Document naming and version control guideline",
    "basis": "sourced",
    "source": "https://www.nyc.gov/assets/records/pdf/Policy_Naming_Conventions_January2026.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "What the policy is for and which files it binds",
@@ -8861,7 +9095,9 @@
    "alternative": "Access rights matrix, roles down the side and kinds of content across",
    "basis": "sourced",
    "source": "https://unsw.edu.au/content/dam/pdfs/unsw-adobe-websites/planning-assurance/records-and-archives/record-security-guideline-v1.0-2022.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "Which content it covers and the rule that access follows need",
@@ -8937,7 +9173,9 @@
    "alternative": "Retention section inside a records policy",
    "basis": "sourced",
    "source": "https://www.msa.maryland.gov/msa/intromsa/html/record_mgmt/forms/retention_instructions.doc",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "Each kind of content, what it is and what it is used for",
@@ -9168,7 +9406,9 @@
    "alternative": "Records management self-assessment",
    "basis": "sourced",
    "source": "https://osa.tas.gov.au/wp-content/uploads/2023/08/Advice-18-Assessment-tool-Measuring-Recordkeeping-compliance-in-Business-Systems.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "What was assessed, who assessed it and when",
@@ -9236,7 +9476,9 @@
    "alternative": "Yearly audit schedule",
    "basis": "sourced",
    "source": "https://navigator.lbl.gov/resource-file/27",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "What the audit must establish",
@@ -9305,7 +9547,9 @@
    "basis": "sourced",
    "source": "https://dxtraining.iowa.gov/content-audit",
    "writes": [
-    "content-review"
+    "content-review",
+    "knowledge-article",
+    "request"
    ],
    "contents": [
     {
@@ -9380,7 +9624,9 @@
    "alternative": "Corrective action tracking log",
    "basis": "sourced",
    "source": "https://www.tceq.texas.gov/downloads/compliance/labs/qaf-005-rev-1-corrective-action-response-form-template-accessible-111921.docx",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "The breach found and the rule it breaks",
@@ -10429,7 +10675,7 @@
      "item": "How often it is backed up and where the copy is",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type can hold it: it-calendar-entry is drafted: an entry of kind backup holds what is copied in runs[].what, how often in repeats and where the copy sits in copies[].place. Part of this is not in the source of this row (how often it is backed up): see https://www.archives.nysed.gov/sites/archives/files/electronic-records-inventory-data-field-definitions.pdf.",
+     "note": "it-calendar-entry, of kind backup, holds what is copied in configuration_items, how often in repeats and where the copy sits in copies[].place. Part of this is not in the source of this row (how often it is backed up): see https://www.archives.nysed.gov/sites/archives/files/electronic-records-inventory-data-field-definitions.pdf.",
      "fields": [],
      "holder": null
     },
@@ -10971,7 +11217,11 @@
    "alternative": "Register of benchmark sources",
    "basis": "sourced",
    "source": "https://www.energy.gov/sites/prod/files/2014/05/f15/tap_designing_a_benchmarking_plan.pdf",
-   "writes": [],
+   "writes": [
+    "process",
+    "metric",
+    "request"
+   ],
    "contents": [
     {
      "item": "What the business benchmarks for",
@@ -11225,7 +11475,10 @@
    "basis": "sourced",
    "source": "https://publicsector.sa.gov.au/__data/assets/pdf_file/0003/1413444/Case-for-change.pdf",
    "writes": [
-    "organizational-change"
+    "decision-record",
+    "project",
+    "organizational-change",
+    "project-stakeholder-register"
    ],
    "contents": [
     {
@@ -11680,6 +11933,7 @@
    "basis": "sourced",
    "source": "https://cabinet.gov.jm/wp-content/uploads/2026/03/Executive-Summary-2026-Word-Editable.docx",
    "writes": [
+    "metric-reading",
     "performance-assessment"
    ],
    "contents": [
@@ -11762,7 +12016,8 @@
    "basis": "sourced",
    "source": "https://azahcccs.gov/Resources/Downloads/Contractor/QMPI/2020_2021_PMMR_WPE_Template.docx",
    "writes": [
-    "performance-assessment"
+    "performance-assessment",
+    "decision-record"
    ],
    "contents": [
     {
@@ -11845,7 +12100,9 @@
    "alternative": "One-page scorecard with a short commentary",
    "basis": "sourced",
    "source": "https://cabinet.gov.jm/wp-content/uploads/2026/03/Executive-Summary-2026-Word-Editable.docx",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "The period it covers, the date it was made and who it is for",
@@ -11921,7 +12178,10 @@
    "alternative": "Quality improvement plan on one page",
    "basis": "sourced",
    "source": "https://www.england.nhs.uk/wp-content/uploads/2026/03/PRN02299iv-annex-1-quality-improvement-plan-template.docx",
-   "writes": [],
+   "writes": [
+    "decision-record",
+    "request"
+   ],
    "contents": [
     {
      "item": "The gap in performance the plan closes",
@@ -11998,7 +12258,9 @@
    "basis": "sourced",
    "source": "https://www.psa.gov/sites/default/files/2025-09/External%20DATA%20Request.pdf",
    "writes": [
-    "project"
+    "project",
+    "decision-record",
+    "project-stakeholder-register"
    ],
    "contents": [
     {
@@ -12070,7 +12332,8 @@
    "basis": "sourced",
    "source": "https://assets.publishing.service.gov.uk/media/692eb5c39c1eda2cdf0343de/desnz-qa-modelling-model-report-template.odt",
    "writes": [
-    "project"
+    "project",
+    "request"
    ],
    "contents": [
     {
@@ -12103,7 +12366,7 @@
      "item": "The data it needs, where each set comes from and whether it can be had",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type can hold it: data-source-check is drafted, and its source, holds and verdict hold where the data comes from, what is there and whether it may be used. It is for outside sources and does not name the project, so data the business already holds and the list one project needs are still missing. Part of this is not in the source of this row (where each set comes from and whether it can be had): see https://worldbank.github.io/Data-in-Action/downloads/UChicago_DSSG_Project_Scoping.pdf.",
+     "note": "data-source-check.source, holds and proves_itself hold where the data comes from, what is there and what shows it is genuine. It is for outside sources and does not name the project, so data the business already holds and the list one project needs are still missing. Part of this is not in the source of this row (where each set comes from and whether it can be had): see https://worldbank.github.io/Data-in-Action/downloads/UChicago_DSSG_Project_Scoping.pdf.",
      "fields": [],
      "holder": null
     },
@@ -12151,7 +12414,9 @@
    "alternative": "Pre-analysis plan",
    "basis": "sourced",
    "source": "https://www.pomona.edu/sites/default/files/aspredicted-preregistration-template.docx",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "Each hypothesis as one claim that could turn out wrong",
@@ -12228,7 +12493,8 @@
    "basis": "sourced",
    "source": "https://cdcfoundation.org/VSPE-Worksheet-5-Collect-Evaluation-Data",
    "writes": [
-    "data-set"
+    "data-set",
+    "request"
    ],
    "contents": [
     {
@@ -12386,7 +12652,9 @@
    "basis": "standard",
    "source": "EPA QA/G-9R, Data Quality Assessment: A Reviewer's Guide (2006), the five steps and the checklist of outputs in Appendix F",
    "writes": [
-    "analysis-result"
+    "analysis-result",
+    "metric-reading",
+    "request"
    ],
    "contents": [
     {
@@ -12471,7 +12739,9 @@
    "alternative": "Model card for the analytic model",
    "basis": "standard",
    "source": "CMS Logical Data Design process (version 4.0, 2010), steps 1.2 to 1.8, with the CMS Physical Data Design process (version 4.0, 2013)",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "The question the model must answer and the hypothesis it represents",
@@ -12547,7 +12817,9 @@
    "alternative": "Model quality assurance log",
    "basis": "standard",
    "source": "CMS Dimensional Model Review Procedure (version 1.0, 2015), sections 2 to 3.5 and checklist Appendices A to C",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "Which model was reviewed, and at which version",
@@ -12615,7 +12887,9 @@
    "alternative": "Revised data model with a version history table",
    "basis": "sourced",
    "source": "https://assets.publishing.service.gov.uk/media/688215bdf47abf78ca1d3613/20250709-Model_Quality_Assurance_Full_Log_Template_-_non_Excel_models-v2.3.xlsm",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "Each issue, with the model, the version and the part it was found in",
@@ -12691,7 +12965,9 @@
    "alternative": "One-page findings brief",
    "basis": "sourced",
    "source": "https://pages.stat.wisc.edu/~larget/Stat998/Fall2012/outline.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "A summary a busy reader can act on: the question, what was found and what it means",
@@ -12768,7 +13044,9 @@
    "basis": "sourced",
    "source": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Planning_Template_Shells/Corrective_Action_Plan_Template_Shell.docx",
    "writes": [
-    "performance-assessment"
+    "performance-assessment",
+    "decision-record",
+    "request"
    ],
    "contents": [
     {
@@ -12848,7 +13126,10 @@
    "basis": "sourced",
    "source": "https://www.epd.gov.hk/epd/misc/env_management_sme/eng/pdf/E_E/EAR-01.pdf",
    "writes": [
-    "environmental-aspect"
+    "environmental-aspect",
+    "metric",
+    "metric-reading",
+    "request"
    ],
    "contents": [
     {
@@ -12925,7 +13206,9 @@
    "alternative": "Audit checklist with corrective action requests",
    "basis": "sourced",
    "source": "https://www.epd.gov.hk/epd/misc/env_management_sme/eng/pdf/E_E/EP09.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "What the audit set out to establish, what it covered and the rules it was held against",
@@ -12985,7 +13268,10 @@
    "alternative": "Compliance checklist by law",
    "basis": "sourced",
    "source": "https://www.epd.gov.hk/epd/misc/env_management_sme/eng/pdf/E_E/LR-01.pdf",
-   "writes": [],
+   "writes": [
+    "material-topic",
+    "request"
+   ],
    "contents": [
     {
      "item": "Each requirement, who sets it (a regulator or a stakeholder) and the rule it comes from",
@@ -13005,10 +13291,13 @@
     },
     {
      "item": "The subject it falls under, such as air, noise, waste, water or dangerous goods",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No record type can hold it yet. Strategy's material topic is to hold it, with the part Capabilities adds (EE-710).",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "material-topic.name names the subject and material-topic.obligations lists the duties that fall under it.",
+     "fields": [
+      "material-topic.name",
+      "material-topic.obligations"
+     ],
      "holder": null
     },
     {
@@ -13053,7 +13342,10 @@
    "alternative": "Scenario paper on risks and opportunities ahead",
    "basis": "sourced",
    "source": "https://www.hse.gov.uk/simple-health-safety/assets/docs/risk-assessment-template-2019.docx",
-   "writes": [],
+   "writes": [
+    "project",
+    "request"
+   ],
    "contents": [
     {
      "item": "The hazards that could cause harm, now and in the years ahead",
@@ -13121,7 +13413,10 @@
    "alternative": "One-page policy statement",
    "basis": "sourced",
    "source": "https://www.hse.gov.uk/simple-health-safety/assets/docs/policy-statement-template.pdf",
-   "writes": [],
+   "writes": [
+    "process",
+    "request"
+   ],
    "contents": [
     {
      "item": "The statement of intent: what the business commits to for people and the environment",
@@ -13190,7 +13485,9 @@
    "basis": "sourced",
    "source": "https://www.oakharbor.gov/DocumentCenter/View/1822/OSHA-Investigation-Guide",
    "writes": [
-    "ehs-event"
+    "ehs-event",
+    "postmortem",
+    "request"
    ],
    "contents": [
     {
@@ -13265,7 +13562,13 @@
    "alternative": "Estimate of what injuries cost the business",
    "basis": "sourced",
    "source": "https://www.bnl.gov/esh/env/pollutionpreve/docs/roi_program/payback.pdf",
-   "writes": [],
+   "writes": [
+    "metric",
+    "metric-reading",
+    "project",
+    "decision-record",
+    "request"
+   ],
    "contents": [
     {
      "item": "What the program planned to spend in the period",
@@ -13414,7 +13717,8 @@
    "basis": "sourced",
    "source": "https://www.tdi.texas.gov/pubs/videoresource/swpemap.pdf",
    "writes": [
-    "emergency-plan"
+    "emergency-plan",
+    "request"
    ],
    "contents": [
     {
@@ -13503,7 +13807,11 @@
    "alternative": "Waste reduction worksheet",
    "basis": "sourced",
    "source": "https://www.toronto.ca/wp-content/uploads/2017/11/8f03-P2-plan-guidelines-11-2016-AODA.pdf",
-   "writes": [],
+   "writes": [
+    "metric-reading",
+    "decision-record",
+    "project"
+   ],
    "contents": [
     {
      "item": "Why the program exists, who in management stands behind it and their sign-off",
@@ -13517,7 +13825,7 @@
      "item": "Which pollutants and wastes there are and which processes make or use them",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type can hold it: waste-stream is drafted: name and contains[].substance hold each waste, and comes_from.process the process that makes it. A substance a process only works with is read from process.steps[].uses.",
+     "note": "waste-stream.name and contains[].substance hold each waste, and comes_from.process the process that makes it. A substance a process only works with is read from process.steps[].uses.",
      "fields": [],
      "holder": null
     },
@@ -13533,7 +13841,7 @@
      "item": "What is already done to avoid, reuse, recycle or treat it",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type can hold it: waste-stream is drafted: less[].what holds what is done to make less of it, and ways[].way whether it is used again, recycled or treated. A control is for keeping a risk down, not for these practices.",
+     "note": "waste-stream.less[].what holds what is done to make less of it, and ways[].way whether it is used again, recycled or treated. A control is for keeping a risk down, not for these practices.",
      "fields": [],
      "holder": null
     },
@@ -13571,7 +13879,9 @@
    "alternative": "Training plan with an attendance log",
    "basis": "sourced",
    "source": "https://ehs.ucr.edu/media/4336/download",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "Which safety topics each job needs",
@@ -13631,7 +13941,9 @@
    "alternative": "Employee guide to health and safety support",
    "basis": "sourced",
    "source": "https://www.queensu.ca/risk/sites/rsswww/files/uploaded_files/EHS/SOPs/General%20Safety/Hazard%20Reporting%20Form.pdf",
-   "writes": [],
+   "writes": [
+    "knowledge-article"
+   ],
    "contents": [
     {
      "item": "Who is asking, when, and what they need or have noticed",
@@ -13699,7 +14011,10 @@
    "alternative": "List of what customers, lenders and regulators ask the business to disclose",
    "basis": "sourced",
    "source": "https://www.epd.gov.hk/epd/misc/env_management_sme/eng/pdf/E_E/LR-01.pdf",
-   "writes": [],
+   "writes": [
+    "material-topic",
+    "request"
+   ],
    "contents": [
     {
      "item": "Each requirement by name, with the law, code, contract or standard it comes from and who sets it",
@@ -13735,10 +14050,13 @@
     },
     {
      "item": "The environmental, social or conduct subject it bears on",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No record type can hold it yet. Strategy's material topic is to hold it, with the part Capabilities adds (EE-710). Part of this is not in the source of this row (the social and conduct subjects): from APQC's definition of the activity.",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "material-topic.name names the subject and material-topic.obligations lists the duties that fall under it. Part of this is not in the source of this row (the social and conduct subjects): from APQC's definition of the activity.",
+     "fields": [
+      "material-topic.name",
+      "material-topic.obligations"
+     ],
      "holder": null
     },
     {
@@ -13767,7 +14085,9 @@
    "alternative": "Table of indicators with a baseline, targets and a responsible person for each",
    "basis": "sourced",
    "source": "https://media.www.kent.ac.uk/se/57923/SustainabilityStrategySMARTTargets2026.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "The aim in each area of sustainability, in a sentence",
@@ -13835,7 +14155,10 @@
    "alternative": "Environmental policy statement, one page and signed",
    "basis": "sourced",
    "source": "https://www.sell2wales.gov.wales/Assets/NoticeBuilder_FileDownload.aspx?id=375362",
-   "writes": [],
+   "writes": [
+    "process",
+    "request"
+   ],
    "contents": [
     {
      "item": "What the business commits to and why, in a short statement",
@@ -14012,6 +14335,10 @@
    "basis": "sourced",
    "source": "https://business.gov.au/-/media/business-information/sustainable-tourism/sustainability-action-plan-template.docx?sc_lang=en&hash=F38DCF42E6A201A1ADCAB83CB085B230",
    "writes": [
+    "metric",
+    "metric-reading",
+    "project",
+    "project-stakeholder-register",
     "project-step"
    ],
    "contents": [
@@ -14093,7 +14420,9 @@
    "alternative": "Training needs matrix, job titles against topics",
    "basis": "sourced",
    "source": "https://archive.epa.gov/sectors/web/pdf/module_08-2.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "Who needs training and in what, new staff and on-site contractors included",
@@ -14170,7 +14499,9 @@
    "basis": "sourced",
    "source": "https://www.iu13.org/wp-content/uploads/2023/09/Technical-Assistance-and-Support-Plan-Sample-with-Guide-2023.pdf",
    "writes": [
-    "project-step"
+    "project",
+    "project-step",
+    "project-stakeholder-register"
    ],
    "contents": [
     {
@@ -14251,7 +14582,9 @@
    "alternative": "Answer to a customer's or lender's sustainability questionnaire",
    "basis": "standard",
    "source": "EFRAG Voluntary Sustainability Reporting Standard for non-listed SMEs (VSME), December 2024: Basic Module disclosures B1 to B11 (paragraphs 21 to 43) and comparative information (paragraph 12)",
-   "writes": [],
+   "writes": [
+    "metric-reading"
+   ],
    "contents": [
     {
      "item": "The basis it is made on: the standard followed, the period, the entities covered and anything left out as sensitive",
@@ -14272,10 +14605,10 @@
     {
      "item": "The policies, practices and planned work on each sustainability subject",
      "state": "absent",
-     "fix": "add-field",
-     "note": "No record type can hold it yet. Strategy's material topic is to hold it, with the part Capabilities adds (EE-710).",
+     "fix": "other-record",
+     "note": "material-topic.policies, processes and projects have room for it, and this activity writes no topic.",
      "fields": [],
-     "holder": null
+     "holder": "material-topic"
     },
     {
      "item": "The environment figures for the period: energy, emissions, pollution, land, water and waste",

@@ -27,7 +27,7 @@ Definition: Decides what the business's technology is for and how it is governed
 | End state | a technology strategy decided; principles written |
 | Primary output | decision: technology strategy |
 | Outputs | decision: technology strategy (Decision); architecture-principle (Stored); it-alignment (Computed); research-synthesis (Stored); decision-record (Stored); strategic-initiative (Stored); request (Request) |
-| Inputs | goal (boundary); strategic-initiative (boundary); constraints (boundary); industry-anatomy (boundary); connection (function); configuration-item (function); process (boundary); metric-reading (boundary) |
+| Inputs | goal (boundary); strategic-initiative (boundary); constraints (boundary); industry-anatomy (boundary); connection (function); configuration-item (function); process (boundary); metric-reading (venture) |
 | Controls | decision rights; venture phase |
 | Mechanisms | IT agent (generate, judge); code (store, compute, compile); person with the decision right (decide, person store) |
 | Measures | IT projects tied to a goal |
@@ -53,7 +53,7 @@ Definition: Chooses which IT projects the business funds: sets the value criteri
 | Trigger | a business case is decided, a concept is promoted, or the budget changes |
 | End state | IT projects written, ranked and tied to goals; the founder accepted the priorities |
 | Primary output | project |
-| Outputs | project (Stored); decision: IT value criteria (Decision); request: resources (Request) |
+| Outputs | project (Stored); ranking (Stored); decision: IT value criteria (Decision); request: resources (Request) |
 | Inputs | goal (boundary); budget (boundary); spend-register (boundary); strategic-initiative (boundary); project (venture) |
 | Controls | decision rights; spend approval classes |
 | Mechanisms | IT agent (generate, judge); code (store, compute, compile); person with the decision right (decide, person store) |
@@ -136,8 +136,8 @@ Definition: Watches IT as a whole: its measures, control points, performance, sp
 | Trigger | a period ends, or spend crosses a line |
 | End state | performance and spend computed; allocation decided |
 | Primary output | it-performance |
-| Outputs | it-performance (Computed); it-spend (Computed); decision: IT measures and allocation (Decision); control (Stored, IT's own); it-performance-report (Compiled); metric (Stored); decision-record (Stored); change-request (Stored); request (Request) |
-| Inputs | spend-register (boundary); budget (boundary); goal (boundary); project (venture); service (function); it-service-performance (computed); connection (function); control (venture); metric-reading (boundary); people (boundary) |
+| Outputs | ranking (Stored); it-performance (Computed); it-spend (Computed); decision: IT measures and allocation (Decision); control (Stored, IT's own); it-performance-report (Compiled); metric (Stored); decision-record (Stored); change-request (Stored); request (Request) |
+| Inputs | spend-register (boundary); budget (boundary); goal (boundary); project (venture); service (function); it-service-performance (computed); connection (function); control (venture); metric-reading (venture); people (boundary) |
 | Controls | decision rights; spend approval classes |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge); person with the decision right (decide, person store) |
 | Measures | IT spend against budget; connections with no spend line |
@@ -161,8 +161,8 @@ Definition: Says what the IT portfolio is worth against its criteria, tells the 
 | Trigger | a period ends, or a project closes |
 | End state | value computed; adjustments decided |
 | Primary output | it-portfolio-value |
-| Outputs | it-portfolio-value (Computed); decision: portfolio adjustment (Decision); artifact (Stored); decision-record (Stored); project (Stored); request (Request) |
-| Inputs | project (venture); it-spend (computed); budget (boundary); goal (boundary); service (function); metric-reading (boundary) |
+| Outputs | ranking (Stored); it-portfolio-value (Computed); decision: portfolio adjustment (Decision); artifact (Stored); decision-record (Stored); project (Stored); request (Request) |
+| Inputs | project (venture); it-spend (computed); budget (boundary); goal (boundary); service (function); metric-reading (venture) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge); person with the decision right (decide, person store) |
 | Measures | projects reviewed for value |
@@ -189,7 +189,7 @@ Definition: Explores technology the business might use: chooses what to research
 | Trigger | the strategic intelligence names a concept, or a research review falls due |
 | End state | a decision to promote or drop each concept |
 | Primary output | decision: promote concept |
-| Outputs | decision: promote concept (Decision); request (Request); pre-registration (Stored); configuration-item (Stored); research-synthesis (Stored); decision-record (Stored); project (Stored) |
+| Outputs | ranking (Stored); decision: promote concept (Decision); request (Request); pre-registration (Stored); configuration-item (Stored); research-synthesis (Stored); decision-record (Stored); project (Stored) |
 | Inputs | goal (boundary); bet (boundary); project (venture); industry-anatomy (boundary); constraints (boundary); policy (venture); budget (boundary) |
 | Controls | spend approval classes |
 | Mechanisms | IT agent (generate, judge); person with the decision right (decide, person store) |

@@ -14,13 +14,14 @@ import { VentureDataModel } from "../../../../records/types/venture-data-model.r
 import { KnowledgeSources } from "../../../../records/types/knowledge-sources.record.ts";
 import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
+import { Ranking } from "../../../../records/types/ranking.record.ts";
 
 const SyncCadencePassed = owed("sync-cadence-passed", "trigger", "a schedule with no module yet", "a sync cadence passes");
 
 // APQC PCF 8.0, element 20779, name: "Manage business information"
 // APQC PCF 8.0, element 20779, definition: "Creating strategies to administer information and content. Understand the needs of the organization for information and content management. Realize the role of IT services for implementing the overall business strategy. Assess the implications of new technologies for managing information and content. Identify and prioritize the most effective and efficient actions for managing information and content."
 // Ours, printed from the slots below, name: "Run the system for business information in daily use"
-// Ours, printed from the slots below, definition: "Run the system for business information in daily use, so that those who rely on business information in daily use can count on it to work, and know what happens when it does not. What it does for its users is stated by the knowledge sources record. What it is made of is stated by the knowledge sources record and the connection record. What it is connected to is stated by the connection record. Who uses it is stated by the permission record. How well it is working is seen from information health, which activity 8.4.4.1 computes. What happens when it fails is stated by the connection record. Who answers for it is stated by the knowledge sources record. It starts when a sync cadence passes or a connection fails. It reads the knowledge sources, connection, permission, configuration item and policy records. The IT agent performs it. It writes the request, connection and venture data model records. It computes information health."
+// Ours, printed from the slots below, definition: "Run the system for business information in daily use, so that those who rely on business information in daily use can count on it to work, and know what happens when it does not. What it does for its users is stated by the knowledge sources record. What it is made of is stated by the knowledge sources record and the connection record. What it is connected to is stated by the connection record. Who uses it is stated by the permission record. How well it is working is seen from information health, which activity 8.4.4.1 computes. What happens when it fails is stated by the connection record. Who answers for it is stated by the knowledge sources record. It starts when a sync cadence passes or a connection fails. It reads the knowledge sources, connection, permission, configuration item and policy records. The IT agent performs it. It writes the request, connection, venture data model and ranking records. It computes information health."
 export const e8_4_4: Element = {
   id: "8.4.4", level: 3, parent: E8_4,
   pcf_id: 20779,
@@ -39,6 +40,7 @@ export const e8_4_4: Element = {
     { record: Request, type: "stored", place: "inside" },
     { record: Connection, type: "stored", place: "inside" },
     { record: VentureDataModel, type: "stored", place: "inside" },
+    { record: Ranking, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["computed","stored"], VIEW_DRAFT),
   inputs: proposed([

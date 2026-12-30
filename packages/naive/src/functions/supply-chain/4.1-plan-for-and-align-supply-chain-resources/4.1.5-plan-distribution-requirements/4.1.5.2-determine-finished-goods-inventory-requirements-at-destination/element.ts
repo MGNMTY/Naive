@@ -4,15 +4,13 @@ import { InventoryTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { InventoryAccuracyComputation, SupplyChainAgent } from "../../../../shared/owed.ts";
 import { E4_1_5, E4_4_3_5 } from "../../../handles.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { BillOfMaterials } from "../../../../../records/types/bill-of-materials.record.ts";
 import { Forecast } from "../../../../../records/types/forecast.record.ts";
 import { InventoryItem } from "../../../../../records/types/inventory-item.record.ts";
 import { ProcurementPlan } from "../../../../../records/types/procurement-plan.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
 import { Shipment } from "../../../../../records/types/shipment.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10253, name: "Determine finished goods inventory requirements at destination"
 // APQC PCF 8.0, element 10253, definition: "Interact with the concerned person at the destination to validate the requirements and to avoid any miscommunication of information."

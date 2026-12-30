@@ -7,11 +7,13 @@ import { CapabilitiesAgent, ChangePlan } from "../../../../shared/owed.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
 import { Project } from "../../../../../records/types/project.record.ts";
+import { ProjectStakeholderRegister } from "../../../../../records/types/project-stakeholder-register.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 
 // APQC PCF 8.0, element 11148, name: "Establish accountability for change management"
 // APQC PCF 8.0, element 11148, definition: "Identifying and assigning the people accountable for effective change management. Hold managers accountable for ensuring change happens systematically and rigorously. Ensure that certain behaviors are rewarded or reprimanded accordingly."
 // Ours, printed from the slots below, name: "Assign each role in answering for the result of a change"
-// Ours, printed from the slots below, definition: "Assign each role in answering for the result of a change, so that every part of answering for the result of a change has one holder who knows it is theirs. What its holder answers for is stated by the change plan record. What its holder may decide is stated by the decision rights record. What its holder must be able to do is stated by nothing, because no record says what a person who answers for a change must be able to do. Who holds it is stated by the change plan record and the people record. Who oversees it is stated by the people record. Who stands in is stated by nothing, because no record names who stands in for the person who answers for a change. It starts when the project record is written. It reads the project and people records. It is held to the decision rights record. The capabilities agent performs it. It writes the change plan record."
+// Ours, printed from the slots below, definition: "Assign each role in answering for the result of a change, so that every part of answering for the result of a change has one holder who knows it is theirs. What its holder answers for is stated by the change plan record. What its holder may decide is stated by the decision rights record. What its holder must be able to do is stated by nothing, because no record says what a person who answers for a change must be able to do. Who holds it is stated by the change plan record and the people record. Who oversees it is stated by the people record. Who stands in is stated by nothing, because no record names who stands in for the person who answers for a change. It starts when a request for change arrives, a process is redesigned or a project of kind process change is opened. It reads the project and people records. It is held to the decision rights record. The capabilities agent performs it. It writes the project, project stakeholder register and request records."
 export const e13_4_1_12: Element = {
   id: "13.4.1.12", level: 4, parent: E13_4_1,
   pcf_id: 11148,
@@ -24,8 +26,12 @@ export const e13_4_1_12: Element = {
     reports_to: proposed({ record: People }, TEMPLATE_DRAFT),
     cover: proposed({ none: "no record names who stands in for the person who answers for a change" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ChangePlan, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: [
+    { record: Project, type: "stored", place: "inside" },
+    { record: ProjectStakeholderRegister, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+  ],
+  output_types: ["stored"],
   inputs: proposed([
     { record: Project, place: "inside" },
     { record: People, place: "inside" },

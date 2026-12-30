@@ -1,0 +1,28 @@
+[
+  {
+    "id": "inputs-on-change-hold",
+    "check": "daedalus:inputs-on-change",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "No more inputs state nothing about a changed record than the baseline allows, and no input states an answer outside the three.",
+    "expect": "pass"
+  },
+  {
+    "id": "inputs-on-change-over-baseline",
+    "check": "daedalus:inputs-on-change",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "The check holds the count to a baseline of none, which is what any input with no answer looks like once the count is at its baseline.",
+    "edits": [
+      {
+        "replace": "packages/naive/src/checks/check-inputs-on-change.ts",
+        "from": "export const BASELINE: number = recorded.unstated;",
+        "to": "export const BASELINE: number = 0;"
+      }
+    ],
+    "expect": "fail",
+    "says": "inputs state nothing about a changed record, over the baseline of 0"
+  }
+]

@@ -76,6 +76,9 @@ history, each with its copy. Three things in a schema need care: a field named a
 or `primary` in a customer profile; a field named after one of our own columns, such as `business`; and two fields that
 would ask for one column name. Each moves aside or is kept whole instead of being lost.
 
+A table takes its record type's name. One does not: the table of `consent` is `consent_answer`, because the guest's consent
+tables (EE-563) use the name `consent` (`TABLE_NAMES` in `table-from-schema.ts`).
+
 ## Erasing, and the files on disk
 
 A person who asks to be forgotten is forgotten here too. Erasing rewrites the versions in place, and the copy fires on

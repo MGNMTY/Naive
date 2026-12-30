@@ -4,13 +4,11 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { InformationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { ConsentLimitsControl, HumanCapitalAgent } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { Connection } from "../../../../../records/types/connection.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { Permission } from "../../../../../records/types/permission.record.ts";
 import { JobRequisition } from "../../../../../records/types/job-requisition.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 10467, name: "Manage/track applicant data"
 // APQC PCF 8.0, element 10467, definition: "Keeping track of all the information about the candidates who apply for jobs. Use applicant-tracking systems that can be accessed online as a central location and database for recruitment efforts."

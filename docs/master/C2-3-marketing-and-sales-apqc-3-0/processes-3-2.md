@@ -130,7 +130,7 @@ Definition: Measures how each channel performs against its target, finds what mo
 | End state | every channel in use has computed performance against target and a verdict |
 | Primary output | channel |
 | Outputs | channel (Stored); decision-record (Stored); channel-performance (Computed); site-presence (Computed) |
-| Inputs | channel (own); interaction (function); opportunity (function); campaign (function); marketing-sitemap (own); goal (boundary); metric (boundary); metric-reading (boundary); money-summary (computed) |
+| Inputs | channel (own); interaction (function); opportunity (function); campaign (function); marketing-sitemap (own); goal (boundary); metric (boundary); metric-reading (venture); money-summary (computed) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile); marketing and sales agent (generate, judge); founder (decide, person store, contact) |
 | Measures | channels past their test period with no verdict (should be 0) |
@@ -158,7 +158,7 @@ Definition: Decides how the business speaks on each channel and when: the calend
 | Trigger | the period's plan is approved, or Strategy asks to communicate (C2.1 RO1, RO3, RO7) |
 | End state | every channel in use has a communication line, the calendar compiles, and the publish terms are current |
 | Primary output | communication strategy |
-| Outputs | communication strategy (Compiled); communication calendar (Compiled); channel (Stored); campaign (Stored); publish-terms (Stored); request: internal communication (Request) |
+| Outputs | communication strategy (Compiled); communication calendar (Compiled); channel (Stored); campaign (Stored); publish-terms (Stored); request: internal communication (Request); consent (Stored) |
 | Inputs | channel (own); marketing-plan (function); campaign (function); marketing-brand (own); marketing-message (function); mission (boundary); vision (boundary); strategy brief (computed) |
 | Controls | publication policy (venture, person-only); consent gates marketing email and messages (C5) |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
@@ -184,7 +184,7 @@ Definition: Designs a program that rewards customers for coming back, enrols mem
 | Trigger | repeat customers cross a line the founder set, or the program's review falls due |
 | End state | a program approved with its published terms recorded as an obligation, or the founder declines one |
 | Primary output | loyalty-program |
-| Outputs | loyalty-program (Stored); customer-account (Stored); interaction (Stored); campaign (Stored); decision-record (Stored); loyalty-performance (Computed); request: record obligation (Request); loyalty-entry (Stored) |
+| Outputs | loyalty-program (Stored); customer-account (Stored); interaction (Stored); campaign (Stored); decision-record (Stored); loyalty-performance (Computed); request: record obligation (Request); loyalty-entry (Stored); consent (Stored); relationship (Stored); ranking (Stored) |
 | Inputs | customer-account (function); relationship (venture); sales-order (function); segment (function); channel (own); survey-response (boundary); obligation (boundary); customer-measures (computed); money-summary (computed) |
 | Controls | publication policy (venture, person-only); decision class public-commitment |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |

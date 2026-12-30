@@ -8,7 +8,7 @@ import { Customer } from "../../../../../records/types/customer.record.ts";
 import { Meeting } from "../../../../../records/types/meeting.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
 import { E3_4_2_6 } from "../../../handles.ts";
-import { Relationship } from "./element.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { input, rec, writes, type Specification } from "../../../what-an-activity-writes.ts";
 
 const spring: Campaign = { id: "trade-test-spring", name: "Test spring shelf", kind: "trade-program", status: "proposed", starts: "2026-04-20", ends: "2026-05-17", owner: "test-founder", products: ["test-jam"], trade_terms: { open_to: { customers: ["test-corner-shop"] } } };

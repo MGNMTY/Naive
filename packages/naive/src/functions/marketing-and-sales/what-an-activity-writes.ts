@@ -103,6 +103,8 @@ export type Specification = {
    * `<record type>.<field>`, a field that a type there does not have.
    */
   readonly stillNeeds?: readonly { readonly type: string; readonly says: string }[];
+  /** What the activity is to write on a record type that is there now. This part of it is not built. */
+  readonly toBeBuilt?: readonly { readonly record: RecordHandle; readonly says: string }[];
   /** The items of the document register (document-contents.json) this closes, by their exact words. */
   readonly closes: readonly string[];
   readonly example: Example;

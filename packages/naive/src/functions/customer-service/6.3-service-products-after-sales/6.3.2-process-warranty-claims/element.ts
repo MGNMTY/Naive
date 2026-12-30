@@ -19,6 +19,7 @@ import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Payment } from "../../../../records/types/payment.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { ProductRegistration } from "../../../../records/types/product-registration.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 import { ReturnAuthorisation } from "../../../../records/types/return-authorisation.record.ts";
@@ -29,7 +30,6 @@ import { SupportCase } from "../../../../records/types/support-case.record.ts";
 import { SupportPolicy } from "../../../../records/types/support-policy.record.ts";
 import { WarrantyClaim } from "../../../../records/types/warranty-claim.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const WarrantyClaimArrived = owed("warranty-claim-arrived", "trigger", "a request with no module yet", "a warranty claim arrives on a support channel");
 
 // APQC PCF 8.0, element 12669, name: "Process warranty claims"

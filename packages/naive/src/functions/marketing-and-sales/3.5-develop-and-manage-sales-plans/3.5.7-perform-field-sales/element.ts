@@ -12,8 +12,8 @@ import { Competitor } from "../../../../records/types/competitor.record.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const FieldVisitHeld = owed("field-visit-held", "trigger", "an event with no module yet", "a field visit is held");
 
 // APQC PCF 8.0, element 21428, name: "Perform field sales"

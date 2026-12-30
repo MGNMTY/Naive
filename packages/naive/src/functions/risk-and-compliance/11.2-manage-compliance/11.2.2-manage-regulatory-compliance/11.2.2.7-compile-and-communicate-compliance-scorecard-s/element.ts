@@ -12,7 +12,7 @@ import { Obligation } from "../../../../../records/types/obligation.record.ts";
 // APQC PCF 8.0, element 19595, name: "Compile and communicate compliance scorecard(s)"
 // APQC PCF 8.0, element 19595, definition: "Creating a graphical representation of metrics in order to communicate the general health of the organization in relation to risk and compliancy."
 // Ours, printed from the slots below, name: "Work out each metric of the business's compliance with the law"
-// Ours, printed from the slots below, definition: "Work out each metric of the business's compliance with the law, so that how the business's compliance with the law is doing is seen in a figure that means the same thing each time and asks someone to act. The question it answers is stated by the metric record. What is measured is stated by the metric record, the obligation record and the control test record. It is worked out by compliance scorecard, which activity 11.2.2.7 computes. The latest reading is compliance scorecard, which activity 11.2.2.7 computes. Later readings are compared with the metric reading record. The target, and the bands around it, are stated by the metric record. Who answers for it is stated by the metric record. It starts when the compliance position record is written or the control test record is written. It reads the compliance position and control test records. It is held to the publication policy and decision rights records. The risk and compliance agent performs it. It computes compliance scorecard."
+// Ours, printed from the slots below, definition: "Work out each metric of the business's compliance with the law, so that how the business's compliance with the law is doing is seen in a figure that means the same thing each time and asks someone to act. The question it answers is stated by the metric record. What is measured is stated by the metric record, the obligation record and the control test record. It is worked out by compliance scorecard, which activity 11.2.2.7 computes. The latest reading is compliance scorecard, which activity 11.2.2.7 computes. Later readings are compared with the metric reading record. The target, and the bands around it, are stated by the metric record. Who answers for it is stated by the metric record. It starts when the compliance position record is written or the control test record is written. It reads the compliance position and control test records. It is held to the publication policy and decision rights records. The risk and compliance agent performs it. It writes the metric reading record. It computes compliance scorecard."
 export const e11_2_2_7: Element = {
   id: "11.2.2.7", level: 4, parent: E11_2_2,
   pcf_id: 19595,
@@ -26,8 +26,8 @@ export const e11_2_2_7: Element = {
     target: proposed({ record: Metric }, TEMPLATE_DRAFT),
     owner: proposed({ record: Metric }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ComplianceScorecard, type: "computed", place: "inside", by: ComplianceScorecardComputation }], CONTRACT_CHOICE),
-  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  outputs: proposed([{ record: ComplianceScorecard, type: "computed", place: "inside", by: ComplianceScorecardComputation }, { record: MetricReading, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["computed","stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: CompliancePosition, place: "inside" },
     { record: ControlTest, place: "inside" },

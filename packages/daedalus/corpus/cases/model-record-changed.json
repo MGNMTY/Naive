@@ -1,0 +1,144 @@
+[
+  {
+    "id": "model-record-changed-recordchanged",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-changed",
+      "cfg": "RecordChanged.cfg"
+    },
+    "args": [
+      "docs/master/B2-the-element-contract-icom/models/record-changed",
+      "RecordChanged.cfg"
+    ],
+    "about": "record-changed/RecordChanged.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-record-changed-recordchangedkey",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-changed",
+      "cfg": "RecordChangedKey.cfg"
+    },
+    "args": [
+      "docs/master/B2-the-element-contract-icom/models/record-changed",
+      "RecordChangedKey.cfg"
+    ],
+    "about": "record-changed/RecordChangedKey.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-record-changed-recordchangedkeynowrite",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-changed",
+      "cfg": "RecordChangedKeyNoWrite.cfg"
+    },
+    "args": [
+      "docs/master/B2-the-element-contract-icom/models/record-changed",
+      "RecordChangedKeyNoWrite.cfg"
+    ],
+    "about": "record-changed/RecordChangedKeyNoWrite.cfg is a bug config: TLC must find NoneSettledByAnother broken.",
+    "expect": "fail",
+    "says": "breaks NoneSettledByAnother"
+  },
+  {
+    "id": "model-record-changed-recordchangedkeytypeonly",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-changed",
+      "cfg": "RecordChangedKeyTypeOnly.cfg"
+    },
+    "args": [
+      "docs/master/B2-the-element-contract-icom/models/record-changed",
+      "RecordChangedKeyTypeOnly.cfg"
+    ],
+    "about": "record-changed/RecordChangedKeyTypeOnly.cfg is a bug config: TLC must find NoneSettledByAnother broken.",
+    "expect": "fail",
+    "says": "breaks NoneSettledByAnother"
+  },
+  {
+    "id": "model-record-changed-recordchangedlostatgate",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-changed",
+      "cfg": "RecordChangedLostAtGate.cfg"
+    },
+    "args": [
+      "docs/master/B2-the-element-contract-icom/models/record-changed",
+      "RecordChangedLostAtGate.cfg"
+    ],
+    "about": "record-changed/RecordChangedLostAtGate.cfg is a bug config: TLC must find RaisedIsAnsweredAtItsGate broken.",
+    "expect": "fail",
+    "says": "breaks RaisedIsAnsweredAtItsGate"
+  },
+  {
+    "id": "model-record-changed-recordchangedoverwrite",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-changed",
+      "cfg": "RecordChangedOverwrite.cfg"
+    },
+    "args": [
+      "docs/master/B2-the-element-contract-icom/models/record-changed",
+      "RecordChangedOverwrite.cfg"
+    ],
+    "about": "record-changed/RecordChangedOverwrite.cfg is a bug config: TLC must find ApprovedIsNeverReplacedByARun broken.",
+    "expect": "fail",
+    "says": "breaks ApprovedIsNeverReplacedByARun"
+  },
+  {
+    "id": "model-record-changed-recordchangedselfstart",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-changed",
+      "cfg": "RecordChangedSelfStart.cfg"
+    },
+    "args": [
+      "docs/master/B2-the-element-contract-icom/models/record-changed",
+      "RecordChangedSelfStart.cfg"
+    ],
+    "about": "record-changed/RecordChangedSelfStart.cfg is a bug config: TLC must find NeverStartedByItsOwnWrite broken.",
+    "expect": "fail",
+    "says": "breaks NeverStartedByItsOwnWrite"
+  },
+  {
+    "id": "model-record-changed-recordchangedsilence",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-changed",
+      "cfg": "RecordChangedSilence.cfg"
+    },
+    "args": [
+      "docs/master/B2-the-element-contract-icom/models/record-changed",
+      "RecordChangedSilence.cfg"
+    ],
+    "about": "record-changed/RecordChangedSilence.cfg is a bug config: TLC must find NoSilence broken.",
+    "expect": "fail",
+    "says": "breaks NoSilence"
+  },
+  {
+    "id": "model-record-changed-recordchangedtwice",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-changed",
+      "cfg": "RecordChangedTwice.cfg"
+    },
+    "args": [
+      "docs/master/B2-the-element-contract-icom/models/record-changed",
+      "RecordChangedTwice.cfg"
+    ],
+    "about": "record-changed/RecordChangedTwice.cfg is a bug config: TLC must find OncePerChange broken.",
+    "expect": "fail",
+    "says": "breaks OncePerChange"
+  }
+]

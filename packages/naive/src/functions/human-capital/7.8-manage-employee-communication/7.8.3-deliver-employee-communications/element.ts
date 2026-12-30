@@ -5,8 +5,9 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { CommunicationTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { EmployeeCommunication, Founder, SurveyScoreComputation } from "../../../shared/owed.ts";
+import { Founder, SurveyScoreComputation } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { EmployeeCommunication } from "../../../../records/types/employee-communication.record.ts";
 import { InternalTerms } from "../../../../records/types/internal-terms.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
 

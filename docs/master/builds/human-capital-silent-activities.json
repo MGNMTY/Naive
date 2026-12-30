@@ -52,6 +52,12 @@
         "at": "1616024d0e04fe5cc9655a7221b95012abc8132f",
         "what": "A change to the people list no longer has to start process 7.3.1 at once. The test now demands that it does not, and that a training record starts the process.",
         "agreed_by": "EE-704"
+      },
+      {
+        "file": "packages/naive/src/functions/human-capital/silent-activities.ts",
+        "at": "97d05f2fe2b66cee24c4faa1fa1a82d506c956bb",
+        "what": "A new line in a list: NEXT gains seven lines, 7.1.1.7, 7.2.2.3, 7.2.3.4, 7.2.5.2, 7.2.5.3, 7.5.3.1 and 7.8.1, each with its types as they stood, and the same seven leave WAITING, because consent, people-program, relationship, ranking and employee-communication are record types now. It asks at least as much: every activity is still in exactly one list, and silent-activities-test.ts holds NEXT to more, because every type named there has to exist.",
+        "agreed_by": "EE-689"
       }
     ]
   }

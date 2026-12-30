@@ -3,11 +3,10 @@
 
 import { e9_1_4 } from "./element.ts";
 import { assetUtilizationRule } from "./9.1.4.4-manage-asset-resource-deployment-and-utilization/asset-utilization.ts";
-import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { Budget } from "../../../../records/types/budget.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { MoneyAccount } from "../../../../records/types/money-account.record.ts";
-import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
+import { costOfOne } from "./9.1.4.2-measure-cost-drivers/cost-of-one.ts";
+import { whenTheBooksMove } from "../books.ts";
+import { activity, asWhen, changed, process, reaches, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
 
 export const program = process(e9_1_4, {
@@ -21,8 +20,7 @@ export const program = process(e9_1_4, {
     }),
     "9.1.4.2": activity({
       title: "Measure cost drivers",
-      entry: unwritten,
-      exit: unchecked,
+      ...costOfOne,
       tasks: {},
     }),
     "9.1.4.3": activity({
@@ -39,6 +37,6 @@ export const program = process(e9_1_4, {
       tasks: {},
     }),
   },
-  triggers: [{ kind: "schedule", every: "monthly" }, { kind: "request" }],
-  writes: [DecisionRecord, Budget, SpendRegister, MoneyAccount, MoneySummary],
+  triggers: [{ kind: "schedule", every: "monthly" }, ...whenTheBooksMove, reaches(MetricReading, "created", {}), changed(MetricReading, ["value"]), { kind: "request" }],
+  writes: [SpendRegister],
 });

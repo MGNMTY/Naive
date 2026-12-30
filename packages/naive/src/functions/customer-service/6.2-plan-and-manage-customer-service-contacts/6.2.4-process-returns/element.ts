@@ -11,13 +11,13 @@ import { owed } from "../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { ReturnAuthorisation } from "../../../../records/types/return-authorisation.record.ts";
 import { ReturnedItem } from "../../../../records/types/returned-item.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 import { SupportPolicy } from "../../../../records/types/support-policy.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const CustomerReturnRequested = owed("customer-return-requested", "trigger", "a request with no module yet", "a customer asks to return goods");
 
 // APQC PCF 8.0, element 20094, name: "Process returns"
