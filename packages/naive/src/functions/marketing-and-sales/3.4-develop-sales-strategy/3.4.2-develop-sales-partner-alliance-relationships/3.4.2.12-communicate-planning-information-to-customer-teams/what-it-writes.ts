@@ -8,7 +8,7 @@ import { Customer } from "../../../../../records/types/customer.record.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
 import { TradeCalendarDocument } from "../../../../shared/owed.ts";
 import { E3_4_2_12 } from "../../../handles.ts";
-import { Relationship } from "../element.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { input, rec, writes, type Specification } from "../../../what-an-activity-writes.ts";
 
 const harvest: Campaign = { id: "trade-test-harvest", name: "Test harvest shelf", kind: "trade-program", status: "active", starts: "2026-09-21", ends: "2026-10-18", owner: "test-founder", channels: ["test-email"], trade_terms: { open_to: { customers: ["test-corner-shop"] } } };

@@ -4,14 +4,12 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { AssessmentTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { ExternalRelationshipsAgent, ResponsibleExecutiveDecision, StakeholderProfile } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { ActivityAssignments } from "../../../../../records/types/activity-assignments.record.ts";
 import { IndustryAnatomy } from "../../../../../records/types/industry-anatomy.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { RelationshipAssessment } from "../../../../../records/types/relationship-assessment.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { Risk } from "../../../../../records/types/risk.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 12869, name: "Assess relationships"
 // APQC PCF 8.0, element 12869, definition: "Ascertaining how the business entity relates to all levels of government. Identify areas that needs further growth and resources to foster those relationships."

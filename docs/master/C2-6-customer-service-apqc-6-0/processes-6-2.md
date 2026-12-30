@@ -51,7 +51,7 @@ Definition: Handles each question, problem and request that arrives on a support
 | Trigger | a customer request node opens on a Customer service channel (C5), or a cluster's article is approved and its open requests wait |
 | End state | the case resolved, the request node answered by a reply in its own conversation, and a help article cited or captured |
 | Primary output | support-case |
-| Outputs | support-case (Stored); help-article (Stored); reply (Compiled); request: route to owner (Request); request: file bug (Request); request: open opportunity (Request) |
+| Outputs | support-case (Stored); help-article (Stored); consent (Stored); reply (Compiled); request: route to owner (Request); request: file bug (Request); request: open opportunity (Request) |
 | Inputs | request (venture); activity (venture); support-policy (function); product (boundary); bug (boundary); help-article (own); knowledge-article (boundary); question-cluster (computed); relationship (boundary) |
 | Controls | support-policy (targets, escalation, reasons); consent, checked at intent and at delivery (C5); publication policy for public answers |
 | Mechanisms | customer service agent (generate, judge); code (store, compute, compile); a person: founder or support lead (decide, person store) |

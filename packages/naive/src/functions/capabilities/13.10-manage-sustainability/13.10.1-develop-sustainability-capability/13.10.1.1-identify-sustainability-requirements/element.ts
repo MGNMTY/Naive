@@ -4,17 +4,15 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { RequirementTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { CapabilitiesAgent, LongTermStrategy, SustainabilityPolicyDecision } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Metric } from "../../../../../records/types/metric.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { Process } from "../../../../../records/types/process.record.ts";
 import { PublicationPolicy } from "../../../../../records/types/publication-policy.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { Supplier } from "../../../../../records/types/supplier.record.ts";
 import { MaterialTopic } from "../../../../../records/types/material-topic.record.ts";
 import { Request } from "../../../../../records/types/request.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 21590, name: "Identify sustainability requirements"
 // APQC PCF 8.0, element 21590, definition: "Identifying, documenting, and communicating sustainability requirements. Closely examine all standards and matters of compliance relating to ESG. Determine protocols or standards to comply with, set by regulatory agencies or the organizations stakeholders."

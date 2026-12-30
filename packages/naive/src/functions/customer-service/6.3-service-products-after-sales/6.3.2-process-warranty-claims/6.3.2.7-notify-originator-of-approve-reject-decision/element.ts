@@ -4,12 +4,10 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { CommunicationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { ApproveOrRejectClaimDecision, CustomerServiceAgent, ReplyDocument } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
 import { SupportPolicy } from "../../../../../records/types/support-policy.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 20103, name: "Notify originator of approve/reject decision"
 // APQC PCF 8.0, element 20103, definition: "Contacting the originator of whether the warranty claim has been approved or rejected."

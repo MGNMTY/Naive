@@ -47,7 +47,7 @@ The checker test confirms the point that shaped 4.3.3: if receiving (4.4.3.2) al
 | Input | product | Products (2.0) | 11 | 4.1.1, 4.1.2, 4.1.3, 4.1.8 |
 | Input | budget | Finance (9.0) | 3 | 4.1.1, 4.1.6, 4.2.1, 4.2.2, 4.2.3, 4.2.4 |
 | Input | spend-register | Finance (9.0) | 3 | 4.2.1 |
-| Input | forecast | Finance (9.0), the one forecast (C1 R7) | 3 | 4.1.2, 4.1.3, 4.1.4, 4.1.5, 4.2.2 |
+| Input | forecast | the business (0), the one forecast (C1 R7) | 3 | 4.1.2, 4.1.3, 4.1.4, 4.1.5, 4.2.2 |
 | Input | invoice | Finance (9.0) | 6 | 4.2.4, 4.4.4 |
 | Input | fixed-asset | Assets (10.0) | 11 | 4.1.1, 4.1.6, 4.3.1, 4.3.2, 4.3.3, 4.4.4 |
 | Input | lease | Assets (10.0) | 4 | 4.1.5, 4.1.6 |
@@ -102,7 +102,7 @@ Outbound: what a process asks of another owner when its result needs work there.
 | RO1 | 4.1.1 | withdrawn: 4.1.1 writes the labor and materials, outsourcing and capital expense policies itself | none: Supply chain writes it itself (every function writes its own policies and controls, Torian, 2026-12-21 08:22Z, card cmsg_01TRojivaFzywKqAKrsycdv8DsRoCPRjGDczf3VidA6Rst) |
 | RO2 | 4.1.1 | procedure (standard operating procedures) | Capabilities (13.0), owner of process |
 | RO3 | 4.1.1 | infrastructure for the workplace | Assets (10.0), owner of fixed-asset and lease |
-| RO4 | 4.1.2 | demand forecast (and its revisions) | Finance (9.0), owner of forecast (C1 R7, one forecast) |
+| RO4 | 4.1.2 | demand forecast (and its revisions) | Finance (9.0), which writes the one forecast (C1 R7); its owner is the business (0) |
 | RO5 | 4.1.5 | storage facility | Assets (10.0) |
 | RO6 | 4.1.7 | sourcing relationship | 4.2, owner of supplier (inside the function; rises to 4.0) |
 | RO7 | 4.1.7 | withdrawn: 4.1.7.3 writes the dynamic deployment policy itself | none, as RO1 |
@@ -210,7 +210,7 @@ Computed outputs and the element that computes each: supply-chain-switch (4.0, a
 
 ## Findings for other views (not changed here)
 
-- Finance's forecast schema says a master production schedule is a forecast of kind production; the C2.4 light fold says planned production orders. Two records for one concept (C1 R7). The rule that no fact is stored twice gives planned production orders, so Finance's forecast should drop its kind production.
+- The forecast's schema says a master production schedule is a forecast of kind production; the C2.4 light fold says planned production orders. Two records for one concept (C1 R7). The rule that no fact is stored twice gives planned production orders, so the forecast should drop its kind production.
 - inventory-item stores on_hand and committed, and lot stores a disposition that shipments already say. Under C1 R6 these are derived; record-types.json should drop or compute them (not built).
 - product.offering cannot tell a physical product from software (both are product). The switch for functions 4 and 5 needs a product form (RQ18); C2.2 should answer it, and C2.5 should use the same field for its own switch.
 - APQC 4.2 Procure materials and services covers services, so the department note 'only for physical goods' (departments.json) is too narrow for 4.2: the rule result is that 4.2 runs for a services business.

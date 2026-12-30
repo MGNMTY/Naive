@@ -12,6 +12,7 @@ import { E5_4_2 } from "../../../service-delivery/handles.ts";
 import { CapabilitiesAgent, ContentIntelligence, ContentIntelligenceComputation, ContentStrategyDecision, IntakeFinished } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
+import { EmployeeCommunication } from "../../../../records/types/employee-communication.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { KnowledgeArticle } from "../../../../records/types/knowledge-article.record.ts";
 import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
@@ -27,7 +28,7 @@ const ContentIntelligenceGapFound = owed("content-intelligence-gap-found", "trig
 // APQC PCF 8.0, element 21647, name: "Define content management strategy"
 // APQC PCF 8.0, element 21647, definition: "Establishing a foundational plan that guides how an organization manages its content through the content lifecycle. Outlining the strategy for organizing, delivering, and facilitating access to enterprise content."
 // Ours, printed from the slots below, name: "Set the strategy for the content the business keeps"
-// Ours, printed from the slots below, definition: "Set the strategy for the content the business keeps, so that the separate choices about the content the business keeps pull the same way. The goal it serves is stated by the goal record. What stands in the way is stated by content intelligence, which activity 13.6.1.8 computes. The approach chosen is stated by the content strategy decision. What it chooses not to do is stated by the content strategy decision. Why it should work is stated by the support case record and the publications record. Whether it works is seen from the metric reading record. It is settled, and changed, only by the decision rights record. It starts when the intake of a new business is finished or content intelligence shows a gap. It reads the knowledge article, publications and support case records. It is held to the publication policy and decision rights records. The capabilities agent performs it. It writes the request, metric and organizational change records. It records the content strategy decision. It computes content intelligence."
+// Ours, printed from the slots below, definition: "Set the strategy for the content the business keeps, so that the separate choices about the content the business keeps pull the same way. The goal it serves is stated by the goal record. What stands in the way is stated by content intelligence, which activity 13.6.1.8 computes. The approach chosen is stated by the content strategy decision. What it chooses not to do is stated by the content strategy decision. Why it should work is stated by the support case record and the publications record. Whether it works is seen from the metric reading record. It is settled, and changed, only by the decision rights record. It starts when the intake of a new business is finished or content intelligence shows a gap. It reads the knowledge article, publications and support case records. It is held to the publication policy and decision rights records. The capabilities agent performs it. It writes the request, metric, employee communication and organizational change records. It records the content strategy decision. It computes content intelligence."
 export const e13_6_1: Element = {
   id: "13.6.1", level: 3, parent: E13_6,
   pcf_id: 21647,
@@ -46,6 +47,7 @@ export const e13_6_1: Element = {
     { record: ContentIntelligence, type: "computed", place: "inside", by: ContentIntelligenceComputation },
     { record: Request, type: "stored", place: "inside" },
     { record: Metric, type: "stored", place: "inside" },
+    { record: EmployeeCommunication, type: "stored", place: "inside" },
     { record: OrganizationalChange, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored", "computed"], VIEW_DRAFT),

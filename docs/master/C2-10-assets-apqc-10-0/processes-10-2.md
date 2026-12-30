@@ -23,7 +23,7 @@ Definition: Keeps one costed plan of the asset purchases and builds the coming y
 | Trigger | a goal or the team plan changes, a replacement request arrives from 10.3 or 10.4, or a period closes |
 | End state | the capital plan accepted, each line tied to a live goal and to the way it is paid for |
 | Primary output | capital-plan |
-| Outputs | capital-plan (Stored, as lines of the maintenance-plan); capital-program-variance (Computed); decision: financing (Decision); request: secure financing (Request) |
+| Outputs | capital-plan (Stored, as lines of the maintenance-plan); ranking (Stored); capital-program-variance (Computed); decision: financing (Decision); request: secure financing (Request) |
 | Inputs | goal (boundary); team-plan (boundary); budget (boundary); spend-register (boundary); fixed-asset (function); maintenance-plan (function) |
 | Controls | decision rights (spend-money, legal-or-terms); Finance's capital project approval (9.4.1) |
 | Mechanisms | assets agent (generate, judge); code (store, compute, compile); founder (decide, person store) |

@@ -6,7 +6,9 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { resolve, type SourceMap, type SourceRule } from "../../store/connectors/resolve.ts";
-import { classify, decisionId, modelTypes, sourceOwner, type Claim, type ModelType } from "./overlap.ts";
+import { runPromise } from "../../core/effect/run.ts";
+import { buildGraph, shippedInput } from "../element-graph.ts";
+import { claimsOf, classify, decisionId, modelTypes, sourceOwner, type Claim, type ModelType } from "./overlap.ts";
 
 const repo = new URL("../../../../..", import.meta.url).pathname;
 const coaching = join(repo, "packages/naive/src/records/examples/coaching/ventures/steadfast");
@@ -47,6 +49,27 @@ const requested = classify([
   claim("request", "9.1", "finance"),
 ], [...types, { id: "request", function: null, route: "operations/requests" }], categoryOf);
 t("a record type every function agent may write (a request, EE-345) is the venture's, element 0, and no overlap", requested.open.length === 0 && requested.kept[0]?.element === "0" && requested.kept[0]?.function === "venture");
+
+// The shipped programs' tasks write no record type yet, so an activity of three functions is given a step that really
+// writes each of three types the business owns. It is read through the real graph and the real data model.
+const WRITTEN: Readonly<Record<string, string>> = {
+  "decision-record": "decisions/[id]", "forecast": "finance/forecasts/[id]", "metric-reading": "capabilities/metric-readings/[id]",
+};
+const shipped = await runPromise(shippedInput());
+const writingIn = (fn: string, activity: string) => ({
+  ...shipped.workflows[0]!, id: `overlap-test-${fn}`, function: fn, steps: [{ ...shipped.workflows[0]!.steps[0]!, id: "write", activity, reads: [], writes: Object.values(WRITTEN) }],
+});
+const written = buildGraph({
+  ...shipped,
+  workflows: [...shipped.workflows, writingIn("strategy", "1.1.1.1"), writingIn("finance", "9.1.1.1"), writingIn("customer-service", "6.2.4.1")],
+  records: { ...shipped.records, ...Object.fromEntries(Object.entries(WRITTEN).map(([type, route]) => [route, [type]])) },
+});
+const settledOn = classify(claimsOf(written), modelTypes(), new Map(shipped.functions.map((f) => [f.id, f.category])));
+for (const type of Object.keys(WRITTEN)) {
+  const kept = settledOn.kept.find((k) => k.record === type);
+  t(`${type}: activities of three functions really write it, and it is the business's, element 0, with no open overlap`,
+    kept?.element === "0" && kept.function === "venture" && kept.by === "data-model" && !settledOn.open.some((o) => o.record === type));
+}
 
 const decided = classify([
   claim("decision-record", "5.1.1.1", "service-delivery"),

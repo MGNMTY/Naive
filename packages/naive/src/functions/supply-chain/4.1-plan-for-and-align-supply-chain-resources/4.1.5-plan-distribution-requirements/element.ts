@@ -12,11 +12,11 @@ import { InventoryItem } from "../../../../records/types/inventory-item.record.t
 import { Lease } from "../../../../records/types/lease.record.ts";
 import { ProcurementPlan } from "../../../../records/types/procurement-plan.record.ts";
 import { PurchaseOrder } from "../../../../records/types/purchase-order.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 import { Shipment } from "../../../../records/types/shipment.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const DestinationAdded = owed("destination-added", "trigger", "an event with no module yet", "a destination is added");
 const PartnerAdded = owed("partner-added", "trigger", "an event with no module yet", "a partner is added");
 const DispatchAttainmentBelowLine = owed("dispatch-attainment-below-line", "trigger", "an event with no module yet", "dispatch plan attainment falls below its line");

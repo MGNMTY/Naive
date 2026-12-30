@@ -44,7 +44,7 @@ Definition: Allocates money to the goals for the coming periods, forecasts what 
 | End state | a budget a person committed to, a current forecast, and the variance computed |
 | Primary output | budget |
 | Outputs | budget (Stored); forecast (Stored); policy (Stored); budget-variance (Computed); variance-explanation (Stored) |
-| Inputs | goal (boundary); strategic-initiative (boundary); product (boundary); opportunity (boundary); validation-pricing (boundary); people (boundary); journal-entry (function); forecast (function); money-summary (computed) |
+| Inputs | goal (boundary); strategic-initiative (boundary); product (boundary); opportunity (boundary); validation-pricing (boundary); people (boundary); journal-entry (function); forecast (venture); money-summary (computed) |
 | Controls | budget policy; venture phase |
 | Mechanisms | finance agent (generate, judge); code (store, compute, compile, sync); founder (decide, approve, sign) |
 | Measures | cycle time in days to complete the budget; variance as a share of budget |

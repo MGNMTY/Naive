@@ -16102,7 +16102,6 @@
         "capabilities/projects",
         "capabilities/stakeholders",
         "decisions",
-        "decisions/[id]",
         "operations/handoff/[id]",
         "operations/requests"
       ],
@@ -16841,11 +16840,9 @@
         "capabilities/metrics",
         "capabilities/performance-assessments",
         "capabilities/processes",
-        "capabilities/processes/[id]",
         "capabilities/projects",
         "capabilities/stakeholders",
         "decisions",
-        "decisions/[id]",
         "operations/handoff/[id]",
         "operations/requests"
       ],
@@ -18516,9 +18513,7 @@
         }
       ],
       "writes": [
-        "capabilities/processes/[id]",
         "decisions",
-        "decisions/[id]",
         "operations/requests"
       ],
       "needs": [
@@ -19910,7 +19905,8 @@
           "kind": "record-state",
           "type": "capabilities/projects",
           "fields": [
-            "cost_to_date"
+            "cost_to_date",
+            "budget"
           ]
         },
         {

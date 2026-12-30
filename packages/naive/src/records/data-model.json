@@ -5694,13 +5694,13 @@
     {
       "id": "forecast",
       "layer": "purpose",
-      "function": "finance",
+      "function": null,
       "level": "venture",
       "data": "transactional",
       "schema": "packages/naive/src/records/forecast.schema.json",
       "generator": "packages/naive/src/engine/generators/forecast.ts",
       "route": "finance/forecasts",
-      "catalog": "packages/naive/src/functions/finance/record-types.json",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
       "paths": [
         "instance/**/finance/forecasts/*.json",
         "packages/naive/src/records/examples/**/finance/forecasts/*.json"
@@ -7775,13 +7775,13 @@
     {
       "id": "metric-reading",
       "layer": "operations",
-      "function": "capabilities",
+      "function": null,
       "level": "venture",
       "data": "transactional",
       "schema": "packages/naive/src/records/metric-reading.schema.json",
       "generator": "packages/naive/src/engine/generators/metric-reading.ts",
       "route": "capabilities/metric-readings",
-      "catalog": "packages/naive/src/functions/capabilities/record-types.json",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
       "paths": [
         "instance/**/capabilities/metric-readings/*.json",
         "packages/naive/src/records/examples/**/capabilities/metric-readings/*.json"
@@ -8160,7 +8160,13 @@
         "instance/**/strategy/prioritization-models/*.json",
         "packages/naive/src/records/examples/**/strategy/prioritization-models/*.json"
       ],
-      "refs": [],
+      "refs": [
+        {
+          "field": "criteria[].goal",
+          "to": "goal",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        }
+      ],
       "note": "The criteria initiatives are scored against: what each criterion means, how much it weighs, the lowest and highest score it can get and what a score on it means, and who set the weights. It is set before anything is scored, and every later scoring is read against it. How far a weight can move before the order changes is worked out on read and never kept here.",
       "source_role": "of-record"
     },
@@ -12002,6 +12008,11 @@
           "field": "replaces",
           "to": "partner-course",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "relationships[]",
+          "to": "relationship",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One course the business gives to people at its sales partners: the topics they are to learn, which of them are required, what a person must show to have finished, the sessions it was given in and who finished. Each session is an interaction, which holds its day, its place, who held it, who came and what was handed out.",
@@ -12075,6 +12086,11 @@
         {
           "field": "memberships[].joined_through",
           "to": "channel",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "relationship",
+          "to": "relationship",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
@@ -12821,6 +12837,246 @@
         }
       ],
       "note": "One version of the solution worked out for one customer, or for the business's own staff when the customer is inside: what it must work within, what it does and does not do, its parts and how far each has come, the steps, cost, people and time it takes, and what fell short and is to be changed. A new version replaces the old one.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "consent",
+      "layer": "operations",
+      "function": null,
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/consent.schema.json",
+      "generator": "packages/naive/src/engine/generators/consent.ts",
+      "route": "business/consents",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
+      "paths": [
+        "instance/**/business/consents/*.json",
+        "packages/naive/src/records/examples/**/business/consents/*.json"
+      ],
+      "refs": [
+        {
+          "field": "party",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "loyalty_program",
+          "to": "loyalty-program",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        }
+      ],
+      "note": "One answer one person gave, on one day, to one use of their details, such as selling emails or being kept in mind for a job: yes or no, for which use, by which means and how they said it. It is never changed. Taking a yes back is a later answer of no, and whether a yes still stands is read from the newest answer.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "people-program",
+      "layer": "operations",
+      "function": null,
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/people-program.schema.json",
+      "generator": "packages/naive/src/engine/generators/people-program.ts",
+      "route": "business/people-programs",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
+      "paths": [
+        "instance/**/business/people-programs/*.json",
+        "packages/naive/src/records/examples/**/business/people-programs/*.json"
+      ],
+      "refs": [
+        {
+          "field": "joining.picked_by",
+          "to": "role",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "run_by[].person",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        }
+      ],
+      "note": "One program the business runs for its people, or for people it hopes to hire: what it is for, whom it reaches, how somebody comes to be in it, what it gives and what that is worth, what it costs, who runs it and what each period showed. A right to leave is no program and stays in the pay plan.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "employee-communication",
+      "layer": "operations",
+      "function": null,
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/employee-communication.schema.json",
+      "generator": "packages/naive/src/engine/generators/employee-communication.ts",
+      "route": "business/employee-communications",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
+      "paths": [
+        "instance/**/business/employee-communications/*.json",
+        "packages/naive/src/records/examples/**/business/employee-communications/*.json"
+      ],
+      "refs": [
+        {
+          "field": "serves.project",
+          "to": "project",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "serves.change_request",
+          "to": "change-request",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "serves.services",
+          "to": "service",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "serves.goals",
+          "to": "goal",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "groups[].units",
+          "to": "org-unit",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "groups[].roles",
+          "to": "role",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "channels[].keeper",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "messages[].speaker",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "messages[].writer",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "messages[].checker",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "replaces",
+          "to": "employee-communication",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        }
+      ],
+      "note": "The plan of what the business tells its own people over one period, or about one project or change: what it should bring about, which groups are spoken to, by which channels, and each message planned, with who says it and on which day. The finished words of a message and the day it went out are another record.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "relationship",
+      "layer": "operations",
+      "function": null,
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/relationship.schema.json",
+      "generator": "packages/naive/src/engine/generators/relationship.ts",
+      "route": "business/relationships",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
+      "paths": [
+        "instance/**/business/relationships/*.json",
+        "packages/naive/src/records/examples/**/business/relationships/*.json"
+      ],
+      "refs": [
+        {
+          "field": "party",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "owner",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "speaks_for_them[].person",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "found.referred_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "candidate.requisition",
+          "to": "job-requisition",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "found.introduced_by",
+          "to": "relationship",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "candidate.skills",
+          "to": "skill",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        }
+      ],
+      "note": "One party in one role to the business: a customer, a lender, a candidate, a regulator, a journalist or a partner. The party record names them once; this says what they are to the business, why them, who looks after them, who speaks for them, how they were found and what each side gains. How well it is aligned is worked out from its evidence and stored nowhere.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "ranking",
+      "layer": "operations",
+      "function": null,
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/ranking.schema.json",
+      "generator": "packages/naive/src/engine/generators/ranking.ts",
+      "route": "business/rankings",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
+      "paths": [
+        "instance/**/business/rankings/*.json",
+        "packages/naive/src/records/examples/**/business/rankings/*.json"
+      ],
+      "refs": [
+        {
+          "field": "model",
+          "to": "prioritization-model",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "judges[].person",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "judges[].role",
+          "to": "role",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "items[].moved.by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "means.budget",
+          "to": "budget",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "replaces",
+          "to": "ranking",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "decision",
+          "to": "decision-record",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        }
+      ],
+      "note": "One round of scoring: things of one kind, each given a score on each criterion of one model, on one day, by named judges, with the money and the days of work at hand. It is never changed, and a new round is a new ranking that names the one it replaces. A place is stored only where a person moved an item by hand and said why.",
       "source_role": "of-record"
     },
     {

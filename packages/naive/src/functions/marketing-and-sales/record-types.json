@@ -1989,7 +1989,8 @@
         { "field": "topics[].product", "to": "product" },
         { "field": "sessions[]", "to": "interaction" },
         { "field": "finished[].person", "to": "party" },
-        { "field": "replaces", "to": "partner-course" }
+        { "field": "replaces", "to": "partner-course" },
+        { "field": "relationships[]", "to": "relationship" }
       ],
       "still_open": { "active": ["sessions", "finished"] },
       "need_now": { "discovery": 0, "validation": 0, "beachhead": 0.3, "scale": 0.6, "platform": 0.7 },

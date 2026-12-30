@@ -27,10 +27,10 @@ import { Ownership } from "../../../../records/types/ownership.record.ts";
 import { Permit } from "../../../../records/types/permit.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { RuleWatch } from "../../../../records/types/rule-watch.record.ts";
 import { TaxRegistration } from "../../../../records/types/tax-registration.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const LeaseAdded = owed("lease-added", "trigger", "an event with no module yet", "a new lease is added");
 const EquityGrantAdded = owed("equity-grant-added", "trigger", "an event with no module yet", "a new equity grant is added");
 const PermitAdded = owed("permit-added", "trigger", "an event with no module yet", "a new permit is added");

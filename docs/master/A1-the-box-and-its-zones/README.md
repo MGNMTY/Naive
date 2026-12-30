@@ -251,7 +251,7 @@ sequenceDiagram
     J-->>X: unsupported; filed as an open decision, nothing sent
   else every claim supported
     Fo->>R: signed act: public-commitment decision, send
-    Note over R: relationship: contacted to engaged (relationship kind not built)
+    Note over R: relationship: contacted to engaged
     R->>In: follow-up through a connection
   end
 ```

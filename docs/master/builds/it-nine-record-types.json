@@ -86,6 +86,18 @@
     "corrections": [
       {
         "file": "packages/naive/src/functions/it/record-types-asked-for/owned-elsewhere.ts",
+        "at": "380753035067decd788bb5e07d876085635071a3",
+        "what": "The entries for ranking and employee-communication are taken out, because both types are written now. The locked test asks for this: it fails while a type that exists is still listed as waited for. The clash is with EE-679, which agrees the new record types the functions need. Each content of the two entries names the type that holds it in document-contents.json; where that is a criterion or its weight, it is prioritization-model, because a ranking keeps none. No test changes and none asks for less.",
+        "agreed_by": "EE-678"
+      },
+      {
+        "file": "packages/naive/src/functions/it/record-types-asked-for/owned-elsewhere.ts",
+        "at": "f018aeb9ff5866586d8af5a32483e70570da831d",
+        "what": "The entry for variance-explanation is out too: Finance writes that type now, and its pull request 1842 took the entry out of the list on main. This commit is where both corrections meet. The locked test fails while a type that exists is still on the list, so it asks for this.",
+        "agreed_by": "EE-678"
+      },
+      {
+        "file": "packages/naive/src/functions/it/record-types-asked-for/owned-elsewhere.ts",
         "at": "fa0af47b20346e104887f0df61c402321fc8c1aa",
         "what": "The entry for performance-assessment is taken out, because Capabilities wrote that type. The locked test asks for this: it fails while a type that exists is still listed as waited for. The clash is with EE-679, which agrees the new record types the functions need. The two contents of the entry name that type as their holder in document-contents.json. No test changes and none asks for less.",
         "agreed_by": "EE-678"

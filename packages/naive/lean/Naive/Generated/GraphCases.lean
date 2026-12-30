@@ -3205,6 +3205,8 @@ example : step element_slot "absent" "no-such-event" { principal := .system, sys
 
 /-! ## employee-certificate: the rows of access-grant, whose 68 cases are its own -/
 
+/-! ## employee-communication: the rows of account-reconciliation, whose 148 cases are its own -/
+
 /-! ## employee-journey: the rows of account-reconciliation, whose 148 cases are its own -/
 
 /-! ## employee-suggestion: the rows of advice-given, whose 148 cases are its own -/
@@ -5071,6 +5073,8 @@ example : step opportunity "absent" "no-such-event" { principal := .system, syst
 
 /-! ## penetration-test: the rows of audit, whose 148 cases are its own -/
 
+/-! ## people-program: the rows of audit, whose 148 cases are its own -/
+
 /-! ## performance-review: the rows of account-reconciliation, whose 148 cases are its own -/
 
 /-! ## permission: 152 cases over 5 states and 7 events -/
@@ -6836,6 +6840,443 @@ example : step recipe "none" "no-such-event" { principal := .agent, system := ""
 example : step recipe "none" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "none", verdict := .refused .noEvent } := by decide
 
 /-! ## recruiting-event: the rows of audit, whose 148 cases are its own -/
+
+/-! ## relationship: 434 cases over 10 states and 10 events -/
+
+example : step relationship "absent" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .moved } := by decide
+example : step relationship "absent" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .held } := by decide
+example : step relationship "absent" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .held } := by decide
+example : step relationship "absent" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .moved } := by decide
+example : step relationship "absent" "accept" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "accept" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "accept" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "accept" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "drop" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "drop" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "drop" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "drop" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "contact" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "contact" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "contact" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "contact" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "engage" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "engage" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "engage" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "engage" { principal := .system, system := "naive:evidence", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "engage" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "decline" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "decline" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "decline" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "decline" { principal := .system, system := "naive:evidence", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "decline" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "lapse" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "lapse" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "lapse" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "lapse" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "lapse" { principal := .system, system := "door", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "re-engage" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "re-engage" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "re-engage" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "re-engage" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "commit" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "commit" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "commit" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "commit" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "end" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "end" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "end" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "end" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "accept" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .moved } := by decide
+example : step relationship "proposed" "accept" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .held } := by decide
+example : step relationship "proposed" "accept" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .held } := by decide
+example : step relationship "proposed" "accept" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .held } := by decide
+example : step relationship "proposed" "drop" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .moved } := by decide
+example : step relationship "proposed" "drop" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .held } := by decide
+example : step relationship "proposed" "drop" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .held } := by decide
+example : step relationship "proposed" "drop" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .held } := by decide
+example : step relationship "proposed" "contact" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "contact" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "contact" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "contact" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "engage" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "engage" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "engage" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "engage" { principal := .system, system := "naive:evidence", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "engage" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "decline" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "decline" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "decline" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "decline" { principal := .system, system := "naive:evidence", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "decline" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "lapse" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "lapse" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "lapse" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "lapse" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "lapse" { principal := .system, system := "door", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "re-engage" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "re-engage" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "re-engage" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "re-engage" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "commit" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "commit" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "commit" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "commit" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "end" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "end" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "end" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "proposed" "end" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "accept" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "accept" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "accept" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "accept" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "drop" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "drop" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "drop" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "drop" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "contact" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .moved } := by decide
+example : step relationship "prospect" "contact" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .held } := by decide
+example : step relationship "prospect" "contact" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "prospect", verdict := .held } := by decide
+example : step relationship "prospect" "contact" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .held } := by decide
+example : step relationship "prospect" "engage" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "engage" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "engage" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "engage" { principal := .system, system := "naive:evidence", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "engage" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "decline" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "decline" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "decline" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "decline" { principal := .system, system := "naive:evidence", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "decline" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "lapse" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "lapse" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "lapse" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "lapse" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "lapse" { principal := .system, system := "door", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "re-engage" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "re-engage" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "re-engage" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "re-engage" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "commit" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "commit" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "commit" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "commit" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "end" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "end" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "end" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "prospect" "end" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "prospect", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "accept" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "accept" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "accept" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "accept" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "drop" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "drop" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "drop" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "drop" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "contact" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "contact" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "contact" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "contact" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "engage" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "engage" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "engage" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "engage" { principal := .system, system := "naive:evidence", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "engage" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "decline" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "decline" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "decline" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "decline" { principal := .system, system := "naive:evidence", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "decline" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "lapse" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "lapse" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "lapse" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "lapse" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "lapse" { principal := .system, system := "door", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "re-engage" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "re-engage" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "re-engage" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "re-engage" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "commit" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "commit" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "commit" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "commit" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "end" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "end" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "end" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "dropped" "end" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "dropped", verdict := .refused .noRow } := by decide
+example : step relationship "contacted" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .noRow } := by decide
+example : step relationship "contacted" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .noRow } := by decide
+example : step relationship "contacted" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .noRow } := by decide
+example : step relationship "contacted" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .noRow } := by decide
+example : step relationship "contacted" "accept" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .noRow } := by decide
+example : step relationship "contacted" "accept" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .noRow } := by decide
+example : step relationship "contacted" "accept" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .noRow } := by decide
+example : step relationship "contacted" "accept" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .noRow } := by decide
+example : step relationship "contacted" "drop" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .noRow } := by decide
+example : step relationship "contacted" "drop" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .noRow } := by decide
+example : step relationship "contacted" "drop" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .noRow } := by decide
+example : step relationship "contacted" "drop" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .noRow } := by decide
+example : step relationship "contacted" "contact" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .noRow } := by decide
+example : step relationship "contacted" "contact" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .noRow } := by decide
+example : step relationship "contacted" "contact" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .noRow } := by decide
+example : step relationship "contacted" "contact" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .noRow } := by decide
+example : step relationship "contacted" "engage" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .authority } := by decide
+example : step relationship "contacted" "engage" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .authority } := by decide
+example : step relationship "contacted" "engage" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .authority } := by decide
+example : step relationship "contacted" "engage" { principal := .system, system := "naive:evidence", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .moved } := by decide
+example : step relationship "contacted" "engage" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .authority } := by decide
+example : step relationship "contacted" "decline" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .authority } := by decide
+example : step relationship "contacted" "decline" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .authority } := by decide
+example : step relationship "contacted" "decline" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .authority } := by decide
+example : step relationship "contacted" "decline" { principal := .system, system := "naive:evidence", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .moved } := by decide
+example : step relationship "contacted" "decline" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .authority } := by decide
+example : step relationship "contacted" "lapse" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .authority } := by decide
+example : step relationship "contacted" "lapse" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .authority } := by decide
+example : step relationship "contacted" "lapse" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .authority } := by decide
+example : step relationship "contacted" "lapse" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .moved } := by decide
+example : step relationship "contacted" "lapse" { principal := .system, system := "door", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .authority } := by decide
+example : step relationship "contacted" "re-engage" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .noRow } := by decide
+example : step relationship "contacted" "re-engage" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .noRow } := by decide
+example : step relationship "contacted" "re-engage" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .noRow } := by decide
+example : step relationship "contacted" "re-engage" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .noRow } := by decide
+example : step relationship "contacted" "commit" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .noRow } := by decide
+example : step relationship "contacted" "commit" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .noRow } := by decide
+example : step relationship "contacted" "commit" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .noRow } := by decide
+example : step relationship "contacted" "commit" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .noRow } := by decide
+example : step relationship "contacted" "end" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .noRow } := by decide
+example : step relationship "contacted" "end" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .noRow } := by decide
+example : step relationship "contacted" "end" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .noRow } := by decide
+example : step relationship "contacted" "end" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .refused .noRow } := by decide
+example : step relationship "engaged" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .noRow } := by decide
+example : step relationship "engaged" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .noRow } := by decide
+example : step relationship "engaged" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .noRow } := by decide
+example : step relationship "engaged" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .noRow } := by decide
+example : step relationship "engaged" "accept" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .noRow } := by decide
+example : step relationship "engaged" "accept" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .noRow } := by decide
+example : step relationship "engaged" "accept" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .noRow } := by decide
+example : step relationship "engaged" "accept" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .noRow } := by decide
+example : step relationship "engaged" "drop" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .noRow } := by decide
+example : step relationship "engaged" "drop" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .noRow } := by decide
+example : step relationship "engaged" "drop" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .noRow } := by decide
+example : step relationship "engaged" "drop" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .noRow } := by decide
+example : step relationship "engaged" "contact" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .noRow } := by decide
+example : step relationship "engaged" "contact" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .noRow } := by decide
+example : step relationship "engaged" "contact" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .noRow } := by decide
+example : step relationship "engaged" "contact" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .noRow } := by decide
+example : step relationship "engaged" "engage" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .noRow } := by decide
+example : step relationship "engaged" "engage" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .noRow } := by decide
+example : step relationship "engaged" "engage" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .noRow } := by decide
+example : step relationship "engaged" "engage" { principal := .system, system := "naive:evidence", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .noRow } := by decide
+example : step relationship "engaged" "engage" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .noRow } := by decide
+example : step relationship "engaged" "decline" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .authority } := by decide
+example : step relationship "engaged" "decline" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .authority } := by decide
+example : step relationship "engaged" "decline" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .authority } := by decide
+example : step relationship "engaged" "decline" { principal := .system, system := "naive:evidence", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .moved } := by decide
+example : step relationship "engaged" "decline" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .authority } := by decide
+example : step relationship "engaged" "lapse" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .authority } := by decide
+example : step relationship "engaged" "lapse" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .authority } := by decide
+example : step relationship "engaged" "lapse" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .authority } := by decide
+example : step relationship "engaged" "lapse" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .moved } := by decide
+example : step relationship "engaged" "lapse" { principal := .system, system := "door", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .authority } := by decide
+example : step relationship "engaged" "re-engage" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .noRow } := by decide
+example : step relationship "engaged" "re-engage" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .noRow } := by decide
+example : step relationship "engaged" "re-engage" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .noRow } := by decide
+example : step relationship "engaged" "re-engage" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .noRow } := by decide
+example : step relationship "engaged" "commit" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .moved } := by decide
+example : step relationship "engaged" "commit" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .held } := by decide
+example : step relationship "engaged" "commit" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "engaged", verdict := .held } := by decide
+example : step relationship "engaged" "commit" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .held } := by decide
+example : step relationship "engaged" "end" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .noRow } := by decide
+example : step relationship "engaged" "end" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .noRow } := by decide
+example : step relationship "engaged" "end" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .noRow } := by decide
+example : step relationship "engaged" "end" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "engaged", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "accept" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "accept" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "accept" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "accept" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "drop" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "drop" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "drop" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "drop" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "contact" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "contact" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "contact" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "contact" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "engage" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "engage" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "engage" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "engage" { principal := .system, system := "naive:evidence", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "engage" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "decline" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "decline" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "decline" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "decline" { principal := .system, system := "naive:evidence", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "decline" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "lapse" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "lapse" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "lapse" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "lapse" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "lapse" { principal := .system, system := "door", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "re-engage" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .moved } := by decide
+example : step relationship "declined" "re-engage" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .held } := by decide
+example : step relationship "declined" "re-engage" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "declined", verdict := .held } := by decide
+example : step relationship "declined" "re-engage" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .held } := by decide
+example : step relationship "declined" "commit" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "commit" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "commit" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "commit" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "end" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "end" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "end" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "declined" "end" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "declined", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "accept" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "accept" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "accept" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "accept" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "drop" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "drop" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "drop" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "drop" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "contact" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "contact" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "contact" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "contact" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "engage" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "engage" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "engage" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "engage" { principal := .system, system := "naive:evidence", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "engage" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "decline" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "decline" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "decline" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "decline" { principal := .system, system := "naive:evidence", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "decline" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "lapse" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "lapse" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "lapse" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "lapse" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "lapse" { principal := .system, system := "door", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "re-engage" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "contacted", verdict := .moved } := by decide
+example : step relationship "lapsed" "re-engage" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .held } := by decide
+example : step relationship "lapsed" "re-engage" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .held } := by decide
+example : step relationship "lapsed" "re-engage" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .held } := by decide
+example : step relationship "lapsed" "commit" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "commit" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "commit" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "commit" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "end" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "end" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "end" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "lapsed" "end" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "lapsed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "accept" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "accept" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "accept" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "accept" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "drop" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "drop" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "drop" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "drop" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "contact" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "contact" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "contact" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "contact" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "engage" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "engage" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "engage" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "engage" { principal := .system, system := "naive:evidence", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "engage" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "decline" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "decline" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "decline" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "decline" { principal := .system, system := "naive:evidence", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "decline" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "lapse" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "lapse" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "lapse" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "lapse" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "lapse" { principal := .system, system := "door", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "re-engage" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "re-engage" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "re-engage" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "re-engage" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "commit" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "commit" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "commit" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "commit" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .refused .noRow } := by decide
+example : step relationship "committed" "end" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .moved } := by decide
+example : step relationship "committed" "end" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .held } := by decide
+example : step relationship "committed" "end" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "committed", verdict := .held } := by decide
+example : step relationship "committed" "end" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "committed", verdict := .held } := by decide
+example : step relationship "ended" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "accept" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "accept" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "accept" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "accept" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "drop" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "drop" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "drop" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "drop" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "contact" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "contact" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "contact" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "contact" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "engage" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "engage" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "engage" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "engage" { principal := .system, system := "naive:evidence", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "engage" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "decline" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "decline" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "decline" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "decline" { principal := .system, system := "naive:evidence", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "decline" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "lapse" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "lapse" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "lapse" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "lapse" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "lapse" { principal := .system, system := "door", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "re-engage" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "re-engage" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "re-engage" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "re-engage" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "commit" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "commit" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "commit" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "commit" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "end" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "end" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "end" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "ended" "end" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step relationship "absent" "no-such-event" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+example : step relationship "absent" "no-such-event" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+example : step relationship "absent" "no-such-event" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+example : step relationship "absent" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 
 /-! ## request: 124 cases over 6 states and 5 events -/
 

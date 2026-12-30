@@ -1,0 +1,391 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "employee-communication.schema.json",
+  "title": "Employee communication plan",
+  "description": "The plan of what the business tells its own people over one period, or about one project or change: what it should bring about, which groups are spoken to, by which channels, and each message planned, with who says it and on which day. The finished words of a message and the day it went out are another record. At <business>/business/employee-communications/<id>.json (ISO 9001:2015 clause 7.4; APQC PCF 8.0 7.1.1.7, 7.8.1, 8.1.3.5 and 13.4.2.4).",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "period",
+    "aim"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "in-review",
+        "approved",
+        "superseded",
+        "retired"
+      ],
+      "description": "Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What the plan is called"
+    },
+    "period": {
+      "type": "object",
+      "required": [
+        "starts"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "starts": {
+          "type": "string",
+          "format": "date",
+          "description": "The first day it covers"
+        },
+        "ends": {
+          "type": "string",
+          "format": "date",
+          "description": "The last day it covers"
+        }
+      },
+      "description": "The time it covers"
+    },
+    "aim": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What people should know, feel sure of or do afterwards"
+    },
+    "serves": {
+      "type": "object",
+      "required": [],
+      "additionalProperties": false,
+      "properties": {
+        "project": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The project id it tells people about"
+        },
+        "change_request": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The change request id it tells people about"
+        },
+        "services": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "description": "The service ids it tells people about"
+        },
+        "goals": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "description": "The goal ids it tells people about"
+        }
+      },
+      "description": "What the plan is for, when it is for one piece of work and not for the business as a whole"
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The group's short id inside this plan"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the group is called, such as the night shift or new managers"
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "description": "The org unit ids it is made of"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "description": "The role ids it is made of"
+          }
+        }
+      },
+      "description": "The groups spoken to"
+    },
+    "channels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "way"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The channel's short id inside this plan"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What it is called, such as the Monday stand-up or the staff newsletter"
+          },
+          "way": {
+            "enum": [
+              "in-person",
+              "meeting",
+              "course",
+              "visit",
+              "email",
+              "chat",
+              "app",
+              "website",
+              "paper",
+              "post",
+              "notice-board",
+              "other"
+            ],
+            "description": "How it reaches people"
+          },
+          "read_by": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "description": "The ids of this plan's groups that read or hear it"
+          },
+          "keeper": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Who runs it, by people record id"
+          }
+        }
+      },
+      "description": "The channels used, and who reads and runs each"
+    },
+    "messages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "groups",
+          "says"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The planned message's short id inside this plan"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "description": "The ids of this plan's groups it is for"
+          },
+          "says": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the group is to be told, in short: what changes for it and what stays"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why it is being done, as this group is to be told it"
+          },
+          "channel": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The id of this plan's channel it goes through"
+          },
+          "speaker": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Who says it, or in whose name it goes, by people record id"
+          },
+          "writer": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Who writes the words, by people record id"
+          },
+          "checker": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Who reads the words before they go, by people record id; words about a union are checked for any threat or promise"
+          },
+          "moment": {
+            "enum": [
+              "before",
+              "during",
+              "after"
+            ],
+            "description": "Where it falls beside the change, launch or course it is about"
+          },
+          "send_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day the group is to hear it; the days put the groups in order"
+          },
+          "repeats": {
+            "enum": [
+              "once",
+              "daily",
+              "weekly",
+              "monthly",
+              "quarterly",
+              "yearly"
+            ],
+            "description": "How often it is said again"
+          },
+          "help": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where the group gets help or asks a question"
+          }
+        }
+      },
+      "description": "Each message planned; a point told to two groups in two ways is two rows"
+    },
+    "replaces": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The employee communication plan id this one takes the place of; that one is then superseded"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Employee communication plan follows the document lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "in-review": {
+          "stage": "open"
+        },
+        "approved": {
+          "stage": "done"
+        },
+        "superseded": {
+          "stage": "gone",
+          "absorbing": true
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "submit": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person puts {id} forward for a person to look at."
+        },
+        "revise": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person takes {id} back to rework it."
+        },
+        "approve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person approves {id}, because approving is the business standing behind it."
+        },
+        "supersede": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person replaces an approved {id} with a newer one."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id}, because retiring takes it out of force."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "submit",
+          "to": "in-review"
+        },
+        {
+          "from": "in-review",
+          "on": "revise",
+          "to": "draft"
+        },
+        {
+          "from": "in-review",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "approved",
+          "on": "supersede",
+          "to": "superseded"
+        },
+        {
+          "from": "approved",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "draft",
+          "on": "retire",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

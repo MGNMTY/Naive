@@ -4,12 +4,10 @@ import { type Element, derived, objectOf, proposed } from "../../../../../metamo
 import { RelationshipTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
 import { CapabilitiesAgent, QualityPlan, QualitySupportRequest } from "../../../../../shared/owed.ts";
-import { owed } from "../../../../../../records/record-type.ts";
 import { Partner } from "../../../../../../records/types/partner.record.ts";
 import { PerformanceAssessment } from "../../../../../../records/types/performance-assessment.record.ts";
 import { QualityCharacteristic } from "../../../../../../records/types/quality-characteristic.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 17506, name: "Create and maintain quality partnerships"
 // APQC PCF 8.0, element 17506, definition: "Establishing and maintaining partnerships with third-party sources to achieve quality excellence. Source and evaluate third-party sources both public and private to ensure that the most effective and efficient partnerships are formed."

@@ -11,13 +11,13 @@ import { E4_4, E4_4_5_4 } from "../../handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 import { ShiftSchedule } from "../../../../records/types/shift-schedule.record.ts";
 import { Shipment } from "../../../../records/types/shipment.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const LastMileDeliveryNeeded = owed("last-mile-delivery-needed", "trigger", "an event with no module yet", "an outbound shipment needs last mile delivery");
 
 // APQC PCF 8.0, element 21617, name: "Deliver last mile delivery services"

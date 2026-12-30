@@ -10,15 +10,13 @@ import { E2_1_1, E2_3_3 } from "../../../products/handles.ts";
 import { AvailableToPromise, AvailableToPromiseComputation, ConsensusForecastAndMethodDecision, DemandForecastRequest, ForecastAccuracy, ForecastAccuracyComputation, FunctionSwitchControl, PeriodEnded, SalesOrderOutsideForecastBand, StockPosition, SupplyChainAgent, SupplyChainPlanningSwitchedOn } from "../../../shared/owed.ts";
 import { E1_2_7, E1_3_1 } from "../../../strategy/handles.ts";
 import { E4_1, E4_1_1, E4_1_2_7, E4_1_3, E4_1_4, E4_2_2 } from "../../handles.ts";
-import { owed } from "../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Forecast } from "../../../../records/types/forecast.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { ProductionOrder } from "../../../../records/types/production-order.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10222, name: "Manage demand for products"
 // APQC PCF 8.0, element 10222, definition: "Forecasting demand for products using secondary research and customer feedback. Refine these forecasts. Inspect the approach used in creating forecasts, and determine its accuracy."

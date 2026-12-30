@@ -65,7 +65,7 @@ Definition: Designs how a change will land on people: the change management, com
 | Trigger | the change plan is accepted |
 | End state | the change plan's design sections accepted and every request raised |
 | Primary output | change-plan |
-| Outputs | change-plan (Stored); organizational-change (Stored); project (Stored); project-stakeholder-register (Stored); decision-record (Stored); process (Stored); request: training and roles (Request); request: change budget (Request); measure (Stored, its own definition) |
+| Outputs | people-program (Stored); employee-communication (Stored); change-plan (Stored); organizational-change (Stored); project (Stored); project-stakeholder-register (Stored); decision-record (Stored); process (Stored); request: training and roles (Request); request: change budget (Request); measure (Stored, its own definition) |
 | Inputs | organizational-change (function); change-plan (own); strategic-initiative (boundary); project (venture); budget (boundary) |
 | Controls | decision rights |
 | Mechanisms | capabilities agent (generate, judge); founder (decide, person store) |

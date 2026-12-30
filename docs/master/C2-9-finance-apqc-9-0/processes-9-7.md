@@ -115,7 +115,7 @@ Definition: Manages what the business borrows, invests and raises: loans and inv
 | End state | each signed instrument recorded, the cap table live and the raise up to date |
 | Primary output | financial-instrument |
 | Outputs | financial-instrument (Stored); ownership (Stored); raise (Stored); fund-thesis (Stored); fund-terms (Stored); policy (Stored); journal-entry (Stored); issuer-exposure (Computed); debt and investment report (Compiled); decision-record (Stored, whether to deal with a bank or broker); request (Stored, to put a bank or broker on record); credit-review (Stored); market-rate (Stored) |
-| Inputs | money-summary (computed); forecast (function); financial-instrument (function); ownership (own); raise (own); relationship (boundary); goal (boundary); exit (boundary); people (boundary); risk (boundary); obligation (boundary); party (boundary); partner (boundary); investor (boundary); journal-entry (own); policy-exception (boundary) |
+| Inputs | money-summary (computed); forecast (venture); financial-instrument (function); ownership (own); raise (own); relationship (boundary); goal (boundary); exit (boundary); people (boundary); risk (boundary); obligation (boundary); party (boundary); partner (boundary); investor (boundary); journal-entry (own); policy-exception (boundary) |
 | Controls | ownership-or-control decision class; legal-or-terms decision class; founder agreement; investment policy |
 | Mechanisms | finance agent (generate, judge); code (store, compute, compile, sync); founder (decide, approve, sign) |
 | Measures | months of runway after the raise; dilution per round |
@@ -142,7 +142,7 @@ Definition: Decides how to limit interest rate, currency and other exposure, exe
 | End state | exposure within the policy, or a hedge decided and recorded |
 | Primary output | financial-instrument |
 | Outputs | financial-instrument (Stored); policy (Stored); exposure (Computed); journal-entry (Stored); hedge report (Compiled); hedge-designation (Stored) |
-| Inputs | financial-instrument (function); exchange-rate (function); currency-exposure (computed); forecast (function); risk (boundary); journal-entry (own); ledger-account (function); invoice (function); payment (function); contract (boundary); decision-record (function) |
+| Inputs | financial-instrument (function); exchange-rate (function); currency-exposure (computed); forecast (venture); risk (boundary); journal-entry (own); ledger-account (function); invoice (function); payment (function); contract (boundary); decision-record (function) |
 | Controls | hedging policy; legal-or-terms decision class |
 | Mechanisms | code (store, compute, compile, sync); finance agent (generate, judge); founder (decide, approve, sign) |
 | Measures | exposure outside the policy |

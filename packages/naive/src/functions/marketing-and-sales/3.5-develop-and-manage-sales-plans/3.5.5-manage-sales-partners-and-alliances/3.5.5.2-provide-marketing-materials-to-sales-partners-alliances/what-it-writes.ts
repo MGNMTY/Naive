@@ -8,7 +8,7 @@ import { PublicAssets } from "../../../../../records/types/public-assets.record.
 import { PublishTerms } from "../../../../../records/types/publish-terms.record.ts";
 import { MarketingContent } from "../../../../shared/owed.ts";
 import { E3_5_5_2 } from "../../../handles.ts";
-import { Relationship } from "./element.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { input, rec, writes, type Specification } from "../../../what-an-activity-writes.ts";
 
 const reseller: Partner = { id: "test-reseller", status: "active", party: "test-reseller-company", kind: "reseller", purpose: "Sells the test workshop to shops we do not reach" };
@@ -65,8 +65,8 @@ export const specification: Specification = {
   })],
   stillNeeds: [
     { type: "marketing-content.partner_use", says: "The ready made pieces with their form, how to use each one and what the partner may change in it." },
-    { type: "relationship", says: "That the partner has what it needs to sell, as part of how the relationship stands." },
   ],
+  toBeBuilt: [{ record: Relationship, says: "That the partner has what it needs to sell, as part of how the relationship stands." }],
   closes: ["Which pieces each partner was sent and when"],
   example: {
     now: "2026-05-04T09:00:00Z",

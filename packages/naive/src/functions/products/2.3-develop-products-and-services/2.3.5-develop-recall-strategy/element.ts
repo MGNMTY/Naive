@@ -15,6 +15,7 @@ import { ProductCapability } from "../../../../records/types/product-capability.
 import { Product } from "../../../../records/types/product.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
 import { Recall } from "../../../../records/types/recall.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
@@ -22,7 +23,6 @@ import { SupportPolicy } from "../../../../records/types/support-policy.record.t
 
 const RecallProcedureRequest = owed("recall-procedure", "request", "a request kind with no module yet", "recall procedure");
 const RegisterHazardsRequest = owed("register-hazards", "request", "a request kind with no module yet", "register hazards");
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const P0BugNamedHazard = owed("p0-bug-named-hazard", "trigger", "an event with no module yet", "a P0 bug names a hazard");
 const RiskNamedHazard = owed("risk-named-hazard", "trigger", "an event with no module yet", "a risk names a hazard");
 

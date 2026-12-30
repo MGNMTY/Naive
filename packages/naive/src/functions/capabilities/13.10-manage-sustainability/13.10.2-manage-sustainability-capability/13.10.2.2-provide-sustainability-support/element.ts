@@ -4,13 +4,11 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { RequestTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { CapabilitiesAgent, ReplyDocument, SustainabilityStatementDocument } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { Project } from "../../../../../records/types/project.record.ts";
 import { ProjectStakeholderRegister } from "../../../../../records/types/project-stakeholder-register.record.ts";
 import { ProjectStep } from "../../../../../records/types/project-step.record.ts";
 import { PublicationPolicy } from "../../../../../records/types/publication-policy.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 21600, name: "Provide sustainability support"
 // APQC PCF 8.0, element 21600, definition: "Providing support for sustainability activities. Augment functional units and support teams with coaching, mentoring, and SME capacity to perform sustainability projects and activities."

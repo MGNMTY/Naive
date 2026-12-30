@@ -14,8 +14,8 @@ import { Project } from "../../../../records/types/project.record.ts";
 import { ProjectStep } from "../../../../records/types/project-step.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const SustainabilityQuestionAsked = owed("sustainability-question-asked", "trigger", "a request with no module yet", "a stakeholder asks about sustainability");
 
 // APQC PCF 8.0, element 21598, name: "Manage sustainability capability"

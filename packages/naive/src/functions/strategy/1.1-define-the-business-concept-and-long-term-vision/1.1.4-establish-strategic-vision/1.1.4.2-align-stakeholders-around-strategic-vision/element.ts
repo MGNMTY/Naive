@@ -8,10 +8,10 @@ import { E1_1_4, E1_1_4_2 } from "../../../handles.ts";
 import { owed } from "../../../../../records/record-type.ts";
 import { Party } from "../../../../../records/types/party.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { Vision } from "../../../../../records/types/vision.record.ts";
 
 const TheBusiness = { of: BUSINESS, words: "the business" };
-const Relationship = owed("relationship", "record-type", "the relationships view (C3) keeps one for each party in each role; its schema is not built");
 const StakeholderAnalysis = owed("stakeholder-analysis", "record-type", "no record type says for the whole business what a party stands to gain or lose, how much it can do and what the business owes it; the project stakeholder register says all three for one project");
 const StakeholderAlignment = owed("stakeholder-alignment", "computation", "worked out from the evidence of each relationship against the stakeholder profile (C3, decided 2026-12-15); its computation module is not built");
 

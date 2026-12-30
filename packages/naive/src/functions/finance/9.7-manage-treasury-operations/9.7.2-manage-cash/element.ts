@@ -24,8 +24,8 @@ import { Payment } from "../../../../records/types/payment.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { Quote } from "../../../../records/types/quote.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const BankSynced = owed("bank-synced", "trigger", "an event with no module yet", "the bank sync runs");
 const CashLineCrossed = owed("cash-line-crossed", "trigger", "an event with no module yet", "a cash line crosses a threshold");
 

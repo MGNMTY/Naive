@@ -24,7 +24,7 @@ Definition: Decides the tax strategy for every place the business owes tax, and 
 | End state | a tax strategy decided and every required registration recorded |
 | Primary output | tax-registration |
 | Outputs | tax-registration (Stored); decision-record (Stored, on the tax strategy and the plan for the year); request: obligation (Request); request (Stored, for the tax rules as a policy) |
-| Inputs | ownership (function); industry-anatomy (boundary); product (boundary); people (boundary); obligation (boundary); forecast (function); customer-account (boundary); tax-registration (own); decision-record (own); request (own) |
+| Inputs | ownership (function); industry-anatomy (boundary); product (boundary); people (boundary); obligation (boundary); forecast (venture); customer-account (boundary); tax-registration (own); decision-record (own); request (own) |
 | Controls | legal-or-terms decision class |
 | Mechanisms | finance agent (generate, judge); founder (decide, approve, sign) |
 | Measures | jurisdictions with sales and no registration (should be 0) |

@@ -318,6 +318,12 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 11 | answered | a person sends a review back or closes it, and closed is final ([the moves](scenarios.md#the-moves)) |
 | 12 | answered | code makes the moves marked `!`, a person every other ([the moves](scenarios.md#the-moves)) |
 
+### Gap table for the `people-program` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | rule 1, for the same kind of program under the same name ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+
 ### Gap table for the `organizational-change` kind
 
 | # | State | Answer |

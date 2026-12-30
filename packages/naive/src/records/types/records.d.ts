@@ -4213,6 +4213,43 @@ export type ConnectionGrant = {
   scope: string;
 };
 
+/** One answer one person gave, on one day, to one use of their details, such as selling emails or being kept in mind for a job: yes or no, for which use, by which means and how they said it. It is never changed. Taking a yes back is a later answer of no, and whether a yes still stands is read from the newest answer. At <business>/business/consents/<id>.json (47 CFR 64.1200; 15 U.S.C. 7704; Cal. Civ. Code 1798.140(h); W3C Data Privacy Vocabulary 2.0). */
+export type Consent = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Whose answer it is, by party record id */
+  party: string;
+  /** The one use it is about, because a yes to one use is no yes to another */
+  purpose: "selling-messages" | "loyalty-program" | "feedback" | "future-jobs" | "service-contact" | "data-use" | "paperless-documents" | "other";
+  /** What they said: yes or no. A record is never changed, so taking a yes back is a later record whose answer is no, and the newest answer counts */
+  answer: "yes" | "no";
+  /** The means the answer covers, such as email or text message */
+  means?: ("email" | "phone-call" | "automatic-or-recorded-call" | "text-message" | "messaging-app" | "post" | "in-person")[];
+  /**
+   * The day they said so
+   * @format date
+   */
+  answered_on: string;
+  /** How the answer reached the business */
+  source: {
+    /** How they said it */
+    way: "web-form" | "email" | "phone" | "text-message" | "messaging-app" | "paper" | "in-person";
+  };
+  /** What they were told before they answered */
+  told?: {
+    /** The words they were shown or read, terms included */
+    wording: string;
+  };
+  /** The loyalty program id, when the yes is to joining one */
+  loyalty_program?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** The venture's canonical constraints, at <venture>/strategy/constraints.json: what it must not do, whatever framework states its goals. */
 export type Constraints = {
   venture?: string;
@@ -8621,6 +8658,104 @@ export type EmployeeCertificate = {
     note?: string;
   }[];
   /** The certificate this one takes the place of */
+  replaces?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** The plan of what the business tells its own people over one period, or about one project or change: what it should bring about, which groups are spoken to, by which channels, and each message planned, with who says it and on which day. The finished words of a message and the day it went out are another record. At <business>/business/employee-communications/<id>.json (ISO 9001:2015 clause 7.4; APQC PCF 8.0 7.1.1.7, 7.8.1, 8.1.3.5 and 13.4.2.4). */
+export type EmployeeCommunication = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows */
+  status?: "draft" | "in-review" | "approved" | "superseded" | "retired";
+  /** What the plan is called */
+  title: string;
+  /** The time it covers */
+  period: {
+    /**
+     * The first day it covers
+     * @format date
+     */
+    starts: string;
+    /**
+     * The last day it covers
+     * @format date
+     */
+    ends?: string;
+  };
+  /** What people should know, feel sure of or do afterwards */
+  aim: string;
+  /** What the plan is for, when it is for one piece of work and not for the business as a whole */
+  serves?: {
+    /** The project id it tells people about */
+    project?: string;
+    /** The change request id it tells people about */
+    change_request?: string;
+    /** The service ids it tells people about */
+    services?: string[];
+    /** The goal ids it tells people about */
+    goals?: string[];
+  };
+  /** The groups spoken to */
+  groups?: {
+    /** The group's short id inside this plan */
+    id: string;
+    /** What the group is called, such as the night shift or new managers */
+    name: string;
+    /** The org unit ids it is made of */
+    units?: string[];
+    /** The role ids it is made of */
+    roles?: string[];
+  }[];
+  /** The channels used, and who reads and runs each */
+  channels?: {
+    /** The channel's short id inside this plan */
+    id: string;
+    /** What it is called, such as the Monday stand-up or the staff newsletter */
+    name: string;
+    /** How it reaches people */
+    way: "in-person" | "meeting" | "course" | "visit" | "email" | "chat" | "app" | "website" | "paper" | "post" | "notice-board" | "other";
+    /** The ids of this plan's groups that read or hear it */
+    read_by?: string[];
+    /** Who runs it, by people record id */
+    keeper?: string;
+  }[];
+  /** Each message planned; a point told to two groups in two ways is two rows */
+  messages?: {
+    /** The planned message's short id inside this plan */
+    id: string;
+    /** The ids of this plan's groups it is for */
+    groups: string[];
+    /** What the group is to be told, in short: what changes for it and what stays */
+    says: string;
+    /** Why it is being done, as this group is to be told it */
+    reason?: string;
+    /** The id of this plan's channel it goes through */
+    channel?: string;
+    /** Who says it, or in whose name it goes, by people record id */
+    speaker?: string;
+    /** Who writes the words, by people record id */
+    writer?: string;
+    /** Who reads the words before they go, by people record id; words about a union are checked for any threat or promise */
+    checker?: string;
+    /** Where it falls beside the change, launch or course it is about */
+    moment?: "before" | "during" | "after";
+    /**
+     * The day the group is to hear it; the days put the groups in order
+     * @format date
+     */
+    send_on?: string;
+    /** How often it is said again */
+    repeats?: "once" | "daily" | "weekly" | "monthly" | "quarterly" | "yearly";
+    /** Where the group gets help or asks a question */
+    help?: string;
+  }[];
+  /** The employee communication plan id this one takes the place of; that one is then superseded */
   replaces?: string;
   /**
    * When it last changed
@@ -19437,6 +19572,75 @@ export type PenetrationTest = {
   updated?: string;
 };
 
+/** One program the business runs for its people, or for people it hopes to hire: what it is for, whom it reaches, how somebody comes to be in it, what it gives and what that is worth, what it costs, who runs it and what each period showed. A right to leave is no program and stays in the pay plan. At <business>/business/people-programs/<id>.json (IRS Publication 15-B; APQC PCF 8.0 7.1.2.4, 7.1.2.9, 13.3.4.6 and 13.4.2.6). */
+export type PeopleProgram = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the program lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "active" | "on-hold" | "completed" | "cancelled";
+  /** What people call it */
+  name: string;
+  /** What sort of program it is */
+  kind: "recruiting" | "onboarding" | "development" | "high-performer" | "leadership" | "succession" | "inclusion" | "engagement" | "services" | "change" | "knowledge" | "other";
+  /** What it is for: the need it answers and what would be better because of it */
+  purpose: string;
+  /** Whom it is meant to reach */
+  reaches?: {
+    /** Which people it wants to reach, inside or outside the business */
+    whom: string;
+  };
+  /** How people come to be in it */
+  joining?: {
+    /** What earns a place or an award, or on what evidence people are picked, the same for everyone looked at */
+    grounds?: string;
+    /** Who picks, by role id */
+    picked_by?: string[];
+  };
+  /** What people get in it, one line for each thing */
+  gives?: {
+    /** What sort of thing it is */
+    kind: "recognition" | "task" | "guidance" | "service" | "event" | "introduction" | "information";
+    /** What is given or done, such as a walk round the site, a mentor, a counseling line or a way to find a knowledge base */
+    what: string;
+    /** What one of it is worth */
+    worth?: {
+      /** The amount */
+      value: number;
+      /** The currency, by its three letter code */
+      currency: string;
+    };
+    /** How often or when it is given, such as each quarter or after a year */
+    when?: string;
+  }[];
+  /** What the program costs the business */
+  cost?: {
+    /** The amount */
+    value: number;
+    /** The currency, by its three letter code */
+    currency: string;
+    /** The stretch of time the amount is for, or once */
+    per: "once" | "month" | "quarter" | "year";
+  };
+  /** What came of it, one line for each period looked at */
+  periods?: {
+    /** Whether it did good, and what shows that */
+    found: string;
+  }[];
+  /** Who has a part in running it */
+  run_by?: {
+    /** What they do: answer for it and keep it up to date, run it, guide the people in it, back it as a leader, or hear how it went */
+    part: "owns" | "runs" | "guides" | "backs" | "hears";
+    /** The person, by people record id */
+    person?: string;
+  }[];
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** The venture's people (people/people.json): who is in it, in which role, and which functions (hats) each owns. It is to human capital what venture.json is to the venture. A founder also has a file in people/founders/. Names only: no personal details. */
 export type People = {
   venture: string;
@@ -20664,10 +20868,19 @@ export type PrioritizationModel = {
   id: string;
   /** Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows */
   status?: "proposed" | "active" | "retired";
+  /** The kind of thing the model is for */
+  ranks?: "market-opportunity" | "it-opportunity" | "outcome" | "project" | "risk" | "opportunity" | "maintenance-task" | "other";
+  /**
+   * The day the criteria were settled, which comes before any score
+   * @format date
+   */
+  set_on?: string;
   /** What an initiative is scored on, one line a criterion */
   criteria: {
     /** The criterion's id, which a score names */
     id: string;
+    /** The goal the criterion comes from, by id */
+    goal?: string;
     /** What the criterion means, in words */
     definition: string;
     /** How much it counts, read against the sum of the weights */
@@ -23022,6 +23235,104 @@ export type Raise = {
   note?: string;
 };
 
+/** One round of scoring: things of one kind, each given a score on each criterion of one model, on one day, by named judges, with the money and the days of work at hand. It is never changed, and a new round is a new ranking that names the one it replaces. A place is stored only where a person moved an item by hand and said why. At <business>/business/rankings/<id>.json (ISO 21504:2022; NIST CSWP 29 ID.RA-06; Multi-criteria analysis: a manual (UK government, 2009)). */
+export type Ranking = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** What this list settles, in a few words, such as IT projects for next year */
+  name: string;
+  /** What kind of thing is on the list; one list holds one kind, so that like is weighed against like */
+  ranks: "market-opportunity" | "it-opportunity" | "outcome" | "project" | "risk" | "opportunity" | "maintenance-task" | "other";
+  /** The prioritization model the scores were given against, by id. It holds the criteria and what each weighs, and this record does not repeat them */
+  model: string;
+  /**
+   * The day the scores were given
+   * @format date
+   */
+  scored_on: string;
+  /** Who gave the scores */
+  judges?: {
+    /** The person, by people record id */
+    person?: string;
+    /** The role, by id, when an agent or whoever holds the role judged */
+    role?: string;
+  }[];
+  /** How the scores were reached */
+  method?: {
+    /** The technique used to judge the items */
+    technique: "figures" | "scenarios" | "site-visit" | "expert-panel" | "judgement";
+  };
+  /** Everything that is ranked, in no order of its own. The weighted total and the order are worked out from the scores and the model on every read */
+  items: {
+    /** The item's id within this ranking */
+    id: string;
+    /** What it is, in a few words */
+    name: string;
+    /** The route of the record that holds it, such as a project, a risk, a segment or a goal */
+    record?: string;
+    /** Why it is on the list */
+    why?: string;
+    /** The score a person or role gave the item on each criterion */
+    scores?: {
+      /** The id of a criterion of the model */
+      criterion: string;
+      /** The score given, on the criterion's own scale */
+      score: number;
+      /** The reason for the score */
+      why?: string;
+      /** What the score rests on */
+      evidence?: string[];
+    }[];
+    /** How much money it takes */
+    cost?: {
+      /** The amount */
+      value: number;
+      /** The currency, by its three letter code */
+      currency: string;
+    };
+    /** How many days of people's work it takes */
+    work_days?: number;
+    /**
+     * The day it would start to help
+     * @format date
+     */
+    ready_by?: string;
+    /** Where a person put the item in spite of the computed order */
+    moved?: {
+      /** The place the person gave it, with 1 at the top */
+      place: number;
+      /** The reason it stands there and not where the scores put it */
+      why: string;
+      /** Who moved it, by people record id */
+      by: string;
+    };
+  }[];
+  /** The money and people at hand, from which code works out how far down the list they reach */
+  means?: {
+    /** The budget the money comes from, by id */
+    budget?: string;
+    /** The money at hand, when no budget holds it yet */
+    money?: {
+      /** The amount */
+      value: number;
+      /** The currency, by its three letter code */
+      currency: string;
+    };
+    /** The days of people's work at hand */
+    work_days?: number;
+  };
+  /** The earlier ranking this one takes the place of, by id */
+  replaces?: string;
+  /** The decision record id of the choice a person made from this ranking */
+  decision?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** One capture in the founder's own words, at <business>/raw/dump/<id>.md (EE-070). It is never rewritten: a new capture is a new record. In the file, every field but the text is front matter. A file a person dropped in by hand has the text alone. */
 export type RawDump = {
   /** The time of the capture and a short suffix, as packages/naive/src/engine/generators/raw-dump.ts makes it */
@@ -23528,6 +23839,124 @@ export type RelationshipAssessment = {
       value: number;
       currency: string;
     };
+  };
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** One party in one role to the business: a customer, a lender, a candidate, a regulator, a journalist or a partner. The party record names them once; this says what they are to the business, why them, who looks after them, who speaks for them, how they were found and what each side gains. How well it is aligned is worked out from its evidence and stored nowhere. At <business>/business/relationships/<id>.json (The relationships view (one relationship for each party in each role); ISO 44001:2017; ISO 9001:2015 clause 4.2; 29 CFR 1602.14; ISO 30405:2023). */
+export type Relationship = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the relationship lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "prospect" | "dropped" | "contacted" | "engaged" | "declined" | "lapsed" | "committed" | "ended";
+  /** The person or organization it is with, by party record id. Contact details are kept elsewhere */
+  party: string;
+  /** What they are, or could become, to the business; one party in two roles has two relationships */
+  role: "cofounder" | "employee" | "advisor" | "customer" | "investor" | "lender" | "board-member" | "partner" | "supplier" | "government-body" | "association" | "union" | "journalist" | "community";
+  /** Why this party and not another */
+  why_them?: string;
+  /** Who in the business looks after it, by people record id */
+  owner?: string;
+  /**
+   * The day the person who looks after it took it on
+   * @format date
+   */
+  owner_since?: string;
+  /** What that person has to do for it, one line for each duty */
+  owner_duties?: string[];
+  /** How strong the relationship needs to be. How it stands now is a dated judgement in a record of its own */
+  standing_wanted?: "weak" | "sound" | "strong";
+  /** Who holds the membership, the business itself or one named person, when the relationship is with an association */
+  member?: string;
+  /**
+   * The day it is next looked at again
+   * @format date
+   */
+  review_due?: string;
+  /** The level of government the body works at, when it is a government body */
+  government_level?: "local" | "regional" | "national" | "international";
+  /** Who speaks for the other side */
+  speaks_for_them?: {
+    /** The person, by party record id */
+    person: string;
+    /** What they answer for or decide there */
+    part?: string;
+    /**
+     * The day it was last checked that they still speak for the other side
+     * @format date
+     */
+    checked_on?: string;
+  }[];
+  /** Whom a journalist or outlet reaches */
+  reach?: {
+    /** The kind of outlet */
+    medium?: "print" | "broadcast" | "online" | "podcast" | "newsletter" | "social" | "other";
+    /** The place or subject it covers */
+    area?: string;
+    /** Who reads, hears or watches it */
+    audience?: string;
+    /** How many people that is */
+    size?: number;
+    /**
+     * The day the size was read
+     * @format date
+     */
+    read_on?: string;
+  };
+  /** Where the business came across them */
+  found?: {
+    /** How they were found */
+    way: "they-came" | "referral" | "introduction" | "event" | "search" | "public-list" | "agency" | "other";
+    /** The place, list, event or agency */
+    where?: string;
+    /** The employee who put them forward, by people record id */
+    referred_by?: string;
+    /** The relationship id that made the introduction */
+    introduced_by?: string;
+  };
+  /** What each side would get from it */
+  gains?: {
+    /** What the business needs or hopes to get */
+    us?: string;
+    /** What they need or would gain */
+    them?: string;
+  };
+  /**
+   * The day the record is deleted, set by the law or rule that says how long it is kept
+   * @format date
+   */
+  keep_until?: string;
+  /** For someone who could work for the business: where they stand for a job */
+  candidate?: {
+    /** The job requisition id they are considered for */
+    requisition?: string;
+    /**
+     * The day they applied
+     * @format date
+     */
+    applied_on?: string;
+    /** What they can do, by skill id, so they can be found again */
+    skills?: string[];
+    /** What they would want from a job */
+    wants?: string;
+    /** True when they worked for the business before */
+    worked_here_before?: boolean;
+    /** What was decided on them for this job */
+    choice?: "chosen" | "in-reserve" | "refused" | "withdrew";
+    /** Why, in terms of the job */
+    reason?: string;
+    /**
+     * The day they were told
+     * @format date
+     */
+    told_on?: string;
+    /** For which later work they could be asked */
+    ask_again_for?: string;
   };
   /**
    * When it last changed

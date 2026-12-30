@@ -54,7 +54,7 @@ Definition: Computes how much the business stands to gain or lose from currency 
 | End state | exposure computed and a hedge decided or declined |
 | Primary output | currency-exposure |
 | Outputs | currency-exposure (Computed); decision-record (Stored, how much of an open currency to cover) |
-| Inputs | exchange-rate (own); invoice (function); payment (function); ledger-account (function); journal-entry (function); forecast (function); financial-instrument (function); policy (boundary) |
+| Inputs | exchange-rate (own); invoice (function); payment (function); ledger-account (function); journal-entry (function); forecast (venture); financial-instrument (function); policy (boundary) |
 | Controls | hedging policy |
 | Mechanisms | code (store, compute, compile, sync); finance agent (generate, judge); founder (decide, approve, sign) |
 | Measures | exposure outside the policy |

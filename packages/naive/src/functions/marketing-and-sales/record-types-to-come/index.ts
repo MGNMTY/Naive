@@ -17,7 +17,7 @@ export const NO_TYPE: readonly NoType[] = [
     insteadOn: [
       { type: "service-solution", field: "meets", holds: "Whether we meet each requirement fully, partly or not, what is missing, the passage it rests on and the capability that meets it. Service Delivery owns the service solution.", forActivities: [E3_5_3_3] },
       { type: "opportunity", field: "rivals", holds: "Each rival likely to bid on this sale, how likely, whether it holds the work now, where it is stronger and weaker than us, the lowest and highest price expected from it, and for each of these whether it is known or a guess.", forActivities: [E3_5_3_4] },
-      { type: "forecast", field: "opportunity", holds: "The one sale a forecast of cost and earnings is about. Finance owns the forecast.", forActivities: [E3_5_3_5] },
+      { type: "forecast", field: "opportunity", holds: "The one sale a forecast of cost and earnings is about. The business owns the forecast.", forActivities: [E3_5_3_5] },
       { type: "quote", field: "exceptions", holds: "Each requirement or clause we do not accept, and what we offer instead.", forActivities: [E3_5_3_13] },
     ],
   },

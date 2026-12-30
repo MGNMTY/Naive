@@ -8,20 +8,21 @@ import { MetricTemplate } from "../../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E2_1_1, E2_2_3 } from "../../../products/handles.ts";
 import { E5_1_2 } from "../../../service-delivery/handles.ts";
-import { ConsentControl, CustomerServiceAgent, ProductFeedbackRequest, ProductSatisfaction, ProductSatisfactionComputation, ReviewWindowRolled } from "../../../shared/owed.ts";
+import { CustomerServiceAgent, ProductFeedbackRequest, ProductSatisfaction, ProductSatisfactionComputation, ReviewWindowRolled } from "../../../shared/owed.ts";
 import { E1_2_7, E1_2_8, E1_3_1 } from "../../../strategy/handles.ts";
 import { E4_1_2, E4_1_8 } from "../../../supply-chain/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Bug } from "../../../../records/types/bug.record.ts";
+import { Consent } from "../../../../records/types/consent.record.ts";
 import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
 import { Metric } from "../../../../records/types/metric.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 import { SurveyResponse } from "../../../../records/types/survey-response.record.ts";
 import { Survey } from "../../../../records/types/survey.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const SalePassedSurveyDelay = owed("sale-passed-survey-delay", "trigger", "a schedule with no module yet", "a sale passes the survey delay");
 
 // APQC PCF 8.0, element 10403, name: "Measure customer satisfaction with products and services"
@@ -56,7 +57,7 @@ export const e6_5_3: Element = {
     { record: Relationship, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
-    { ref: ConsentControl, source: BUSINESS },
+    { ref: Consent, source: BUSINESS },
     { ref: PublicationPolicy, source: BUSINESS },
   ], VIEW_DRAFT),
   mechanism: proposed({ role: CustomerServiceAgent, place: "inside" }, VIEW_DRAFT),
