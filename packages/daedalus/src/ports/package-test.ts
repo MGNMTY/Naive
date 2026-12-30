@@ -4,7 +4,7 @@
 //
 //   node packages/daedalus/src/ports/package-test.ts
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -37,7 +37,8 @@ let start = "", setUp = "";
 
 before(async () => {
   tmp = mkdtempSync(join(tmpdir(), "daedalus-package-test-"));
-  site = join(tmp, "shop");
+  // A folder a person might really use: with a space and a letter outside ASCII in its path.
+  site = join(tmp, "my café", "shop");
   const { file } = await runPromise(pack(REPO, tmp));
   mkdirSync(join(site, "node_modules"), { recursive: true });
   assert.equal(spawnSync("tar", ["xzf", file, "-C", tmp]).status, 0);
@@ -175,4 +176,42 @@ test("every other command starts from the package", () => {
     assert.equal(r.status, 0, `${args.join(" ")}: ${r.out}`);
   }
   for (const args of [["draft"], ["claims"]]) assert.match(daedalus(...args).out, /usage/i, args.join(" "));
+});
+
+test("the MCP server and the HTTP server start from the package and answer", async () => {
+  const bin = join(site, "node_modules/daedalus/packages/daedalus/src/ports/bin.mjs");
+  const asked = `${JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" })}\n`;
+  const mcp = spawnSync(process.execPath, [bin, "mcp"], { cwd: site, encoding: "utf8", input: asked });
+  assert.equal(mcp.status, 0, mcp.stderr);
+  assert.match(mcp.stdout, /daedalus_check_all/);
+
+  const served = spawn(process.execPath, [bin, "serve", "--port", "0"], { cwd: site, stdio: ["ignore", "pipe", "inherit"] });
+  try {
+    let said = "";
+    for await (const part of served.stdout) { said += String(part); if (/\(read-only\)/.test(said)) break; }
+    const at = /http:\/\/127\.0\.0\.1:\d+/.exec(said)?.[0];
+    assert.ok(at, said);
+    assert.equal((await fetch(`${at}/v1/health`)).status, 200);
+  } finally {
+    served.kill();
+  }
+});
+
+test("a check that is started directly in such a folder does its work, and is not passed for saying nothing", () => {
+  const check = join(site, "node_modules/daedalus/packages/daedalus/src/checks/check-decisions.mjs");
+  write("docs/decisions/D-001.json", JSON.stringify({ id: "D-001", date: "2026-12-30", decision: "Greet by name.", status: "in-force" }));
+  const r = spawnSync(process.execPath, [check], { cwd: site, encoding: "utf8" });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout + r.stderr, /enforcer-missing D-001/);
+  git("clean", "-qfd");
+});
+
+test("no file of the package tells its own place in a way such a folder breaks", async () => {
+  const wrong: string[] = [];
+  for (const e of await runPromise(contents(REPO))) {
+    if (e.kind !== "compile") continue;
+    const text = readFileSync(join(REPO, e.path), "utf8");
+    if (/import\.meta\.url\)\.pathname|["`]file:\/\/["$]/.test(text)) wrong.push(e.path);
+  }
+  assert.deepEqual(wrong, []);
 });
