@@ -14,7 +14,7 @@ import { changes, changeUnderWay, groupsOf, isRecordOfChange, isTouched, list, s
 export const prompts = {
   gainsAndNeeds: {
     id: "gainsAndNeeds",
-    text: "Read what the change is for and what it will produce, and what this group is to the work. In interest, say in one or two plain sentences what the group gains and what it loses now that the result is known, in its own terms and not the business's. Keep what is already written there and is still true. In needs, say what the group must know and be able to do on the first day. Use only what you are given. When the records do not show a loss, say that none is known yet.",
+    text: "Read what the change is for and what it will produce, and what this group is to the work. In interest, say in one or two plain sentences what the group gains and what it loses now that the result is known, in its own terms and not the business's. Keep what is already written there and is still true. In needs, say what the group must know and be able to do on the first day, and keep what is already written there and is still true. Use only what you are given. When the records do not show a loss, say that none is known yet.",
   },
 } as const;
 
@@ -38,8 +38,8 @@ export const plan = activity({
   tasks: {
     "13.4.2.2.N1": task.worker.generate({
       title: "Write what each group gains, loses and needs", act: modify(ProjectStakeholderRegister, ["interest", "needs"]), reads: [Project, ProjectStakeholderRegister], prompt: prompts.gainsAndNeeds, fills: ["interest", "needs"],
-      each: (f) => planned(f).flatMap((c) => groupsOf(f, c).filter((g) => !text(g, "needs")).map((g) => ({
-        about: g.id, inputs: { change: show([c], "name", "purpose", "deliverables"), group: show([g], "name", "role", "interest", "work_changes") }, fixed: { id: g.id },
+      each: (f) => planned(f).flatMap((c) => groupsOf(f, c).filter((g) => !text(g, "needs") || g.value["attitude"] === undefined).map((g) => ({
+        about: g.id, inputs: { change: show([c], "name", "purpose", "deliverables"), group: show([g], "name", "role", "interest", "needs", "work_changes") }, fixed: { id: g.id },
       }))),
     }),
     "13.4.2.2.N2": task.person({

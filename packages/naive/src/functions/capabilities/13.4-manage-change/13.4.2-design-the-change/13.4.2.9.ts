@@ -68,7 +68,7 @@ export const spending = activity({
     }),
     "13.4.2.9.N3": task.person({
       title: "Say what the change may cost and bring back", act: modify(Project, ["budget", "benefits"]), reads: [Project], mayRead: [Budget, DecisionRecord],
-      asks: { id: "cost", text: "How much may this change cost in all? Say 0 when it may cost nothing. What do you expect back for the money, such as a saving or more sales, and by when? Add it to what the change should already bring. Say no to leave both as they stand." },
+      asks: { id: "cost", text: "How much may this change cost in all? Say 0 when it may cost nothing. What do you expect back for the money, such as a saving or more sales, and by when? Add it to what the change should already bring. When the change says already what it may cost, you can say no to leave both as they stand." },
       only: (r, f) => withinMoney(f).some((c) => c.id === r.id) && isDecided(f, r), fill: ["budget", "benefits"], confirm: (r, f) => drawnFrom(r, f),
     }),
     ...Object.fromEntries(requestInTheirWords({

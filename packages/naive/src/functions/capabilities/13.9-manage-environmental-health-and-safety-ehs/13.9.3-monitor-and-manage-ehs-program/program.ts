@@ -6,6 +6,7 @@
 import { e13_9_3 } from "./element.ts";
 import { activity, changed, process, reaches, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { HazardousSubstance } from "../../../../records/types/hazardous-substance.record.ts";
+import { Lease } from "../../../../records/types/lease.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
 import { Project } from "../../../../records/types/project.record.ts";
@@ -32,6 +33,6 @@ export const program = process(e13_9_3, {
   },
   triggers: [
     { kind: "request" }, changed(Project, ["cost_to_date", "budget"]), reaches(HazardousSubstance, "active", {}), changed(HazardousSubstance, ["protection"]),
-    changed(People, ["people"]), changed(Obligation, ["title", "basis"]),
+    changed(People, ["people"]), reaches(Lease, "active", {}), changed(Obligation, ["title", "basis"]),
   ],
 });

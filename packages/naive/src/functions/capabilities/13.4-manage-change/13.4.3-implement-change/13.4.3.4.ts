@@ -36,7 +36,8 @@ const toCount = (f: Facts) => groups(f).flatMap((g) => underWay(f).filter((p) =>
 
 const agreed: Guard = { says: `${METRICS} holds an agreed measure that counts the people who work the new way`, reads: [METRICS], holds: (f) => counting(f).length > 0 };
 const grouped: Guard = { says: `${REGISTER} holds a group the change touches, still there, with how many people are in it`, reads: [REGISTER, PROJECTS], holds: (f) => groups(f).length > 0 };
-const dated: Guard = { says: `${PROJECTS} holds a change under way that says what should be done by when`, reads: [PROJECTS], holds: (f) => underWay(f).some((p) => entries(p.value["milestones"]).length > 0) };
+const hasDates = (p: Rec): boolean => entries(p.value["milestones"]).length > 0;
+const dated: Guard = { says: `${PROJECTS} holds a change under way that says what should be done by when`, reads: [PROJECTS], holds: (f) => underWay(f).some(hasDates) };
 const countDue: Guard = { says: "a group is due to be counted again, as often as its measure says", reads: [METRICS, REGISTER, PROJECTS, placeOf(MetricReading)], holds: (f) => toCount(f).length > 0 };
 
 /** The dates of a change that have come, with nothing that says on which day they were met. */
@@ -52,7 +53,7 @@ export const monitor = activity({
     { record: MetricReading, which: (r, f) => (r.value["as_of"] === f.today || r.value["as_of"] === undefined) && !r.id.includes("-result-") && (r.value["metric"] === undefined || counting(f).some((m) => m.id === r.value["metric"])), fields: ["id", "metric", "as_of", "entity", "value", "count", "source"] },
     { record: ProjectStakeholderRegister, fields: ["id"], wrong: (r, f) => (toCount(f).some((x) => x.g.id === r.id) ? "nobody has been counted there yet" : null) },
     { record: ProjectStakeholderRegister, which: (r) => r.value["feedback"] !== undefined, fields: ["feedback"], unless: "no group has said anything" },
-    { record: Project, which: (r) => r.value["status"] === "active", fields: ["milestones"], unless: "no change is under way" },
+    { record: Project, which: (r, f) => underWay(f).some((p) => p.id === r.id) && (r.value["milestones"] !== undefined || !underWay(f).some(hasDates)), fields: ["milestones"], unless: "no change is under way" },
   ]),
   tasks: {
     "13.4.3.4.N1": leaving(task.code.compute({
@@ -77,7 +78,7 @@ export const monitor = activity({
     "13.4.3.4.N4": task.person({
       title: "Say which dates the change has met", act: modify(Project, ["milestones"]), reads: [Project],
       asks: { id: "datesMet", text: "These dates of the change have come. Which has it reached, and on what day? Fill in only the day each was met. Leave one that was missed as it is." },
-      only: (r, f) => r.value["status"] === "active" && cameUnmet(r, f).length > 0, fill: ["milestones"], confirm: () => ({}),
+      only: (r, f) => underWay(f).some((p) => p.id === r.id) && cameUnmet(r, f).length > 0, fill: ["milestones"], confirm: () => ({}),
       shows: (r, f) => cameUnmet(r, f).map((m) => `${String(m["name"])}, due ${String(m["due"])}`).join("; "),
       refuses: (r) => (planned(r.value["milestones"]) === planned(r.asked?.["milestones"]) ? null : "only the day a date was met is filled in here. What was planned stays as it is, so that a date that was missed can still be seen"),
     }),

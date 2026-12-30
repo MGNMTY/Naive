@@ -49,14 +49,16 @@ const measureOf = (f: Facts, part: string): Rec | undefined => all(f, Metric).fi
 const ROOM_LEFT = "Will this part run out of room before we have acted?";
 /** Whether a measure is one of a part that can fill up: it answers that question, or is named after a tool on record. A tool may have gone since. */
 const ofAPart = (r: Rec, f: Facts): boolean => r.id === OWN_FILES_USED || r.value["information_need"] === ROOM_LEFT || all(f, Connection).some((c) => r.id === `${c.id}${USED_UP}`);
+/** Whether a figure is of such a measure, by the measure on record, or by its name when no measure is on record. */
+const countsAPart = (metric: string, f: Facts): boolean => { const m = all(f, Metric).find((r) => r.id === metric); return m ? ofAPart(m, f) : metric.endsWith(USED_UP); };
 /** The tools a person agreed to watch. A no to the measure of a tool says that it holds no knowledge, or cannot fill up. */
 const watched = (f: Facts): readonly Rec[] => inUse(f).filter((r) => measureOf(f, r.id) !== undefined);
 /** The tools the ask for money rests on: the watched ones, and those that can no longer be reached. */
 const touched = (f: Facts): readonly Rec[] => [...watched(f), ...all(f, Connection).filter((r) => r.value["status"] === "revoked")];
 
-/** The counts of room used: percentages that were counted and not forecast, of a measure named for being used up. The last two of each measure, the older one first. */
+/** The counts of room used: percentages that were counted and not forecast, of a measure of a part that can fill up. The last two of each measure, the older one first. */
 const counts = (f: Facts): readonly (readonly Rec[])[] => {
-  const rs = all(f, MetricReading).filter((r) => text(r, "metric").endsWith(USED_UP) && (r.value["unit"] ?? "percent") === "percent" && (r.value["scenario"] ?? "actual") === "actual");
+  const rs = all(f, MetricReading).filter((r) => countsAPart(text(r, "metric"), f) && (r.value["unit"] ?? "percent") === "percent" && (r.value["scenario"] ?? "actual") === "actual");
   return [...grouped(rs, (r) => text(r, "metric")).values()].map((of) => of.toSorted((a, b) => text(a, "as_of").localeCompare(text(b, "as_of"))).slice(-2));
 };
 const valueOf = (r: Rec | undefined): number => figure(r, "value") ?? 0;
