@@ -8,7 +8,7 @@ Two rules. Code is committed only when a build record covers it. It lands only w
 
 ## 1. At a commit
 
-Git asks [`hooks/pre-commit`](../../../packages/daedalus/scripts/ship/hooks/pre-commit) before every commit, and `npm install` points git at that folder. The hook asks the preflight about what is staged, joined with the branch's earlier commits and compared with `origin/main`: gates 1 to 3 of [the readiness table](README.md#build-readiness-table-derived-never-stored), and whether each new record names its design or says why it has none. It reads git and runs no test, because a test may come later in the same change ([EE-778](../../decisions/EE-778.json)). A change of documents alone is not asked.
+Git asks [`hooks/pre-commit`](../../../packages/daedalus/scripts/ship/hooks/pre-commit) before every commit, and `npm install` points git at that folder. The hook asks the preflight about what is staged, joined with the branch's earlier commits and compared with the repository's main branch: gates 1 to 3 of [the readiness table](README.md#build-readiness-table-derived-never-stored), and whether each new record names its design or says why it has none. It reads git and runs no test, because a test may come later in the same change ([EE-778](../../decisions/EE-778.json)). A change of documents alone is not asked.
 
 ## 2. Before it lands
 
@@ -76,7 +76,7 @@ Every row's test is `packages/daedalus/scripts/commit-gate-test.ts`.
 | 1 | answered | The rule is the checkout's own, so a branch meets a new rule when it joins main: [at a commit](#1-at-a-commit) |
 | 2 | answered | Main moving can take a decision out of force, and the next commit and the merge group are asked again: [the readiness table](README.md#build-readiness-table-derived-never-stored) |
 | 3 | answered | Git starts it at a commit, and the push command and GitHub's workflow start the preflight: [the runtime view](#3-runtime-view-a-function-no-test-calls) |
-| 4 | answered | With no `origin/main` to compare with, the commit is refused and the reason is given: [the test](../../../packages/daedalus/scripts/commit-gate-test.ts) |
+| 4 | answered | With no main branch to compare with, the commit is refused and the reason is given: [the test](../../../packages/daedalus/scripts/commit-gate-test.ts) |
 | 5 | not applicable | No person or outside party answers it |
 | 6 | answered | It is worked out from git on every run, so a second run gives the same answer: [at a commit](#1-at-a-commit) |
 | 7 | answered | What it cannot see is listed: [what it does not show](#5-what-it-does-not-show) |
