@@ -1251,5 +1251,36 @@
     ],
     "about": "record-types/System-design.cfg holds. No page names it: the case keeps what TLC finds.",
     "expect": "pass"
+  },
+  {
+    "id": "model-record-types-relationship-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Relationship-anyone.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Relationship-anyone.cfg"
+    ],
+    "about": "record-types/Relationship-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks AgentNeverMoves"
+  },
+  {
+    "id": "model-record-types-relationship-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Relationship-design.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Relationship-design.cfg"
+    ],
+    "about": "record-types/Relationship-design.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass"
   }
 ]
