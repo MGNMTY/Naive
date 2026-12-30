@@ -116,7 +116,7 @@
       "packages/daedalus/src/checks/every-draft-test.ts",
       "packages/daedalus/src/rules/findings-handed-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "7dd0e963eb5f846299c427ec0047604da1f669cd",
     "frozen": [
       "packages/daedalus/src/testing/every-model-test.ts",
       "packages/daedalus/src/checks/every-draft-test.ts",
