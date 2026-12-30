@@ -243,7 +243,7 @@ These record types are defined as data in each function's `record-types.json` an
 | `payment` | `finance/payments/<id>.json`, route `finance/payments/[id]` | defined | finance; request; generated from [`finance/record-types.json`](../functions/finance/record-types.json) |
 | `expense-claim` | `finance/expenses/<id>.json`, route `finance/expenses/[id]` | defined | finance; request; generated from [`finance/record-types.json`](../functions/finance/record-types.json) |
 | `exchange-rate` | `finance/exchange-rates/<id>.json`, route `finance/exchange-rates/[id]` | defined | finance; dated fact; generated from [`finance/record-types.json`](../functions/finance/record-types.json) |
-| `forecast` | `finance/forecasts/<id>.json`, route `finance/forecasts/[id]` | defined | finance; document; generated from [`finance/record-types.json`](../functions/finance/record-types.json) |
+| `forecast` | `finance/forecasts/<id>.json`, route `finance/forecasts/[id]` | defined | no one function's; document; generated from [`shared/record-types.json`](../functions/shared/record-types.json) |
 | `financial-instrument` | `finance/instruments/<id>.json`, route `finance/instruments/[id]` | defined | finance; register; generated from [`finance/record-types.json`](../functions/finance/record-types.json) |
 | `tax-registration` | `finance/tax-registrations/<id>.json`, route `finance/tax-registrations/[id]` | defined | finance; register; generated from [`finance/record-types.json`](../functions/finance/record-types.json) |
 | `fraud-case` | `finance/fraud-cases/<id>.json`, route `finance/fraud-cases/[id]` | defined | finance; case; generated from [`finance/record-types.json`](../functions/finance/record-types.json) |
