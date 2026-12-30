@@ -38,7 +38,7 @@
       {
         "file": "packages/naive/src/functions/assets/silent-activities-runs.ts",
         "at": "1ec28df9619fedc6e7b59c75953d2b6ac242db66",
-        "what": "Each request is expected under the name requestIdFor gives it. What it asks for and rests on is unchanged.",
+        "what": "Each request is expected under the name requestIdFor gives it. This correction is to the names alone.",
         "agreed_by": "EE-609"
       },
       {
@@ -52,6 +52,18 @@
         "at": "1ec28df9619fedc6e7b59c75953d2b6ac242db66",
         "what": "The name of each expected request comes from requestIdFor, as the check of request names asks, and is the same as before. This is housekeeping, one of the kinds EE-689 names.",
         "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/functions/assets/silent-activities-runs.ts",
+        "at": "1ec28df9619fedc6e7b59c75953d2b6ac242db66",
+        "what": "Where no team plan is on record, the request for a place is expected to say that how many people it seats is not on record, and no longer that it is for the founder alone.",
+        "agreed_by": "EE-619"
+      },
+      {
+        "file": "packages/naive/src/functions/assets/silent-activities-runs.ts",
+        "at": "595af2dded8d221dd557ade5f754eb9f0917fea7",
+        "what": "The text of each request is expected from code, so no model is offered it or shown the records. Where the team plan has no role held by a person, the request for a place is expected to say so. The other texts are the same as before.",
+        "agreed_by": "EE-619"
       },
       {
         "file": "packages/naive/src/functions/assets/silent-activities-test.ts",
