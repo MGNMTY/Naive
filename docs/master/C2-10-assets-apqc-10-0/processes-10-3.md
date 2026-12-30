@@ -55,8 +55,8 @@ Definition: Runs the maintenance the plan calls for: schedules and resources eac
 | Trigger | the schedule brings a job due, or a work order finishes |
 | End state | every due job is scheduled, resourced and checked, and every register entry matches its last work order |
 | Primary output | work-order |
-| Outputs | work-order (Stored); fixed-asset (Stored); maintenance-plan (Stored); maintenance-performance (Computed); request: report hazard (Request); asset-booking (Stored); job-readiness (Stored); safe-work-permit (Stored) |
-| Inputs | maintenance-plan (own); fixed-asset (function); supplier (boundary); supplier-contract (boundary); people (boundary); risk (boundary) |
+| Outputs | work-order (Stored); fixed-asset (Stored); maintenance-plan (Stored); maintenance-performance (Computed); request: report hazard (Request); asset-booking (Stored); job-readiness (Stored); safe-work-permit (Stored); request (Stored) |
+| Inputs | maintenance-plan (own); fixed-asset (function); supplier (boundary); supplier-contract (boundary); people (boundary); risk (boundary); contract; metric; metric-reading |
 | Controls | decision rights (spend-money, set-priorities, cancel-or-downgrade); only a person sets a target |
 | Mechanisms | assets agent (generate, judge); code (store, compute, compile); founder (decide, person store) |
 | Measures | days items are out of use; repeat failures on one item |

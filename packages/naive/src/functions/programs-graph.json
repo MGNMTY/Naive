@@ -11649,15 +11649,39 @@
       "steps": [
         {
           "id": "10.1.1.1.N1",
-          "do": "not written: intake carried from assets/intake; tasks not written yet",
+          "do": "Ask for what a place must do to be recorded",
           "engine": "code",
-          "activity": "10.1.1.1"
+          "activity": "10.1.1.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "10.1.1.2.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "10.1.1.1.N2",
+          "do": "Ask for what a place must do to be recorded, again, because what it rests on has changed",
           "engine": "code",
-          "activity": "10.1.1.2"
+          "activity": "10.1.1.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "10.1.1.2.N1",
+          "do": "Ask for a study of the market for places",
+          "engine": "code",
+          "activity": "10.1.1.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "10.1.1.2.N2",
+          "do": "Ask for a study of the market for places, again, because what it rests on has changed",
+          "engine": "code",
+          "activity": "10.1.1.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "10.1.1.3.N0",
@@ -11770,10 +11794,31 @@
       "reads": [],
       "steps": [
         {
-          "id": "10.2.1.1.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "10.2.1.1.N1",
+          "do": "Add each thing to buy, lease or build to the plan",
+          "engine": "generate",
+          "activity": "10.2.1.1",
+          "writes": [
+            "assets/plans/[id]"
+          ]
+        },
+        {
+          "id": "10.2.1.1.N2",
+          "do": "Bring the day, the goal and the cash of each line up to date",
           "engine": "code",
-          "activity": "10.2.1.1"
+          "activity": "10.2.1.1",
+          "writes": [
+            "assets/plans/[id]"
+          ]
+        },
+        {
+          "id": "10.2.1.1.N3",
+          "do": "Say what each planned purchase costs",
+          "engine": "person",
+          "activity": "10.2.1.1",
+          "writes": [
+            "assets/plans/[id]"
+          ]
         },
         {
           "id": "10.2.1.2.N0",
@@ -11782,10 +11827,40 @@
           "activity": "10.2.1.2"
         },
         {
-          "id": "10.2.1.3.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "10.2.1.3.N1",
+          "do": "Put to a person how a purchase is paid for",
+          "engine": "generate",
+          "activity": "10.2.1.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "10.2.1.3.N2",
+          "do": "Put to a person how a purchase is paid for, again, because what it rests on has changed",
+          "engine": "generate",
+          "activity": "10.2.1.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "10.2.1.3.N3",
+          "do": "Ask Finance for the loan",
           "engine": "code",
-          "activity": "10.2.1.3"
+          "activity": "10.2.1.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "10.2.1.3.N4",
+          "do": "Ask Finance for the loan, again, because what it rests on has changed",
+          "engine": "code",
+          "activity": "10.2.1.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         }
       ]
     },
@@ -11799,10 +11874,22 @@
       "reads": [],
       "steps": [
         {
-          "id": "10.2.2.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "10.2.2.1"
+          "id": "10.2.2.1.N1",
+          "do": "Put to a person how a build is contracted",
+          "engine": "generate",
+          "activity": "10.2.2.1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "10.2.2.1.N2",
+          "do": "Put to a person how a build is contracted, again, because what it rests on has changed",
+          "engine": "generate",
+          "activity": "10.2.2.1",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "10.2.2.2.N0",
@@ -11928,10 +12015,22 @@
           "activity": "10.3.1.1"
         },
         {
-          "id": "10.3.1.2.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "10.3.1.2.N1",
+          "do": "Say what the forecast takes for granted",
+          "engine": "generate",
+          "activity": "10.3.1.2",
+          "writes": [
+            "assets/plans/[id]"
+          ]
+        },
+        {
+          "id": "10.3.1.2.N2",
+          "do": "Bring what the records settle up to date",
           "engine": "code",
-          "activity": "10.3.1.2"
+          "activity": "10.3.1.2",
+          "writes": [
+            "assets/plans/[id]"
+          ]
         },
         {
           "id": "10.3.1.3.N0",
@@ -12011,10 +12110,22 @@
           "activity": "10.3.2.6"
         },
         {
-          "id": "10.3.2.7.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "10.3.2.7.N1",
+          "do": "Ask for a corrective action where a target is missed",
           "engine": "code",
-          "activity": "10.3.2.7"
+          "activity": "10.3.2.7",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "10.3.2.7.N2",
+          "do": "Ask for a corrective action where a target is missed, again, because what it rests on has changed",
+          "engine": "code",
+          "activity": "10.3.2.7",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         }
       ]
     },
@@ -12075,10 +12186,40 @@
           "activity": "10.4.1.1"
         },
         {
-          "id": "10.4.1.2.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "10.4.1.2.N1",
+          "do": "Put to a person what happens to the item",
+          "engine": "generate",
+          "activity": "10.4.1.2",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "10.4.1.2.N2",
+          "do": "Put to a person what happens to the item, again, because what it rests on has changed",
+          "engine": "generate",
+          "activity": "10.4.1.2",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "10.4.1.2.N3",
+          "do": "Ask for the planned purchase of a new one",
           "engine": "code",
-          "activity": "10.4.1.2"
+          "activity": "10.4.1.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "10.4.1.2.N4",
+          "do": "Ask for the planned purchase of a new one, again, because what it rests on has changed",
+          "engine": "code",
+          "activity": "10.4.1.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         }
       ]
     },
@@ -12160,7 +12301,26 @@
         "kind": "request"
       },
       "reads": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "10.4.9.N1.N1",
+          "do": "Ask for each return an authority wants",
+          "engine": "code",
+          "activity": "10.4.9.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "10.4.9.N1.N2",
+          "do": "Ask for each return an authority wants, again, because what it rests on has changed",
+          "engine": "code",
+          "activity": "10.4.9.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        }
+      ]
     },
     {
       "id": "10.4.10",
@@ -12184,10 +12344,22 @@
           "activity": "10.4.10.2"
         },
         {
-          "id": "10.4.10.3.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "10.4.10.3.N1",
+          "do": "Ask for the duty to keep watching the place",
           "engine": "code",
-          "activity": "10.4.10.3"
+          "activity": "10.4.10.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "10.4.10.3.N2",
+          "do": "Ask for the duty to keep watching the place, again, because what it rests on has changed",
+          "engine": "code",
+          "activity": "10.4.10.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "10.4.10.4.N0",
@@ -12213,10 +12385,22 @@
           "activity": "10.4.11.1"
         },
         {
-          "id": "10.4.11.2.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "10.4.11.2.N1",
+          "do": "Ask for the rules that hold for the material",
           "engine": "code",
-          "activity": "10.4.11.2"
+          "activity": "10.4.11.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "10.4.11.2.N2",
+          "do": "Ask for the rules that hold for the material, again, because what it rests on has changed",
+          "engine": "code",
+          "activity": "10.4.11.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "10.4.11.3.N0",
@@ -12225,22 +12409,58 @@
           "activity": "10.4.11.3"
         },
         {
-          "id": "10.4.11.4.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "10.4.11.4.N1",
+          "do": "Ask for an audit of how hazardous materials are kept",
           "engine": "code",
-          "activity": "10.4.11.4"
+          "activity": "10.4.11.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "10.4.11.5.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "10.4.11.4.N2",
+          "do": "Ask for an audit of how hazardous materials are kept, again, because what it rests on has changed",
           "engine": "code",
-          "activity": "10.4.11.5"
+          "activity": "10.4.11.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "10.4.11.6.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "10.4.11.5.N1",
+          "do": "Open the inspection",
           "engine": "code",
-          "activity": "10.4.11.6"
+          "activity": "10.4.11.5",
+          "writes": [
+            "assets/work-orders/[id]"
+          ]
+        },
+        {
+          "id": "10.4.11.5.N2",
+          "do": "Bring the open inspection up to date",
+          "engine": "code",
+          "activity": "10.4.11.5",
+          "writes": [
+            "assets/work-orders/[id]"
+          ]
+        },
+        {
+          "id": "10.4.11.6.N1",
+          "do": "Put to a person how the material leaves",
+          "engine": "generate",
+          "activity": "10.4.11.6",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "10.4.11.6.N2",
+          "do": "Put to a person how the material leaves, again, because what it rests on has changed",
+          "engine": "generate",
+          "activity": "10.4.11.6",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "10.4.11.7.N0",

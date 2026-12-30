@@ -62,7 +62,10 @@ const gives = (v: unknown, path: string): boolean => {
 
 const closed = (type: string, writers: readonly string[] | null, closes: readonly Closes[], w: World): readonly string[] => closes.flatMap((c) => {
   const at = w.rows.find((r) => r.activity === c.activity)?.contents.find((x) => x.item === c.item);
-  const held = at?.state === (c.part ? "partly" : "held") && c.fields.every((f) => at.fields.includes(`${type}.${f}`));
+  const names = c.fields.every((f) => at?.fields.includes(`${type}.${f}`));
+  // The whole of a content this type holds in part is held only beside a field of another record its activity writes.
+  const beside = c.part === true && at?.state === "held" && at.fields.some((f) => !f.startsWith(`${type}.`));
+  const held = names && (at?.state === (c.part ? "partly" : "held") || beside);
   const good = writers === null ? held || at?.holder === type : writers.includes(c.activity) ? held : at?.holder === type;
   return good ? [] : [`${c.activity} "${c.item}" is not ${c.part ? "partly held" : "held"} by ${c.fields.map((f) => `${type}.${f}`).join(", ")}`];
 });
