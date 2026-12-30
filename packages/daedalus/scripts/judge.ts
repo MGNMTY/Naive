@@ -12,10 +12,12 @@ import { DateTime, Effect } from "effect";
 import { join } from "node:path";
 import { Refused } from "../../effect-base/src/errors.ts";
 import { Files } from "../../effect-base/src/fs.ts";
+import { mainRef } from "../../effect-base/src/main-ref.ts";
 import { runMain } from "../../effect-base/src/run.ts";
 import { startedAs } from "../../effect-base/src/started.ts";
 import { JUDGED } from "../src/essence/build-things.ts";
 import { judgementOf } from "../src/essence/facts.ts";
+import { repository } from "../src/where.ts";
 import { buildOf } from "./essence-read.ts";
 import type { BuildRecord } from "./preflight.ts";
 
@@ -24,12 +26,12 @@ const usage = (message: string) => new Refused({ rule: "usage", message });
 if (import.meta.url === startedAs()) {
   const args = process.argv.slice(2);
   const arg = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
-  const root = new URL("../../..", import.meta.url).pathname;
+  const root = repository();
   await runMain(Effect.gen(function* () {
     const id = args[0];
     if (id === undefined || !/^[a-z0-9][a-z0-9-]*$/.test(id)) return yield* usage(`the first word is a build's id: got "${id ?? ""}"`);
     // Read as if other builds share the change, so that only the commits that name this one count as its own.
-    const { path, record, evidence } = yield* buildOf(root, { base: arg("--base") ?? "origin/main", head: arg("--head") ?? "HEAD", alone: false }, id, []);
+    const { path, record, evidence } = yield* buildOf(root, { base: arg("--base") ?? (yield* mainRef(root)), head: arg("--head") ?? "HEAD", alone: false }, id, []);
     if (arg("--item") === undefined) {
       JUDGED.forEach((item, i) => {
         const last = record.judged?.findLast((j) => j.item === item);
