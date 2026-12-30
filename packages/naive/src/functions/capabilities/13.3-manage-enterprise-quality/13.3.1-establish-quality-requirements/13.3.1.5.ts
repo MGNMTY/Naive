@@ -86,6 +86,7 @@ export const agreeThePlan = activity({
       title: "Agree the plan", act: create(DecisionRecord, "id", { ids: [`${PLAN}-`] }), reads: [Metric],
       asks: { id: "agree", text: "Do you agree to work this way, or should something change first? Say what makes this enough, what you leave out on purpose, and who made this decision." },
       fill: ["answer", "reasons", "decided_by"], confirm: (_r, f) => ({ status: "decided", decided_at: f.today }), only: (r) => named(r, `${PLAN}-`) && r.value["status"] === "open",
+      refuses: (r) => (Array.isArray(r.value["options"]) && r.value["options"].includes(r.value["answer"]) ? null : "choose one of the options, in its own words"),
     }),
     "13.3.1.5.N3": request({
       title: "Ask for a role for each check nobody has", from: "13.3.1.5", wants: TeamPlan, subject: WHO, reads: [Metric, DecisionRecord], mayRead: [Requirement, Risk, TeamPlan], prompt: prompts.whoChecks,

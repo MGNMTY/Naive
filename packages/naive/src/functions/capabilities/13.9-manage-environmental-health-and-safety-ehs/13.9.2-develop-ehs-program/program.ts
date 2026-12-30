@@ -54,15 +54,15 @@ export const prompts = {
   },
   waysToPromise: {
     id: "waysToPromise",
-    text: "List the ways this business could put its promise on safe work and the environment, from meeting the law and no more to going further where people or nature could be hurt. Give at least two, each in one plain sentence that says what it would ask of the team. Rest them on the duties and the dangers you are given. Do not say which is best, because a person chooses and signs.",
+    text: "List the ways this business could put its promise on safe work and the environment, from meeting the law and no more to going further where people or nature could be hurt. Give at least two, each in one plain sentence that says what it would ask of the team. Rest them on the duties and the dangers you are given. Write nothing for a danger under closed_dangers, because it has gone. Do not say which is best, because a person chooses and signs.",
   },
   whenSomeoneIsHurt: {
     id: "whenSomeoneIsHurt",
-    text: "Write what to do when someone is hurt at work, short enough to put on a wall. When dangers to people are given, write it for the worst of them. When none is given, write it for anyone hurt in any way. Give it a name, say whom it protects, and say what has happened when someone should start on it. Then give the steps in order: make the place safe, get help, and tell the person in charge the same day. Give each step a short id in lower case with hyphens, what to do, and who does it. Give no medical treatment beyond what any first aid sheet says.",
+    text: "Write what to do when someone is hurt at work, short enough to put on a wall. When dangers to people are given, write it for the worst of them. When none is given, write it for anyone hurt in any way. Write nothing for a danger under closed_dangers, because it has gone. Give it a name, say whom it protects, and say what has happened when someone should start on it. Then give the steps in order: make the place safe, get help, and tell the person in charge the same day. Give each step a short id in lower case with hyphens, what to do, and who does it. Give no medical treatment beyond what any first aid sheet says.",
   },
   promiseAsPolicy: {
     id: "promiseAsPolicy",
-    text: "Ask for the policy that states the promise a person signed, in the words of the answer you are given. Say who and what it binds, helpers and people who work at home included, and the least that is done on judging dangers, teaching people, asking them before a change and getting out, each with the law behind it when a duty on record names one. Name what is done about each danger you are given. When no danger was ever put on record, say so. Say that it is read again in a year.",
+    text: "Ask for the policy that states the promise a person signed, in the words of the answer you are given. Say who and what it binds, helpers and people who work at home included, and the least that is done on judging dangers, teaching people, asking them before a change and getting out, each with the law behind it when a duty on record names one. Name what is done about each danger you are given. Write nothing for a danger under closed_dangers, because it has gone. When dangers says that none was ever put on record, say so. Say that it is read again in a year.",
   },
   repairs: {
     id: "repairs",
@@ -98,6 +98,8 @@ const accidents = (f: Facts): readonly Rec[] => all(f, Postmortem).filter((r) =>
 const DANGERS: readonly unknown[] = ["operational", "legal", "regulatory"];
 const dangers = (f: Facts): readonly Rec[] => all(f, Risk).filter((r) => DANGERS.includes(r.value["category"]));
 const open = (f: Facts): readonly Rec[] => dangers(f).filter((r) => r.value["status"] !== "closed");
+/** The dangers that have gone. A worker is told of them so that it writes no rule for one. */
+const closed = (f: Facts): readonly Rec[] => dangers(f).filter((r) => r.value["status"] === "closed");
 const guarded = (f: Facts): readonly Rec[] => held(f).filter((r) => safeguards(r).length > 0);
 /** The substances whose maker asks for protection, with no protective equipment on the shelf. */
 const unprotected = (f: Facts): readonly Rec[] => held(f).filter((r) => r.value["protection"] !== undefined && !safeguards(r).includes("protective-equipment"));
@@ -226,7 +228,7 @@ export const program = process(e13_9_2, {
         "13.9.2.3.N1": leaving(task.worker.generate({
           title: "List the ways to put the promise", act: create(DecisionRecord, "id", { ids: [PROMISE] }), reads: [Obligation], mayRead: [Risk], prompt: prompts.waysToPromise, fills: ["options"],
           each: (f) => [{
-            about: PROMISE, inputs: { duties: show(applying(f), "title", "basis"), dangers: show(dangers(f), "title", "treatment", "status") },
+            about: PROMISE, inputs: { duties: show(applying(f), "title", "basis"), dangers: show(open(f), "title", "treatment", "status"), closed_dangers: show(closed(f), "title", "treatment") },
             fixed: { id: PROMISE, question: "What do we promise about safe work and the environment, and what is the least everyone must do?", status: "open" },
           }],
         }), ["answer", "reasons", "decided_by"]),
@@ -238,7 +240,7 @@ export const program = process(e13_9_2, {
         "13.9.2.3.N3": leaving(task.worker.generate({
           title: "Write what to do when someone is hurt", act: create(Process, "id", { ids: [HURT] }), reads: [Obligation], mayRead: [Risk], prompt: prompts.whenSomeoneIsHurt, fills: ["name", "purpose", "trigger", "steps"],
           each: (f) => [{
-            about: HURT, inputs: { duties: show(applying(f), "title", "basis"), dangers: show(dangers(f), "title", "cause", "consequence", "treatment_plan", "status") }, fixed: { id: HURT, status: "draft" },
+            about: HURT, inputs: { duties: show(applying(f), "title", "basis"), dangers: show(open(f), "title", "cause", "consequence", "treatment_plan", "status"), closed_dangers: show(closed(f), "title", "cause", "consequence") }, fixed: { id: HURT, status: "draft" },
           }],
         }), ["owner"]),
         "13.9.2.3.N4": task.person({
@@ -248,7 +250,7 @@ export const program = process(e13_9_2, {
         "13.9.2.3.N5": request({
           title: "Ask for the policy that states the promise", from: "13.9.2.3", wants: Policy, subject: RULES, reads: [Obligation, DecisionRecord], mayRead: [Risk], prompt: prompts.promiseAsPolicy,
           due: (f) => all(f, DecisionRecord).filter((r) => r.id === PROMISE && r.value["status"] === "decided").map((promise) => ({
-            inputs: { promise: promise.value["answer"], duties: show(applying(f), "title", "basis"), dangers: show(dangers(f), "title", "treatment_plan", "status") }, basis: [...basisOf(Obligation, applying(f)), ...basisOf(Risk, open(f))],
+            inputs: { promise: promise.value["answer"], duties: show(applying(f), "title", "basis"), dangers: dangers(f).length ? show(open(f), "title", "treatment_plan", "status") : "none was ever put on record", closed_dangers: show(closed(f), "title", "treatment_plan") }, basis: [...basisOf(Obligation, applying(f)), ...basisOf(Risk, open(f))],
           })),
         }),
       },

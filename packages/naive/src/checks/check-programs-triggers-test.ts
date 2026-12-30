@@ -132,7 +132,7 @@ test("the shipped record-state triggers, each listed here, name their record typ
     ["13.8.9", "decision-record", undefined], ["13.8.9", "venture-data-model", undefined],
     ["13.9.1", "fixed-asset", undefined], ["13.9.1", "hazardous-substance", undefined], ["13.9.1", "product", undefined],
     ["13.9.2", "hazardous-substance", undefined], ["13.9.2", "lease", undefined], ["13.9.2", "obligation", undefined], ["13.9.2", "postmortem", undefined], ["13.9.2", "process", undefined], ["13.9.2", "team-plan", undefined],
-    ["13.9.3", "hazardous-substance", undefined], ["13.9.3", "hazardous-substance", "active"], ["13.9.3", "obligation", undefined], ["13.9.3", "people", undefined], ["13.9.3", "project", undefined],
+    ["13.9.3", "hazardous-substance", undefined], ["13.9.3", "hazardous-substance", "active"], ["13.9.3", "lease", "active"], ["13.9.3", "obligation", undefined], ["13.9.3", "people", undefined], ["13.9.3", "project", undefined],
     ["3.2.6", "campaign", undefined], ["3.2.6", "campaign", "proposed"], ["3.2.7", "channel", undefined], ["3.4.2", "campaign", undefined], ["3.4.2", "campaign", "active"],
     ["5.3.1", "connection", "connected"], ["5.3.1", "fixed-asset", "created"], ["5.3.1", "lease", "active"], ["5.3.1", "request", "rejected"], ["5.3.1", "service-offer", undefined], ["5.3.1", "service-offer", "offered"], ["5.3.1", "supplier", "approved"],
     ["5.3.2", "connection", "connected"], ["5.3.2", "connection", "failing"], ["5.3.2", "service-system", "planned"],

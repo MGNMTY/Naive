@@ -51,7 +51,7 @@ export const writes: Specifications = {
       {
         record: Project, for: "what people are asked to back and why it is needed", needed: true,
         missing: { wait: "Nobody can promise to back something that is not written down. It opens once the change has a project." },
-        good: { id: "test-new-booking", name: "Test new booking", purpose: "Test value: clients book without calling", sponsor: "test-founder", status: "active", problem: "Test value: one call in five is missed" },
+        good: { id: "test-new-booking", name: "Test new booking", kind: "process", purpose: "Test value: clients book without calling", sponsor: "test-founder", status: "active", problem: "Test value: one call in five is missed" },
         poor: { when: "the change is on hold", like: { status: "on-hold" }, then: { wait: "A promise asked for now would be stale when work starts again. It opens when the change is taken up." } },
         changed: { mark: "Each promise is marked when the change grows or its reason is different, because people said yes to something else." },
         taken_back: { mark: "Every promise is marked as no longer owed, and each person who gave one is told." },
@@ -141,7 +141,7 @@ export const writes: Specifications = {
       {
         record: Project, for: "what the change must produce, what was wrong before, and whether it was agreed", needed: true,
         missing: { wait: "It opens once there is a change, because work is not redesigned without a reason." },
-        good: { id: "test-new-booking", name: "Test new booking", purpose: "Test value: clients book without calling", sponsor: "test-founder", status: "active", problem: "Test value: one call in five is missed", starts: "2026-02-01", deliverables: ["A booking page staff and clients use"] },
+        good: { id: "test-new-booking", name: "Test new booking", kind: "process", purpose: "Test value: clients book without calling", sponsor: "test-founder", status: "active", problem: "Test value: one call in five is missed", starts: "2026-02-01", deliverables: ["A booking page staff and clients use"] },
         poor: { when: "nobody has agreed to it yet", like: { status: "proposed" }, then: { wait: "Work that people rely on is not redesigned before the change is agreed." } },
         changed: { propose_again: "A new result means new steps. The draft is changed again and put to its owner, and the way in use today goes on." },
         taken_back: { mark: "The new process is marked not to be used, and whoever has the system request is told to stop." },
@@ -254,7 +254,7 @@ export const writes: Specifications = {
       {
         record: Project, for: "what the change produces, why it is needed and when it starts", needed: true,
         missing: { wait: "Jobs are not moved without a change that calls for it. It opens once there is one." },
-        good: { id: "test-new-booking", name: "Test new booking", purpose: "Test value: clients book without calling", sponsor: "test-founder", status: "active", problem: "Test value: one call in five is missed", starts: "2026-02-01", deliverables: ["A booking page staff and clients use"] },
+        good: { id: "test-new-booking", name: "Test new booking", kind: "process", purpose: "Test value: clients book without calling", sponsor: "test-founder", status: "active", problem: "Test value: one call in five is missed", starts: "2026-02-01", deliverables: ["A booking page staff and clients use"] },
         poor: { when: "the change is on hold", like: { status: "on-hold" }, then: { wait: "Nobody is told that their job may change while the change itself is in doubt." } },
         changed: { mark: "The decision is marked. A later start only moves the dates, but a smaller change may mean no job has to end." },
         taken_back: { mark: "The decision is marked at once, and a person speaks to everyone who was told." },
@@ -367,7 +367,7 @@ export const writes: Specifications = {
       {
         record: Project, for: "the dates the change set itself", needed: true,
         missing: { wait: "It opens once there is a change under way to look at." },
-        good: { id: "test-new-booking", name: "Test new booking", purpose: "Test value: clients book without calling", sponsor: "test-founder", status: "active", milestones: [{ id: "page-tried", name: "Five clients have booked on the page", due: "2025-12-31" }, { id: "phone-closes", name: "The phone line for bookings closes", due: "2026-04-30" }] },
+        good: { id: "test-new-booking", name: "Test new booking", kind: "process", purpose: "Test value: clients book without calling", sponsor: "test-founder", status: "active", milestones: [{ id: "page-tried", name: "Five clients have booked on the page", due: "2025-12-31" }, { id: "phone-closes", name: "The phone line for bookings closes", due: "2026-04-30" }] },
         poor: { when: "it has no dates to be on time for", like: { milestones: [] }, then: { ask: "What should be done by when, so that you can tell early if it slips?" } },
         changed: { go_on: "The next look uses the new dates. A date that was moved after it was missed is still told as missed." },
         taken_back: { mark: "The readings are marked, and no more are taken for a change that was called off." },
@@ -478,7 +478,7 @@ export const writes: Specifications = {
       {
         record: Project, for: "what was wanted, what it might cost and when it ran", needed: true,
         missing: { wait: "There is no change to report on. It opens once there is one that has run." },
-        good: { id: "test-new-booking", name: "Test new booking", purpose: "Test value: clients book without calling", sponsor: "test-founder", status: "active", starts: "2025-10-01", budget: { value: 2000, currency: "USD" }, benefits: [{ what: "Test value: everyone books clients on the page", metric: "test-people-on-the-new-way", target: 3, due: "2025-12-31" }] },
+        good: { id: "test-new-booking", name: "Test new booking", kind: "process", purpose: "Test value: clients book without calling", sponsor: "test-founder", status: "active", starts: "2025-10-01", budget: { value: 2000, currency: "USD" }, benefits: [{ what: "Test value: everyone books clients on the page", metric: "test-people-on-the-new-way", target: 3, due: "2025-12-31" }] },
         poor: { when: "the change was stopped before the end", like: { status: "cancelled" }, then: { go_on: "The findings say that it was stopped, why, and what was spent. A change that failed teaches as much as one that worked.", leaves: [
           { write: 3, is: { summary: "Test value: the change was stopped before the end. By then two of three people booked clients on the page." } },
         ] } },

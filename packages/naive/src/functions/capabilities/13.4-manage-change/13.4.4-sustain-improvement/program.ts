@@ -124,15 +124,17 @@ const past = (m: Rec, value: unknown): boolean => {
   const breach = object(m.value["bands"])["breach"];
   return typeof breach === "number" && typeof value === "number" && (object(m.value["target"])["direction"] === "up" ? value < breach : value > breach);
 };
-/** Each process whose last figure is past that point, over more than one run. One slow run is not a slide. */
+/** Each improved process whose last figure is past that point, over more than one run, with the changes that promised to move its measure. One slow run is not a slide. */
 const slipped = (f: Facts) => all(f, Metric).filter((m) => m.value["status"] !== "retired").flatMap((m) => {
   const reading = taken(m.id, f).at(-1), p = readOn(m, f);
-  return reading && p && past(m, reading.value["value"]) && Number(reading.value["count"] ?? 0) > 1 ? [{ m, reading, p }] : [];
+  const by = made(f).filter((c) => promises(c).some((b) => b["metric"] === m.id));
+  return by.length && reading && p && past(m, reading.value["value"]) && Number(reading.value["count"] ?? 0) > 1 ? [{ m, reading, p, by }] : [];
 });
-/** The look back that says why a process slipped: the last one that names it, or the only one on a change that names no process. */
-const lookOn = (p: Rec, f: Facts): Rec | undefined => {
-  const looks = all(f, Postmortem).filter((r) => r.id.startsWith(LOOK_BACK)), named = looks.filter((r) => r.value["process"] === p.id), open = looks.filter((r) => r.value["process"] === undefined);
-  return named.toSorted((a, b) => String(a.value["date"]).localeCompare(String(b.value["date"]))).at(-1) ?? (open.length === 1 ? open[0] : undefined);
+/** The look back that says why a process slipped: the last one that names it, or else the last one on a change that was to move its measure and names no process. */
+const lookOn = (p: Rec, by: readonly Rec[], f: Facts): Rec | undefined => {
+  const looks = all(f, Postmortem).filter((r) => r.id.startsWith(LOOK_BACK)), named = looks.filter((r) => r.value["process"] === p.id), open = looks.filter((r) => r.value["process"] === undefined && by.some((c) => c.id === r.value["project"]));
+  const last = (rs: readonly Rec[]) => rs.toSorted((a, b) => String(a.value["date"]).localeCompare(String(b.value["date"]))).at(-1);
+  return last(named) ?? last(open);
 };
 const read = (look: Rec): boolean => look.value["status"] === "reviewed" || look.value["status"] === "closed";
 const numbered = (id: string) => { const [, name = id, n] = /^(.*)-(\d+)$/.exec(id) ?? []; return { name, n: n === undefined ? 1 : Number(n) }; };
@@ -146,7 +148,7 @@ const stepsOf = (r: Rec): readonly Entry[] => entries(r.value["steps"]);
 const SLIPPED = "improvement-slipped-back", IMPROVEMENT = "slipped-back";
 const improvementId = (p: Rec, reading: Rec): string => `${IMPROVEMENT}-${p.id}-${String(reading.value["as_of"])}`;
 
-const slipSeen: Guard = { says: `${READINGS} holds a last figure, over more than one run, past the point where somebody must act`, reads: [READINGS, METRICS, PROCESSES], holds: (f) => slipped(f).length > 0 };
+const slipSeen: Guard = { says: `${READINGS} holds a last figure, over more than one run, past the point where somebody must act`, reads: [READINGS, METRICS, PROCESSES, PROJECTS], holds: (f) => slipped(f).length > 0 };
 const actAt: Guard = { says: `${METRICS} says how far the figure may slip before it has to be put right`, reads: [METRICS], holds: (f) => all(f, Metric).some((m) => object(m.value["bands"])["breach"] !== undefined) };
 const stepsKnown: Guard = { says: `${PROCESSES} holds the process as it is worked now, with its steps`, reads: [PROCESSES], holds: (f) => inUse(f).some((p) => stepsOf(p).length > 0) };
 
@@ -229,7 +231,7 @@ export const program = process(e13_4_4, {
     }),
     "13.4.4.3": activity({
       title: "Take corrective action as necessary",
-      entry: both(slipSeen, actAt, stepsKnown),
+      entry: both(changeMade, slipSeen, actAt, stepsKnown),
       exit: leftBehind("a plan to put the process right is asked for, and what slipped stands as an improvement to make", [
         { record: ProcessImprovement, which: (r) => r.id.startsWith(IMPROVEMENT), fields: ["id", "title", "process", "problem", "found_on", "seen_in", "metric", "status"] },
         { record: Request, which: requestsFor(CorrectiveAction, SLIPPED), fields: RAISED },
@@ -237,16 +239,16 @@ export const program = process(e13_4_4, {
       ], [Postmortem]),
       tasks: {
         "13.4.4.3.N1": task.worker.generate({
-          title: "Put down what slipped back", act: create(ProcessImprovement, "id", { ids: [IMPROVEMENT] }), reads: [MetricReading, Metric, Process], prompt: prompts.whatSlipped, fills: ["problem"],
+          title: "Put down what slipped back", act: create(ProcessImprovement, "id", { ids: [IMPROVEMENT] }), reads: [MetricReading, Metric, Process, Project], prompt: prompts.whatSlipped, fills: ["problem"],
           each: (f) => slipped(f).filter(({ p, reading }) => !all(f, ProcessImprovement).some((r) => r.id === improvementId(p, reading))).map(({ m, reading, p }) => ({
             about: improvementId(p, reading), inputs: { process: show([p], "name", "purpose"), measure: show([m], "name", "unit", "target", "bands"), figure: show([reading], "as_of", "value", "count", "note") },
             fixed: { id: improvementId(p, reading), title: `${String(p.value["name"])} slipped back`, process: p.id, found_on: f.today, seen_in: basisOf(MetricReading, [reading]), metric: m.id, status: "proposed" },
           })),
         }),
         "13.4.4.3.N2": request({
-          title: "Ask for a plan to put it right", from: "13.4.4.3", wants: CorrectiveAction, subject: SLIPPED, reads: [MetricReading, Metric, Process], mayRead: [Postmortem], prompt: prompts.repair,
-          due: (f) => slipped(f).map(({ m, reading, p }) => {
-            const look = lookOn(p, f), looks = look ? [look] : [];
+          title: "Ask for a plan to put it right", from: "13.4.4.3", wants: CorrectiveAction, subject: SLIPPED, reads: [MetricReading, Metric, Process, Project], mayRead: [Postmortem], prompt: prompts.repair,
+          due: (f) => slipped(f).map(({ m, reading, p, by }) => {
+            const look = lookOn(p, by, f), looks = look ? [look] : [];
             return {
               of: reading.id, basis: [...basisOf(MetricReading, [reading]), ...basisOf(Metric, [m]), ...basisOf(Postmortem, looks), ...basisOf(Process, [p])],
               inputs: { today: f.today, process: show([p], "name", "owner", "steps"), measure: show([m], "name", "unit", "target", "bands", "response"), figure: show([reading], "as_of", "value", "count"), look_back: looks.map((r) => ({ causes: r.value["contributing_causes"], read_by_a_person: read(r) })) },
@@ -254,9 +256,9 @@ export const program = process(e13_4_4, {
           }),
         }),
         "13.4.4.3.N3": task.worker.generate({
-          title: "Draft the process with the step that let it slip changed", act: create(Process), reads: [MetricReading, Metric, Process], mayRead: [Postmortem], prompt: prompts.changedStep, fills: ["steps", "change_note"],
-          each: (f) => slipped(f).flatMap(({ m, reading, p }) => {
-            const look = lookOn(p, f), waiting = all(f, Process).some((r) => r.value["replaces"] === p.id && r.value["status"] === "draft");
+          title: "Draft the process with the step that let it slip changed", act: create(Process), reads: [MetricReading, Metric, Process, Project], mayRead: [Postmortem], prompt: prompts.changedStep, fills: ["steps", "change_note"],
+          each: (f) => slipped(f).flatMap(({ m, reading, p, by }) => {
+            const look = lookOn(p, by, f), waiting = all(f, Process).some((r) => r.value["replaces"] === p.id && r.value["status"] === "draft");
             if (!look || !read(look) || waiting) return [];
             const id = nextId(p, f);
             return [{

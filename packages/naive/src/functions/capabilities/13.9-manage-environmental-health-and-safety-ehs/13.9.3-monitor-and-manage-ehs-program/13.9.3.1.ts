@@ -76,7 +76,7 @@ export const weighsTheCost = activity({
   exit: leftBehind("each piece of safety or environment work has a figure for what it saved, and a person decided whether it goes on", [
     { record: Metric, which: (r) => r.id.startsWith(SAVED), fields: ["id", "name", "information_need", "kind", "entity", "attribute", "unit", "measurement_function", "limitations", "frequency", "owner"], unless: "the work names its measure already" },
     { record: MetricReading, which: (r) => r.id.startsWith(SAVED), fields: ["id", "metric", "entity", "period_start", "as_of", "components", "value", "source"] },
-    { record: Project, which: (r) => r.value["portfolio"] === PORTFOLIO && r.value["status"] !== "proposed" && spent(r), fields: ["benefits"] },
+    { record: Project, which: (r, f) => work(f).some((p) => p.id === r.id), fields: ["benefits"] },
     { record: DecisionRecord, which: (r) => r.id.startsWith(WORTH), fields: ["id", "question", "options", "answer", "reasons", "decided_by", "decided_at", "status"] },
     { record: Request, which: requestsFor(Budget, LINE), fields: RAISED, unless: "the work names the budget it is paid from" },
   ], [MoneySummary, Obligation]),

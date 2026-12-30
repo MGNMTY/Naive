@@ -285,6 +285,17 @@ export const writes: Specifications = {
         taken_back: { mark: "The draft and the request are marked, because nothing now shows that it slipped." },
       },
       {
+        record: Project, for: "the change that was to move the measure, so that only an improvement counts as one that slipped, and the look back on it is the one read", needed: true,
+        missing: { wait: "With no change made, no improvement can slip back. It opens once a change has been put in place." },
+        good: {
+          id: "test-faster-onboarding", name: "Test faster onboarding", purpose: "Test value", sponsor: "test-founder", status: "completed", ends: "2025-11-30",
+          benefits: [{ what: "Clients start sooner", metric: "test-onboarding-days", target: 4, due: "2026-03-31" }],
+        },
+        poor: { when: "it was to move another measure", like: { benefits: [{ what: "Fewer calls", metric: "test-calls", target: 4, due: "2026-03-31" }] }, then: { wait: "No change was to move this figure, so it is no improvement that slipped. It opens once the figure of a change slips." } },
+        changed: { go_on: "The figure is judged by its measure. A new promise only decides whether that measure is one a change was to move." },
+        taken_back: { mark: "The draft and the request are marked, because no change stands behind the figure any more." },
+      },
+      {
         record: Metric, for: "the figure at which somebody must act, and who that is", needed: true,
         missing: { wait: "It opens once 13.4.4.1 has said when to act on this process." },
         good: {
@@ -332,7 +343,8 @@ export const writes: Specifications = {
         when: "another process, which was replaced once before",
         reads: {
           process: { id: "test-welcome-2", name: "Test welcome", purpose: "Test value: a client feels at home", owner: "test-partner", trigger: "A client pays" },
-          metric: { id: "test-welcome-days" }, "metric-reading": { id: "test-welcome-days-2025-12-31", metric: "test-welcome-days" }, postmortem: { id: "looking-back-on-test-faster-welcome" },
+          metric: { id: "test-welcome-days" }, "metric-reading": { id: "test-welcome-days-2025-12-31", metric: "test-welcome-days" }, postmortem: { id: "looking-back-on-test-faster-welcome", project: "test-faster-welcome" },
+          project: { id: "test-faster-welcome", benefits: [{ what: "Clients start sooner", metric: "test-welcome-days", target: 4, due: "2026-03-31" }] },
         },
         leaves: [
           { write: 0, is: { id: "test-welcome-3", name: "Test welcome", purpose: "Test value: a client feels at home", owner: "test-partner", trigger: "A client pays", replaces: "test-welcome-2" } },

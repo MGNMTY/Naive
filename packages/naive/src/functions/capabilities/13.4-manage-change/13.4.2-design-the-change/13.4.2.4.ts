@@ -42,10 +42,10 @@ export const communication = activity({
     { record: DecisionRecord, which: (r) => r.id.startsWith(`${SENSITIVE}-`), fields: ["id", "question", "options", "answer", "reasons", "decided_by", "decided_at", "status"], unless: "no part of the news could upset a group" },
   ]),
   tasks: {
-    // Written once for each audience, before a person says what could upset it, so a second try does not judge a group by the words of the first.
+    // Written once for each audience, until it has all three, so a second try does not judge a group by the words of the first.
     "13.4.2.4.N1": task.worker.generate({
       title: "Say how closely each audience is involved, and what it must know and do", act: modify(ProjectStakeholderRegister, ["engagement", "needs"]), reads: [Project, ProjectStakeholderRegister], prompt: prompts.knowAndDo, fills: ["needs"],
-      each: (f) => withAudience(f).flatMap((c) => audiences(f, c).filter((g) => g.value["sensitivities"] === undefined).map((g) => ({
+      each: (f) => withAudience(f).flatMap((c) => audiences(f, c).filter((g) => ["engagement", "needs", "sensitivities"].some((k) => g.value[k] === undefined)).map((g) => ({
         about: g.id, inputs: { ...news(f, c), group: show([g], "name", "interest", "needs"), engagement: engagementOf(g) }, fixed: { id: g.id, engagement: engagementOf(g) },
       }))),
     }),

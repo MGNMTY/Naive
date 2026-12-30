@@ -99,7 +99,7 @@ const work = (f: Facts): readonly Brief[] => {
 };
 
 const READ = [KnowledgeArticle, Process, WhereUsed] as const;
-const readingOf = (area: Area) => ({ record: MetricReading, which: (r: Rec) => r.id.includes(`-${area}-`), fields: ["id", "metric", "as_of", "entity", "value", "count", "source", "inputs", "note"] });
+const readingOf = (area: Area) => ({ record: MetricReading, which: (r: Rec, f: Facts) => { const m = levelsMeasure(f); return m !== undefined && r.id.startsWith(`${m.id}-${area}-`); }, fields: ["id", "metric", "as_of", "entity", "value", "count", "source", "inputs", "note"] });
 
 export const a13_5_2_1 = activity({
   title: "Assess maturity of existing KM initiatives",

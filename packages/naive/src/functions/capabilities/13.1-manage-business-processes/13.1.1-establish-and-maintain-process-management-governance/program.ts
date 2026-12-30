@@ -78,8 +78,9 @@ const late = (f: Facts): readonly Rec[] => active(f).filter((r) => typeof r.valu
 const LATE = "processes-late-for-review", PRACTICE = "practice-worth-copying";
 /** One ask about the late processes together, or none when no process is late. */
 const lateAsked = (f: Facts) => { const rs = late(f); return rs.length ? [{ inputs: { today: f.today, processes: show(rs, "name", "owner", "review_due") }, basis: basisOf(Process, rs) }] : []; };
-/** The measure a review reads: the one 13.1.1.1 defines, or the one that took its place. */
-const measure = (f: Facts): Rec | undefined => { const live = all(f, Metric).filter((r) => r.value["status"] !== "retired"); return live.find((r) => r.id === MEASURE) ?? live[0]; };
+const REVIEWED = "reviewed by its date";
+/** The measure a review reads: the one 13.1.1.1 defines, or another that counts the same thing and took its place. */
+const measure = (f: Facts): Rec | undefined => { const live = all(f, Metric).filter((r) => r.value["status"] !== "retired"); return live.find((r) => r.id === MEASURE) ?? live.find((r) => r.value["attribute"] === REVIEWED); };
 const measured: Guard = { says: `${METRICS} holds the measure of whether processes are looked after`, reads: [METRICS], holds: (f) => measure(f) !== undefined };
 
 export const program = process(e13_1_1, {
@@ -110,7 +111,7 @@ export const program = process(e13_1_1, {
         "13.1.1.1.N3": leaving(task.code.compute({
           title: "Define the measure of whether processes are looked after", act: create(Metric, "id", { ids: [MEASURE] }), reads: [Process],
           compute: () => [{ id: MEASURE, value: {
-            id: MEASURE, name: "Processes reviewed on time", information_need: "Is every process owned and read again when it is due?", kind: "derived", entity: "process", attribute: "reviewed by its date", unit: "percent",
+            id: MEASURE, name: "Processes reviewed on time", information_need: "Is every process owned and read again when it is due?", kind: "derived", entity: "process", attribute: REVIEWED, unit: "percent",
             measurement_function: "processes with an owner whose review_due has not passed, over all active processes",
           } }],
         }), ["frequency", "owner"]),

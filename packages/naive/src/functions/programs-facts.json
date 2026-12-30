@@ -20399,6 +20399,12 @@
         },
         {
           "kind": "record-state",
+          "type": "assets/leases",
+          "state": "active",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
           "type": "legal/obligations",
           "fields": [
             "title",

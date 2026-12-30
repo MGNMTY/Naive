@@ -27,8 +27,10 @@ export const prompts = {
 } as const;
 
 const METRICS = placeOf(Metric);
-/** The measure waste is counted in: one in use whose attribute speaks of waste. What work saves in money is not one. */
-const wasteMeasure = (f: Facts): Rec | undefined => all(f, Metric).find((r) => r.value["status"] !== "retired" && /\bwaste\b/i.test(String(r.value["attribute"])));
+/** The measures of the largest effect of one product, which 13.9.1.1 reads for that product alone. */
+const OF_ONE_PRODUCT = "largest-effect-of-";
+/** The measure waste is counted in: one in use whose attribute speaks of waste. What work saves in money is not one, and neither is the largest effect of one product. */
+const wasteMeasure = (f: Facts): Rec | undefined => all(f, Metric).find((r) => r.value["status"] !== "retired" && !r.id.startsWith(OF_ONE_PRODUCT) && /\bwaste\b/i.test(String(r.value["attribute"])));
 const measured: Guard = { says: `${METRICS} holds a measure of waste that is in use`, reads: [METRICS], holds: (f) => wasteMeasure(f) !== undefined };
 const readingOf = (f: Facts): string | null => { const m = wasteMeasure(f); return m ? `${m.id}-${lastYear(f).last}` : null; };
 
@@ -52,7 +54,7 @@ export const makesLessWaste = activity({
   title: "Implement pollution prevention program",
   entry: measured,
   exit: leftBehind("one reading says how much waste there was, and a person decided how it is cut at the source", [
-    { record: MetricReading, which: (r, f) => readingOf(f) === r.id || r.value["metric"] === wasteMeasure(f)?.id, fields: ["id", "metric", "components", "value", "unit", "period_start", "as_of", "source", "note"] },
+    { record: MetricReading, which: (r, f) => r.id === readingOf(f), fields: ["id", "metric", "components", "value", "unit", "period_start", "as_of", "source", "note"] },
     { record: DecisionRecord, which: (r) => r.id === LESS, fields: ["id", "question", "candidates", "answer", "reasons", "outcomes", "decided_by", "decided_at", "status"] },
     { record: Project, which: (r) => r.id === WORK, fields: ["id", "name", "purpose", "sponsor", "decision", "starts", "ends", "benefits", "portfolio", "status"], unless: "the way chosen is a change made the same day" },
   ], [HazardousSubstance, WasteManifest, Obligation]),
