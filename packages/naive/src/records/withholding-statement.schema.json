@@ -1,0 +1,282 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "withholding-statement.schema.json",
+  "title": "Withholding statement",
+  "description": "What one employee stated, over their signature, about the tax to be held back from their pay, as the payroll system holds it: which tax, what they stated, the pay it counts from and the statement it replaced. The payroll system is the system of record, so only its connection's report changes this record. The signed form itself is a document, kept where signed_copy says. At <business>/finance/withholding-statements/<id>.json (26 U.S.C. 3402(f) withholding certificates; IRS Form W-4; IRS Publication 15).",
+  "type": "object",
+  "required": [
+    "id",
+    "person",
+    "tax",
+    "form",
+    "source",
+    "fetched_at",
+    "origin_grade"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "accepted",
+        "refused",
+        "ended"
+      ],
+      "description": "Where it stands in the mirror lifecycle; it starts pending and moves only along that lifecycle's rows"
+    },
+    "person": {
+      "type": "string",
+      "description": "The people id of whoever filled it in"
+    },
+    "tax": {
+      "enum": [
+        "federal-income",
+        "state-income",
+        "local-income",
+        "foreign"
+      ],
+      "description": "Which tax it is for"
+    },
+    "form": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Which form, such as W-4"
+    },
+    "form_year": {
+      "type": "string",
+      "pattern": "^[0-9]{4}$",
+      "description": "The year printed on the form"
+    },
+    "place": {
+      "type": "string",
+      "description": "The state and town the form gives, which decide state and local tax"
+    },
+    "stated": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "line"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "line": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The line of the form"
+          },
+          "text": {
+            "type": "string",
+            "description": "What they wrote or ticked"
+          },
+          "amount": {
+            "type": "object",
+            "required": [
+              "value",
+              "currency"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            },
+            "description": "The sum they wrote, on a line that asks for one"
+          }
+        }
+      },
+      "description": "What they stated, line by line"
+    },
+    "change_reason": {
+      "enum": [
+        "new-hire",
+        "marriage",
+        "child",
+        "second-job",
+        "move",
+        "pay-change",
+        "other"
+      ],
+      "description": "What changed for them"
+    },
+    "signed_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day they signed it"
+    },
+    "received_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the business received it"
+    },
+    "counts_from": {
+      "type": "string",
+      "format": "date",
+      "description": "The first pay date it counts for"
+    },
+    "first_pay_run": {
+      "type": "string",
+      "description": "The pay run id it first counted in"
+    },
+    "replaces": {
+      "type": "string",
+      "description": "The withholding statement id it replaced"
+    },
+    "signed_copy": {
+      "type": "string",
+      "description": "Where the signed form is kept"
+    },
+    "answer_due": {
+      "type": "string",
+      "format": "date",
+      "description": "The last day to hear from the payroll system whether it accepted this form. Silence after it is neither a yes nor a no"
+    },
+    "source": {
+      "type": "string",
+      "description": "The connection to the payroll system, which is authoritative for it",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "source_id": {
+      "type": "string",
+      "description": "The payroll system's own number for this form; never a tax number of the person",
+      "minLength": 1
+    },
+    "fetched_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When this version was read from the payroll system"
+    },
+    "origin_grade": {
+      "enum": [
+        "original",
+        "stated",
+        "relayed"
+      ],
+      "description": "How the facts reached the box: read by the platform from the source itself, stated by a person who signed for them, or relayed by a tool, which is a claim and not yet a fact"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Withholding statement follows the mirror lifecycle",
+      "default": "pending",
+      "states": {
+        "pending": {
+          "stage": "open"
+        },
+        "accepted": {
+          "stage": "done"
+        },
+        "refused": {
+          "stage": "gone"
+        },
+        "ended": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "observation",
+          "by": {
+            "system": "sync"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "why": "Only a report from the outside system of record writes {id} into the business: a person or Naive's code asks for a change with a request."
+        },
+        "accept": {
+          "class": "observation",
+          "by": {
+            "system": "sync"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "why": "The connection reports that the outside system of record accepted {id}."
+        },
+        "refuse": {
+          "class": "observation",
+          "by": {
+            "system": "sync"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "why": "The connection reports that the outside system of record refused {id}."
+        },
+        "appeal": {
+          "class": "observation",
+          "by": {
+            "system": "sync"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "why": "The connection reports that a refused {id} is being looked at again."
+        },
+        "end": {
+          "class": "observation",
+          "by": {
+            "system": "sync"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "why": "The connection reports that {id} is over in the outside system of record."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "pending"
+        },
+        {
+          "from": "pending",
+          "on": "accept",
+          "to": "accepted"
+        },
+        {
+          "from": "pending",
+          "on": "refuse",
+          "to": "refused"
+        },
+        {
+          "from": "refused",
+          "on": "appeal",
+          "to": "pending"
+        },
+        {
+          "from": "accepted",
+          "on": "end",
+          "to": "ended"
+        },
+        {
+          "from": "refused",
+          "on": "end",
+          "to": "ended"
+        },
+        {
+          "from": "pending",
+          "on": "end",
+          "to": "ended"
+        }
+      ]
+    }
+  ]
+}

@@ -36,14 +36,14 @@ Definition: Allocates money to the goals for the coming periods, forecasts what 
 | 9.1.2.2 Prepare periodic budgets and plans | budget lines per category and month, each citing its source |
 | 9.1.2.3 Operationalize and implement plans to achieve budget | budget lines adjusted as plans are put into practice |
 | 9.1.2.4 Prepare periodic financial forecasts | periodic forecasts (profit and loss, balance sheet, cash) as forecast records |
-| 9.1.2.5 Perform variance analysis against forecasts and budgets | the computed variance of actuals against budget and forecast |
+| 9.1.2.5 Perform variance analysis against forecasts and budgets | the computed variance of actuals against budget and forecast; a variance explanation for each figure that is off |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | intake, a period ends, or the goals change |
 | End state | a budget a person committed to, a current forecast, and the variance computed |
 | Primary output | budget |
-| Outputs | budget (Stored); forecast (Stored); policy (Stored); budget-variance (Computed) |
+| Outputs | budget (Stored); forecast (Stored); policy (Stored); budget-variance (Computed); variance-explanation (Stored) |
 | Inputs | goal (boundary); strategic-initiative (boundary); product (boundary); opportunity (boundary); validation-pricing (boundary); people (boundary); journal-entry (function); forecast (function); money-summary (computed) |
 | Controls | budget policy; venture phase |
 | Mechanisms | finance agent (generate, judge); code (store, compute, compile, sync); founder (decide, approve, sign) |
@@ -62,7 +62,7 @@ Definition: Works out what products, units and sales cost and earn, and why actu
 | 9.1.3.2 Perform profit center accounting | profit per unit, as part of computed profitability |
 | 9.1.3.3 Perform cost of sales analysis | cost of sales, as part of computed profitability |
 | 9.1.3.4 Perform product costing | cost per product, as part of computed profitability |
-| 9.1.3.5 Perform variance analysis | the computed cost variance |
+| 9.1.3.5 Perform variance analysis | the computed cost variance; a variance explanation for each cost that is off |
 | 9.1.3.6 Report on profitability | the computed profitability view and its compiled report |
 
 | Contract (drafted, person confirms) | Value |
@@ -70,7 +70,7 @@ Definition: Works out what products, units and sales cost and earn, and why actu
 | Trigger | a period closes |
 | End state | profitability and cost variance computed for the period, each cited to journal entries |
 | Primary output | profitability |
-| Outputs | profitability (Computed); cost-variance (Computed); journal-entry (Stored); profitability report (Compiled) |
+| Outputs | profitability (Computed); cost-variance (Computed); journal-entry (Stored); profitability report (Compiled); variance-explanation (Stored) |
 | Inputs | journal-entry (function); ledger-account (function); product (boundary); service-offer (boundary); purchase-order (boundary); budget (function); customer-account (boundary) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile, sync); finance agent (generate, judge) |

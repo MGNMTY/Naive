@@ -1,0 +1,308 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hedge-designation.schema.json",
+  "title": "Hedge designation",
+  "description": "One hedge as the books name it: the trade, the item and the risk it covers, the day it was marked and how it is judged, with each later test. It is marked on the day the hedge is made, because a hedge named afterwards does not count as one. At <business>/finance/hedge-designations/<id>.json (ASC 815 derivatives and hedging (formal designation and documentation at inception, effectiveness); 26 CFR 1.1221-2 hedge identification).",
+  "type": "object",
+  "required": [
+    "id",
+    "instrument",
+    "covers",
+    "risk",
+    "designated_on",
+    "judged_by"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "retired"
+      ],
+      "description": "Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows"
+    },
+    "instrument": {
+      "type": "string",
+      "description": "The financial instrument id of the hedge trade"
+    },
+    "covers": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The item covered, such as a loan, a sale or a purchase"
+    },
+    "covered_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "maxProperties": 1,
+      "description": "The record of the item covered, when there is one",
+      "properties": {
+        "instrument": {
+          "type": "string",
+          "description": "The financial instrument id"
+        },
+        "invoice": {
+          "type": "string",
+          "description": "The invoice id"
+        },
+        "purchase_order": {
+          "type": "string",
+          "description": "The purchase order id"
+        },
+        "forecast": {
+          "type": "string",
+          "description": "The forecast id"
+        }
+      }
+    },
+    "risk": {
+      "enum": [
+        "interest-rate",
+        "currency",
+        "commodity-price",
+        "credit"
+      ],
+      "description": "The risk covered"
+    },
+    "kind": {
+      "enum": [
+        "fair-value",
+        "cash-flow",
+        "net-investment",
+        "not-designated"
+      ],
+      "description": "How the books treat it"
+    },
+    "amount": {
+      "type": "object",
+      "required": [
+        "value",
+        "currency"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      },
+      "description": "How much of the item is covered"
+    },
+    "designated_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it was marked as a hedge"
+    },
+    "meant_to": {
+      "type": "string",
+      "description": "What it is meant to do"
+    },
+    "judged_by": {
+      "type": "string",
+      "minLength": 1,
+      "description": "How it is judged whether it works, and how often"
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "on"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day of the test"
+          },
+          "worth": {
+            "type": "object",
+            "required": [
+              "value",
+              "currency"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            },
+            "description": "What the hedge was worth"
+          },
+          "offset_percent": {
+            "type": "number",
+            "description": "How much of the move in price it offset"
+          },
+          "works": {
+            "type": "boolean",
+            "description": "Whether it still works"
+          },
+          "found": {
+            "enum": [
+              "keep",
+              "change",
+              "close"
+            ],
+            "description": "What to do with it"
+          }
+        }
+      },
+      "description": "Each later test, oldest first"
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "on",
+          "change"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day of the change"
+          },
+          "change": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What was changed, and what it covers now"
+          },
+          "why": {
+            "type": "string",
+            "description": "Why it was changed"
+          }
+        }
+      },
+      "description": "Each change to it, oldest first"
+    },
+    "ended": {
+      "type": "object",
+      "required": [
+        "on",
+        "why"
+      ],
+      "additionalProperties": false,
+      "description": "How it ended",
+      "properties": {
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it ended"
+        },
+        "why": {
+          "enum": [
+            "risk-gone",
+            "no-longer-works",
+            "replaced",
+            "matured",
+            "closed-early"
+          ],
+          "description": "Why it ended"
+        },
+        "left_over": {
+          "type": "string",
+          "description": "What happened to any gain or loss that was left"
+        },
+        "replaced_by": {
+          "type": "string",
+          "description": "The hedge designation id that took its place"
+        },
+        "journal_entry": {
+          "type": "string",
+          "description": "The journal entry id that booked the end"
+        }
+      }
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Hedge designation follows the register lifecycle",
+      "default": "proposed",
+      "states": {
+        "proposed": {
+          "stage": "proposed"
+        },
+        "active": {
+          "stage": "done"
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as proposed"
+        },
+        "activate": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person puts {id} in force."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        },
+        "retire-proposed": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "proposed"
+        },
+        {
+          "from": "proposed",
+          "on": "activate",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "proposed",
+          "on": "retire-proposed",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

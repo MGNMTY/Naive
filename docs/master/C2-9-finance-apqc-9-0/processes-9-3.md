@@ -44,8 +44,8 @@ Definition: Keeps the chart of accounts and the journal: posts entries, allocate
 | 9.3.2.2 Process journal entries | journal entries from source records |
 | 9.3.2.3 Process allocations | allocation entries |
 | 9.3.2.4 Process period end adjustments | period-end adjustment entries |
-| 9.3.2.5 Post and reconcile intercompany transactions | intercompany entries |
-| 9.3.2.6 Reconcile general ledger accounts | reconciling entries after matching the ledger to the synced accounts |
+| 9.3.2.5 Post and reconcile intercompany transactions | intercompany entries; an account reconciliation with the other company's books |
+| 9.3.2.6 Reconcile general ledger accounts | reconciling entries after matching the ledger to the synced accounts; an account reconciliation for each account |
 | 9.3.2.7 Perform consolidations and process eliminations | consolidation and elimination entries |
 | 9.3.2.8 Prepare trial balance | the computed trial balance |
 | 9.3.2.9 Prepare and post management adjustments | management adjustment entries |
@@ -55,7 +55,7 @@ Definition: Keeps the chart of accounts and the journal: posts entries, allocate
 | Trigger | a source record is fixed (invoice sent, payment settled, pay run paid), or a period closes |
 | End state | every source record of the period posted, and the trial balance balances |
 | Primary output | journal-entry |
-| Outputs | journal-entry (Stored); ledger-account (Stored); trial-balance (Computed) |
+| Outputs | journal-entry (Stored); ledger-account (Stored); trial-balance (Computed); account-reconciliation (Stored) |
 | Inputs | invoice (function); payment (function); expense-claim (function); pay-run (function); money-account (function); exchange-rate (function); ledger-account (function); fixed-asset (boundary); connection (boundary) |
 | Controls | accounting policies |
 | Mechanisms | code (store, compute, compile, sync); outside rail (bank, card, billing, accounting or payroll sync); finance agent (generate, judge); founder (decide, approve, sign) |
@@ -102,19 +102,19 @@ Definition: Issues the financial statements for each period and compiles the rep
 |---|---|
 | 9.3.4.1 Prepare business unit financial statements | statements per business unit |
 | 9.3.4.2 Prepare consolidated financial statements | consolidated statements |
-| 9.3.4.3 Perform business unit reporting/review management reports | the compiled management report per unit |
-| 9.3.4.4 Perform consolidated reporting/review of cost management reports | the compiled consolidated cost management report |
+| 9.3.4.3 Perform business unit reporting/review management reports | the compiled management report per unit; a variance explanation for each unit figure that is off |
+| 9.3.4.4 Perform consolidated reporting/review of cost management reports | the compiled consolidated cost management report; a variance explanation for each cost that is off |
 | 9.3.4.5 Prepare statements for board review | the compiled board financial pack, with a request to the venture for board review |
 | 9.3.4.6 Produce quarterly/annual filings and shareholder reports | compiled shareholder reports and filings, with requests to External relationships and Risk and compliance |
 | 9.3.4.7 Produce regulatory reports | compiled regulatory reports, with a request to Risk and compliance to file |
-| 9.3.4.8 Perform legal and management consolidation | legal and management consolidated statements |
+| 9.3.4.8 Perform legal and management consolidation | legal and management consolidated statements; the group companies that count, and from when |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | a period closes |
 | End state | statements issued for the period, and each report compiled and requested |
 | Primary output | financial-statement |
-| Outputs | financial-statement (Stored); management report (Compiled); board financial pack (Compiled); shareholder report (Compiled); regulatory report (Compiled); request: deliver report (Request); request: file (Request) |
+| Outputs | financial-statement (Stored); management report (Compiled); board financial pack (Compiled); shareholder report (Compiled); regulatory report (Compiled); request: deliver report (Request); request: file (Request); variance-explanation (Stored); group-company (Stored) |
 | Inputs | journal-entry (function); ledger-account (function); trial-balance (computed); exchange-rate (function); ownership (function); board (venture); goal (boundary); obligation (boundary) |
 | Controls | publication policy; accounting policies |
 | Mechanisms | code (store, compute, compile, sync); finance agent (generate, judge); founder (decide, approve, sign) |

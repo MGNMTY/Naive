@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "request.schema.json",
   "title": "Request",
-  "description": "One request from an element for a record another element owns (B8, EE-345), at <venture>/operations/requests/<id>.json (route operations/requests/[id]). It names only the record type it wants, what it is about and the element that raised it; the owner is the record type's owner in the data model, resolved when the request is read, so no element names another function. Strategy 1.1.1.5 raises one for each regulatory obligation it finds (wants obligation) and 1.1.1.10 one for each possible infringement (wants risk), both owned by Risk and compliance. Anyone asks; only a person answers. The owner's side, which picks a request up and writes the record, is not built.",
+  "description": "One request from an element for a record another element owns (B8, EE-345), at <venture>/operations/requests/<id>.json (route operations/requests/[id]). It names only the record type it wants, what it is about and the element that raised it; the owner is the record type's owner in the data model, resolved when the request is read, so no element names another function. Strategy 1.1.1.5 raises one for each regulatory obligation it finds (wants obligation) and 1.1.1.10 one for each possible infringement (wants risk), both owned by Risk and compliance. Anyone asks, and only a person approves, rejects or withdraws a request. Naive's code may mark a request about a change to a record as answered (EE-654). The owner's side, which picks a request up and writes the record, is not built.",
   "type": "object",
   "required": ["id", "wants", "about", "from", "status"],
   "additionalProperties": false,
@@ -14,13 +14,22 @@
     "from": { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+)*$", "description": "The element that raised it, by its APQC id" },
     "basis": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "The records it was raised from, as type/id" },
     "raised": { "type": "string", "format": "date", "description": "The date it was raised" },
-    "status": { "enum": ["requested", "approved", "rejected", "withdrawn"], "description": "Where it stands in the request lifecycle; it starts requested and moves only along that lifecycle's rows" }
+    "status": { "enum": ["requested", "approved", "rejected", "withdrawn", "answered"], "description": "Where it stands in the request lifecycle; it starts requested and moves only along that lifecycle's rows. Answered is only for a request to look at a record again because something it rests on changed after it was handed on (its id ends in --for-changed-since, and a number from the second on)" }
   },
   "transitions": [
     {
       "field": "status",
-      "says": "A request is asked for by anyone, and only a person grants, refuses or withdraws it",
-      "extends": "request"
+      "says": "A request is asked for by anyone, and only a person grants, refuses or withdraws it. A request to look at a record again after a change is answered by the process that does",
+      "extends": "request",
+      "states": {
+        "answered": { "stage": "done", "absorbing": true, "says": "The record was looked at again, and changed where it had to be" }
+      },
+      "events": {
+        "answer": { "class": "act", "by": "code-or-person", "agent": "hold", "why": "Naive's own code or a person answers {id} once the record was looked at again" }
+      },
+      "moves": [{ "from": "requested", "on": "answer", "to": "answered" }]
     }
-  ]
+  ],
+  "if": { "properties": { "status": { "const": "answered" } }, "required": ["status"] },
+  "then": { "properties": { "id": { "pattern": "--for-changed-since(--[0-9]+)?$" } } }
 }

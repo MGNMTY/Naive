@@ -65,6 +65,84 @@ export type AccessGrant = {
   updated?: string;
 };
 
+/** One comparison of one ledger account with what stands outside it, such as a bank statement, a count, the asset register or a sister company's books, on one day. It holds both balances, each difference with its cause and what was corrected, who did it and who else checked it. The balance itself is still read from the journal. At <business>/finance/reconciliations/<id>.json (26 CFR 1.6001-1 books of account; COSO Internal Control 2013 (reconciliations and segregation of duties)). */
+export type AccountReconciliation = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows */
+  status?: "draft" | "in-review" | "approved" | "superseded" | "retired";
+  /** The ledger account id compared */
+  ledger_account: string;
+  /** The company whose books it belongs to, when the business keeps more than one set */
+  entity?: string;
+  /**
+   * The day both balances are read for
+   * @format date
+   */
+  as_of: string;
+  /** What the account is compared with */
+  against: "bank-statement" | "count" | "asset-register" | "subledger" | "group-company";
+  /** The money account id, when it is compared with a bank or card statement */
+  money_account?: string;
+  /** The group company id whose books are compared, when both sides are in the group */
+  group_company?: string;
+  /** What the ledger says on that day */
+  book_balance: {
+    value: number;
+    currency: string;
+  };
+  /** What the bank, count, register or other company says on that day */
+  outside_balance: {
+    value: number;
+    currency: string;
+  };
+  /** Each item that makes the two differ; none when they agree */
+  differences?: {
+    /** What the item is */
+    description: string;
+    /** How far apart the item puts the two, positive when the books are higher */
+    amount: {
+      value: number;
+      currency: string;
+    };
+    /** Why it differs */
+    cause: "timing" | "missing-entry" | "wrong-account" | "wrong-amount" | "rate" | "dispute" | "loss" | "theft" | "unknown";
+    /** The cause in plain words */
+    cause_note?: string;
+    /** Which record was put right */
+    corrected_in?: "books" | "outside-record" | "neither";
+    /** The journal entry id that corrected the books */
+    journal_entry?: string;
+    /**
+     * The day it was put right
+     * @format date
+     */
+    resolved_on?: string;
+  }[];
+  /** The people id of whoever did it */
+  prepared_by: string;
+  /** The people id of whoever else looked it over, who neither prepared it nor moved the money */
+  reviewed_by?: string;
+  /**
+   * The day it was looked over
+   * @format date
+   */
+  reviewed_on?: string;
+  /**
+   * When the account is compared again
+   * @format date
+   */
+  next_due?: string;
+  /** The account reconciliation id this one replaces */
+  supersedes?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** One named party the venture keeps a record for, at accounts/<id>/account.json inside the venture that serves it (EE-011, EE-021). Optional: only ventures that work per party need accounts; who a product serves in general is its market. Account follows CRM usage (an organization or person you have a relationship with). Not a venture: it has no phase or core. */
 export type Account = {
   id: string;
@@ -5577,6 +5655,97 @@ export type CounselWork = {
   updated?: string;
 };
 
+/** One look at the credit of one customer, bank or other party: each outside report read, what changed and which change could be fraud, and the limit and terms advised. A person decides the limit, and the next look has a date. What they owe and how they paid is worked out from the bills and payments. At <business>/finance/credit-reviews/<id>.json (12 CFR 1002.9 (Regulation B) notices of action taken; ISO 31000:2018 risk monitoring and review; 15 U.S.C. 1681i disputed report accuracy). */
+export type CreditReview = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows */
+  status?: "draft" | "in-review" | "approved" | "superseded" | "retired";
+  /** The party id whose credit is judged */
+  party: string;
+  /** What they are to the business */
+  role?: "customer" | "bank" | "hedge-counterparty" | "supplier" | "other";
+  /**
+   * The first day of the time looked at
+   * @format date
+   */
+  period_start?: string;
+  /**
+   * The last day of the time looked at
+   * @format date
+   */
+  period_end?: string;
+  /**
+   * The day it was done
+   * @format date
+   */
+  reviewed_on: string;
+  /** The people id of whoever did it */
+  reviewed_by?: string;
+  /** Each outside report or own accounts read */
+  reports?: {
+    /** Who made it */
+    source: string;
+    /**
+     * The day it states
+     * @format date
+     */
+    as_of: string;
+    /** What it says about what they can pay */
+    says?: string;
+    /** Whether it was found right */
+    accurate?: boolean;
+    /** What was wrong in it, and how that was corrected */
+    mistake?: string;
+  }[];
+  /** What changed since the last look */
+  changes?: {
+    /** What changed */
+    change: string;
+    /** Whether it could be fraud */
+    could_be_fraud?: boolean;
+    /** The fraud case id opened for it */
+    fraud_case?: string;
+  }[];
+  /** How they stand */
+  standing?: "sound" | "slipping" | "unsound";
+  /** The limit advised */
+  advised_limit?: {
+    value: number;
+    currency: string;
+  };
+  /** The terms advised */
+  advised_terms?: string;
+  /** What should be done */
+  advised_step?: "keep" | "raise-limit" | "lower-limit" | "ask-for-security" | "stop-dealing";
+  /** The reason for the step advised */
+  why?: string;
+  /** The decision id that set the limit */
+  decision?: string;
+  /**
+   * The day a party whose credit was cut was told
+   * @format date
+   */
+  told_on?: string;
+  /** The reason they were given */
+  told_why?: string;
+  /**
+   * The day of the next look, at most a year on
+   * @format date
+   */
+  next_review: string;
+  /** The customer id, when they are a customer */
+  customer?: string;
+  /** The credit review id this one replaces */
+  supersedes?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** When these signs show, these people may declare a crisis, this person leads it, and these people are told by this hour. At <business>/it/crisis-arrangements/<id>.json (ISO 22301:2019, clause 8.4.2 (response structure) and clause 8.4.3 (warning and communication)). */
 export type CrisisArrangement = {
   /** The business this record belongs to */
@@ -9927,6 +10096,61 @@ export type FinancialInstrument = {
     /** Who gave the value or how it was reached */
     source: string;
   }[];
+  /** Who carries the card and how it is used, for a company card */
+  card?: {
+    /** The people id of whoever carries it */
+    holder: string;
+    /** Each limit it has had, oldest first */
+    limits?: {
+      /**
+       * The first day it holds
+       * @format date
+       */
+      from: string;
+      /**
+       * The last day it holds, for a limit that is temporary
+       * @format date
+       */
+      to?: string;
+      /** The most for one purchase */
+      per_purchase?: {
+        value: number;
+        currency: string;
+      };
+    }[];
+    /**
+     * The day it was ordered
+     * @format date
+     */
+    ordered_on?: string;
+    /**
+     * The day the holder received it
+     * @format date
+     */
+    arrived_on?: string;
+    /**
+     * The day it was switched on
+     * @format date
+     */
+    switched_on?: string;
+    /** How it was taken back */
+    ended?: {
+      /**
+       * The day somebody asked for it to be stopped
+       * @format date
+       */
+      asked_on: string;
+      /**
+       * The minute the bank stopped it
+       * @format date-time
+       */
+      blocked_at?: string;
+      /** Why it was taken back */
+      reason: "holder-left" | "lost" | "stolen" | "misused" | "not-needed" | "replaced";
+      /** What became of the card itself */
+      became_of_it?: "handed-in" | "destroyed" | "not-recovered";
+    };
+  };
   /**
    * When it last changed
    * @format date
@@ -11086,6 +11310,55 @@ export type GoldenRulingScope = {
   via: FounderIdeaAttachment;
 };
 
+/** One company that counts in the accounts of the whole group: from which day and why, the share others own, and how its books are lined up with the group's. It names the party that is the company and repeats none of its details. At <business>/finance/group-companies/<id>.json (ASC 810 consolidation (controlling financial interest, noncontrolling interests); ISO 17442 legal entity identifier). */
+export type GroupCompany = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "active" | "retired";
+  /** The party id of the company */
+  party: string;
+  /** Its legal entity identifier, when it has one */
+  lei?: string;
+  /**
+   * The day it first counts
+   * @format date
+   */
+  from: string;
+  /**
+   * The last day it counts, once it has left
+   * @format date
+   */
+  to?: string;
+  /** Why it counts */
+  included_because: "majority-of-votes" | "control-by-contract" | "primary-beneficiary" | "parent";
+  /** The share of the votes the group holds */
+  votes_percent?: number;
+  /** The share that owners outside the group hold */
+  others_own_percent?: number;
+  /** The currency of its books */
+  currency?: string;
+  /** The month and day its year ends, as MM-DD */
+  year_end?: string;
+  /** Each place its accounts are lined up with the group's */
+  lined_up?: {
+    /** What differs, such as an account, a rule or a year end */
+    what: string;
+    /** How it is brought in line */
+    how: string;
+    /** The group's ledger account id it goes to */
+    ledger_account?: string;
+  }[];
+  /** Where the view for managers treats it otherwise than the view the law asks for, and why */
+  management_view?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** One unit of delegated work, stored at <venture>/operations/handoffs/<id>.json (EE-017). It is the machine half of handoff contract v2 (packages/naive/src/functions/capabilities/handoff-v2.md): who holds it, which decision rights it carries, how it is checked, and where it stands. The brief (outcome, work, context) is prose in a Markdown file beside it, and on Postgres in brief_text. packages/naive/src/checks/check-ready.ts checks it is ready before work starts; packages/naive/src/checks/check-execution.ts checks it against the venture's decision rights and evidence. The optional ontology block is what the membership gate reads (packages/naive/src/checks/check-nouns.ts --package). The verdict is not stored here; it is a line in the sidecar <id>.provenance.jsonl (R-17). */
 export type Handoff = {
   id: string;
@@ -11265,6 +11538,100 @@ export type HazardousSubstance = {
    * @format date
    */
   expires?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** One hedge as the books name it: the trade, the item and the risk it covers, the day it was marked and how it is judged, with each later test. It is marked on the day the hedge is made, because a hedge named afterwards does not count as one. At <business>/finance/hedge-designations/<id>.json (ASC 815 derivatives and hedging (formal designation and documentation at inception, effectiveness); 26 CFR 1.1221-2 hedge identification). */
+export type HedgeDesignation = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "active" | "retired";
+  /** The financial instrument id of the hedge trade */
+  instrument: string;
+  /** The item covered, such as a loan, a sale or a purchase */
+  covers: string;
+  /** The record of the item covered, when there is one */
+  covered_record?: {
+    /** The financial instrument id */
+    instrument?: string;
+    /** The invoice id */
+    invoice?: string;
+    /** The purchase order id */
+    purchase_order?: string;
+    /** The forecast id */
+    forecast?: string;
+  };
+  /** The risk covered */
+  risk: "interest-rate" | "currency" | "commodity-price" | "credit";
+  /** How the books treat it */
+  kind?: "fair-value" | "cash-flow" | "net-investment" | "not-designated";
+  /** How much of the item is covered */
+  amount?: {
+    value: number;
+    currency: string;
+  };
+  /**
+   * The day it was marked as a hedge
+   * @format date
+   */
+  designated_on: string;
+  /** What it is meant to do */
+  meant_to?: string;
+  /** How it is judged whether it works, and how often */
+  judged_by: string;
+  /** Each later test, oldest first */
+  tests?: {
+    /**
+     * The day of the test
+     * @format date
+     */
+    on: string;
+    /** What the hedge was worth */
+    worth?: {
+      value: number;
+      currency: string;
+    };
+    /** How much of the move in price it offset */
+    offset_percent?: number;
+    /** Whether it still works */
+    works?: boolean;
+    /** What to do with it */
+    found?: "keep" | "change" | "close";
+  }[];
+  /** Each change to it, oldest first */
+  changes?: {
+    /**
+     * The day of the change
+     * @format date
+     */
+    on: string;
+    /** What was changed, and what it covers now */
+    change: string;
+    /** Why it was changed */
+    why?: string;
+  }[];
+  /** How it ended */
+  ended?: {
+    /**
+     * The day it ended
+     * @format date
+     */
+    on: string;
+    /** Why it ended */
+    why: "risk-gone" | "no-longer-works" | "replaced" | "matured" | "closed-early";
+    /** What happened to any gain or loss that was left */
+    left_over?: string;
+    /** The hedge designation id that took its place */
+    replaced_by?: string;
+    /** The journal entry id that booked the end */
+    journal_entry?: string;
+  };
   /**
    * When it last changed
    * @format date
@@ -13253,6 +13620,8 @@ export type JournalEntry = {
     product?: string;
     /** The project id this amount belongs to, so what a project has cost is read from the ledger */
     project?: string;
+    /** The fixed asset id this line is about */
+    fixed_asset?: string;
   }[];
   /** What the entry was raised from */
   source?: "invoice" | "payment" | "expense-claim" | "pay-run" | "customs-declaration" | "bank-statement" | "purchase-order" | "financial-instrument" | "adjustment" | "opening-balance";
@@ -14139,6 +14508,8 @@ export type LedgerAccount = {
   tax_registration?: string;
   /** How tax treats what is posted here: as the books do, in a different year, or never */
   tax_treatment?: "same-as-books" | "timing-difference" | "permanent-difference";
+  /** What shows that the driver really moves this cost */
+  cost_driver_evidence?: string;
   /**
    * When it last changed
    * @format date
@@ -15258,6 +15629,52 @@ export type MarketAnatomy = {
     /** fragmented, moderate or concentrated (by HHI bands of the 2023 Merger Guidelines: under 1000, 1000 to 1800, over 1800) */
     concentration?: AnatomyCellEnumCell;
   };
+};
+
+/** One price of money on one day for one length of time, such as a three month interest rate or the price today of changing dollars into euros in six months, as its published source gave it. The source, such as a central bank or a market data service, is the authority on it, so only its connection's report writes this record. It is appended once and never edited. When the source corrects a figure, a second record names the first. A plain exchange rate for a conversion is an exchange rate record. At <business>/finance/market-rates/<id>.json (ISO 4217 currency codes; Federal Reserve H.15 selected interest rates; DAMA-DMBOK2 reference data quality). */
+export type MarketRate = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** What is priced */
+  kind: "interest-rate" | "forward-exchange" | "swap-rate" | "volatility";
+  /** What the source calls it, such as SOFR or the ten year Treasury */
+  name?: string;
+  /** The currency it is for */
+  currency: string;
+  /** The second currency, for a price between two */
+  quote_currency?: string;
+  /**
+   * The day it was given for
+   * @format date
+   */
+  rate_date: string;
+  /** The length of time it covers, as an ISO 8601 duration such as P3M */
+  tenor: string;
+  /** The figure as given */
+  figure: number;
+  /** What the figure is counted in */
+  unit: "percent-a-year" | "basis-points" | "quote-units-per-base-unit" | "percent";
+  /** The second source it was checked with */
+  checked_with?: string;
+  /** What the second source gave */
+  checked_figure?: number;
+  /** The market rate id this one replaces, when it puts a wrong figure right */
+  corrects?: string;
+  /** The connection to the published source that gave the figure, such as a central bank's or a market data service's */
+  source: string;
+  /**
+   * When it was read from the published source
+   * @format date-time
+   */
+  fetched_at: string;
+  /** How the facts reached the box: read by the platform from the source itself, stated by a person who signed for them, or relayed by a tool, which is a claim and not yet a fact */
+  origin_grade: "original" | "stated" | "relayed";
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
 };
 
 /** One piece of research into a market: the question it set out to answer, how it was done, what was found, the trends and counts it produced and what it cannot say. It is the record a market cell, a segment and a plan cite. At <business>/marketing/market-studies/<id>.json (ISO 20252:2019 market, opinion and social research (objectives, methodology, fieldwork, reporting, limitations)). */
@@ -17969,6 +18386,74 @@ export type OrganizationalChange = {
   updated?: string;
 };
 
+/** One certification that goods come from the country they are said to come from, so that a lower tariff can be claimed: the goods, the trade agreement, the rule of origin they meet, who signed it and the shipments or months it covers. The papers that prove it are named and kept. At <business>/finance/origin-certificates/<id>.json (19 CFR 182.12 USMCA certification of origin; WCO Harmonized System 2022). */
+export type OriginCertificate = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows */
+  status?: "draft" | "in-review" | "approved" | "superseded" | "retired";
+  /** The goods it covers */
+  goods: {
+    /** What the goods are */
+    description: string;
+    /** Their tariff classification under HS 2022, to six digits or more */
+    hs_code: string;
+    /** The ISO 3166-1 country they come from */
+    origin_country: string;
+    /** The rule of origin they meet, and how */
+    rule_met: string;
+    /** The product id, when it is one of the business's own */
+    product?: string;
+  }[];
+  /** The trade agreement or program it serves */
+  agreement: string;
+  /** The party id of whoever certifies */
+  certifier: string;
+  /** What the certifier is */
+  certifier_role?: "producer" | "exporter" | "importer";
+  /** The party id of whoever made the goods */
+  producer?: string;
+  /** The name and title of whoever signed it */
+  signed_by?: string;
+  /**
+   * The day it was signed
+   * @format date
+   */
+  signed_on?: string;
+  /** What it covers: named shipments, or a span of at most a year */
+  covers?: {
+    /** The shipment ids it covers */
+    shipments?: string[];
+    /**
+     * The first day of the span
+     * @format date
+     */
+    from?: string;
+    /**
+     * The last day of the span
+     * @format date
+     */
+    to?: string;
+  };
+  /** The customs declaration ids that claim it */
+  declarations?: string[];
+  /** The path or artifact id of each of the maker's papers that prove it */
+  proof?: string[];
+  /**
+   * The day until which the papers are kept
+   * @format date
+   */
+  keep_until?: string;
+  /** The origin certificate id this one replaces */
+  supersedes?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** Who owns the venture and on what terms, at <venture>/governance/ownership.json (EE-022): share classes and the rights each carries, holders, grants with vesting, the option pool, and unpriced instruments such as SAFEs. It is a record of what was agreed, not the legal document: the signed documents are the truth, and decisions to change this file are founder decisions made with counsel (decision class ownership-or-control). packages/naive/src/checks/check-governance.ts checks it; packages/naive/src/engine/payouts.ts computes payouts from it. */
 export type Ownership = {
   /**
@@ -18438,6 +18923,81 @@ export type PatternCatalogSlug = string;
 /** A reference id in packages/naive/src/records/layers/<layer>/references/references.json */
 export type PatternCatalogRef = string;
 
+/** One sum held back from one person's pay, run after run, as the payroll system holds it: how much, what allows it, the first and last pay it counts for, and to whom the money goes. The payroll system is the system of record, so only its connection's report changes this record, and a change is asked for with a request. What was actually held back in a run is on the pay run. At <business>/finance/pay-deductions/<id>.json (26 U.S.C. 3402 income tax withholding; IRS Publication 15; 29 CFR 516.2 records of deductions from wages). */
+export type PayDeduction = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the mirror lifecycle; it starts pending and moves only along that lifecycle's rows */
+  status?: "pending" | "accepted" | "refused" | "ended";
+  /** The people id whose pay it is */
+  person: string;
+  /** What it is for */
+  kind: "income-tax" | "social-tax" | "court-order" | "benefit" | "retirement" | "loan-repayment" | "union-dues" | "other";
+  /** The sum held back each pay, when it is a fixed sum */
+  amount?: {
+    value: number;
+    currency: string;
+  };
+  /** The share held back, when it is a share */
+  percent?: number;
+  /** What the share is taken of */
+  of?: "gross" | "taxable" | "disposable";
+  /** What allows it */
+  allowed_by: "tax-law" | "tax-certificate" | "court-order" | "signed-consent";
+  /** The withholding statement id, when a tax certificate allows it */
+  withholding_statement?: string;
+  /** The path or artifact id of the court order or signed consent */
+  permission?: string;
+  /**
+   * The first pay date it counts for
+   * @format date
+   */
+  starts_on: string;
+  /**
+   * The last pay date it counts for
+   * @format date
+   */
+  ends_on?: string;
+  /** Each change to it, oldest first */
+  changes?: {
+    /**
+     * The first pay date the change counts for
+     * @format date
+     */
+    from_pay_date: string;
+    /** What changed */
+    change: string;
+    /** Why it changed */
+    why?: string;
+  }[];
+  /** The party id the money goes to */
+  passed_to?: string;
+  /** The day it must reach them, such as three business days after pay */
+  passed_by?: string;
+  /**
+   * The last day to hear from the payroll system whether it accepted this deduction. Silence after it is neither a yes nor a no
+   * @format date
+   */
+  answer_due?: string;
+  /** The connection to the payroll system, which is authoritative for it */
+  source: string;
+  /** The payroll system's own number for this deduction */
+  source_id?: string;
+  /**
+   * When this version was read from the payroll system
+   * @format date-time
+   */
+  fetched_at: string;
+  /** How the facts reached the box: read by the platform from the source itself, stated by a person who signed for them, or relayed by a tool, which is a claim and not yet a fact */
+  origin_grade: "original" | "stated" | "relayed";
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** One payroll run for one period: each person's gross, their earnings and deductions, the employer taxes and what they are paid net. The lines are the payslips, each person is named by people id, and the money leaves as a payment against a money account, so no bank details sit here. At <business>/finance/pay-runs/<id>.json (HR Open Standards PayrollInstruction (pay period, pay date, earnings, deductions, employer contributions, net pay)). */
 export type PayRun = {
   /** The business this record belongs to */
@@ -18520,6 +19080,127 @@ export type PayRun = {
     /** What was missing or wrong and how it happened */
     reason: string;
   };
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** One check of the bank account a payee asks to be paid on, when it is new or was changed: who asked and how, which contact already known was called back, what they answered and whether money may go there. It is appended once and never edited, and it never holds the account number. At <business>/finance/payee-account-checks/<id>.json (FBI guidance on business email compromise (verify a change by a known contact); COSO Internal Control 2013). */
+export type PayeeAccountCheck = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Who is to be paid */
+  payee_kind: "supplier" | "person" | "customer" | "other";
+  /** The party id of the payee, when it is an organization or an outside person */
+  party?: string;
+  /** The people id of the payee, when it is one of the business's own */
+  person?: string;
+  /** Why it is checked */
+  reason: "new" | "changed" | "returned-payment";
+  /**
+   * The day the payee, or someone in their name, asked
+   * @format date
+   */
+  asked_on: string;
+  /** Who asked, as they named themselves */
+  asked_by?: string;
+  /** How they asked */
+  asked_by_means: "email" | "phone" | "letter" | "portal" | "in-person";
+  /** Which contact already known was called back, by role and not by number */
+  called_back?: string;
+  /** Where that contact was known from, which is not the message that asked */
+  known_from?: string;
+  /** What they answered */
+  answered?: string;
+  /** The last four characters of the account, to tell it apart */
+  ending?: string;
+  /** The system that holds the full account, such as the bank or the payroll tool */
+  account_kept_in?: string;
+  /** The people id of whoever checked */
+  checked_by: string;
+  /**
+   * The day it was checked
+   * @format date
+   */
+  checked_on: string;
+  /** Whether money may be sent there */
+  result: "may-pay" | "do-not-pay" | "fraud-suspected";
+  /** The fraud case id opened, when fraud is suspected */
+  fraud_case?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** How one sum that came in was laid against bills: who sent it and for what, each bill it settles and how much, why it is short or over, and what is done with money that fits no bill. It is appended once. Laying the money out again is a second record that names the first. At <business>/finance/payment-applications/<id>.json (ISO 20022 camt.054 and remittance advice (remt.001); 12 Del. C. 1133 unclaimed property; COSO Internal Control 2013). */
+export type PaymentApplication = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** The payment id of the money that came in */
+  payment: string;
+  /** The party id of whoever sent it */
+  payer?: string;
+  /** What the sender said it was for */
+  said_for?: string;
+  /** The sum the sender announced */
+  announced?: {
+    value: number;
+    currency: string;
+  };
+  /** Each bill it settles */
+  applied?: {
+    /** The invoice id */
+    invoice: string;
+    /** How much of the money goes to it */
+    amount: {
+      value: number;
+      currency: string;
+    };
+  }[];
+  /** In what order bills are settled when the money does not cover them all */
+  order_rule?: string;
+  /** Why the sum that came is short or over; by how much is worked out from the payment and the bills */
+  difference?: {
+    /** Why, as far as is known */
+    why: string;
+  };
+  /** For money from another country */
+  abroad?: {
+    /** The party id of the bank or agent that moved it */
+    moved_by?: string;
+    /** The exchange rate id used */
+    exchange_rate?: string;
+    /** The fees they kept back */
+    kept_back?: {
+      value: number;
+      currency: string;
+    };
+  };
+  /** What is done with money that fits no bill; how much there is, is worked out */
+  unplaced?: {
+    /** What is done with it */
+    done: "held" | "returned" | "credited-to-customer" | "reported-as-unclaimed";
+    /**
+     * The day until which it is held
+     * @format date
+     */
+    held_until?: string;
+  };
+  /**
+   * The day it was laid out
+   * @format date
+   */
+  applied_on: string;
+  /** The people id of whoever did it */
+  applied_by?: string;
+  /** The payment application id this one replaces, when the money was laid out again */
+  replaces?: string;
   /**
    * When it last changed
    * @format date
@@ -18612,6 +19293,13 @@ export type Payment = {
      */
     period_end: string;
   };
+  /**
+   * The day it reached the business. value_date is the day the bank counted it
+   * @format date
+   */
+  received_on?: string;
+  /** The bank's own reference for the one statement line this payment is part of, for a deposit or a payment run */
+  bank_batch?: string;
   /**
    * When it last changed
    * @format date
@@ -23118,7 +23806,7 @@ export type RequestForQuotation = {
   updated?: string;
 };
 
-/** One request from an element for a record another element owns (B8, EE-345), at <venture>/operations/requests/<id>.json (route operations/requests/[id]). It names only the record type it wants, what it is about and the element that raised it; the owner is the record type's owner in the data model, resolved when the request is read, so no element names another function. Strategy 1.1.1.5 raises one for each regulatory obligation it finds (wants obligation) and 1.1.1.10 one for each possible infringement (wants risk), both owned by Risk and compliance. Anyone asks; only a person answers. The owner's side, which picks a request up and writes the record, is not built. */
+/** One request from an element for a record another element owns (B8, EE-345), at <venture>/operations/requests/<id>.json (route operations/requests/[id]). It names only the record type it wants, what it is about and the element that raised it; the owner is the record type's owner in the data model, resolved when the request is read, so no element names another function. Strategy 1.1.1.5 raises one for each regulatory obligation it finds (wants obligation) and 1.1.1.10 one for each possible infringement (wants risk), both owned by Risk and compliance. Anyone asks, and only a person approves, rejects or withdraws a request. Naive's code may mark a request about a change to a record as answered (EE-654). The owner's side, which picks a request up and writes the record, is not built. */
 export type Request = {
   /** The business this record belongs to */
   venture?: string;
@@ -23137,8 +23825,8 @@ export type Request = {
    * @format date
    */
   raised?: string;
-  /** Where it stands in the request lifecycle; it starts requested and moves only along that lifecycle's rows */
-  status: "requested" | "approved" | "rejected" | "withdrawn";
+  /** Where it stands in the request lifecycle; it starts requested and moves only along that lifecycle's rows. Answered is only for a request to look at a record again because something it rests on changed after it was handed on (its id ends in --for-changed-since, and a number from the second on) */
+  status: "requested" | "approved" | "rejected" | "withdrawn" | "answered";
 };
 
 /** A canonical requirement, at <venture>/strategy/requirements/<id>.json: something that must hold, derived from goals or their measures, by a phase, constraining named functions and verified by a check, evidence or a person, owned by one named person. A requirement is never removed: deleting one sets status deleted and records who deleted it, when and why, so the deletion can be traced and the requirement added back. Read by validation, premise lint and the decision index; framework-neutral. */
@@ -27058,6 +27746,8 @@ export type SpendRegister = {
     value: number;
     unit: string;
   };
+  /** Why this cost stays, when it could be cut or is little used */
+  kept_because?: string;
 };
 
 /** One investor or board update for one period, at investor-relations/updates/<id>.json (route investor-relations/updates/[id]), in the common investor update format: a headline, metrics defined the same way every time with their source, highlights, lowlights, at most three asks and runway (APQC PCF 12.1.3 communicate with shareholders, 12.3.1 report results to the board). The external-relationships function owns it, and only its agent (external-relationships-agent) or a person writes it (writer function). The agent drafts; a person approves and sends it, because sending outside on the venture's behalf is a public-commitment decision. */
@@ -28468,6 +29158,18 @@ export type TaxRegistration = {
     /** The calendar year it applies to */
     year: number;
   };
+  /** Each rate already in law for a later day */
+  rate_changes?: {
+    /** The rate */
+    rate_percent: number;
+    /**
+     * The first day it holds
+     * @format date
+     */
+    from: string;
+    /** The law that sets it */
+    law: string;
+  }[];
   /**
    * When it last changed
    * @format date
@@ -29773,6 +30475,56 @@ export type Values = {
   updated?: string;
 };
 
+/** Why one figure is off the budget, the forecast or a planned cost: which figure and period, what caused it in the words of whoever answers for it, and whether the work or the plan changes because of it. How far off it is, is worked out from the records it compares. At <business>/finance/variance-explanations/<id>.json (COSO Internal Control 2013 (performance reviews); GAO Cost Estimating and Assessment Guide (GAO-20-195G) variance analysis). */
+export type VarianceExplanation = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows */
+  status?: "draft" | "in-review" | "approved" | "superseded" | "retired";
+  /** Which figure differs */
+  figure: string;
+  /** The ledger account id the figure sits on */
+  ledger_account?: string;
+  /** What it is compared with */
+  against: "budget" | "forecast" | "planned-cost";
+  /** The forecast id, when it is compared with one */
+  forecast?: string;
+  /** The period, as a year or a year and month */
+  period: string;
+  /** What kind of cause it is */
+  cause_kind?: "price" | "amount-used" | "volume" | "timing" | "mistake" | "one-off" | "plan-was-wrong";
+  /** What caused it, in the words of whoever answers for it */
+  cause: string;
+  /** The people id of whoever answers for it */
+  explained_by?: string;
+  /**
+   * The day it was explained
+   * @format date
+   */
+  explained_on?: string;
+  /** What changes because of it */
+  answer?: "nothing" | "the-work" | "the-plan";
+  /** What is done */
+  action?: string;
+  /** The people id of whoever does it */
+  action_by?: string;
+  /**
+   * The day it is done by
+   * @format date
+   */
+  action_due?: string;
+  /** The decision id, when the plan is changed */
+  decision?: string;
+  /** The variance explanation id this one replaces */
+  supersedes?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** The framework's Venture Anatomy Matrix (EE-157), packages/naive/src/functions/strategy/venture-anatomy.json: the venture's architecture description after ISO/IEC/IEEE 42010:2022. Each sub-matrix is a model naming the record types it reads, its owning function, the Regulation S-K items it covers, the phase from which it is expected and how it nests. Each viewpoint frames concerns and selects the sub-matrices a view of the venture reads. It holds no venture data. */
 export type VentureAnatomy = {
   version: string;
@@ -30858,6 +31610,81 @@ export type WhereUsed = {
     note?: string;
   }[];
   note?: string;
+};
+
+/** What one employee stated, over their signature, about the tax to be held back from their pay, as the payroll system holds it: which tax, what they stated, the pay it counts from and the statement it replaced. The payroll system is the system of record, so only its connection's report changes this record. The signed form itself is a document, kept where signed_copy says. At <business>/finance/withholding-statements/<id>.json (26 U.S.C. 3402(f) withholding certificates; IRS Form W-4; IRS Publication 15). */
+export type WithholdingStatement = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the mirror lifecycle; it starts pending and moves only along that lifecycle's rows */
+  status?: "pending" | "accepted" | "refused" | "ended";
+  /** The people id of whoever filled it in */
+  person: string;
+  /** Which tax it is for */
+  tax: "federal-income" | "state-income" | "local-income" | "foreign";
+  /** Which form, such as W-4 */
+  form: string;
+  /** The year printed on the form */
+  form_year?: string;
+  /** The state and town the form gives, which decide state and local tax */
+  place?: string;
+  /** What they stated, line by line */
+  stated?: {
+    /** The line of the form */
+    line: string;
+    /** What they wrote or ticked */
+    text?: string;
+    /** The sum they wrote, on a line that asks for one */
+    amount?: {
+      value: number;
+      currency: string;
+    };
+  }[];
+  /** What changed for them */
+  change_reason?: "new-hire" | "marriage" | "child" | "second-job" | "move" | "pay-change" | "other";
+  /**
+   * The day they signed it
+   * @format date
+   */
+  signed_on?: string;
+  /**
+   * The day the business received it
+   * @format date
+   */
+  received_on?: string;
+  /**
+   * The first pay date it counts for
+   * @format date
+   */
+  counts_from?: string;
+  /** The pay run id it first counted in */
+  first_pay_run?: string;
+  /** The withholding statement id it replaced */
+  replaces?: string;
+  /** Where the signed form is kept */
+  signed_copy?: string;
+  /**
+   * The last day to hear from the payroll system whether it accepted this form. Silence after it is neither a yes nor a no
+   * @format date
+   */
+  answer_due?: string;
+  /** The connection to the payroll system, which is authoritative for it */
+  source: string;
+  /** The payroll system's own number for this form; never a tax number of the person */
+  source_id?: string;
+  /**
+   * When this version was read from the payroll system
+   * @format date-time
+   */
+  fetched_at: string;
+  /** How the facts reached the box: read by the platform from the source itself, stated by a person who signed for them, or relayed by a tool, which is a claim and not yet a fact */
+  origin_grade: "original" | "stated" | "relayed";
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
 };
 
 /** One person's move to another place or post, or one stretch of work away from their usual post or country: why, from where to where and until when, what the work is to bring, how they were asked, what is done for their family and home, the papers that let them work there, what is paid and how it is taxed, who looks after them and what they come back to. At <business>/people/work-assignments/<id>.json (APQC PCF 8.0, 17055 Relocate employees and manage assignments; ISO 3166-1 country codes). */
