@@ -10,6 +10,23 @@
     "EE-736"
   ],
   "no_design": "It puts the standard's words in place of ours in definitions that are already designed in packages/daedalus/src/essence/build-things.design.ts, and names the items nothing answers. It adds no node kind, statechart or record type.",
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "OMG's machine-readable file for Essence",
+        "where": "https://www.omg.org/spec/Essence/20150601/Essence.xmi",
+        "outcome": "Not used. States and checklists are written in TypeScript (EE-727)."
+      },
+      {
+        "name": "SematAcc",
+        "where": "its repository on GitHub",
+        "outcome": "Not used. A web application of 2013 that holds alphas and their states only."
+      }
+    ],
+    "decided": "build",
+    "decided_by": "EE-727"
+  },
+  "outside": [],
   "spec": {
     "version": 1,
     "kinds": [],

@@ -1,7 +1,7 @@
 // A build as the four things OMG Essence 1.2 gives for one (EE-731, EE-736): what must be true of it, cell by cell, and the
 // run that proves each. Whether a requirement holds is not said here: run its proof.
 
-const HERE = "packages/daedalus/src/essence", THINGS = `${HERE}/build-things-test.ts`, FACTS = `${HERE}/facts-test.ts`, STATE = `${HERE}/state-test.ts`;
+const HERE = "packages/daedalus/src/essence", THINGS = `${HERE}/build-things-test.ts`, FACTS = `${HERE}/facts-test.ts`, STATE = `${HERE}/state-test.ts`, WORDS = `${HERE}/the-standard-test.ts`, RANK = `${HERE}/rank-test.ts`, WATCH = `${HERE}/watch-test.ts`;
 const [W, E, G, T, D] = ["works", "each-error", "edges", "two-at-once", "dies-halfway"] as const;
 
 /** One case of a test, by the beginning of its name. */
@@ -35,20 +35,21 @@ must("behavior", G, "Each thing's generated chart, run on the machine, lands on 
 must("behavior", T, "A claim is let go when a build lands, so a landed build still counts as taken.", ["TASK"], tried(THINGS, "what Daedalus checks after ready"));
 must("behavior", D, "A failing check is a bug that is detected, located, fixed and closed in that order, and a fix with no location closes nothing.", ["BUG", "BugFacts"], tried(THINGS, "a failing check is a bug"));
 must("structure", W, "The state names of each thing are the standard's, in the standard's order.", ["REQUIREMENT_ITEM", "SOFTWARE_SYSTEM_ELEMENT", "TASK", "BUG"], tried(THINGS, "each of the four things is a definition"));
+must("structure", G, "Every state description and checklist item is the standard's, word for word, and an item no fact answers is named.", ["ESSENCE", "UNANSWERED", "SAYS_LESS"], tried(WORDS, "every "));
 must("structure", E, "A definition with a repeated checkpoint, a state named twice or an empty checklist is refused.", ["REQUIREMENT_ITEM"], tried(THINGS, "each of the four things is a definition"));
 must("structure", G, "One pull request may carry several builds, and each is judged by itself.", ["linesOf"], missing("The command prints one block for each build record of a change, and no test runs the command."));
 not("structure", [T, D], "The definitions are constants of a release.");
 must("derivation", W, "No state is stored. It is worked out from the facts on every read.", ["thingsOf"], tried(THINGS, "a build that landed with every fact"));
 must("derivation", E, "What was not read counts as not there, and the lines say that GitHub was not asked.", ["factsOf", "linesOf"], tried(FACTS, "what GitHub was not asked"));
 must("derivation", G, "The gates are judged once, by the build kind. A landed build takes the preflight that passed on its pushed head, because it cannot be judged again from main.", ["factsOf", "Seen"], tried(FACTS, "the preflight that passed on the pushed head"));
-must("derivation", G, "A build's rank is worked out and never written by hand.", ["Seen"], missing("Nothing works a rank out yet. The command passes none."));
+must("derivation", G, "A build's rank is worked out and never written by hand.", ["rankOf"], tried(RANK, "a build's rank is the number"));
 not("derivation", [T, D], "A derivation is a pure function of what was seen.");
 must("effects", W, "What the command asks GitHub is read through the process service: the last run of each check on the pushed head, the verdict, the merge and the claim. It changes nothing.", ["onGitHub"], tried(STATE, "the facts are the head's"));
 must("effects", G, "An answer that is not what GitHub gives for a pull request is refused, and is never read as not landed.", ["onGitHub"], tried(STATE, "an answer that is not what GitHub gives"));
 must("effects", E, "When GitHub cannot be read the command stops and says so, and prints no state.", ["onGitHub"], tried(STATE, "when GitHub cannot be read"));
 not("effects", [T, D], "It writes nothing, so a second run or a stop halfway leaves nothing behind.");
 must("observation", W, "A person reads, for each build, the state of each thing in the standard's words and every checkpoint in the way.", ["linesOf"], tried(FACTS, "the lines say the state of each thing"));
-must("observation", G, "A change of state is put on the timeline.", ["thingsOf"], missing("Nothing watches a build's state. A change is seen only when the command is run again."));
+must("observation", G, "A change of state is recorded once, in one copy of the repository, when the command sees it.", ["changesOf"], tried(WATCH, "only the thing that moved"));
 not("observation", [E, T, D], "The lines are the whole output. A failed read is asked under effects.");
 
 export const design = {
@@ -57,6 +58,16 @@ export const design = {
     done: [["node", "--test", THINGS, FACTS, STATE]],
     touches: [{ place: "state" }],
     decidedBefore: [
+      { decision: "EE-788", holds: true, because: "The words are the standard's, in the-standard.ts, with its notice beside them. A test holds them." },
+      { decision: "EE-727", holds: true, because: "Each state is worked out from its checklist on every read and never stored, and the watcher records its changes. Its rule that items are in our own words is replaced by EE-788." },
+      { decision: "EE-731", holds: true, because: "This is that decision built: a build as the standard's four things." },
+      { decision: "EE-736", holds: true, because: "The three facts are asked of a new build, the rank is worked out, and the items left out carry their reasons." },
+      { decision: "EE-763", holds: true, because: "What runs before a push is not changed. Nothing here is part of that command." },
+      { decision: "EE-779", holds: true, because: "What a repeat before a push runs is not changed." },
+      { decision: "EE-703", holds: true, because: "The order in which a build is pushed is not read here and not changed." },
+      { decision: "EE-743", holds: true, because: "What the reviewer may see is not changed. Only its verdict is read." },
+      { decision: "EE-750", holds: true, because: "The three excepted builds stay the only ones, and this module's own build is one of them." },
+      { decision: "EE-759", holds: true, because: "Which run tests main is not changed. The test check on the pushed head is read as one fact." },
       { decision: "EE-339", holds: true, because: "The six gates and the build kind stay as they are and stay the one place a gate is judged. This reads that kind's state and judges no gate itself." },
       { decision: "EE-549", holds: true, because: "The state of one thing stays on XState: each thing's chart is generated and run by the machine." },
       { decision: "EE-564", holds: true, because: "This build names this module as its design." },
@@ -86,7 +97,7 @@ export const design = {
     effects: tried(STATE, "the facts are the head's"), observation: tried(FACTS, "the lines say the state of each thing"),
   },
   plumbing: {
-    ...part("build-things.ts", "function", "REQUIREMENT_ITEM", "SOFTWARE_SYSTEM_ELEMENT", "TASK", "BUG", "thingsOf", "LEFT_OUT"), ...part("build-things.ts", "type", "BuildFacts", "BugFacts"),
+    ...part("build-things.ts", "function", "REQUIREMENT_ITEM", "SOFTWARE_SYSTEM_ELEMENT", "TASK", "BUG", "thingsOf", "LEFT_OUT", "UNANSWERED", "SAYS_LESS"), ...part("the-standard.ts", "function", "ESSENCE"), ...part("rank.ts", "function", "rankOf"), ...part("watch.ts", "function", "changesOf"), ...part("build-things.ts", "type", "BuildFacts", "BugFacts"),
     ...part("facts.ts", "function", "factsOf", "linesOf", "ASKED_FROM"), ...part("facts.ts", "type", "Seen"), ...part("state.ts", "function", "onGitHub"),
   },
   outside: [],
