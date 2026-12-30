@@ -75,7 +75,7 @@ Definition: Issues, runs and cancels company cards under a card policy, and acco
 | 9.6.3.1 Establish corporate credit card policies and approval limits | the card policy and limits |
 | 9.6.3.2 Process corporate credit card requests | a decision on each card request |
 | 9.6.3.3 Order corporate credit cards | the card as an instrument and its money account |
-| 9.6.3.4 Manage corporate credit card accounts | card lines accounted for as expense claims |
+| 9.6.3.4 Manage corporate credit card accounts | card lines accounted for as expense claims; an account reconciliation with the card statement |
 | 9.6.3.5 Approve/Change credit limits | the card limit on the instrument |
 | 9.6.3.6 Cancel/Deactivate credit card | the card cancelled on the instrument and the money account |
 
@@ -84,7 +84,7 @@ Definition: Issues, runs and cancels company cards under a card policy, and acco
 | Trigger | a person asks for a card, or a card statement closes |
 | End state | each card issued, run within its limit, or cancelled; each statement accounted for |
 | Primary output | financial-instrument |
-| Outputs | financial-instrument (Stored); money-account (Stored); expense-claim (Stored); policy (Stored); decision: card request (Decision) |
+| Outputs | financial-instrument (Stored); money-account (Stored); expense-claim (Stored); policy (Stored); decision: card request (Decision); account-reconciliation (Stored) |
 | Inputs | people (boundary); connection (boundary); spend-register (function); money-account (function) |
 | Controls | card policy; delegation (approval limits); move-payment-method decision class |
 | Mechanisms | code (store, compute, compile, sync); outside rail (bank, card, billing, accounting or payroll sync); finance agent (generate, judge); founder (decide, approve, sign) |

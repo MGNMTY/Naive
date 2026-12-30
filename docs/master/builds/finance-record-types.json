@@ -1,0 +1,53 @@
+{
+  "id": "finance-record-types",
+  "realizes": [
+    "C2.9"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [
+      "packages/naive/src/functions/finance/new-types-acceptance-test.ts"
+    ],
+    "skeleton": "e008b6467626d890cb24c2bb75f62a866589c35f",
+    "frozen": [
+      "packages/naive/src/functions/finance/new-types-acceptance-test.ts",
+      "packages/naive/src/functions/finance/new-types-test.ts",
+      "packages/naive/src/functions/finance/new-types-for-tests.ts",
+      "packages/naive/src/functions/finance/new-types.ts",
+      "packages/naive/src/functions/finance/new-record-types.json"
+    ],
+    "agreed_by": "EE-679",
+    "corrections": [
+      {
+        "file": "packages/naive/src/functions/finance/new-types.ts",
+        "at": "2d0b1bf3d8aceec5c1a2d56d2ccdf639818d12e4",
+        "what": "Housekeeping: only comments changed, which called the types a proposal nobody had built. No line of code changed, so no requirement is easier",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/functions/finance/new-types-test.ts",
+        "at": "2d0b1bf3d8aceec5c1a2d56d2ccdf639818d12e4",
+        "what": "Housekeeping: only comments changed, which called the types a proposal nobody had built. No line of code changed, so no requirement is easier",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/functions/finance/new-record-types.json",
+        "at": "32e77c7ddc11e950efff70bfe89d701a91d05729",
+        "what": "Four types gain supersedes, the record each one replaces, and two gain answer_due, the last day to hear from the payroll system, as the seven rules of EE-633 ask. Nothing is taken out or made looser. The note no longer calls the fields of other parts unbuilt. It says which fields the agents added.",
+        "agreed_by": "EE-633"
+      },
+      {
+        "file": "packages/naive/src/functions/finance/new-types-acceptance-test.ts",
+        "at": "6c5d0d7a4d88e4e8ddec1773ff5f90cbaf018968",
+        "what": "Housekeeping: the test also reads an element's outputs where they are a settled plain list, and not only where they are proposed. The comment on top no longer calls 18 tests red. No requirement is easier.",
+        "agreed_by": "EE-689"
+      }
+    ]
+  },
+  "no_design": "It adds Finance's 11 record types and the fields on others as record data, written from the specification: the catalog, the schemas and generators printed from it, the elements that write each type, and on the design page a build contract for each of the eight types that have a lifecycle. No program changes."
+}

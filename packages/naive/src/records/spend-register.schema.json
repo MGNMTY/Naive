@@ -26,6 +26,7 @@
     "status": { "enum": ["active", "cancel-requested", "cancelled"], "description": "Finance owns it. cancel-requested waits on a cancel-or-downgrade decision" },
     "note": { "type": "string" },
     "campaign": { "type": "string", "description": "The campaign id this charge pays for, when it pays for one" },
-    "quantity": { "type": "object", "required": ["value", "unit"], "additionalProperties": false, "properties": { "value": { "type": "number" }, "unit": { "type": "string" } }, "description": "How much the charge buys each period, such as 12 seats or 500 hours" }
+    "quantity": { "type": "object", "required": ["value", "unit"], "additionalProperties": false, "properties": { "value": { "type": "number" }, "unit": { "type": "string" } }, "description": "How much the charge buys each period, such as 12 seats or 500 hours" },
+    "kept_because": { "type": "string", "minLength": 1, "description": "Why this cost stays, when it could be cut or is little used" }
   }
 }
