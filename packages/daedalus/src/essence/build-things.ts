@@ -84,6 +84,8 @@ export interface BuildFacts {
   readonly realizes: readonly string[];
   /** How many acceptance tests its specification names. */
   readonly acceptance: number;
+  /** It is only a plan, so it has nothing to test (EE-742). Absent means it is not. */
+  readonly plan?: boolean;
   /** The build kind's state: the first of the six gates it fails, or ready. */
   readonly readiness: BuildState;
   /** Its plan line is older than the rule that asks the three new facts (EE-736, EE-742), so it is not asked them. */
@@ -223,14 +225,14 @@ const TASK_ANSWERS: Answers<"Task", BuildFacts> = {
   "The objective of the task is clear.": by((f) => f.realizes.length > 0, "its record realizes no view", (f) => `it realizes ${f.realizes.join(", ")}`),
   "The activities that need to be done have been clearly described.": by(() => true, "", `${OF_A_BUILD.length} activities take a build from ${OF_A_BUILD[0]!.name} to ${OF_A_BUILD.at(-1)!.name}, each with when it may start and when it is complete`),
   "It is clear whether the task is a full team task, group task or individual task.": told((f) => f.told.task !== null, "its record does not say who does the task", (f) => `it is a task of ${f.told.task!.doneBy}`),
-  "The completion criteria for the task are clearly defined.": by((f) => f.acceptance > 0, "no acceptance test says when it is finished", (f) => `it is finished when its acceptance tests pass, ${f.acceptance} in all`),
+  "The completion criteria for the task are clearly defined.": by((f) => f.plan === true || f.acceptance > 0, "no acceptance test says when it is finished", (f) => (f.plan === true ? "it is only a plan, so it is finished when it is merged" : `it is finished when its acceptance tests pass, ${f.acceptance} in all`)),
   "The effort required to complete the task has been estimated and agreed.": told((f) => f.told.task !== null, "its record gives no estimate of its tokens", (f) => `an estimate of ${f.told.task!.tokens} tokens, agreed by ${f.told.task!.agreedBy}`),
   // A claim is let go when the build lands, so a landed build was taken.
   "A team member has accepted and is progressing the task.": by((f) => f.claimed || f.merged, "nobody holds its claim", (f) => (f.merged ? "it was taken and has landed" : "an agent holds its claim")),
   "The progress of the task is monitored.": by((f) => f.claimed || f.merged, "nobody holds its claim, so nothing watches it", (f) => (f.merged ? "it has landed" : "its claim is held, and a claim ends after a day without a push")),
   "A target completion date for the task has been agreed.": told((f) => f.told.task !== null, "its record names no day to finish by", (f) => `it is to be finished by ${f.told.task!.finishBy}, agreed by ${f.told.task!.agreedBy}`),
   "The amount of effort required to complete the task is being tracked.": by((f) => f.tokensSpent !== null, "its pull request does not say how many tokens were spent", (f) => `${f.tokensSpent} tokens are reported on its pull request`),
-  "The task is determined to be complete according to its agreed to completion criteria.": by((f) => gate(6)(f) && f.merged, "it is not on main with its acceptance tests passing", "it is on main with its acceptance tests passing"),
+  "The task is determined to be complete according to its agreed to completion criteria.": by((f) => f.merged && (f.plan === true || gate(6)(f)), (f) => (f.plan === true ? "it is not on main" : "it is not on main with its acceptance tests passing"), (f) => (f.plan === true ? "it is a plan, and it is on main" : "it is on main with its acceptance tests passing")),
 };
 export const TASK = alphaOf("Task", TASK_ANSWERS);
 

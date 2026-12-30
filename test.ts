@@ -938,6 +938,7 @@ export const steps: Step[] = [
   ["a build as the four things Essence 1.2 gives for it: each state from a fact Daedalus has, the three facts a new build must answer, and no item left out (EE-731, EE-736, EE-789)", "node", ["packages/daedalus/src/essence/build-things-test.ts"]],
   ["Essence's checklists stay in the standard's own words (EE-788), and every item is decided by a fact or a named judge", "node", ["packages/daedalus/src/essence/the-standard-test.ts"]],
   ["what is seen of a real build becomes the facts its four things are judged on, with nothing guessed, and the lines a person reads (EE-731, EE-736)", "node", ["packages/daedalus/src/essence/facts-test.ts"]],
+  ["a build that is only a plan (EE-742): its Task needs no acceptance test, and is done when it is merged", "node", ["packages/daedalus/src/essence/plan-build-test.ts"]],
   ["what the state command asks GitHub of a build: the last run of each check on the pushed head, the verdict, the merge and the claim, and a failed read gives no fact (EE-731)", "node", ["packages/daedalus/src/essence/state-test.ts"]],
   ["what git shows of a build and what else GitHub says of it (EE-789): what it changes, who uses that, what is lacking, the verifier's report, and a judgement its builder may not write", "node", ["packages/daedalus/src/essence/evidence-test.ts"]],
   ["Essence's activities and the to-do list of a build (EE-791): each state is where an activity ends, and a build that does what may start arrives", "node", ["packages/daedalus/src/essence/to-do-test.ts"]],

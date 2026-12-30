@@ -67,7 +67,7 @@ export const judgementOf = (asked: { readonly item?: string; readonly by?: strin
 /** The facts of a build, from what was seen of it. */
 export const factsOf = (seen: Seen, askedFrom: string = ASKED_FROM, itemsFrom: string = ITEMS_FROM): BuildFacts => ({
   record: true, decisions: seen.record.decisions, planLine: seen.planLine || (seen.planned !== null && seen.github?.merged === true), realizes: seen.record.realizes,
-  acceptance: seen.record.spec?.acceptance.length ?? 0,
+  acceptance: seen.record.spec?.acceptance.length ?? 0, ...(seen.record.plan === true ? { plan: true } : {}),
   // A landed build cannot be judged again from main: its skeleton is no ancestor of the one commit it landed as. The
   // preflight that passed on its pushed head is the answer.
   readiness: seen.github?.preflight ? "ready" : seen.readiness,
