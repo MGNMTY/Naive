@@ -117,8 +117,9 @@ test("a record that is there and holds nothing for the section leaves it on the 
 
 test("the fields these sections now read are withheld from an audience below their level", async () => {
   const shown = words(await copyOf("board-update", written, "investor"), titleOf("board-update", "evidence"));
-  assert.match(shown ?? "", /Withheld for Investor/);
-  assert.doesNotMatch(shown ?? "", /fix-flags \|/);
+  assert.doesNotMatch(shown ?? "", /fix-flags/);
+  const none = words(await copyOf("board-update", { "venture.json": { name: "Steady" } }, "investor"), titleOf("board-update", "evidence"));
+  assert.equal(shown, none, "a gathered record withheld whole reads as if it was never recorded: no row, no file name and no count");
 });
 
 test("a section that still names no field says it waits on the record, on the list too", () => {

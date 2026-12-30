@@ -1,7 +1,8 @@
 // Tests the party record type (packages/naive/src/records/party.schema.json) and the party rules of
 // packages/naive/src/checks/check-ventures.ts: the schema takes an organization and a person and refuses the
 // combinations its kind forbids, and on copies of the software example a relationship record naming an unknown party
-// fails, as does a person who is a member of anything but an organization.
+// fails, as does a person who is a member of anything but an organization, and an opportunity whose referring partner is
+// no partner record of the venture.
 //
 //   node packages/naive/src/checks/parties-test.ts
 
@@ -87,6 +88,25 @@ test("a relationship record that names an unknown party fails, naming it", () =>
   assert.equal(customer.status, 1);
   assert.match(customer.out, /relay\/customers\/ghost: party ghost is no party of this venture/);
   assert.doesNotMatch(customer.out, /customers\/fabrikam/);
+});
+
+test("the partner an opportunity says referred it is one of the venture's partner records", () => {
+  const sale = { id: "test-referral", title: "A test sale", source: "partner", pipeline_stage: "qualified", created: "2026-12-01T00:00:00Z" };
+  const r = checkCopy((v) => {
+    mkdirSync(join(v, "relationships/partners"), { recursive: true });
+    mkdirSync(join(v, "sales/opportunities"), { recursive: true });
+    writeJson(join(v, "relationships/partners/test-partner-a.json"), { id: "test-partner-a", party: "fabrikam", kind: "partner" });
+    writeJson(join(v, "sales/opportunities/direct.json"), { ...sale, id: "direct", source: "inbound" });
+    writeJson(join(v, "sales/opportunities/named.json"), { ...sale, id: "named", referring_partner: "test-partner-a" });
+    writeJson(join(v, "sales/opportunities/unknown.json"), { ...sale, id: "unknown", referring_partner: "ghost" });
+    // The id of the partner's party is not the id of its partner record.
+    writeJson(join(v, "sales/opportunities/by-party.json"), { ...sale, id: "by-party", referring_partner: "fabrikam" });
+  });
+  assert.ok(validateValue("opportunity.schema.json", { ...sale, referring_partner: "test-partner-a" }).status === 0, "the schema takes no referring partner");
+  assert.equal(r.status, 1, r.out);
+  assert.match(r.out, /relay\/sales\/opportunities\/unknown: referring partner ghost is no partner record of this venture/);
+  assert.match(r.out, /relay\/sales\/opportunities\/by-party: referring partner fabrikam is no partner record of this venture/);
+  assert.doesNotMatch(r.out, /opportunities\/(named|direct)/);
 });
 
 test("a person's member_of names organizations of the venture only", () => {

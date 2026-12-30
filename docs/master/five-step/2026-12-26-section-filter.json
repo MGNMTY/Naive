@@ -177,6 +177,11 @@
       "paths": "packages/daedalus/src/rules/registry.ts",
       "verdict": "keep",
       "why": "Registers the exposure check as a rule, beside the document fetching rule."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/sarif-whole-run.json",
+      "verdict": "add",
+      "why": "The exposure check gives one result for a whole run, so its rule joins the list of rules that do (EE-784)."
     }
   ]
 }

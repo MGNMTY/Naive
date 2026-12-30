@@ -255,7 +255,8 @@
     "check-all",
     "rule-range",
     "pins-left-alone",
-    "erased-words-leave-the-files"
+    "erased-words-leave-the-files",
+    "section-filter"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
