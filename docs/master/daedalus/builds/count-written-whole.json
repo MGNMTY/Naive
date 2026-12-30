@@ -22,7 +22,7 @@
     "acceptance": [
       "packages/naive/src/engine/workflow-wait-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "bc75e85ece2192626a11ba2981fd3eb218d871ce",
     "frozen": [],
     "agreed_by": "EE-778"
   }
