@@ -92,8 +92,9 @@ const plan: { name: string, step: Step, cwd: string }[] = [];
 const add = (step: Step, cwd = root) => { if (!plan.some((p) => p.name === step[0] && p.cwd === cwd)) plan.push({ name: step[0], step, cwd }); };
 
 // ESLint on the changed files, and the type gate when Naive's own code changed.
+// Started directly: npx hands the whole command to a shell as one argument, which the system refuses past 128 KB of names.
 const lintable = changed.filter((f) => code(f) && isFile(f) && !under(f, "dist"));
-if (lintable.length) add([`eslint on ${lintable.length} changed file${lintable.length === 1 ? "" : "s"}`, "npx", ["eslint", "--no-warn-ignored", ...lintable]]);
+if (lintable.length) add([`eslint on ${lintable.length} changed file${lintable.length === 1 ? "" : "s"}`, "node", ["node_modules/eslint/bin/eslint.js", "--no-warn-ignored", ...lintable]]);
 if (changed.some((f) => code(f) && !under(f, "company/site"))) add(cheap.find(([n]) => n.startsWith("types (tsc")) as Step);
 
 // A generated doc's stale check, when a file it is rendered from changed.
