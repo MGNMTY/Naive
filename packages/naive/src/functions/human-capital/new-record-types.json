@@ -625,7 +625,7 @@
  "added": {
   "training-record": {
    "result.test_version": {"type": "string", "minLength": 1, "description": "Which version of the test was given, in the words of whoever made it"},
-   "result.watched_by": {"type": "string", "minLength": 1, "description": "Who watched the test being sat: a person of the business, or the outside firm that ran it"}
+   "result.watched_by": {"type": "string", "minLength": 1, "description": "Who watched the test being sat: a person of the business, or the outside firm that ran it", "x-person-act": true}
   },
   "role": {
    "purpose": {"type": "string", "description": "What the job is for: what the business gets from it, in a sentence or two", "minLength": 1},
@@ -734,7 +734,7 @@
      "additionalProperties": false,
      "required": ["person", "as", "on"],
      "properties": {
-      "person": {"type": "string", "description": "The person who says so", "minLength": 1},
+      "person": {"type": "string", "description": "The person who says so", "minLength": 1, "x-person-act": true},
       "as": {"enum": ["holder", "manager", "former-holder", "knows-the-work"], "description": "How they know the job"},
       "on": {"type": "string", "format": "date", "description": "The day they said so"}
      }
@@ -1043,7 +1043,7 @@
       "kept_at": {"type": "string", "description": "Where the signed paper is kept"}
      }
     },
-    "done_by": {"type": "string", "description": "The person who looks, or who orders the report and reads it"},
+    "done_by": {"type": "string", "description": "The person who looks, or who orders the report and reads it", "x-person-act": true},
     "firm": {
      "type": "string",
      "description": "The supplier that makes the report, when it is bought; the notice, the written yes, the assurance and the copy before a no are owed whenever this is filled"
@@ -1055,7 +1055,7 @@
      "description": "What the firm was assured of before it gave the report",
      "properties": {
       "on": {"type": "string", "format": "date", "description": "The day it was assured"},
-      "by": {"type": "string", "description": "The person who gave the assurance"},
+      "by": {"type": "string", "description": "The person who gave the assurance", "x-person-act": true},
       "of": {
        "type": "array",
        "description": "What it was assured of",
@@ -1153,7 +1153,7 @@
      "properties": {
       "on": {"type": "string", "format": "date", "description": "The day it was done"},
       "how": {"type": "string", "description": "How it was done", "minLength": 1},
-      "by": {"type": "string", "description": "The person who did it or saw it done"},
+      "by": {"type": "string", "description": "The person who did it or saw it done", "x-person-act": true},
       "firm": {"type": "string", "description": "The supplier that did it, when one did"}
      }
     }
@@ -1623,7 +1623,7 @@
     "candidate": {"type": "string", "description": "The candidate, by the id of their relationship with the business; no name or contact details are held here", "minLength": 1},
     "requisition": {"type": "string", "description": "The job requisition they are judged for"},
     "tool": {"type": "string", "description": "The assessment tool they were judged with"},
-    "judge": {"type": "string", "description": "The person who judged and answers for the mark, also when a computer did the marking"},
+    "judge": {"type": "string", "description": "The person who judged and answers for the mark, also when a computer did the marking", "x-person-act": true},
     "on": {"type": "string", "format": "date", "description": "The day it was taken, or the day it was to be taken when it was not"},
     "meeting": {"type": "string", "description": "The interview it was seen in, when it was one"},
     "told": {
@@ -1730,7 +1730,7 @@
      "required": ["by", "on"],
      "description": "The statement of the one who ran it that it was run by the rules",
      "properties": {
-      "by": {"type": "string", "description": "Who says so", "minLength": 1},
+      "by": {"type": "string", "description": "Who says so", "minLength": 1, "x-person-act": true},
       "on": {"type": "string", "format": "date", "description": "The day they said so"},
       "but": {"type": "string", "description": "Where it was not, and why", "minLength": 1}
      }
@@ -2148,7 +2148,7 @@
       "required": ["on", "part", "found", "why"],
       "properties": {
        "on": {"type": "string", "format": "date", "description": "The day it was judged"},
-       "by": {"type": "string", "description": "The person who judged it"},
+       "by": {"type": "string", "description": "The person who judged it", "x-person-act": true},
        "part": {"type": "string", "description": "The id of the band, pay part, benefit or leave it is about", "minLength": 1},
        "found": {
         "enum": ["right", "too-low", "too-high", "keep", "change", "end"],
@@ -2323,7 +2323,7 @@
        "until": {"type": "string", "format": "date", "description": "The last day it holds"},
        "choose_by": {"type": "string", "format": "date", "description": "The last day they can choose it, such as keeping their health cover"},
        "enrollment": {"type": "string", "description": "The benefit enrollment it concerns"},
-       "by": {"type": "string", "description": "The person who explained it"},
+       "by": {"type": "string", "description": "The person who explained it", "x-person-act": true},
        "told_on": {"type": "string", "format": "date", "description": "The day they were told"},
        "obligation": {"type": "string", "description": "The obligation that says they must be told"}
       }
@@ -2407,7 +2407,7 @@
      "description": "What they said about working here",
      "properties": {
       "asked_on": {"type": "string", "format": "date", "description": "The day they were asked"},
-      "by": {"type": "string", "description": "The person who asked"},
+      "by": {"type": "string", "description": "The person who asked", "x-person-act": true},
       "meeting": {"type": "string", "description": "The meeting it was said in"},
       "said": {"type": "array", "description": "What they said, in their own words; no health or family matter is written down", "items": {"type": "string", "minLength": 1}},
       "declined": {"type": "boolean", "description": "Whether they chose not to say"},
@@ -2512,7 +2512,7 @@
         "business_gain": {"type": "string", "description": "What the business gets from giving it"},
         "cash_instead": {"type": "boolean", "description": "Whether the person could take money in its place"},
         "rule": {"type": "string", "description": "The obligation that holds the tax rule"},
-        "decided_by": {"type": "string", "description": "The person who decided it"},
+        "decided_by": {"type": "string", "description": "The person who decided it", "x-person-act": true},
         "decided_on": {"type": "string", "format": "date", "description": "The day they decided"}
        }
       },
@@ -2601,8 +2601,8 @@
     "skill": {"type": "string", "description": "The skill it vouches for"},
     "level": {"type": "integer", "minimum": 1, "description": "The level of the skill it vouches for"},
     "issued_by": {"type": "string", "description": "The outside body that gave it; left out when the business gave it in its own name"},
-    "decided_by": {"type": "string", "description": "The person who decided to give it, when the business gave it; an outside body answers for its own"},
-    "signed_by": {"type": "string", "description": "The person who signed it in the business's name"},
+    "decided_by": {"type": "string", "description": "The person who decided to give it, when the business gave it; an outside body answers for its own", "x-person-act": true},
+    "signed_by": {"type": "string", "description": "The person who signed it in the business's name", "x-person-act": true},
     "decision": {"type": "string", "description": "The decision record it was given by, when a person's decision was needed"},
     "issued_on": {"type": "string", "format": "date", "description": "The day it was issued"},
     "first_expires": {"type": "string", "format": "date", "description": "The day it ran out as first issued; left out when it does not run out. Each renewal carries its own later day"},
@@ -2662,7 +2662,7 @@
        "expires": {"type": "string", "format": "date", "description": "The day it runs out after this renewal; left out when it no longer does"},
        "rests_on": {"type": "array", "description": "The routes of the training records it was renewed on", "items": {"type": "string", "minLength": 1}},
        "number": {"type": "string", "description": "The new number, when the renewal brought one"},
-       "decided_by": {"type": "string", "description": "The person who decided it, when the business did"}
+       "decided_by": {"type": "string", "description": "The person who decided it, when the business did", "x-person-act": true}
       }
      }
     },
@@ -2677,7 +2677,7 @@
        "id": {"type": "string", "pattern": "^[a-z0-9-]+$"},
        "from": {"type": "string", "format": "date", "description": "The first day it did not hold"},
        "why": {"type": "string", "description": "Why it was set aside", "minLength": 1},
-       "decided_by": {"type": "string", "description": "The person who decided it, when the business did"},
+       "decided_by": {"type": "string", "description": "The person who decided it, when the business did", "x-person-act": true},
        "decision": {"type": "string", "description": "The decision record a person took on it"},
        "to_lift": {"type": "string", "description": "What must happen before it holds again"},
        "told_on": {"type": "string", "format": "date", "description": "The day the person was told"},
@@ -2694,7 +2694,7 @@
      "properties": {
       "on": {"type": "string", "format": "date", "description": "The day it stopped holding"},
       "why": {"type": "string", "description": "Why it was taken back"},
-      "decided_by": {"type": "string", "description": "The person who decided it, when the business did"},
+      "decided_by": {"type": "string", "description": "The person who decided it, when the business did", "x-person-act": true},
       "decision": {"type": "string", "description": "The decision record a person took on it"},
       "told_on": {"type": "string", "format": "date", "description": "The day the person was told"}
      }
@@ -2712,7 +2712,7 @@
        "suspension": {"type": "string", "description": "The id of the suspension, when it is about one"},
        "made_on": {"type": "string", "format": "date", "description": "The day they objected"},
        "grounds": {"type": "string", "description": "What they said, in their own words"},
-       "heard_by": {"type": "string", "description": "The person who heard it, and who did not take the first decision"},
+       "heard_by": {"type": "string", "description": "The person who heard it, and who did not take the first decision", "x-person-act": true},
        "ended_on": {"type": "string", "format": "date", "description": "The day it was answered; left out while it is open"},
        "outcome": {"enum": ["upheld", "upheld-in-part", "refused", "withdrawn"], "description": "How it ended"},
        "why": {"type": "string", "description": "The reason given to the person"}
@@ -2876,7 +2876,7 @@
     "said": {"type": "string", "description": "What was said, in the person's own words", "minLength": 1},
     "received_on": {"type": "string", "format": "date", "description": "The day it came in"},
     "named": {"type": "boolean", "description": "Whether it carries a name; when false, from is left out and nobody tries to find out who it was"},
-    "from": {"type": "string", "description": "The person who made it, when it carries a name"},
+    "from": {"type": "string", "description": "The person who made it, when it carries a name", "x-person-act": true},
     "way": {"enum": ["form", "box", "meeting", "one-on-one", "group-talk", "message"], "description": "How it came in"},
     "meeting": {"type": "string", "description": "The meeting it was said in, when it was"},
     "about": {"enum": ["process", "product", "working-conditions", "pay-and-benefits", "management", "safety", "tools", "other"], "description": "What it is about"},
@@ -2890,7 +2890,7 @@
      "properties": {
       "outcome": {"enum": ["adopted", "adopted-in-part", "tried-first", "declined", "already-done", "passed-on"], "description": "What came of it"},
       "text": {"type": "string", "description": "The answer given", "minLength": 1},
-      "by": {"type": "string", "description": "The person who answers for the answer"},
+      "by": {"type": "string", "description": "The person who answers for the answer", "x-person-act": true},
       "on": {"type": "string", "format": "date", "description": "The day it was given"},
       "decision": {"type": "string", "description": "The decision a person took on it, when it took one"},
       "told": {"type": "boolean", "description": "Whether whoever made it, or everyone when it carries no name, has heard"}
@@ -3060,7 +3060,7 @@
        "why": {"type": "string", "description": "Why it was given or changed"},
        "from": {"type": "string", "format": "date", "description": "The first day it holds, or the day it is given when it is paid once"},
        "until": {"type": "string", "format": "date", "description": "The last day it holds"},
-       "agreed_by": {"type": "string", "description": "The person who agreed to it before it was given"},
+       "agreed_by": {"type": "string", "description": "The person who agreed to it before it was given", "x-person-act": true},
        "agreed_on": {"type": "string", "format": "date", "description": "The day they agreed"},
        "told_on": {"type": "string", "format": "date", "description": "The day the person was told"},
        "told": {"type": "string", "description": "What the person was told about it"}
@@ -3159,7 +3159,7 @@
      "description": "That both sides understand the job and the terms the same way",
      "properties": {
       "on": {"type": "string", "format": "date", "description": "The day the terms were talked through"},
-      "by": {"type": "string", "description": "The person of the business who did it"},
+      "by": {"type": "string", "description": "The person of the business who did it", "x-person-act": true},
       "cleared_up": {"type": "array", "description": "Each point that was read differently, and what both now take it to mean", "items": {"type": "string", "minLength": 1}}
      }
     },
@@ -3214,7 +3214,7 @@
       "required": ["side", "on"],
       "properties": {
        "side": {"enum": ["business", "person", "employees"], "description": "The side they signed for"},
-       "person": {"type": "string", "description": "The person who signed, when they are one of the business's people"},
+       "person": {"type": "string", "description": "The person who signed, when they are one of the business's people", "x-person-act": true},
        "relationship": {"type": "string", "description": "The relationship id of the one who signed, when they are not"},
        "on": {"type": "string", "format": "date", "description": "The day they signed"}
       }
@@ -3471,7 +3471,7 @@
        "found": {"enum": ["alike", "difference-explained", "difference-not-explained", "too-few-to-tell"], "description": "Whether they were found to be paid alike"},
        "explained_by": {"type": "string", "description": "What explains a difference, such as length of service, results or the place"},
        "done": {"type": "string", "description": "What was done about a difference nothing explains"},
-       "by": {"type": "string", "description": "The person who compared them"},
+       "by": {"type": "string", "description": "The person who compared them", "x-person-act": true},
        "decision": {"type": "string", "description": "The decision a person took on it"},
        "obligation": {"type": "string", "description": "The obligation it answers"}
       }
@@ -3530,7 +3530,7 @@
     "reason": {"enum": ["vacancy", "new-work", "replacement-planned"], "description": "Why the job is to be filled"},
     "replaces": {"type": "string", "description": "The person whose seat it was, when somebody left or is leaving"},
     "why_person": {"type": "string", "description": "Why an agent cannot do the work", "minLength": 1},
-    "opened_by": {"type": "string", "description": "The person who opened it"},
+    "opened_by": {"type": "string", "description": "The person who opened it", "x-person-act": true},
     "opened_on": {"type": "string", "format": "date", "description": "The day it was opened"},
     "hiring_manager": {"type": "string", "description": "The person who hires, and who is told of every change"},
     "duties": {
@@ -3595,7 +3595,7 @@
       "rule": {"type": "string", "description": "The rule that places it there"},
       "overtime_paid": {"type": "boolean", "description": "Whether overtime is paid, which rests on its duties and salary and never on its title"},
       "overtime_why": {"type": "string", "description": "The duties and the salary that decide it"},
-      "placed_by": {"type": "string", "description": "The person who placed it"},
+      "placed_by": {"type": "string", "description": "The person who placed it", "x-person-act": true},
       "placed_on": {"type": "string", "format": "date", "description": "The day it was placed"}
      }
     },
@@ -3713,7 +3713,7 @@
        "required": ["by", "on"],
        "description": "The check that the wording prefers nobody for the group they are in",
        "properties": {
-        "by": {"type": "string", "description": "The person who checked it", "minLength": 1},
+        "by": {"type": "string", "description": "The person who checked it", "minLength": 1, "x-person-act": true},
         "on": {"type": "string", "format": "date", "description": "The day it was checked"},
         "found": {"type": "string", "description": "What had to be changed", "minLength": 1}
        }
@@ -3870,7 +3870,7 @@
        "id": {"type": "string", "pattern": "^[a-z0-9-]+$"},
        "what": {"enum": ["whether-they-qualify", "rights-and-duties", "papers-needed", "counts-as-this-leave", "how-to-come-back"], "description": "What they were told"},
        "on": {"type": "string", "format": "date", "description": "The day they were told"},
-       "by": {"type": "string", "description": "The person who told them"},
+       "by": {"type": "string", "description": "The person who told them", "x-person-act": true},
        "in_writing": {"type": "boolean", "description": "Whether they have it in writing"},
        "document": {"type": "string", "description": "The artifact of what they were given"}
       }
@@ -3963,7 +3963,7 @@
       "asked_on": {"type": "string", "format": "date", "description": "The day they were asked for"},
       "due": {"type": "string", "format": "date", "description": "The day they were due"},
       "seen_on": {"type": "string", "format": "date", "description": "The day somebody saw them"},
-      "seen_by": {"type": "string", "description": "The person who saw them"},
+      "seen_by": {"type": "string", "description": "The person who saw them", "x-person-act": true},
       "kept": {"type": "string", "description": "Where they are kept outside the box, apart from the person's other papers"}
      }
     },
@@ -4224,7 +4224,7 @@
      "required": ["by", "on"],
      "description": "That nothing printed or said for it shows a wish for one race, color, religion, sex, origin or age",
      "properties": {
-      "by": {"type": "string", "description": "The person who read it"},
+      "by": {"type": "string", "description": "The person who read it", "x-person-act": true},
       "on": {"type": "string", "format": "date", "description": "The day they read it"},
       "changed": {"type": "string", "description": "What was changed after reading it"}
      }
@@ -4326,7 +4326,7 @@
       "answer": {"type": "boolean", "description": "Whether the business marks it critical"},
       "rule": {"type": "string", "description": "The rule that was applied, the same for every role", "minLength": 1},
       "why": {"type": "string", "description": "How the rule comes out for this role"},
-      "marked_by": {"type": "string", "description": "The person who marked it"}
+      "marked_by": {"type": "string", "description": "The person who marked it", "x-person-act": true}
      }
     },
     "successor_by": {"type": "string", "format": "date", "description": "The day by which a successor is to be named, when it is critical"},
@@ -4420,7 +4420,7 @@
         "description": "What they were told",
         "properties": {
          "on": {"type": "string", "format": "date", "description": "The day they were told"},
-         "by": {"type": "string", "description": "The person who told them"},
+         "by": {"type": "string", "description": "The person who told them", "x-person-act": true},
          "what": {"type": "string", "description": "What was said", "minLength": 1},
          "no_promise": {"type": "boolean", "description": "Whether they were told that it is no promise"},
          "answer": {"type": "string", "description": "What they answered"}
@@ -4629,7 +4629,7 @@
      "description": "How they were asked",
      "properties": {
       "on": {"type": "string", "format": "date", "description": "The day they were asked"},
-      "by": {"type": "string", "description": "The person who asked"},
+      "by": {"type": "string", "description": "The person who asked", "x-person-act": true},
       "answer_by": {"type": "string", "format": "date", "description": "The day they had to answer by"},
       "if_no": {"type": "string", "description": "What follows if they say no, as they were told"},
       "answer": {"enum": ["yes", "yes-with-conditions", "no"], "description": "What they answered"},
