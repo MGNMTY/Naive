@@ -19,6 +19,7 @@ The build kit's testing phase (EE-359). A broken build tool silently defects eve
 | [`coverage.ts`](./coverage.ts) | `coverage`: every gap between the corpus, the baseline and the tree |
 | [`health.ts`](./health.ts) | `due` (nightly, by hand, and on the push that crosses each 20th merge) and `issuePlan` (one issue per check that did not fire) |
 | [`runner.ts`](./runner.ts) | Effect programs: `loadCorpus`, `readTree`, `applyEdit`, `runCase`, `runCorpus` |
+| [`diff-coverage.ts`](./diff-coverage.ts) | Which functions a change adds or edits, and which of them a test ran, read from Node's own coverage ([the commit gate](../../../../docs/master/D11-build-readiness/commit-gate.md), EE-787) |
 | [`github.ts`](./github.ts) | The health run's issues, through `gh api` |
 | [`release.ts`](./release.ts) | The pin's schema and `tagOf` |
 | [`kit.ts`](./kit.ts) | Which check runs from the released kit and which from the branch under test (EE-371): the three checks, the first release that may judge a repository with each, and the argv for one run. Pure |

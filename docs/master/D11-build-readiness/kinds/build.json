@@ -118,7 +118,7 @@
   "derived": [
     {
       "value": "state",
-      "formula": "the first gate of [views verified, paths covered, decisions in force, models checked, skeleton agreed and unchanged, tests passing, a bug's failed first, and frozen paths unchanged] that fails names the state (unplanned, designed, passed, decided, modeled, encoded); none fail is ready",
+      "formula": "the first gate of [views verified, paths covered, decisions in force, models checked, skeleton agreed and unchanged, tests passing, a bug's failed first, frozen paths unchanged, and every changed function run by a test that holds a rule] that fails names the state (unplanned, designed, passed, decided, modeled, encoded); none fail is ready",
       "examples": [
         {
           "inputs": {

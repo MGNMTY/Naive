@@ -256,7 +256,8 @@
     "rule-range",
     "pins-left-alone",
     "erased-words-leave-the-files",
-    "section-filter"
+    "section-filter",
+    "commit-gate"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

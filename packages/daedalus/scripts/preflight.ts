@@ -25,6 +25,7 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
 import { isDocsPath } from "./ci-paths.ts";
+import { changedFunctions, changedLines, owes, ranBy, readRan, type Fn, type Ran } from "../src/testing/diff-coverage.ts";
 import { lostLines, nothingLost } from "./preflight-lost.ts";
 import { BASELINES, isShrinkWork, sameBesides, SHRINK_ONLY } from "./preflight-baselines.ts";
 import { CannotRun, Refused } from "../../effect-base/src/errors.ts";
@@ -116,6 +117,8 @@ export const BuildRecord = Schema.Struct({
   design: Schema.optional(Schema.String),
   no_design: Schema.optional(Schema.String.check(Schema.isPattern(/\S/))),
   spec: Schema.optional(BuildSpec),
+  /** Rules this change's code already keeps, each with the test on main that holds it. Its runs count as the build's own (EE-787). */
+  already_held: Schema.optional(Schema.Array(Schema.Struct({ source: Schema.String, case: Schema.String, test: Schema.String }))),
 });
 export type BuildRecord = typeof BuildRecord.Type;
 
@@ -185,6 +188,8 @@ export interface SpecEvidence {
   readonly frozenChanged: readonly string[];
   /** Each correction the spec records: whether it holds, the file's difference from the skeleton to that commit, and what its decision says. */
   readonly corrections?: readonly (Correction & { readonly holds: boolean; readonly diff: string; readonly decided: string })[];
+  /** By acceptance test file: the functions of the changed code it ran at the head. */
+  readonly ran?: ReadonlyMap<string, readonly Ran[]>;
   /** The spec's inputs (model files, kind contracts) that main changed after the skeleton: the build needs a re-cut. */
   readonly drifted?: readonly string[];
 }
@@ -197,7 +202,12 @@ export interface Readiness {
   readonly failing: readonly string[];
   /** The corrected locked tests, for the reviewer. */
   readonly corrections?: SpecEvidence["corrections"];
+  /** Each changed function a test ran, with the rules that test holds. */
+  readonly held?: readonly Held[];
 }
+
+/** A changed function, the tests of the change that ran it, and the rules those tests hold. */
+export interface Held { readonly fn: Fn; readonly tests: readonly string[]; readonly rules: readonly string[] }
 
 const node = (id: string, done: boolean): Effective => ({
   id: id as NodeId, own: { s: done ? "done" : "open", data: null, causes: [] }, stage: done ? "done" : "open",
@@ -263,6 +273,25 @@ export function specNodes(builds: readonly BuildRecord[], evidence: ReadonlyMap<
 export function designNodes(builds: readonly BuildRecord[], fresh: ReadonlySet<string>, there: ReadonlySet<string>): Effective[] {
   return builds.filter((b) => b.plan !== true && fresh.has(b.id)).map((b) =>
     node(`spec/${b.id}/design`, b.design === undefined ? b.no_design !== undefined : b.no_design === undefined && b.design.endsWith(".design.ts") && there.has(b.design)));
+}
+
+/** The rules each test holds, as the builds of the change state them: `<source>: <case>`, by test file. Pure. */
+export function rulesByTest(builds: readonly BuildRecord[]): Map<string, readonly string[]> {
+  const out = new Map<string, string[]>();
+  for (const { source, case: what, test } of builds.flatMap((b) => [...(b.spec?.edge_cases ?? []), ...(b.already_held ?? [])])) {
+    const file = test.split(/[\s#]/)[0] ?? "";
+    if (file !== "") out.set(file, [...(out.get(file) ?? []), `${source}: ${what}`]);
+  }
+  return out;
+}
+
+/** One `ran/<file>:<line> <name>` for each function the change adds or edits: done when a test that holds a rule ran it (EE-787). Pure. */
+export function ranNodes(owed: readonly Fn[], ran: ReadonlyMap<string, readonly Ran[]>, rules: ReadonlyMap<string, readonly string[]>): { readonly nodes: readonly Effective[]; readonly held: readonly Held[] } {
+  const all = owed.map((fn): Held => {
+    const tests = [...ran].filter(([test, runs]) => rules.has(test) && ranBy(fn, runs)).map(([test]) => test);
+    return { fn, tests, rules: [...new Set(tests.flatMap((t) => rules.get(t) ?? []))] };
+  });
+  return { nodes: all.map(({ fn, tests }) => node(`ran/${fn.file}:${fn.line} ${fn.name}`, tests.length > 0)), held: all.filter((h) => h.tests.length > 0) };
 }
 
 /**
@@ -353,18 +382,22 @@ export const modelCheck = Effect.fn("preflight.modelCheck")(function* (root: str
  * whose node_modules is a link to the root's, and the worktree is removed whatever the run did. `from` puts the named
  * files there as another commit holds them.
  */
-export const testAt = Effect.fn("preflight.testAt")(function* (root: string, commit: string, file: string, from?: { readonly commit: string; readonly files: readonly string[] }) {
+export const testAt = (root: string, commit: string, file: string, from?: { readonly commit: string; readonly files: readonly string[] }) =>
+  runAt(root, commit, file, new Set(), from).pipe(Effect.map((r) => r.passed));
+
+/** `testAt`, and which functions of the `watched` files the test ran, itself or through a process it started. */
+const runAt = Effect.fn("preflight.runAt")(function* (root: string, commit: string, file: string, watched: ReadonlySet<string>, from?: { readonly commit: string; readonly files: readonly string[] }) {
   const fs = yield* Files;
   const dir = yield* fs.makeTempDirectory("naive-preflight-").pipe(Effect.mapError((e) => new CannotRun({ message: `preflight: ${e.message}`, cause: e })));
-  const tree = join(dir, "tree");
+  const tree = join(dir, "tree"), coverage = join(dir, "coverage");
   const run = Effect.gen(function* () {
     yield* git(root, ["worktree", "add", "--detach", "--quiet", tree, commit]);
     // `from.commit` may be a name such as HEAD, which inside the checkout means `commit`: it is resolved in `root` first.
     if (from !== undefined && from.files.length > 0) yield* git(tree, ["checkout", "--quiet", (yield* git(root, ["rev-parse", from.commit])).trim(), "--", ...from.files]);
     const link = yield* runProcess({ feature: "preflight", command: "ln", args: ["-s", join(root, "node_modules"), join(tree, "node_modules")] });
     if (link.status !== 0) return yield* new CannotRun({ message: `preflight: cannot link node_modules into ${tree}: ${link.stderr.trim()}` });
-    const r = yield* runProcess({ feature: "preflight", command: process.execPath, args: [file], cwd: tree });
-    return r.status === 0;
+    const r = yield* runProcess({ feature: "preflight", command: process.execPath, args: [file], cwd: tree, ...(watched.size > 0 ? { env: { NODE_V8_COVERAGE: coverage } } : {}) });
+    return { passed: r.status === 0, ran: watched.size > 0 ? yield* readRan(coverage, (yield* git(tree, ["rev-parse", "--show-toplevel"])).trim(), watched) : [] };
   });
   return yield* run.pipe(Effect.ensuring(Effect.ignore(git(root, ["worktree", "remove", "--force", tree])).pipe(Effect.andThen(Effect.ignore(fs.remove(dir))))));
 });
@@ -519,7 +552,7 @@ const readCorrections = Effect.fn("preflight.readCorrections")(function* (root: 
  * so its node fails (gate 4 never passes by default). With the skeleton not an ancestor of the head, nothing after it
  * is read, and every frozen path counts as edited.
  */
-export const gatherEvidence = Effect.fn("preflight.gatherEvidence")(function* (root: string, base: string, head: string, id: string, spec: BuildSpec, proof?: string) {
+export const gatherEvidence = Effect.fn("preflight.gatherEvidence")(function* (root: string, base: string, head: string, id: string, spec: BuildSpec, proof?: string, watched: ReadonlySet<string> = new Set()) {
   const unread = (what: string) => (e: CannotRun | Refused) => Effect.logWarning(`preflight: ${id}: ${what}: ${e.message}`).pipe(Effect.as(undefined));
   const models = new Map<string, ModelRun>();
   for (const k of spec.kinds) {
@@ -540,11 +573,13 @@ export const gatherEvidence = Effect.fn("preflight.gatherEvidence")(function* (r
   // A corrected file is locked again from the commit its correction names; every other one is, from the skeleton.
   const edited = new Set(yield* frozenChanged(root, resolvedSkeleton, base, head, [...spec.frozen, ...spec.acceptance]));
   for (const c of corrected) if ((yield* frozenChanged(root, c.at, base, head, [c.file])).length === 0) edited.delete(c.file);
-  const tests = new Map<string, { failedAtSkeleton?: boolean; passesAtHead: boolean }>();
+  const tests = new Map<string, { failedAtSkeleton?: boolean; passesAtHead: boolean }>(), ran = new Map<string, readonly Ran[]>();
   const atSkeleton = (file: string, from: readonly string[]) => testAt(root, resolvedSkeleton, file, { commit: head, files: from }).pipe(Effect.catch(unread(`${file} at the skeleton`)));
   for (const file of spec.acceptance) {
-    const after = yield* testAt(root, head, file).pipe(Effect.catch(unread(`${file} at the head`)));
-    if (after === undefined) continue;
+    const run = yield* runAt(root, head, file, watched).pipe(Effect.catch(unread(`${file} at the head`)));
+    if (run === undefined) continue;
+    const after = run.passed;
+    ran.set(file, run.ran);
     // A bug's test has to have failed before the repair (EE-778). So does one that failed there as it was agreed, once
     // a locked file is corrected, or the correction could empty it: the skeleton is run with the corrected files in it.
     const asked = spec.bug !== undefined || (corrected.length > 0 && (yield* atSkeleton(file, [])) !== true);
@@ -553,7 +588,7 @@ export const gatherEvidence = Effect.fn("preflight.gatherEvidence")(function* (r
   }
   const files = lines(yield* git(root, ["ls-tree", "-r", "--name-only", base, "docs/master/"]));
   return {
-    models, skeletonAncestor, specHashAtSkeleton: thenSpec === undefined ? null : specHash(thenSpec), tests,
+    models, skeletonAncestor, specHashAtSkeleton: thenSpec === undefined ? null : specHash(thenSpec), tests, ran,
     amendedUnagreed: yield* amendedUnagreed(root, base, proof ?? head, id, spec),
     // An acceptance test is frozen whether or not the spec lists it: a builder who may edit it writes its own verdict.
     frozenChanged: [...edited], corrections,
@@ -601,8 +636,30 @@ const confinedFixes = Effect.fn("preflight.confinedFixes")(function* (root: stri
   return out;
 });
 
-/** Reads the change and main, and derives the readiness. */
-export const preflight = Effect.fn("preflight")(function* (root: string, base: string, head: string, proof?: string) {
+/** The functions the change adds or edits in code that owes a test, as the head has them. */
+const owedFunctions = Effect.fn("preflight.owedFunctions")(function* (root: string, base: string, head: string, changed: readonly string[]) {
+  const files = changed.filter(owes);
+  if (files.length === 0) return [];
+  const lines = changedLines(yield* git(root, ["diff", "-U0", "--no-color", "--no-ext-diff", "--diff-filter=d", `${base}...${head}`, "--", ...files]));
+  return (yield* Effect.forEach([...lines], ([file, at]) => show(root, head, file).pipe(Effect.map((text) => changedFunctions(file, text, at))))).flat();
+});
+
+/** Runs the other tests that hold a rule of these builds, one at a time, until each function has run. */
+const runTheRest = Effect.fn("preflight.runTheRest")(function* (root: string, head: string, owed: readonly Fn[], own: ReadonlyMap<string, readonly Ran[]>, rules: ReadonlyMap<string, readonly string[]>) {
+  const ran = new Map(own), watched = new Set(owed.map((f) => f.file));
+  for (const file of [...rules.keys()].filter((f) => !own.has(f))) {
+    if (ranNodes(owed, ran, rules).held.length === owed.length) break;
+    const run = yield* runAt(root, head, file, watched).pipe(Effect.option);
+    if (run._tag === "Some" && run.value.passed) ran.set(file, run.value.ran);
+  }
+  return ran;
+});
+
+/**
+ * Reads the change and main, and derives the readiness. `plan` asks gates 1 to 3 and the design alone, which read git and
+ * run nothing: what a commit is asked. A test may still come in a later commit of the same change (EE-778).
+ */
+export const preflight = Effect.fn("preflight")(function* (root: string, base: string, head: string, proof?: string, plan = false) {
   const changed = lines(yield* git(root, ["diff", "--name-only", `${base}...${head}`]));
   // The change's builds, by id and not by path: a record whose file only moved between the two build folders
   // (EE-361) reads the same at the base, so it is the build it already was, not one this change makes.
@@ -665,7 +722,10 @@ export const preflight = Effect.fn("preflight")(function* (root: string, base: s
   const noSpec = new Set(baseNoSpec ?? builds.map((b) => b.id));
   // Evidence is gathered on the real disk (temporary worktrees, the TLC jar's cache), so it gets the node file system.
   const evidence = new Map<string, SpecEvidence>();
-  if (kindOf(changed) === "build") for (const b of builds) if (b.spec !== undefined) evidence.set(b.id, yield* gatherEvidence(root, base, head, b.id, b.spec, proof).pipe(Effect.provide(NodeFs)));
+  // A merge group is not asked again which functions ran: its pull requests were, and joining them runs none less.
+  const asksRan = !plan && proof === undefined && kindOf(changed) === "build" && builds.some((b) => b.spec !== undefined && !noSpec.has(b.id));
+  const owed = asksRan ? yield* owedFunctions(root, base, head, changed) : [], watched = new Set(owed.map((f) => f.file));
+  if (!plan && kindOf(changed) === "build") for (const b of builds) if (b.spec !== undefined) evidence.set(b.id, yield* gatherEvidence(root, base, head, b.id, b.spec, proof, watched).pipe(Effect.provide(NodeFs)));
   const shrunk = yield* shrunkLists(root, base, head, changed);
   // Shrink work (EE-409): it lowers a baseline and touches only docs, generated files and the baseline's declared fix
   // targets within their fields, so it writes no code and needs no build record.
@@ -674,9 +734,20 @@ export const preflight = Effect.fn("preflight")(function* (root: string, base: s
   }
   // A build on the no-spec list is older than designs too.
   const asked = new Set([...fresh].filter((id) => !noSpec.has(id)));
-  const ready = readiness(changed, builds, { views, fiveStep, decisions, noSpec }, evidence, shrunk, designNodes(builds, asked, there));
+  if (plan) return readiness(changed, builds.map(({ spec: _spec, ...b }) => b), { views, fiveStep, decisions, noSpec: new Set(builds.map((b) => b.id)) }, evidence, shrunk, designNodes(builds, asked, there));
+  const rules = rulesByTest(builds), own = new Map([...evidence.values()].flatMap((e) => [...(e.ran ?? [])]));
+  const { nodes, held } = owed.length === 0 ? { nodes: [], held: [] } : ranNodes(owed, yield* runTheRest(root, head, owed, own, rules).pipe(Effect.provide(NodeFs)), rules);
+  const ready = { ...readiness(changed, builds, { views, fiveStep, decisions, noSpec }, evidence, shrunk, [...designNodes(builds, asked, there), ...nodes]), ...(held.length > 0 ? { held } : {}) };
   const corrections = [...evidence.values()].flatMap((e) => e.corrections ?? []);
   return corrections.length > 0 ? { ...ready, corrections } : ready;
+});
+
+/** What `git commit` is about to write, as a commit no branch holds. In a merge it has both parents. */
+export const stagedCommit = Effect.fn("preflight.stagedCommit")(function* (root: string) {
+  const tree = (yield* git(root, ["write-tree"])).trim();
+  const merged = yield* git(root, ["rev-parse", "-q", "--verify", "MERGE_HEAD"]).pipe(Effect.option);
+  const parents = ["HEAD", ...(merged._tag === "Some" ? [merged.value.trim()] : [])].flatMap((p) => ["-p", p]);
+  return (yield* git(root, ["-c", "user.name=preflight", "-c", "user.email=preflight@invalid", "commit-tree", tree, ...parents, "-m", "what is staged"])).trim();
 });
 
 /** What the check prints. */
@@ -687,13 +758,18 @@ export function report(r: Readiness): string[] {
     `note  ${c.file} is a locked test this build corrected: ${c.what}. The reviewer reads whether ${c.agreed_by} agrees this: ${c.decided}`,
     ...lines(c.diff).map((l) => `  ${l}`),
   ]);
-  if (r.state === "ready") return [`pass  ${who}: ready`, ...corrected];
+  const byFile = new Map<string, Held[]>();
+  for (const h of r.held ?? []) byFile.set(h.fn.file, [...(byFile.get(h.fn.file) ?? []), h]);
+  const held = [...byFile].flatMap(([file, all]) => [`note  ${file}: tests ran ${all.map((h) => h.fn.name).join(", ")}. The rules those tests hold:`, ...[...new Set(all.flatMap((h) => h.rules))].map((x) => `  ${x}`)]);
+  if (r.state === "ready") return [`pass  ${who}: ready`, ...held, ...corrected];
   const unnamed = r.failing.some((f) => f.startsWith("spec/") && f.endsWith("/design"))
     ? [`  A new build's record says one of two things (EE-564): "design", the path of its *.design.ts module, or "no_design", why it has none.`] : [];
+  const never = r.failing.some((f) => f.startsWith("ran/"))
+    ? [`  No test that holds a rule of this build ran the functions under ran/ (EE-787). Add a case that calls each one and name its rule in the spec's edge_cases. If a test on main already runs it, name that rule and test in the record's "already_held".`] : [];
   const fix = r.state === "decided" || r.state === "modeled" || r.state === "encoded"
     ? `  Fix the build's spec evidence (D11, "Build specs: gates 4 to 6"), or list a build that predates specs in ${NO_SPEC} on main.`
     : `  Add what is missing to this change (a view, a line in ${FIVE_STEP}/, or a decision), or add <id>.json to this change, in whichever of ${BUILD_DIRS.join(" and ")} its views name.`;
-  return [`FAIL  ${who}: ${r.state}, because not ${r.gate}`, ...r.failing.map((f) => `  ${f}`), ...unnamed, fix, ...corrected];
+  return [`FAIL  ${who}: ${r.state}, because not ${r.gate}`, ...r.failing.map((f) => `  ${f}`), ...unnamed, ...never, fix, ...corrected];
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -725,6 +801,15 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const r = yield* lostSentencesGate(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", body);
       for (const line of verdictLines(r.lost, r.verdict)) console.log(line);
       if (r.verdict.failing.length > 0) process.exitCode = 1;
+      return;
+    }
+    // --staged judges what `git commit` is about to write, as git's own question before each commit (ship/hooks/pre-commit).
+    if (args.includes("--staged")) {
+      const r = yield* preflight(root, arg("--base") ?? "origin/main", yield* stagedCommit(root), undefined, true);
+      if (r.state === "ready" || r.state === "exempt") return;
+      for (const line of report(r)) console.error(line);
+      console.error("Not committed (EE-787). Write the build record and its five-step line first, and commit them before the code or with it.");
+      process.exitCode = 1;
       return;
     }
     const r = yield* preflight(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", arg("--proof-head"));
