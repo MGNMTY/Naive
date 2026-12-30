@@ -43,7 +43,7 @@ export const program = process(e11_3_3, {
           compute: (f) => Effect.map(askForWhatARepairNeeds.work(f), ({ records }) => records.filter((r) => "question" in r.value)),
         }),
         "11.3.3.N1.N2": task.code.compute({
-          title: "Ask for the budget line and the hours of each repair a person said yes to", act: create(Request, "id", { ids: ["wants-budget-", "wants-people-"] }), reads: [], mayRead: [CorrectiveAction, MoneySummary, DecisionRecord, ownRaised(Request)],
+          title: "Ask for the budget line and the hours of each repair a person said yes to", act: create(Request, "id", { ids: ["wants-budget--corrective-action--", "wants-people--corrective-action--"] }), reads: [], mayRead: [CorrectiveAction, MoneySummary, DecisionRecord, ownRaised(Request)],
           compute: (f) => Effect.map(askForWhatARepairNeeds.work(f), ({ records }) => records.filter((r) => "wants" in r.value)),
         }),
       },

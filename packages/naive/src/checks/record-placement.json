@@ -175,6 +175,7 @@
   ],
   "unproved": [
     "artifact",
+    "glossary",
     "knowledge-sources"
   ]
 }
