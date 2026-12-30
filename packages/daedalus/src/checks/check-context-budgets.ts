@@ -13,7 +13,7 @@ import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { Files } from "../../../effect-base/src/fs.ts";
 import { readKeyedNumbers, writeKeyedNumbers } from "../baseline-shards.ts";
 import { NOT_VIEWS } from "../manifest.ts";
-import { runMain } from "../../../effect-base/src/run.ts";
+import { handOver, runMain } from "../../../effect-base/src/run.ts";
 import { startedAs } from "../../../effect-base/src/started.ts";
 import { listAt, repository } from "../where.ts";
 
@@ -112,6 +112,7 @@ if (import.meta.url === startedAs()) {
       return;
     }
     const errors = compareBudgets(sizes, listed);
+    if (handOver(errors, `${sizes.size} files under a budget`)) return;
     if (json) console.log(JSON.stringify({ files: sizes.size, listed: Object.keys(listed.over).length, errors }, null, 2));
     else {
       console.log(`context budgets: ${sizes.size} files under a budget, ${Object.keys(listed.over).length} listed over it in ${LIST}${errors.length ? "" : "; pass"}`);

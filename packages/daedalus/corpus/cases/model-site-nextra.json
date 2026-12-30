@@ -1,0 +1,16 @@
+[
+  {
+    "id": "model-site-nextra-site-routes",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "company/site/verification/site-nextra",
+      "SiteRoutes.cfg"
+    ],
+    "about": "site-nextra/SiteRoutes.cfg holds. company/site/verification/site-nextra/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  }
+]

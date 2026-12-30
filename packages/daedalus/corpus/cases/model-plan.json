@@ -1,0 +1,126 @@
+[
+  {
+    "id": "model-plan-funds-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "plan",
+      "cfg": "funds-design.cfg"
+    },
+    "args": [
+      "docs/master/B16-plans-verbs-and-requirements/models/plan",
+      "funds-design.cfg",
+      "Funds.tla"
+    ],
+    "about": "plan/funds-design.cfg holds. docs/master/B16-plans-verbs-and-requirements/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-plan-funds-stale",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "plan",
+      "cfg": "funds-stale.cfg"
+    },
+    "args": [
+      "docs/master/B16-plans-verbs-and-requirements/models/plan",
+      "funds-stale.cfg",
+      "Funds.tla"
+    ],
+    "about": "plan/funds-stale.cfg breaks NoUncoveredStart. docs/master/B16-plans-verbs-and-requirements/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoUncoveredStart",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-plan-funds-stored",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "plan",
+      "cfg": "funds-stored.cfg"
+    },
+    "args": [
+      "docs/master/B16-plans-verbs-and-requirements/models/plan",
+      "funds-stored.cfg",
+      "Funds.tla"
+    ],
+    "about": "plan/funds-stored.cfg breaks NoUncoveredStart. docs/master/B16-plans-verbs-and-requirements/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoUncoveredStart",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-plan-plan-agentcommits",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "plan",
+      "cfg": "plan-agentcommits.cfg"
+    },
+    "args": [
+      "docs/master/B16-plans-verbs-and-requirements/models/plan",
+      "plan-agentcommits.cfg",
+      "Plan.tla"
+    ],
+    "about": "plan/plan-agentcommits.cfg breaks PersonCommits. docs/master/B16-plans-verbs-and-requirements/README.md names it.",
+    "expect": "fail",
+    "says": "breaks PersonCommits",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-plan-plan-dangling",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "plan",
+      "cfg": "plan-dangling.cfg"
+    },
+    "args": [
+      "docs/master/B16-plans-verbs-and-requirements/models/plan",
+      "plan-dangling.cfg",
+      "Plan.tla"
+    ],
+    "about": "plan/plan-dangling.cfg breaks NoDanglingItems. docs/master/B16-plans-verbs-and-requirements/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoDanglingItems",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-plan-plan-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "plan",
+      "cfg": "plan-design.cfg"
+    },
+    "args": [
+      "docs/master/B16-plans-verbs-and-requirements/models/plan",
+      "plan-design.cfg",
+      "Plan.tla"
+    ],
+    "about": "plan/plan-design.cfg holds. docs/master/B16-plans-verbs-and-requirements/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-plan-plan-twoinforce",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "plan",
+      "cfg": "plan-twoinforce.cfg"
+    },
+    "args": [
+      "docs/master/B16-plans-verbs-and-requirements/models/plan",
+      "plan-twoinforce.cfg",
+      "Plan.tla"
+    ],
+    "about": "plan/plan-twoinforce.cfg breaks OneInForce. docs/master/B16-plans-verbs-and-requirements/README.md names it.",
+    "expect": "fail",
+    "says": "breaks OneInForce",
+    "kept_for": "every-model"
+  }
+]

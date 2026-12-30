@@ -1,0 +1,52 @@
+[
+  {
+    "id": "model-need-drop-research",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "need",
+      "cfg": "dropResearch.cfg"
+    },
+    "args": [
+      "docs/master/B5-needs-amendments-and-the-membership-test/models/need",
+      "dropResearch.cfg"
+    ],
+    "about": "need/dropResearch.cfg breaks ResearchNeverDropped. docs/master/B5-needs-amendments-and-the-membership-test/README.md names it.",
+    "expect": "fail",
+    "says": "breaks ResearchNeverDropped",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-need-fresh",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "need",
+      "cfg": "fresh.cfg"
+    },
+    "args": [
+      "docs/master/B5-needs-amendments-and-the-membership-test/models/need",
+      "fresh.cfg"
+    ],
+    "about": "need/fresh.cfg holds. docs/master/B5-needs-amendments-and-the-membership-test/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-need-stale",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "need",
+      "cfg": "stale.cfg"
+    },
+    "args": [
+      "docs/master/B5-needs-amendments-and-the-membership-test/models/need",
+      "stale.cfg"
+    ],
+    "about": "need/stale.cfg breaks NoDuplicateElement. docs/master/B5-needs-amendments-and-the-membership-test/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoDuplicateElement",
+    "kept_for": "every-model"
+  }
+]

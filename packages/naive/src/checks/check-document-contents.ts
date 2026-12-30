@@ -27,6 +27,7 @@ import { Files, readJson } from "../core/effect/fs.ts";
 import { runMain } from "../core/effect/run.ts";
 import { parseFieldPath, schemaHasPath } from "../core/field-path.ts";
 import { readDataModel, readSchema } from "../records/index.ts";
+import { handOver } from "../../../effect-base/src/run.ts";
 const root = new URL("../../../..", import.meta.url).pathname;
 
 /** One thing a document must hold, and whether a record the activity writes can hold it. */
@@ -206,6 +207,7 @@ export const checkDocumentContents = Effect.fn("checkDocumentContents")(function
 if (import.meta.url === `file://${process.argv[1]}`) {
   const r = await runMain(checkDocumentContents());
   if (r) {
+    if (handOver([...r.findings, ...r.grew], `${r.registers} registers, ${r.count.items} contents of ${r.rows} documents`)) process.exit();
     if (process.argv.includes("--json")) {
       console.log(JSON.stringify({ count: r.count, noHolder: r.noHolder, byFunction: Object.fromEntries(r.holders.byFunction), findings: r.findings }, null, 1));
     }

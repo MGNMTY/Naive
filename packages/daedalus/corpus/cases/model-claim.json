@@ -1,0 +1,52 @@
+[
+  {
+    "id": "model-claim-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "claim",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/claim",
+      "design.cfg"
+    ],
+    "about": "claim/design.cfg holds. docs/master/daedalus/models/claim/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-claim-noatomic",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "claim",
+      "cfg": "noatomic.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/claim",
+      "noatomic.cfg"
+    ],
+    "about": "claim/noatomic.cfg breaks NeverStolen. docs/master/daedalus/models/claim/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NeverStolen",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-claim-noguard",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "claim",
+      "cfg": "noguard.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/claim",
+      "noguard.cfg"
+    ],
+    "about": "claim/noguard.cfg breaks NoOverlap. docs/master/daedalus/models/claim/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoOverlap",
+    "kept_for": "every-model"
+  }
+]

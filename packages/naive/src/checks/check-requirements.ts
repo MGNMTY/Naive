@@ -10,6 +10,7 @@ import { Refused } from "../core/effect/errors.ts";
 import { runMain } from "../core/effect/run.ts";
 import { settled, type Element } from "../functions/metamodel/element.ts";
 import { pcfElements } from "../functions/metamodel/pcf-elements.ts";
+import { handOver } from "../../../effect-base/src/run.ts";
 
 const byString = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
@@ -67,6 +68,7 @@ export function cyclesOf(ids: readonly string[], edges: ReadonlyMap<string, Read
 
 const check = Effect.fn("check-requirements")(function* () {
   const cycles = requirementCycles(pcfElements);
+  if (handOver(cycles.map((c) => `${[...c, c[0]].join(" feeds ")}: each waits on a record the next one writes`), `${pcfElements.length} elements`)) return;
   for (const c of cycles) yield* Console.log(`FAIL  ${[...c, c[0]].join(" feeds ")}: each waits on a record the next one writes`);
   if (cycles.length > 0) return yield* new Refused({ rule: "requirement-cycle", message: `${cycles.length} requirement cycles` });
   yield* Console.log(`pass  ${pcfElements.length} elements: no element waits on a record that waits on its own output`);

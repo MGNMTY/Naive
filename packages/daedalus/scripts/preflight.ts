@@ -26,18 +26,19 @@ import { join } from "node:path";
 import { Effect, Schema } from "effect";
 import { isDocsPath } from "./ci-paths.ts";
 import { changedFunctions, changedLines, owes, ranBy, readRan, type Fn, type Ran } from "../src/testing/diff-coverage.ts";
-import { lostLines, nothingLost } from "./preflight-lost.ts";
+import { lostFound, lostLines, nothingLost } from "./preflight-lost.ts";
 import { BASELINES, isShrinkWork, sameBesides, SHRINK_ONLY } from "./preflight-baselines.ts";
 import { CannotRun, Refused } from "../../effect-base/src/errors.ts";
 import { NodeFs, Files } from "../../effect-base/src/fs.ts";
 import { runProcess } from "../../effect-base/src/process.ts";
-import { runMain } from "../../effect-base/src/run.ts";
+import { handOver, runMain } from "../../effect-base/src/run.ts";
 import { startedAs } from "../../effect-base/src/started.ts";
 import { buildState, type BuildState } from "../../../packages/naive/src/engine/kinds/build.ts";
 import type { EdgeKind, Effective, NodeId } from "../../statechart/src/machine.ts";
 import { globRegExp } from "../../../packages/naive/src/records/index.ts";
 import { tlc } from "./tla.ts";
 import { BUILD_DIRS, buildIdOf } from "../src/builds.ts";
+import { JUDGED } from "../src/essence/build-things.ts";
 import { ASKED_FROM } from "../src/essence/facts.ts";
 import { PARTITIONS } from "../src/manifest.ts";
 import { rootAdded, ROOT_LIST, RootList } from "../src/root.ts";
@@ -106,6 +107,9 @@ export const BuildSpec = Schema.Struct({
 });
 export type BuildSpec = typeof BuildSpec.Type;
 
+/** A text that is not blank. */
+const Said = Schema.String.check(Schema.isPattern(/\S/));
+
 /**
  * The build record: one per pull request, written in it. `plan: true` marks a build that ships a design, a model or a
  * plan and no code that does what its item asks: its spec lists no acceptance test, and it never makes a roadmap item
@@ -127,7 +131,15 @@ export const BuildRecord = Schema.Struct({
     decided_by: Schema.String.check(Schema.isPattern(/\S/)),
   })),
   /** Every system outside Naive the build talks to, each with the test that proves it. An empty list says it talks to none (EE-742). */
-  outside: Schema.optional(Schema.Array(Schema.Struct({ system: Schema.String, proved_by: Schema.optional(Schema.String) }))),
+  outside: Schema.optional(Schema.Array(Schema.Struct({ system: Schema.String, proved_by: Schema.optional(Schema.String), /** What the build needs that system to offer (EE-789). */ needs: Schema.optional(Said) }))),
+  /** What bounds the part it makes, such as time or memory. An empty list says nothing does (EE-789). */
+  constraints: Schema.optional(Schema.Array(Said)),
+  /** What can be seen of the part from outside: what it returns, writes or raises. An empty list says nothing can (EE-789). */
+  outcomes: Schema.optional(Schema.Array(Said)),
+  /** Who does the task, the tokens it is thought to take, the day to finish by, and the decision or message that agreed them (EE-789). */
+  task: Schema.optional(Schema.Struct({ done_by: Schema.Literals(["a full team", "a group", "one individual"]), tokens: Schema.Number.check(Schema.isGreaterThan(0)), finish_by: Schema.String.check(Schema.isPattern(/^\d{4}-\d{2}-\d{2}$/)), agreed_by: Said })),
+  /** What a reviewer or a named person judged of an item code cannot decide: `by` is an agent session or a person's message, `of` the digest of what was judged. scripts/judge.ts writes one (EE-789). */
+  judged: Schema.optional(Schema.Array(Schema.Struct({ item: Schema.Literals(JUDGED), by: Said, at: Said, of: Said, holds: Schema.Boolean, because: Said }))),
   spec: Schema.optional(BuildSpec),
   /** Rules this change's code already keeps, each with the test on main that holds it. Its runs count as the build's own (EE-787). */
   already_held: Schema.optional(Schema.Array(Schema.Struct({ source: Schema.String, case: Schema.String, test: Schema.String }))),
@@ -779,7 +791,7 @@ export const stagedCommit = Effect.fn("preflight.stagedCommit")(function* (root:
 /** The first day a build's plan line may carry for the build to be asked the two facts of EE-742. */
 export const ASKS_FROM = ASKED_FROM;
 
-/** The new builds asked the two facts: those whose plan line, on main, is dated on or after `from`. Pure. */
+/** The new builds asked the two facts: those whose plan line, on main or brought by the change itself, is dated on or after `from`. Pure. */
 export function askedByDate(builds: readonly { readonly id: string; readonly five_step: string }[], fresh: ReadonlySet<string>, fiveStep: ReadonlyMap<string, { readonly date: string }>, from: string = ASKS_FROM): Set<string> {
   return new Set(builds.filter((b) => fresh.has(b.id) && (fiveStep.get(b.five_step)?.date ?? "") >= from).map((b) => b.id));
 }
@@ -848,6 +860,7 @@ if (import.meta.url === startedAs()) {
       const { lostSentencesGate, verdictLines } = yield* Effect.promise(() => import("../src/checks/check-lost-sentences.ts"));
       const body = (yield* draftBody) ?? (yield* readPull(root, yield* repoAt(root, arg("--repo")), yield* pullNumber("--lost-sentences", lostSentences))).body;
       const r = yield* lostSentencesGate(root, base, arg("--head") ?? "HEAD", body);
+      if (handOver(r.verdict.failing)) return;
       for (const line of verdictLines(r.lost, r.verdict)) console.log(line);
       if (r.verdict.failing.length > 0) process.exitCode = 1;
       return;
@@ -864,6 +877,7 @@ if (import.meta.url === startedAs()) {
     const r = yield* preflight(root, base, arg("--head") ?? "HEAD", arg("--proof-head"));
     // Nothing main holds is taken out in silence (preflight-lost.ts), whatever kind of change this is.
     const lost = yield* nothingLost(root, base, arg("--head") ?? "HEAD", arg("--proof-head"));
+    if (handOver([...(r.state === "ready" || r.state === "exempt" ? [] : r.failing.length > 0 ? r.failing : [`the build is ${r.state}, not ready`]), ...lostFound(lost)], `the change is ${r.state}`)) return;
     if (args.includes("--json")) console.log(JSON.stringify({ ...r, lost }, null, 2));
     else for (const line of [...report(r), ...lostLines(lost)]) console.log(line);
     if ((r.state !== "ready" && r.state !== "exempt") || lost.decisions.length + lost.undone.length > 0) process.exitCode = 1;

@@ -2,7 +2,7 @@
 
 Up: [D11 Build readiness](README.md)
 
-State: the two fields of part 1 are read by [the preflight](../../../packages/daedalus/scripts/preflight.ts), and the states of part 2 are worked out in [`packages/daedalus/src/essence/`](../../../packages/daedalus/src/essence/README.md). Torian agreed both on 2026-12-28 ([EE-731](../../decisions/EE-731.json), [EE-742](../../decisions/EE-742.json)).
+State: the two fields of part 1 are read by [the preflight](../../../packages/daedalus/scripts/preflight.ts), and the states of part 2 are worked out in [`packages/daedalus/src/essence/`](../../../packages/daedalus/src/essence/README.md). Torian agreed both on 2026-12-28 ([EE-731](../../decisions/EE-731.json), [EE-742](../../decisions/EE-742.json)), and on 2026-12-30 that no item of the standard is left out ([EE-789](../../decisions/EE-789.json)) and that the standard's activities come next ([EE-791](../../decisions/EE-791.json)).
 
 ## 1. Two more answers on a build's record
 
@@ -24,7 +24,29 @@ Ready means ready to start. What is checked after it has a state too, in the wor
 | Task | Identified, In Progress, Done | it realizes a view and names an acceptance test; it is taken; gate 6 passes and it is merged |
 | Bug | Detected, Located, Fixed, Closed | it is reported with a level; its file and line are known; a commit fixes it; a rerun no longer finds it |
 
-A build that is only a plan names no acceptance test, so its Task is done when it is merged.
+The table names the main facts. Every item of the standard's checklists has its own answer in [`build-things.ts`](../../../packages/daedalus/src/essence/build-things.ts), and `essence-state.ts --items` prints each one with how it stands and what says so. Three kinds of answer decide an item:
+
+| Answer | From |
+|---|---|
+| A fact code reads | the record, the gates, git and GitHub |
+| What the record says beside its specification | `constraints`, `outcomes`, `outside[].needs`, and `task` with who does it, the tokens it is thought to take, the day to finish by and who agreed them |
+| A judgement | `judged[]`: a reviewer or a named person, never the builder, written by `node packages/daedalus/scripts/judge.ts`. It stops counting when the text it was made on changes |
+
+A build whose five-step entry is dated before 2026-12-31 is not asked the last two, and the command says how many items that leaves out of its state. The preflight refuses no build for them.
+
+A build that is only a plan has nothing to test, so its Task needs no acceptance test and is done when it is merged (EE-742).
+
+What to do next follows from the states. [`activities.ts`](../../../packages/daedalus/src/essence/activities.ts) writes each activity of a build in the shape the standard gives one: it may start when some states are reached, and it is complete when others are. No order is written down. `essence-state.ts --to-do` prints what may start now, who does it, and what each of the others waits for.
+
+| Activity | Who | May start at | Complete at |
+|---|---|---|---|
+| Record what is needed | a builder | any time | Requirement Item, Software System Element and Task Identified |
+| Write its specification | a builder | Requirement Item Identified | Specification Checked: gates 1 to 4 pass |
+| Agree its specification | a person | Specification Checked, Software System Element Identified | Requirement Item Described, Software System Element Interfaces Agreed |
+| Take the task | a builder | Task Identified, Requirement Item Described, Software System Element Interfaces Agreed | Task In Progress |
+| Build it | a builder | Task In Progress, Requirement Item Described, Software System Element Interfaces Agreed | Requirement Item Implemented, Software System Element Developed |
+| Verify it | the verifier | Requirement Item Implemented, Software System Element Developed | Verification Report Passed |
+| Land it | the merge queue | Verification Report Passed, Software System Element Developed | Requirement Item Verified, Software System Element Ready, Task Done |
 
 ## 3. Rank
 
@@ -40,7 +62,7 @@ A view's rank is the number of other views that depend on it, directly or throug
 | 4 | answered | A build that is asked and gives no answer is refused by the name of what is missing: [the two answers](#1-two-more-answers-on-a-builds-record) |
 | 5 | not applicable | It waits on no person: `decided_by` names a message already written |
 | 6 | answered | The same commit gives the same answer, because every part is a function of the record and what GitHub says of the head: [the states](#2-what-a-build-is-after-ready) |
-| 7 | answered | A wrong answer in the record is caught by the verifier, which reads the change: [the states](#2-what-a-build-is-after-ready) |
+| 7 | answered | A wrong answer in the record, or a judgement nobody made, is caught by the verifier, which reads the change: [the states](#2-what-a-build-is-after-ready) |
 | 8 | answered | It reads only the builds a change carries: [the two answers](#1-two-more-answers-on-a-builds-record) |
 | 9 | not applicable | It writes nothing outside the repository |
 | 10 | answered | Two builds are judged each on its own record, and their turn follows from their rank: [rank](#3-rank) |

@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-30-essence-activities",
+  "date": "2026-12-30",
+  "about": "What to do next on a build is worked out from Essence's activities (EE-791). Question: is an order needed? No, the start and finish conditions give it. Delete: the hand-drawn order of the draft. Simplify: a condition is a state or a level of detail, and one command prints the list. Accelerate: the list comes from the facts the state command already read. Automate: a test plays a build from nothing to main and fails when it gets stuck.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/essence/**",
+      "verdict": "keep",
+      "why": "The activities, the list, and the answer to the last open item."
+    },
+    {
+      "paths": "packages/daedalus/scripts/essence-*.ts",
+      "verdict": "keep",
+      "why": "The state command prints the list when asked."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the new test."
+    },
+    {
+      "paths": "docs/decisions/EE-791.json",
+      "verdict": "add",
+      "why": "The decision."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/**",
+      "verdict": "keep",
+      "why": "The build record, and the corrections of the locked tests."
+    },
+    {
+      "paths": "docs/master/roadmap/**",
+      "verdict": "keep",
+      "why": "Every build record is listed by a roadmap item."
+    },
+    {
+      "paths": "docs/master/D11-build-readiness/after-ready.md",
+      "verdict": "keep",
+      "why": "Says what comes after each state."
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+[
+  {
+    "id": "model-snapshot-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "snapshot",
+      "cfg": "Design.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/snapshot",
+      "Design.cfg"
+    ],
+    "about": "snapshot/Design.cfg holds. docs/master/B9-documents-and-snapshots/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-snapshot-design-locked",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "snapshot",
+      "cfg": "DesignLocked.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/snapshot",
+      "DesignLocked.cfg"
+    ],
+    "about": "snapshot/DesignLocked.cfg holds. docs/master/B9-documents-and-snapshots/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-snapshot-no-base",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "snapshot",
+      "cfg": "NoBase.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/snapshot",
+      "NoBase.cfg"
+    ],
+    "about": "snapshot/NoBase.cfg breaks NoLostUpdate. docs/master/B9-documents-and-snapshots/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoLostUpdate",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-snapshot-no-mark",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "snapshot",
+      "cfg": "NoMark.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/snapshot",
+      "NoMark.cfg"
+    ],
+    "about": "snapshot/NoMark.cfg breaks EditedIsMarked. docs/master/B9-documents-and-snapshots/README.md names it.",
+    "expect": "fail",
+    "says": "breaks EditedIsMarked",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-snapshot-no-record-auth",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "snapshot",
+      "cfg": "NoRecordAuth.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/snapshot",
+      "NoRecordAuth.cfg"
+    ],
+    "about": "snapshot/NoRecordAuth.cfg breaks NoUnauthorizedWrite. docs/master/B9-documents-and-snapshots/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoUnauthorizedWrite",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-snapshot-no-wording-perm",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "snapshot",
+      "cfg": "NoWordingPerm.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/snapshot",
+      "NoWordingPerm.cfg"
+    ],
+    "about": "snapshot/NoWordingPerm.cfg breaks NoLockedReword. docs/master/B9-documents-and-snapshots/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoLockedReword",
+    "kept_for": "every-model"
+  }
+]

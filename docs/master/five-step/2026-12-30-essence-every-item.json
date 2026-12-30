@@ -1,0 +1,52 @@
+{
+  "id": "2026-12-30-essence-every-item",
+  "date": "2026-12-30",
+  "about": "Every checklist item of the four things a build is gets a proper answer (EE-789). Question: may an item be left out? No, Torian put the six back. Delete: the list of items left out and the notes on facts that say less than the item asks. Simplify: an item has one answer, which says what it found. Accelerate: git and GitHub are read once for all items. Automate: the types refuse an item with no answer, and a judgement by the builder or on an older text does not count.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/essence/**",
+      "verdict": "keep",
+      "why": "The answers, and what git and GitHub are read for."
+    },
+    {
+      "paths": "packages/daedalus/scripts/essence-*.ts",
+      "verdict": "keep",
+      "why": "The state command prints every item, and reads a build in one place."
+    },
+    {
+      "paths": "packages/daedalus/scripts/judge.ts",
+      "verdict": "add",
+      "why": "Writes what a reviewer or a named person judged."
+    },
+    {
+      "paths": "packages/daedalus/scripts/preflight.ts",
+      "verdict": "keep",
+      "why": "The build record's own schema gains the fields the items ask for."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the new test."
+    },
+    {
+      "paths": "docs/decisions/EE-789.json",
+      "verdict": "add",
+      "why": "The decision."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/**",
+      "verdict": "keep",
+      "why": "The build record, and the corrections of the locked tests."
+    },
+    {
+      "paths": "docs/master/roadmap/**",
+      "verdict": "keep",
+      "why": "Every build record is listed by a roadmap item."
+    },
+    {
+      "paths": "docs/master/D11-build-readiness/after-ready.md",
+      "verdict": "keep",
+      "why": "Says what each kind of answer comes from."
+    }
+  ]
+}

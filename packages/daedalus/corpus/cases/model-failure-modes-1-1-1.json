@@ -1,0 +1,125 @@
+[
+  {
+    "id": "model-failure-modes-1-1-1-nonefound-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "failure-modes-1-1-1",
+      "cfg": "nonefound-design.cfg"
+    },
+    "args": [
+      "docs/master/B16-plans-verbs-and-requirements/models/failure-modes-1-1-1",
+      "nonefound-design.cfg",
+      "NoneFound.tla"
+    ],
+    "about": "failure-modes-1-1-1/nonefound-design.cfg holds. docs/master/B16-plans-verbs-and-requirements/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-failure-modes-1-1-1-nonefound-noperson",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "failure-modes-1-1-1",
+      "cfg": "nonefound-noperson.cfg"
+    },
+    "args": [
+      "docs/master/B16-plans-verbs-and-requirements/models/failure-modes-1-1-1",
+      "nonefound-noperson.cfg",
+      "NoneFound.tla"
+    ],
+    "about": "failure-modes-1-1-1/nonefound-noperson.cfg breaks NoneMetOnlyApproved. docs/master/B16-plans-verbs-and-requirements/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoneMetOnlyApproved",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-failure-modes-1-1-1-nonefound-today",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "failure-modes-1-1-1",
+      "cfg": "nonefound-today.cfg"
+    },
+    "args": [
+      "docs/master/B16-plans-verbs-and-requirements/models/failure-modes-1-1-1",
+      "nonefound-today.cfg",
+      "NoneFound.tla"
+    ],
+    "about": "failure-modes-1-1-1/nonefound-today.cfg breaks a temporal property. docs/master/B16-plans-verbs-and-requirements/README.md names it.",
+    "expect": "fail",
+    "says": "breaks a temporal property",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-failure-modes-1-1-1-request-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "failure-modes-1-1-1",
+      "cfg": "request-design.cfg"
+    },
+    "args": [
+      "docs/master/B16-plans-verbs-and-requirements/models/failure-modes-1-1-1",
+      "request-design.cfg",
+      "ObligationRequest.tla"
+    ],
+    "about": "failure-modes-1-1-1/request-design.cfg holds. docs/master/B16-plans-verbs-and-requirements/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-failure-modes-1-1-1-request-today",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "failure-modes-1-1-1",
+      "cfg": "request-today.cfg"
+    },
+    "args": [
+      "docs/master/B16-plans-verbs-and-requirements/models/failure-modes-1-1-1",
+      "request-today.cfg",
+      "ObligationRequest.tla"
+    ],
+    "about": "failure-modes-1-1-1/request-today.cfg breaks NamedNeverSilent. docs/master/B16-plans-verbs-and-requirements/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NamedNeverSilent",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-failure-modes-1-1-1-sourcehash-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "failure-modes-1-1-1",
+      "cfg": "sourcehash-design.cfg"
+    },
+    "args": [
+      "docs/master/B16-plans-verbs-and-requirements/models/failure-modes-1-1-1",
+      "sourcehash-design.cfg",
+      "SourceHash.tla"
+    ],
+    "about": "failure-modes-1-1-1/sourcehash-design.cfg holds. docs/master/B16-plans-verbs-and-requirements/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-failure-modes-1-1-1-sourcehash-today",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "failure-modes-1-1-1",
+      "cfg": "sourcehash-today.cfg"
+    },
+    "args": [
+      "docs/master/B16-plans-verbs-and-requirements/models/failure-modes-1-1-1",
+      "sourcehash-today.cfg",
+      "SourceHash.tla"
+    ],
+    "about": "failure-modes-1-1-1/sourcehash-today.cfg breaks MetRestsOnLastRead. docs/master/B16-plans-verbs-and-requirements/README.md names it.",
+    "expect": "fail",
+    "says": "breaks MetRestsOnLastRead",
+    "kept_for": "every-model"
+  }
+]

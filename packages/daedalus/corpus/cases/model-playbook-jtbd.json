@@ -1,0 +1,31 @@
+[
+  {
+    "id": "model-playbook-jtbd-jtbd-playbook",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "packages/naive/test/verification/playbook-jtbd",
+      "JtbdPlaybook.cfg"
+    ],
+    "about": "playbook-jtbd/JtbdPlaybook.cfg holds. packages/naive/test/verification/playbook-jtbd/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-playbook-jtbd-jtbd-probe",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "packages/naive/test/verification/playbook-jtbd",
+      "JtbdProbe.cfg"
+    ],
+    "about": "playbook-jtbd/JtbdProbe.cfg breaks EveryRouteReal. packages/naive/test/verification/playbook-jtbd/README.md names it.",
+    "expect": "fail",
+    "says": "breaks EveryRouteReal",
+    "kept_for": "every-model"
+  }
+]

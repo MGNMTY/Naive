@@ -26,6 +26,7 @@
 import { Effect, Schema } from "effect";
 import { CannotRun } from "../../effect-base/src/errors.ts";
 import { runProcess } from "../../effect-base/src/process.ts";
+import { type Found } from "../../effect-base/src/findings.ts";
 
 /** How many of main's commits below the change are applied again. */
 export const WINDOW = 20;
@@ -117,6 +118,12 @@ export const nothingLost = Effect.fn("preflight.nothingLost")(function* (root: s
   }
   return { decisions: yield* lostDecisions(root, from, head), undone } satisfies Lost;
 });
+
+/** The same as findings, one for each decision and each commit undone. Pure. */
+export const lostFound = (lost: Lost): readonly Found[] => [
+  ...lost.decisions.map((id) => ({ message: `${id} is in force and its file is deleted, with no decision that supersedes it` })),
+  ...lost.undone.map((u) => ({ message: `it undoes ${u.sha.slice(0, 9)} "${u.subject}" in ${u.paths.join(", ")}` })),
+];
 
 /** What the gate prints. Pure. */
 export function lostLines(lost: Lost): string[] {

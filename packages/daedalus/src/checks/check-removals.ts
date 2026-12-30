@@ -28,7 +28,7 @@ import { Effect, Schema } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { Files } from "../../../effect-base/src/fs.ts";
 import { runProcess } from "../../../effect-base/src/process.ts";
-import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { describe, handOver, runMain } from "../../../effect-base/src/run.ts";
 import { startedAs } from "../../../effect-base/src/started.ts";
 
 /** The inventory. */
@@ -163,7 +163,8 @@ const readAs = Effect.fnUntraced(function* <A>(schema: Schema.Codec<A, unknown>,
 });
 
 const git = Effect.fnUntraced(function* (root: string, args: readonly string[], ok: readonly number[]) {
-  const r = yield* runProcess({ feature: "daedalus removals", command: "git", args, cwd: root }).pipe(Effect.mapError(cannot("git")));
+  // Git matches the search over many names a hundred times slower where the locale is UTF-8, as on GitHub's machines.
+  const r = yield* runProcess({ feature: "daedalus removals", command: "git", args, cwd: root, env: { LC_ALL: "C" } }).pipe(Effect.mapError(cannot("git")));
   if (r.status === null || !ok.includes(r.status)) return yield* new CannotRun({ message: `git ${args[0]} at ${root}: ${r.stderr.trim()}` });
   return r.stdout;
 });
@@ -232,6 +233,7 @@ if (import.meta.url === startedAs()) {
     const r = yield* checkRemovals(valueOf("--root") ?? process.cwd());
     if (args.includes("--users")) for (const line of report(r.list, r.users, valueOf("--users")?.replace(/^--.*/, "") || undefined)) console.log(line);
     const count = (group: Thing["group"]) => r.list.things.filter((t) => t.group === group).length;
+    if (handOver(r.findings, `${r.list.things.length} things on the list`)) return;
     console.log(`removals: ${count("safe")} safe to remove, ${count("used")} still used, ${count("open")} for a person to decide, ${r.findings.length} finding(s)`);
     for (const f of r.findings) console.log(`  ${f}`);
     process.exitCode = r.findings.length ? 1 : 0;

@@ -1,0 +1,16 @@
+[
+  {
+    "id": "model-plugin-setup-worker-worker",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/worker",
+      "Worker.cfg"
+    ],
+    "about": "worker/Worker.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  }
+]

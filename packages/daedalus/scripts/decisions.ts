@@ -14,7 +14,8 @@ import { Effect } from "effect";
 import { join } from "node:path";
 import { CannotRun, Refused, type KernelError } from "../../effect-base/src/errors.ts";
 import { Files, readJson } from "../../effect-base/src/fs.ts";
-import { runMain } from "../../effect-base/src/run.ts";
+import { FINDINGS_FLAG } from "../../effect-base/src/findings.ts";
+import { handOver, runMain } from "../../effect-base/src/run.ts";
 import { COMBINED_LOG, DECISION_DIR, readDecisionLog } from "../../effect-base/src/decision-log.ts";
 import { startedAs } from "../../effect-base/src/started.ts";
 import { DECISION_SCHEMA, kitFile, repository } from "../src/where.ts";
@@ -26,17 +27,25 @@ const root = at >= 0 ? args[at + 1] : repository();
 const program: Effect.Effect<void, KernelError, "kernel/Files"> = Effect.gen(function* () {
   const fs = yield* Files;
   if (yield* fs.exists(join(root, COMBINED_LOG))) {
+    if (handOver([{ message: `${COMBINED_LOG} is back`, file: COMBINED_LOG }])) return;
     return yield* new Refused({
       rule: "combined-ledger",
       message: `${COMBINED_LOG} is back. Readers compose ${DECISION_DIR}/<id>.json. Delete the combined file.`,
     });
   }
-  const log = yield* readDecisionLog(root);
+  const asked = process.argv.includes(FINDINGS_FLAG);
+  const log = yield* readDecisionLog(root).pipe(Effect.catchTag("CannotRun", (e) => (asked ? Effect.succeed(e.message) : Effect.fail(e))));
+  if (typeof log === "string") { handOver([log]); return; }
   const value: unknown = JSON.parse(log.bytes);
   const ajv = new Ajv2020({ allErrors: true, strict: false });
   addFormats.default(ajv);
   const valid = ajv.compile((yield* readJson(kitFile(DECISION_SCHEMA))) as object);
-  if (!valid(value)) return yield* new CannotRun({ message: (valid.errors ?? []).map((e) => `${e.instancePath || "/"}: ${e.message}`).join("\n") });
+  if (!valid(value)) {
+    const wrong = (valid.errors ?? []).map((e) => `${e.instancePath || "/"}: ${e.message}`);
+    if (handOver(wrong)) return;
+    return yield* new CannotRun({ message: wrong.join("\n") });
+  }
+  if (handOver([], `${log.entries.length} decisions`)) return;
   console.log(`${DECISION_DIR}/ composes ${log.entries.length} decisions`);
 });
 

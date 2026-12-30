@@ -33,7 +33,7 @@ import { dirname, join, normalize } from "node:path";
 import { Effect } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { Files } from "../../../effect-base/src/fs.ts";
-import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { describe, handOver, runMain } from "../../../effect-base/src/run.ts";
 import { startedAs } from "../../../effect-base/src/started.ts";
 import { readViews, root, type View } from "./check-design-docs-baseline.ts";
 import { NOT_VIEWS, PARTITIONS, type Partition } from "../manifest.ts";
@@ -272,6 +272,7 @@ export const checkViewSections = Effect.fn("checkViewSections")(function* () {
 if (import.meta.url === startedAs()) {
   await runMain(Effect.gen(function* () {
     const r = yield* checkViewSections();
+    if (handOver(r.errors, `${r.views} views, ${r.misses.length} sections missing or empty`)) return;
     if (process.argv.includes("--json")) console.log(JSON.stringify({ views: r.views, misses: r.misses.length, errors: r.errors }, null, 2));
     else {
       console.log(`view sections: ${r.views} views, ${r.misses.length} sections missing or empty`);

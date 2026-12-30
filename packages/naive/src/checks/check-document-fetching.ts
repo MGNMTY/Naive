@@ -29,6 +29,7 @@ import { parseFieldPath, schemaHasPath } from "../core/field-path.ts";
 import { catalog, type Kind } from "../engine/documents.ts";
 import { recordPaths, recordTypesOf, sourceOf, type RecordPaths, type Section } from "../engine/document-sources.ts";
 import { readDataModel, readSchema } from "../records/index.ts";
+import { handOver } from "../../../effect-base/src/run.ts";
 
 /** Today's handwritten sections, which may only shrink (EE-409). Lower it when one is bound to a record. */
 export const BASELINE = { sections: 464, bound: 378, handwritten: 86, holes: 38, written: 48 };
@@ -163,6 +164,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     return at < 0 || at + 1 >= argv.length ? null : argv[at + 1];
   };
   runMain(checkDocumentFetching().pipe(Effect.map((out) => {
+    if (handOver([...out.findings.map((f) => `${f.document}#${f.section}: ${f.why}`), ...out.over], `${out.counts.sections} sections`)) return;
     const record = want("--record");
     const document = want("--document");
     if (argv.includes("--json")) {

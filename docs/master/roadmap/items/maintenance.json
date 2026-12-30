@@ -239,6 +239,9 @@
     "essence-line-held",
     "essence-line-queued",
     "essence-watch",
+    "essence-own-words",
+    "essence-every-item",
+    "essence-activities",
     "strategy-record-types",
     "products-record-types",
     "record-obligations-baseline",
@@ -255,6 +258,7 @@
     "document-sources-too-often",
     "document-sources-says-all",
     "document-sources-unread",
+    "slow-steps-ask-once",
     "records-and-documents",
     "sarif-rule-runs",
     "sarif-validator-check",
@@ -270,6 +274,8 @@
     "count-written-whole",
     "section-filter",
     "persons-act-held",
+    "check-every-design-and-model",
+    "each-finding-its-own-result",
     "commit-gate"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"

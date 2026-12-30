@@ -1,0 +1,103 @@
+[
+  {
+    "id": "model-loop-loop",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "loop",
+      "cfg": "Loop.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/loop",
+      "Loop.cfg"
+    ],
+    "about": "loop/Loop.cfg breaks EachAnswerActsOnce. docs/master/B15-programs/README.md names it.",
+    "expect": "fail",
+    "says": "breaks EachAnswerActsOnce",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-loop-loop-exact",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "loop",
+      "cfg": "LoopExact.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/loop",
+      "LoopExact.cfg"
+    ],
+    "about": "loop/LoopExact.cfg holds. docs/master/B15-programs/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-loop-loop-no-journal",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "loop",
+      "cfg": "LoopNoJournal.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/loop",
+      "LoopNoJournal.cfg"
+    ],
+    "about": "loop/LoopNoJournal.cfg breaks NoneLost. docs/master/B15-programs/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoneLost",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-loop-loop-retries-killed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "loop",
+      "cfg": "LoopRetriesKilled.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/loop",
+      "LoopRetriesKilled.cfg"
+    ],
+    "about": "loop/LoopRetriesKilled.cfg breaks NoDoubleRun. docs/master/B15-programs/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoDoubleRun",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-loop-loop-retry-any-failure",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "loop",
+      "cfg": "LoopRetryAnyFailure.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/loop",
+      "LoopRetryAnyFailure.cfg"
+    ],
+    "about": "loop/LoopRetryAnyFailure.cfg breaks NoDoubleRun. docs/master/B15-programs/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoDoubleRun",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-loop-loop-trusts-exit",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "loop",
+      "cfg": "LoopTrustsExit.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/loop",
+      "LoopTrustsExit.cfg"
+    ],
+    "about": "loop/LoopTrustsExit.cfg breaks NoneLost. docs/master/B15-programs/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoneLost",
+    "kept_for": "every-model"
+  }
+]
