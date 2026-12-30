@@ -3,16 +3,18 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ReportTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { FileRequest, FinanceAgent, RegulatoryReportDocument } from "../../../../shared/owed.ts";
+import { FinanceAgent, RegulatoryReportDocument } from "../../../../shared/owed.ts";
 import { Filing } from "../../../../../records/types/filing.record.ts";
 import { FinancialStatement } from "../../../../../records/types/financial-statement.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { PublicationPolicy } from "../../../../../records/types/publication-policy.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
+import { TaxRegistration } from "../../../../../records/types/tax-registration.record.ts";
 
 // APQC PCF 8.0, element 10843, name: "Produce regulatory reports"
 // APQC PCF 8.0, element 10843, definition: "Reporting raw or summary data for final accounts following rules and regulations."
 // Ours, printed from the slots below, name: "Produce the report on each financial fact a regulator requires"
-// Ours, printed from the slots below, definition: "Produce the report on each financial fact a regulator requires, so that its readers know how each financial fact a regulator requires stands, and can trust the figures without asking again. Who reads it is stated by the obligation record. What they decide with it is stated by nothing, because no record says what a regulator decides with it. The period it covers is stated by the regulatory report record. What it says is stated by the regulatory report record. Its figures come from the financial statement record. When it is due is stated by the obligation record. Who stands behind it is stated by the filing record. It starts when the financial statement record is written. It reads the financial statement and obligation records. It is held to the publication policy record. The finance agent performs it. It raises a request to file a return or report. It compiles regulatory report."
+// Ours, printed from the slots below, definition: "Produce the report on each financial fact a regulator requires, so that its readers know how each financial fact a regulator requires stands, and can trust the figures without asking again. Who reads it is stated by the obligation record. What they decide with it is stated by nothing, because no record says what a regulator decides with it. The period it covers is stated by the regulatory report record. What it says is stated by the regulatory report record. Its figures come from the financial statement record. When it is due is stated by the obligation record. Who stands behind it is stated by the filing record. It starts when the financial statement record is written. It reads the financial statement, obligation and tax registration records. It is held to the publication policy record. The finance agent performs it. It writes the request record. It compiles regulatory report."
 export const e9_3_4_7: Element = {
   id: "9.3.4.7", level: 4, parent: E9_3_4,
   pcf_id: 10843,
@@ -28,12 +30,13 @@ export const e9_3_4_7: Element = {
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: RegulatoryReportDocument, type: "compiled", place: "inside" },
-    { record: FileRequest, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], CONTRACT_CHOICE),
   output_types: proposed(["compiled","stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: FinancialStatement, place: "inside" },
     { record: Obligation, place: "inside" },
+    { record: TaxRegistration, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([{ ref: PublicationPolicy, source: E9_3_4 }], CONTRACT_CHOICE),
   mechanism: proposed({ role: FinanceAgent, place: "inside" }, CONTRACT_CHOICE),

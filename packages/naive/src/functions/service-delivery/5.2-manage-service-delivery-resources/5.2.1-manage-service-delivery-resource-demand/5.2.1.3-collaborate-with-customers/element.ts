@@ -4,12 +4,10 @@ import { InformationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { E5_2_1, E5_2_1_3 } from "../../../handles.ts";
 import { AgreedDemandDecision, Founder, ServiceDemandLinesInTheForecastRequest } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { Permission } from "../../../../../records/types/permission.record.ts";
 import { Policy } from "../../../../../records/types/policy.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { ServiceEngagement } from "../../../../../records/types/service-engagement.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 20044, name: "Collaborate with customers"
 // APQC PCF 8.0, element 20044, definition: "Providing a collaborative meeting in which to engage the customer to understand the scope of their needs and constructing solutions based on need and constraints."

@@ -53,7 +53,7 @@ Definition: Decides what people, money and tools a remediation gets, and asks th
 | Trigger | a corrective action is accepted |
 | End state | a decision on resources, and accepted requests to Finance and Human Capital |
 | Primary output | decision: remediation resources |
-| Outputs | decision: remediation resources (Decision); request: fund remediation (Request); request: staff remediation (Request) |
+| Outputs | decision: remediation resources (Decision); request: fund remediation (Request); request: staff remediation (Request); decision-record (Stored); request (Stored) |
 | Inputs | corrective-action (own); budget (boundary); money-summary (computed); people (boundary) |
 | Controls | decision rights; the budget ceiling |
 | Mechanisms | risk and compliance agent (generate, judge); code (store, compute, compile, check); founder (decide, sign, file, pay, answer an authority) |

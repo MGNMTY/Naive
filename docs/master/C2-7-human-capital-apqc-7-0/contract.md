@@ -32,7 +32,7 @@ A file the table names for a process group ([EE-641](../../decisions/EE-641.json
 | employee-suggestion | 7.7.9 | 7.7.9 | 7.7 (lifted) | `people/suggestions/<id>.json` |
 | employee-survey (schema not built) | 7.8.2 | 7.8.2 | 7.8 (lifted) | employee-communication.json, one file per entry |
 | employee-survey-response (schema not built) | 7.8.2 | 7.8.2 | 7.8 (lifted) | employee-communication.json, one file per entry |
-| employee-communication (schema not built) | 7.8.1 | 7.8.1 | 7.8 (lifted) | employee-communication.json, one file per entry |
+| employee-communication | 7.8.1, and activities of Capabilities and IT | the venture (0) | business | business/employee-communications/, one file per entry |
 | assessment-tool | 7.2.3, 7.2.3.1 | 7.2.3 | 7.2 (lifted) | `people/assessment-tools/<id>.json` |
 | background-check | 7.2.5, 7.2.5.1 | 7.2.5 | 7.2 (lifted) | `people/background-checks/<id>.json` |
 | bargaining-round | 7.4.2 | 7.4.2 | 7.4 (lifted) | `people/bargaining-rounds/<id>.json` |
@@ -153,7 +153,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 | N7 | compensation-plan | 7.5.1 and 7.5.3; read by 7.2.4, 7.4.2, 7.5.2, 7.6.1 | 7.5 | new master type: bands, rewards, benefits chosen; each assistance program has a record of its own (EE-615) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); built as [`compensation-plan`](kinds/compensation-plan.json) |
 | N8 | benefit-enrollment | 7.5.2 | 7.5 (writer 7.5.2.2, a synced connection) | new synced transactional type; system of record the provider (R8) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); built as [`benefit-enrollment`](kinds/benefit-enrollment.json) |
 | N9 | employee-suggestion | 7.7.9 (and 7.5.5, the same APQC element) | 7.7 | new transactional type, appended once, with an answer | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); built as [`employee-suggestion`](kinds/employee-suggestion.json) |
-| N10 | employee-communication | 7.8.1 output; read by 7.8.2, 7.8.3 | 7.8 | new transactional type per period: messages planned, audience, channel; what was sent stays in the port's log (12.0) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N10 | employee-communication | 7.8.1 output; read by 7.8.2, 7.8.3 | 7.8 | new master type, one plan per period or project: messages planned, audience, channel; what was sent stays in the port's log (12.0) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); built as a master record the venture owns, because Capabilities and IT write it too (build `shared-record-types-first-part`) |
 
 ## 8. Reads deleted (rule of 15:12Z: delete first, own what survives)
 

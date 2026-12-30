@@ -9,11 +9,12 @@ import { KnowledgeArticle } from "../../../../../records/types/knowledge-article
 import { KnowledgeSources } from "../../../../../records/types/knowledge-sources.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { Permission } from "../../../../../records/types/permission.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 
 // APQC PCF 8.0, element 21661, name: "Define content access controls"
 // APQC PCF 8.0, element 21661, definition: "Defining rules and permissions that govern who can create, view, modify, and distribute content to protect sensitive information and support appropriate access."
 // Ours, printed from the slots below, name: "Define the access rights to each kind of content"
-// Ours, printed from the slots below, definition: "Define the access rights to each kind of content, so that only those who need each kind of content can reach it, and only while they need it. Who holds it is stated by the permission record. What they may do is stated by the access and retention decision. What they need it for is stated by the access and retention decision. They prove who they are by nothing, because the decision names groups of readers and not how they prove who they are. It is granted only by the decision rights record. When it ends is stated by nothing, because the decision does not say when a reader's access ends. It starts when a new kind of content is added, an obligation is added or a connection is added. It reads the knowledge sources and obligation records. It is held to the rule that a person chooses the system of record and the rule that a box lives only on the Naive platform. The founder performs it. It records the access and retention decision."
+// Ours, printed from the slots below, definition: "Define the access rights to each kind of content, so that only those who need each kind of content can reach it, and only while they need it. Who holds it is stated by the permission record. What they may do is stated by the access and retention decision. What they need it for is stated by the access and retention decision. They prove who they are by nothing, because the decision names groups of readers and not how they prove who they are. It is granted only by the decision rights record. When it ends is stated by nothing, because the decision does not say when a reader's access ends. It starts when a new kind of content is added, an obligation is added or a connection is added. It reads the knowledge sources and obligation records. It is held to the rule that a person chooses the system of record and the rule that a box lives only on the Naive platform. The founder performs it. It writes the request record. It records the access and retention decision."
 export const e13_6_3_1: Element = {
   id: "13.6.3.1", level: 4, parent: E13_6_3,
   pcf_id: 21661,
@@ -26,8 +27,11 @@ export const e13_6_3_1: Element = {
     granted_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     ends: proposed({ none: "the decision does not say when a reader's access ends" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: AccessAndRetentionDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: [
+    { record: AccessAndRetentionDecision, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+  ],
+  output_types: ["stored"],
   inputs: proposed([
     { record: KnowledgeSources, place: "inside" },
     { record: Obligation, place: "inside" },

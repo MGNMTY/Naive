@@ -4,10 +4,8 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { PerformanceTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { ExternalRelationshipsAgent, RelationshipReview, RelationshipReviewComputation, StakeholderProfile } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { Meeting } from "../../../../../records/types/meeting.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 12871, name: "Monitor relationships"
 // APQC PCF 8.0, element 12871, definition: "Analyzing current relationships with government bodies and entities."

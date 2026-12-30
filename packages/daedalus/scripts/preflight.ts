@@ -674,8 +674,11 @@ export const preflight = Effect.fn("preflight")(function* (root: string, base: s
   }
   const noSpec = new Set(baseNoSpec ?? builds.map((b) => b.id));
   // Evidence is gathered on the real disk (temporary worktrees, the TLC jar's cache), so it gets the node file system.
-  const evidence = new Map<string, SpecEvidence>();
-  if (kindOf(changed) === "build") for (const b of builds) if (b.spec !== undefined) evidence.set(b.id, yield* gatherEvidence(root, base, head, b.id, b.spec, proof).pipe(Effect.provide(NodeFs)));
+  // The builds of one change are read side by side: each runs its tests in worktrees of its own, and one after the other
+  // the tests of two large builds outlast the job that hands the verifier its evidence.
+  const specs = kindOf(changed) === "build" ? builds.flatMap((b) => (b.spec === undefined ? [] : [{ id: b.id, spec: b.spec }])) : [];
+  const evidence: ReadonlyMap<string, SpecEvidence> = new Map(yield* Effect.forEach(specs, (b) =>
+    gatherEvidence(root, base, head, b.id, b.spec, proof).pipe(Effect.provide(NodeFs), Effect.map((e) => [b.id, e] as const)), { concurrency: 3 }));
   const shrunk = yield* shrunkLists(root, base, head, changed);
   // Shrink work (EE-409): it lowers a baseline and touches only docs, generated files and the baseline's declared fix
   // targets within their fields, so it writes no code and needs no build record.

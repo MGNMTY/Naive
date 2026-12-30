@@ -11,6 +11,7 @@ import { E1_3_7 } from "../../../strategy/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Bug } from "../../../../records/types/bug.record.ts";
 import { Incident } from "../../../../records/types/incident.record.ts";
+import { Ranking } from "../../../../records/types/ranking.record.ts";
 import { ServiceRequest } from "../../../../records/types/service-request.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
@@ -26,7 +27,7 @@ const ItServiceLevelBreached = owed("it-service-level-breached", "trigger", "an 
 // APQC PCF 8.0, element 20648, name: "Analyze service performance"
 // APQC PCF 8.0, element 20648, definition: "Proactively manage IT service levels against IT customer requirements."
 // Ours, printed from the slots below, name: "Review the performance of the IT services people use"
-// Ours, printed from the slots below, definition: "Review the performance of the IT services people use, so that where the IT services people use falls short is seen while there is still time to act. What was expected is stated by the service level record. What happened is stated by the incident record, the service request record and the support case record. How far apart the two are is it service performance, which activity 8.1.7.1 computes. Why they differ is stated by the incident record and the bug record. What is done about it is stated by the breach action decision. It starts when a period ends or an IT service level is breached. It reads the service level, incident, service request, support case, bug, spend register, service and metric reading records. The IT agent performs it. It writes the decision record, request and artifact records. It records the breach action decision. It computes it service performance. It compiles IT performance report."
+// Ours, printed from the slots below, definition: "Review the performance of the IT services people use, so that where the IT services people use falls short is seen while there is still time to act. What was expected is stated by the service level record. What happened is stated by the incident record, the service request record and the support case record. How far apart the two are is it service performance, which activity 8.1.7.1 computes. Why they differ is stated by the incident record and the bug record. What is done about it is stated by the breach action decision. It starts when a period ends or an IT service level is breached. It reads the service level, incident, service request, support case, bug, spend register, service and metric reading records. The IT agent performs it. It writes the decision record, request, artifact and ranking records. It records the breach action decision. It computes it service performance. It compiles IT performance report."
 export const e8_1_7: Element = {
   id: "8.1.7", level: 3, parent: E8_1,
   pcf_id: 20648,
@@ -45,6 +46,7 @@ export const e8_1_7: Element = {
     { record: DecisionRecord, type: "stored", place: "inside" },
     { record: Request, type: "stored", place: "inside" },
     { record: Artifact, type: "stored", place: "inside" },
+    { record: Ranking, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["computed","stored","compiled"], VIEW_DRAFT),
   inputs: proposed([

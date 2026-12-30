@@ -4,12 +4,10 @@ import { RelationshipTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { E2_3_1, E2_3_1_14 } from "../../../handles.ts";
 import { ProductsAgent, SupplierCollaborationRequest, SupplierContract, SupplierPerformanceComputation } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { ProductCapability } from "../../../../../records/types/product-capability.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { Requirement } from "../../../../../records/types/requirement.record.ts";
 import { Supplier } from "../../../../../records/types/supplier.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10092, name: "Collaborate on design with suppliers and external partners"
 // APQC PCF 8.0, element 10092, definition: "Interacting with suppliers and manufactures to determine design decisions. Collaborate with vendors, suppliers, contractors, and subcontractors to verify feasibility of co-producing the prototype's design. Ensure that efforts can be coordinated with other stakeholders in the organization's supply chain ecosystem at the time of manufacturing, producing, or packaging the finished product/service."

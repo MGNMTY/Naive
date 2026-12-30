@@ -4,13 +4,11 @@ import { type Element, derived, objectOf, proposed } from "../../../../../metamo
 import { InformationTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
 import { AccessAndRetentionDecision, Founder } from "../../../../../shared/owed.ts";
-import { owed } from "../../../../../../records/record-type.ts";
 import { Connection } from "../../../../../../records/types/connection.record.ts";
 import { CustomerAccount } from "../../../../../../records/types/customer-account.record.ts";
 import { Interaction } from "../../../../../../records/types/interaction.record.ts";
+import { Relationship } from "../../../../../../records/types/relationship.record.ts";
 import { SalesOrder } from "../../../../../../records/types/sales-order.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10204, name: "Record address details"
 // APQC PCF 8.0, element 10204, definition: "Documenting address information."

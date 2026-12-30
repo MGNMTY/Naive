@@ -4,15 +4,13 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { DecisionTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { ExternalRelationshipsAgent, JoinKeepOrLeaveDecision, StakeholderProfile } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { Budget } from "../../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
 import { IndustryAnatomy } from "../../../../../records/types/industry-anatomy.record.ts";
 import { MoneySummary } from "../../../../../records/types/money-summary.record.ts";
 import { Partner } from "../../../../../records/types/partner.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 12879, name: "Evaluate the requirements for strategic relationships"
 // APQC PCF 8.0, element 12879, definition: "Determining the requirements to enter in to an agreement with trade or industry agencies. Discover what activities or processes can be conducted to provide the best mutual outcome."

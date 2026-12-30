@@ -142,8 +142,8 @@
     {
       "type": "metric-reading",
       "route": "capabilities/metric-readings/<id>.json",
-      "writer": "13.0",
-      "owner": "13.0",
+      "writer": "13.0, 6.2 and 6.5",
+      "owner": "the venture (level 0)",
       "version": 1,
       "migration_from": null
     }

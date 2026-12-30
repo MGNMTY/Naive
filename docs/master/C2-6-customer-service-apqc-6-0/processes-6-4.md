@@ -71,7 +71,7 @@ Definition: Compiles the reports a regulator is owed about the recall and asks R
 | Trigger | an obligation names a report and its date |
 | End state | each owed report compiled and a filing request raised before its deadline |
 | Primary output | recall report |
-| Outputs | recall report (Compiled); request: file report (Request) |
+| Outputs | recall report (Compiled); request: file report (Request); request (Stored) |
 | Inputs | recall (own); obligation (boundary); risk (boundary) |
 | Controls | the obligation and its deadline |
 | Mechanisms | code (store, compute, compile); customer service agent (generate, judge); a person: founder or support lead (decide, person store) |
@@ -82,15 +82,15 @@ APQC note (verbatim): "Creating and delivering reports to regulatory agencies to
 
 ### 6.4.5 Monitor and audit recall effectiveness (APQC 20115)
 
-Definition: Watches how well the recall is working: units remedied against units affected, holders reached, and returns that came back. Each holder of recalled units has a record of its own (EE-615; not built). (drafted, person confirms)
+Definition: Watches how well the recall is working: units remedied against units affected, holders reached, and returns that came back. Each holder of recalled units has a record of its own (EE-615). (drafted, person confirms)
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | a period passes while a recall is open |
 | End state | effectiveness computed and the remedied count current |
 | Primary output | recall-effectiveness |
-| Outputs | recall-effectiveness (Computed); recall (Stored) |
-| Inputs | recall (own); support-case (function); return-authorisation (function) |
+| Outputs | recall-effectiveness (Computed); recall (Stored); recall-holder (Stored) |
+| Inputs | recall (own); support-case (function); return-authorisation (function); sales-order (boundary); recall-holder (function) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile); customer service agent (generate, judge) |
 | Measures | units remedied as a share of units affected |

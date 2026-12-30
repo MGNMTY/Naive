@@ -4,16 +4,14 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { RelationshipTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { CommitAndEndAreAPersonsActsControl, Founder } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { Contract } from "../../../../../records/types/contract.record.ts";
 import { CustomerAccount } from "../../../../../records/types/customer-account.record.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
 import { Party } from "../../../../../records/types/party.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
 import { ServiceEngagement } from "../../../../../records/types/service-engagement.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
-
-export const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 11174, name: "Manage customer relationships"
 // APQC PCF 8.0, element 11174, definition: "Managing the organization's relationship with its customers, by systematically coordinating interactions over multiple touch points, on a regular basis. Coordinate the organization's efforts to reach out to its customers. Create and manage effective touch points for interactions from the customers, which could include emails, social-media interactions, newsletters, and direct conversations."

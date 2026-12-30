@@ -4,10 +4,8 @@ import { type Element, derived, objectOf, proposed } from "../../../../../metamo
 import { InformationTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
 import { AccessAndRetentionDecision, CustomerServiceAgent, ServiceScheduleDocument } from "../../../../../shared/owed.ts";
-import { owed } from "../../../../../../records/record-type.ts";
+import { Relationship } from "../../../../../../records/types/relationship.record.ts";
 import { SupportCase } from "../../../../../../records/types/support-case.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10325, name: "Create customer profile"
 // APQC PCF 8.0, element 10325, definition: "Documenting the individual customer service requirements solicited, along with personal information of the customers, in order to generate customized profiles that hasten the delivery process."

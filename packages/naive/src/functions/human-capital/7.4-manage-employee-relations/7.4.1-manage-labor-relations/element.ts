@@ -9,8 +9,8 @@ import { owed } from "../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const EmployeeRepresentativeNamed = owed("employee-representative-named", "trigger", "an event with no module yet", "employees name a representative");
 const EmployeeRepresentativeRequired = owed("employee-representative-required", "trigger", "an event with no module yet", "the law requires an employee representative");
 

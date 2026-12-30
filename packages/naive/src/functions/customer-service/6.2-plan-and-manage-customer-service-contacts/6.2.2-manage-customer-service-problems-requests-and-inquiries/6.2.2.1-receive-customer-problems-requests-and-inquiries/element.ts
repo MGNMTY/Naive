@@ -4,13 +4,11 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { RequestTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { CustomerRequestOpened, CustomerServiceAgent, ReplyDocument } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { Activity } from "../../../../../records/types/activity.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { Request } from "../../../../../records/types/request.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
 import { SupportPolicy } from "../../../../../records/types/support-policy.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10394, name: "Receive customer problems, requests, and inquiries"
 // APQC PCF 8.0, element 10394, definition: "Receiving requests for information from customers over multiple channels. Receive various requests and inquiries from customers regarding products/services. Accept these inquiries through channels such as email, telephone, online forms, text messages, social media, and in person. Supply dedicated equipment, systems, and personnel."

@@ -5,18 +5,16 @@ import { type Element, derived, hole, objectOf, proposed } from "../metamodel/el
 import { ProcessTemplate } from "../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT, VERB_CLASS } from "../metamodel/sources.ts";
 import { ComplaintSatisfactionComputation, HandlingSatisfactionComputation, ProductSatisfactionComputation, ReplyDocument } from "../shared/owed.ts";
-import { owed } from "../../records/record-type.ts";
 import { Activity } from "../../records/types/activity.record.ts";
 import { Department } from "../../records/types/department.record.ts";
 import { Obligation } from "../../records/types/obligation.record.ts";
 import { Process } from "../../records/types/process.record.ts";
 import { Product } from "../../records/types/product.record.ts";
 import { Recall } from "../../records/types/recall.record.ts";
+import { Relationship } from "../../records/types/relationship.record.ts";
 import { SalesOrder } from "../../records/types/sales-order.record.ts";
 import { SupportCase } from "../../records/types/support-case.record.ts";
 import { SupportPolicy } from "../../records/types/support-policy.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 20085, name: "Manage Customer Service"
 // APQC PCF 8.0, element 20085, definition: "Managing interactions with current customers after the delivery of products and services. This includes developing and planning customer service practices with a focus on handling inquiries after sales, feedback, warranties, recalls, and other related processes."

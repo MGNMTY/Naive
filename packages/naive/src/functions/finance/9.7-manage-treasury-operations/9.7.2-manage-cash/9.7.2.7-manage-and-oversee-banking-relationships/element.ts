@@ -4,12 +4,10 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { RelationshipTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { Founder, TreasuryPolicyControl } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { Contract } from "../../../../../records/types/contract.record.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
 import { MoneyAccount } from "../../../../../records/types/money-account.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 10899, name: "Manage and oversee banking relationships"
 // APQC PCF 8.0, element 10899, definition: "Maintaining and directing the course of relationships with banking partners."

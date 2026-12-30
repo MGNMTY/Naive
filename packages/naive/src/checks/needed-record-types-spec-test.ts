@@ -57,7 +57,7 @@ const others = registryOf();
 for (const n of all) {
   test(`${n.id}: written into a catalog as specified, the generator's schema passes the shape, required, reference and example rules`, () => {
     const entry: CatalogEntry = {
-      id: n.id, title: n.id, description: "A record type built as specified.", folder: `${n.function}/${n.id}`, data: n.data,
+      id: n.id, title: n.id, description: "A record type built as specified.", folder: `${n.function ?? "business"}/${n.id}`, data: n.data,
       lifecycle: n.data === "transactional" ? null : Object.keys(shapes)[0]!, standard: "none",
       properties: Object.fromEntries(Object.entries(n.fields).map(([name, f]) => [name, { ...fragmentOf(f.shape), description: `The ${name}` }])),
       required: Object.entries(n.fields).filter(([, f]) => f.required).map(([name]) => name),

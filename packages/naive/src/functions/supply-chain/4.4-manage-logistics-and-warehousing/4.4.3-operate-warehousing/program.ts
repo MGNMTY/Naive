@@ -3,10 +3,7 @@
 
 import { e4_4_3 } from "./element.ts";
 import { trackThirdPartyLogisticsStorageAndShippingPerformanceRule } from "./4.4.3.6-track-third-party-logistics-storage-and-shipping-performance/track-third-party-logistics-storage-and-shipping-performance.ts";
-import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { PurchaseOrder } from "../../../../records/types/purchase-order.record.ts";
-import { Supplier } from "../../../../records/types/supplier.record.ts";
+import { activity, asWhen, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 
 export const program = process(e4_4_3, {
   title: "Operate warehousing",
@@ -62,5 +59,4 @@ export const program = process(e4_4_3, {
     }),
   },
   triggers: [{ kind: "request" }],
-  writes: [DecisionRecord, PurchaseOrder, Supplier],
 });

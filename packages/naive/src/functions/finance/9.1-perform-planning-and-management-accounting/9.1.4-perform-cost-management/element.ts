@@ -15,6 +15,7 @@ import { Invoice } from "../../../../records/types/invoice.record.ts";
 import { JournalEntry } from "../../../../records/types/journal-entry.record.ts";
 import { Lease } from "../../../../records/types/lease.record.ts";
 import { LedgerAccount } from "../../../../records/types/ledger-account.record.ts";
+import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
 import { Payment } from "../../../../records/types/payment.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
 
@@ -24,7 +25,7 @@ const RecurringChargeAppeared = owed("recurring-charge-appeared", "trigger", "an
 // APQC PCF 8.0, element 10740, name: "Perform cost management"
 // APQC PCF 8.0, element 10740, definition: "Deciding which expenses can be avoided to reduce some costs and increase revenues. Plan and control the organization's budget to forecast future expenditures."
 // Ours, printed from the slots below, name: "Keep down the cost of running the business"
-// Ours, printed from the slots below, definition: "Keep down the cost of running the business, so that the business knows what running the business really takes, and whether it is worth it. The amount is stated by the spend register record and the journal entry record. What makes it go up or down is stated by cost driver measures, which activity 9.1.4.2 computes. What it buys is stated by the spend register record, the fixed asset record and the lease record. What it is charged to is stated by the ledger account record and the budget record. What is done about it is stated by the spend register record. It starts when the intake of a new business is finished, the monthly spend review falls due or a new recurring charge appears on a money account. It reads the connection, fixed asset, lease, invoice, payment, journal entry, budget and spend register records. It is held to the decision rights record. The finance agent performs it. It writes the spend register and ledger account records. It computes cost driver measures."
+// Ours, printed from the slots below, definition: "Keep down the cost of running the business, so that the business knows what running the business really takes, and whether it is worth it. The amount is stated by the spend register record and the journal entry record. What makes it go up or down is stated by cost driver measures, which activity 9.1.4.2 computes. What it buys is stated by the spend register record, the fixed asset record and the lease record. What it is charged to is stated by the ledger account record and the budget record. What is done about it is stated by the spend register record. It starts when the intake of a new business is finished, the monthly spend review falls due or a new recurring charge appears on a money account. It reads the connection, fixed asset, lease, invoice, payment, journal entry, budget, spend register and metric reading records. It is held to the decision rights record. The finance agent performs it. It writes the spend register and ledger account records. It computes cost driver measures."
 export const e9_1_4: Element = {
   id: "9.1.4", level: 3, parent: E9_1,
   pcf_id: 10740,
@@ -51,6 +52,7 @@ export const e9_1_4: Element = {
     { record: JournalEntry, place: "inside" },
     { record: Budget, place: "inside" },
     { record: SpendRegister, place: "inside" },
+    { record: MetricReading, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: DecisionRights, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: FinanceAgent, place: "inside" }, VIEW_DRAFT),

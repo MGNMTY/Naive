@@ -11,7 +11,8 @@
   ],
   "builds": [
     "capabilities-kinds",
-    "capabilities-record-types"
+    "capabilities-record-types",
+    "capabilities-activities-write"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
 }

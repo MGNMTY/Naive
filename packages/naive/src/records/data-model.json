@@ -5699,13 +5699,13 @@
     {
       "id": "forecast",
       "layer": "purpose",
-      "function": "finance",
+      "function": null,
       "level": "venture",
       "data": "transactional",
       "schema": "packages/naive/src/records/forecast.schema.json",
       "generator": "packages/naive/src/engine/generators/forecast.ts",
       "route": "finance/forecasts",
-      "catalog": "packages/naive/src/functions/finance/record-types.json",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
       "paths": [
         "instance/**/finance/forecasts/*.json",
         "packages/naive/src/records/examples/**/finance/forecasts/*.json"
@@ -6493,13 +6493,13 @@
     {
       "id": "interaction",
       "layer": "purpose",
-      "function": "marketing-and-sales",
+      "function": null,
       "level": "venture",
       "data": "transactional",
       "schema": "packages/naive/src/records/interaction.schema.json",
       "generator": "packages/naive/src/engine/generators/interaction.ts",
       "route": "customers/interactions",
-      "catalog": "packages/naive/src/functions/marketing-and-sales/record-types.json",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
       "paths": [
         "instance/**/customers/interactions/*.json",
         "packages/naive/src/records/examples/**/customers/interactions/*.json"
@@ -7780,13 +7780,13 @@
     {
       "id": "metric-reading",
       "layer": "operations",
-      "function": "capabilities",
+      "function": null,
       "level": "venture",
       "data": "transactional",
       "schema": "packages/naive/src/records/metric-reading.schema.json",
       "generator": "packages/naive/src/engine/generators/metric-reading.ts",
       "route": "capabilities/metric-readings",
-      "catalog": "packages/naive/src/functions/capabilities/record-types.json",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
       "paths": [
         "instance/**/capabilities/metric-readings/*.json",
         "packages/naive/src/records/examples/**/capabilities/metric-readings/*.json"
@@ -8165,25 +8165,52 @@
         "instance/**/strategy/prioritization-models/*.json",
         "packages/naive/src/records/examples/**/strategy/prioritization-models/*.json"
       ],
-      "refs": [],
+      "refs": [
+        {
+          "field": "criteria[].goal",
+          "to": "goal",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        }
+      ],
       "note": "The criteria initiatives are scored against: what each criterion means, how much it weighs, the lowest and highest score it can get and what a score on it means, and who set the weights. It is set before anything is scored, and every later scoring is read against it. How far a weight can move before the order changes is worked out on read and never kept here.",
       "source_role": "of-record"
     },
     {
       "id": "material-topic",
-      "layer": "purpose",
-      "function": "strategy",
+      "layer": "operations",
+      "function": null,
       "level": "venture",
       "data": "master",
       "schema": "packages/naive/src/records/material-topic.schema.json",
       "generator": "packages/naive/src/engine/generators/material-topic.ts",
-      "route": "strategy/material-topics",
-      "catalog": "packages/naive/src/functions/strategy/record-types.json",
+      "route": "business/material-topics",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
       "paths": [
-        "instance/**/strategy/material-topics/*.json",
-        "packages/naive/src/records/examples/**/strategy/material-topics/*.json"
+        "instance/**/business/material-topics/*.json",
+        "packages/naive/src/records/examples/**/business/material-topics/*.json"
       ],
-      "refs": [],
+      "refs": [
+        {
+          "field": "obligations[]",
+          "to": "obligation",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "policies[]",
+          "to": "policy",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "processes[]",
+          "to": "process",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "projects[]",
+          "to": "project",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
       "note": "One environmental, social or governance topic the business judged material: which of the three it is, where in the value chain it sits and how large the business's impact on it is. The money the topic stands to gain or lose is a risk record, not a field here.",
       "source_role": "of-record"
     },
@@ -11477,6 +11504,235 @@
       "source_role": "of-record"
     },
     {
+      "id": "product-registration",
+      "layer": "operations",
+      "function": "customer-service",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/product-registration.schema.json",
+      "generator": "packages/naive/src/engine/generators/product-registration.ts",
+      "route": "support/product-registrations",
+      "catalog": "packages/naive/src/functions/customer-service/record-types.json",
+      "paths": [
+        "instance/**/support/product-registrations/*.json",
+        "packages/naive/src/records/examples/**/support/product-registrations/*.json"
+      ],
+      "refs": [
+        {
+          "field": "product",
+          "to": "product",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "customer",
+          "to": "customer",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "order",
+          "to": "sales-order",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "passed_to",
+          "to": "customer",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One unit a customer told the business they have: which product, its serial or batch number, when and where they got it, and how to reach them if it must be recalled.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "contact-review",
+      "layer": "operations",
+      "function": "customer-service",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/contact-review.schema.json",
+      "generator": "packages/naive/src/engine/generators/contact-review.ts",
+      "route": "support/contact-reviews",
+      "catalog": "packages/naive/src/functions/customer-service/record-types.json",
+      "paths": [
+        "instance/**/support/contact-reviews/*.json",
+        "packages/naive/src/records/examples/**/support/contact-reviews/*.json"
+      ],
+      "refs": [
+        {
+          "field": "interaction",
+          "to": "interaction",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "worker",
+          "to": "worker",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "supersedes",
+          "to": "contact-review",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One exchange with a customer that was listened to or read again: how it was picked, the mark for each question asked of it and why, what the worker was told and answered, and what it teaches.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "warranty-claim",
+      "layer": "operations",
+      "function": "customer-service",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/warranty-claim.schema.json",
+      "generator": "packages/naive/src/engine/generators/warranty-claim.ts",
+      "route": "support/warranty-claims",
+      "catalog": "packages/naive/src/functions/customer-service/record-types.json",
+      "paths": [
+        "instance/**/support/warranty-claims/*.json",
+        "packages/naive/src/records/examples/**/support/warranty-claims/*.json"
+      ],
+      "refs": [
+        {
+          "field": "case",
+          "to": "support-case",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "registration",
+          "to": "product-registration",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "responsible.supplier",
+          "to": "supplier",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "decision",
+          "to": "decision-record",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "payment",
+          "to": "payment",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One claim a customer makes under a warranty, beside the support case it came in as: which part failed and when, the proof, whether a warranty covers it and under which term, who is responsible, what was approved, and what was done.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "supplier-recovery-claim",
+      "layer": "operations",
+      "function": "customer-service",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/supplier-recovery-claim.schema.json",
+      "generator": "packages/naive/src/engine/generators/supplier-recovery-claim.ts",
+      "route": "support/supplier-recovery-claims",
+      "catalog": "packages/naive/src/functions/customer-service/record-types.json",
+      "paths": [
+        "instance/**/support/supplier-recovery-claims/*.json",
+        "packages/naive/src/records/examples/**/support/supplier-recovery-claims/*.json"
+      ],
+      "refs": [
+        {
+          "field": "supplier",
+          "to": "supplier",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "purchase_order",
+          "to": "purchase-order",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "recall",
+          "to": "recall",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "term.contract",
+          "to": "contract",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "decision",
+          "to": "decision-record",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One claim the business makes on a supplier for goods at fault: what was wrong and what proves it, the contract term it rests on, each cost claimed, what the supplier answered, what both agreed in writing and what came back.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "recall-holder",
+      "layer": "operations",
+      "function": "customer-service",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/recall-holder.schema.json",
+      "generator": "packages/naive/src/engine/generators/recall-holder.ts",
+      "route": "support/recall-holders",
+      "catalog": "packages/naive/src/functions/customer-service/record-types.json",
+      "paths": [
+        "instance/**/support/recall-holders/*.json",
+        "packages/naive/src/records/examples/**/support/recall-holders/*.json"
+      ],
+      "refs": [
+        {
+          "field": "recall",
+          "to": "recall",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "holder.customer",
+          "to": "customer",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One holder of units under a recall, such as a buyer, a shop or a wholesaler: how many they have, each time they were told, what they answered, what was done with their units and how that was checked.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "returned-item",
+      "layer": "operations",
+      "function": "customer-service",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/returned-item.schema.json",
+      "generator": "packages/naive/src/engine/generators/returned-item.ts",
+      "route": "support/returned-items",
+      "catalog": "packages/naive/src/functions/customer-service/record-types.json",
+      "paths": [
+        "instance/**/support/returned-items/*.json",
+        "packages/naive/src/records/examples/**/support/returned-items/*.json"
+      ],
+      "refs": [
+        {
+          "field": "item",
+          "to": "inventory-item",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "return",
+          "to": "return-authorisation",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "lot",
+          "to": "lot",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "checks[].by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One unit that came back, from the day it arrived to where it ended up: which product, its serial number and lot, each look at it and what condition it was in. How many arrived is counted from these records.",
+      "source_role": "of-record"
+    },
+    {
       "id": "analysis-result",
       "layer": "operations",
       "function": "capabilities",
@@ -11986,6 +12242,11 @@
           "field": "replaces",
           "to": "partner-course",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "relationships[]",
+          "to": "relationship",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One course the business gives to people at its sales partners: the topics they are to learn, which of them are required, what a person must show to have finished, the sessions it was given in and who finished. Each session is an interaction, which holds its day, its place, who held it, who came and what was handed out.",
@@ -12059,6 +12320,11 @@
         {
           "field": "memberships[].joined_through",
           "to": "channel",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "relationship",
+          "to": "relationship",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
@@ -12808,6 +13074,246 @@
       "source_role": "of-record"
     },
     {
+      "id": "consent",
+      "layer": "operations",
+      "function": null,
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/consent.schema.json",
+      "generator": "packages/naive/src/engine/generators/consent.ts",
+      "route": "business/consents",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
+      "paths": [
+        "instance/**/business/consents/*.json",
+        "packages/naive/src/records/examples/**/business/consents/*.json"
+      ],
+      "refs": [
+        {
+          "field": "party",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "loyalty_program",
+          "to": "loyalty-program",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        }
+      ],
+      "note": "One answer one person gave, on one day, to one use of their details, such as selling emails or being kept in mind for a job: yes or no, for which use, by which means and how they said it. It is never changed. Taking a yes back is a later answer of no, and whether a yes still stands is read from the newest answer.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "people-program",
+      "layer": "operations",
+      "function": null,
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/people-program.schema.json",
+      "generator": "packages/naive/src/engine/generators/people-program.ts",
+      "route": "business/people-programs",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
+      "paths": [
+        "instance/**/business/people-programs/*.json",
+        "packages/naive/src/records/examples/**/business/people-programs/*.json"
+      ],
+      "refs": [
+        {
+          "field": "joining.picked_by",
+          "to": "role",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "run_by[].person",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        }
+      ],
+      "note": "One program the business runs for its people, or for people it hopes to hire: what it is for, whom it reaches, how somebody comes to be in it, what it gives and what that is worth, what it costs, who runs it and what each period showed. A right to leave is no program and stays in the pay plan.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "employee-communication",
+      "layer": "operations",
+      "function": null,
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/employee-communication.schema.json",
+      "generator": "packages/naive/src/engine/generators/employee-communication.ts",
+      "route": "business/employee-communications",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
+      "paths": [
+        "instance/**/business/employee-communications/*.json",
+        "packages/naive/src/records/examples/**/business/employee-communications/*.json"
+      ],
+      "refs": [
+        {
+          "field": "serves.project",
+          "to": "project",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "serves.change_request",
+          "to": "change-request",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "serves.services",
+          "to": "service",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "serves.goals",
+          "to": "goal",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "groups[].units",
+          "to": "org-unit",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "groups[].roles",
+          "to": "role",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "channels[].keeper",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "messages[].speaker",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "messages[].writer",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "messages[].checker",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "replaces",
+          "to": "employee-communication",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        }
+      ],
+      "note": "The plan of what the business tells its own people over one period, or about one project or change: what it should bring about, which groups are spoken to, by which channels, and each message planned, with who says it and on which day. The finished words of a message and the day it went out are another record.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "relationship",
+      "layer": "operations",
+      "function": null,
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/relationship.schema.json",
+      "generator": "packages/naive/src/engine/generators/relationship.ts",
+      "route": "business/relationships",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
+      "paths": [
+        "instance/**/business/relationships/*.json",
+        "packages/naive/src/records/examples/**/business/relationships/*.json"
+      ],
+      "refs": [
+        {
+          "field": "party",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "owner",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "speaks_for_them[].person",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "found.referred_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "candidate.requisition",
+          "to": "job-requisition",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "found.introduced_by",
+          "to": "relationship",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "candidate.skills",
+          "to": "skill",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        }
+      ],
+      "note": "One party in one role to the business: a customer, a lender, a candidate, a regulator, a journalist or a partner. The party record names them once; this says what they are to the business, why them, who looks after them, who speaks for them, how they were found and what each side gains. How well it is aligned is worked out from its evidence and stored nowhere.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "ranking",
+      "layer": "operations",
+      "function": null,
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/ranking.schema.json",
+      "generator": "packages/naive/src/engine/generators/ranking.ts",
+      "route": "business/rankings",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
+      "paths": [
+        "instance/**/business/rankings/*.json",
+        "packages/naive/src/records/examples/**/business/rankings/*.json"
+      ],
+      "refs": [
+        {
+          "field": "model",
+          "to": "prioritization-model",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "judges[].person",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "judges[].role",
+          "to": "role",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "items[].moved.by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "means.budget",
+          "to": "budget",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "replaces",
+          "to": "ranking",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "decision",
+          "to": "decision-record",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        }
+      ],
+      "note": "One round of scoring: things of one kind, each given a score on each criterion of one model, on one day, by named judges, with the money and the days of work at hand. It is never changed, and a new round is a new ranking that names the one it replaces. A place is stored only where a person moved an item by hand and said why.",
+      "source_role": "of-record"
+    },
+    {
       "id": "credit-review",
       "layer": "purpose",
       "function": "finance",
@@ -13482,6 +13988,10 @@
     {
       "path": "packages/naive/src/checks/element-imports.json",
       "reason": "EE-483: per function, the names of another function's elements that element modules below level 1 import, read by check-element-imports.ts; a ratchet count, not a record"
+    },
+    {
+      "path": "packages/naive/src/checks/inputs-on-change.json",
+      "reason": "EE-543: how many inputs of the elements state nothing about a changed record, a count that may only shrink, read by packages/naive/src/checks/check-inputs-on-change.ts; repository tooling, not a record"
     },
     {
       "path": "packages/naive/src/checks/graph-coverage.json",
