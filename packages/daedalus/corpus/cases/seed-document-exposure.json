@@ -1,0 +1,28 @@
+[
+  {
+    "id": "document-exposure-holds",
+    "check": "daedalus:document-exposure",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Every gathering section of an outside document in the catalog that reads a record type about a party is tied to the subject or open to everyone with a reason.",
+    "expect": "pass"
+  },
+  {
+    "id": "document-exposure-unbound-referrals",
+    "check": "daedalus:document-exposure",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "The partner program's referrals lose their tie to the subject, which is a document for one partner that would gather every partner's sales.",
+    "edits": [
+      {
+        "replace": "packages/naive/src/functions/documents.json",
+        "from": "\"field\": \"referring_partner\",\n              \"subject\": true",
+        "to": "\"field\": \"referring_partner\",\n              \"is\": \"nobody\""
+      }
+    ],
+    "expect": "fail",
+    "says": "partner-program#referrals opportunity is new: a document for someone outside the business gathers every record of a type that is about a party"
+  }
+]
