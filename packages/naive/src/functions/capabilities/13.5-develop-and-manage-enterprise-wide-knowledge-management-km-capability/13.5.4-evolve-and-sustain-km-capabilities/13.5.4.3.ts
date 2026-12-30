@@ -115,7 +115,7 @@ export const a13_5_4_3 = activity({
       due: (f) => (full(f).length ? [{ inputs: { room_used: figures(full(f)), outside_tools: show(touched(f), "title", "status") }, basis: [...basisOf(Connection, touched(f)), ...basisOf(MetricReading, full(f).flat())] }] : []),
     }),
     "13.5.4.3.N7": request({
-      title: "Ask which duties a bigger system must still meet", from: "13.5.4.3", wants: Obligation, subject: HELD, reads: [Connection, Metric], prompt: prompts.duties,
+      title: "Ask which duties a bigger system must still meet", from: "13.5.4.3", wants: Obligation, subject: HELD, reads: [Metric], mayRead: [Connection], prompt: prompts.duties,
       due: (f) => { const rs = watched(f).filter(reached); return rs.length ? [{ inputs: { outside_tools: show(rs, "title", "authoritative_for", "access") }, basis: basisOf(Connection, rs) }] : []; },
     }),
   },

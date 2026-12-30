@@ -100,7 +100,7 @@ export const checkTheContent = activity({
       })) : []),
     }),
     "13.6.4.3.N5": request({
-      title: "Ask for each gap that stays to be carried knowingly", from: "13.6.4.3", wants: Risk, subject: CHECK, reads: [...NEEDS, Obligation], prompt: prompts.gapThatStays,
+      title: "Ask for each gap that stays to be carried knowingly", from: "13.6.4.3", wants: Risk, subject: CHECK, reads: [...NEEDS], mayRead: [Obligation], prompt: prompts.gapThatStays,
       due: (f) => { const lost = missed(f).filter(stays); return lost.length ? open(f).map((a) => ({ of: a.id, inputs: { laws: show(lost, "title", "basis", "authority", "cure") }, basis: basisOf(Obligation, lost) })) : []; },
     }),
   },

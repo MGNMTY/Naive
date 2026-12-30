@@ -337,7 +337,7 @@ export const writes: Specifications = {
       },
     ],
     left: [
-      { contents: [7], why: "Who takes over from a champion who leaves is written beside each champion. How they are thanked has no record type yet." },
+      { contents: [7], why: "Who takes over from a champion who leaves is written beside each champion. How they are thanked belongs in a people-program, and no task here writes one yet." },
     ],
   },
   "13.4.1.4": {
@@ -1080,7 +1080,7 @@ export const writes: Specifications = {
     left: [
       { contents: [1], why: "13.4.1.5 writes the pieces of work on the project. This activity reads them there and puts names to them." },
       { contents: [3, 6], why: "Who does and signs off each piece, and what each manager does for their own people, are steps of the project, which 13.2.3.3 writes." },
-      { contents: [7], why: "What follows when people do their part, or do not, has no record type yet." },
+      { contents: [7], why: "What follows when people do their part belongs in a people-program, and no task here writes one yet. No record type has a field for what follows when they do not." },
     ],
   },
   "13.4.1.13": {
@@ -1227,7 +1227,7 @@ export const writes: Specifications = {
     ],
     left: [
       { contents: [1], why: "13.4.1.5 writes the change and why it cannot wait on the project, in the sponsor's own words. Staff are shown that line, not a second one." },
-      { contents: [7], why: "What is done to strengthen each one, by whom and by when, is a step of the project, which 13.2.3.3 writes. The reward for joining in has no record type yet." },
+      { contents: [7], why: "What is done to strengthen each one, by whom and by when, is a step of the project, which 13.2.3.3 writes. The reward for joining in belongs in a people-program, and no task here writes one yet." },
     ],
   },
 };

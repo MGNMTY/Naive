@@ -156,7 +156,7 @@ const whoMayReach = activity({
       due: (f) => (roles(f).length > 1 ? [{ inputs: { roles: filled(f), ...kinds(f) }, basis: [...map(f), ...plan(f)] }] : []),
     }),
     "13.6.3.1.N8": request({
-      title: "Ask for a regular look at who can get in", from: "13.6.3.1", wants: Control, subject: "who-can-open-content", reads: [Obligation], mayRead: [KnowledgeSources], prompt: prompts.whoCanStillGetIn,
+      title: "Ask for a regular look at who can get in", from: "13.6.3.1", wants: Control, subject: "who-can-open-content", reads: [], mayRead: [Obligation, KnowledgeSources], prompt: prompts.whoCanStillGetIn,
       due: (f) => (duties(f).length ? [{ inputs: { ...kinds(f), places: places(f), ...laws(f) }, basis: [...map(f), ...register(f)] }] : []),
     }),
   },
@@ -191,11 +191,11 @@ const howLongKept = activity({
       due: (f) => [{ inputs: { decision: answer(f), ...kinds(f), ...laws(f) }, basis: [...map(f), ...register(f)] }],
     }),
     "13.6.3.2.N4": request({
-      title: "Ask what each place is that the map only names", from: "13.6.3.2", wants: KnowledgeSources, subject: "places-not-described", reads: [KnowledgeSources, Obligation], prompt: prompts.placesToDescribe,
+      title: "Ask what each place is that the map only names", from: "13.6.3.2", wants: KnowledgeSources, subject: "places-not-described", reads: [Obligation], mayRead: [KnowledgeSources], prompt: prompts.placesToDescribe,
       due: (f) => (undescribed(f).length ? [{ inputs: { places: undescribed(f).map((x) => ({ place: x.system_of_record, holds: x.record, looked_after_by: x.owner })), described: places(f), ...laws(f) }, basis: [...map(f), ...register(f)] }] : []),
     }),
     "13.6.3.2.N5": request({
-      title: "Ask which law sets the time for the other kinds", from: "13.6.3.2", wants: Obligation, subject: "what-sets-how-long-content-is-kept", reads: [KnowledgeSources, Obligation], prompt: prompts.kindsWithNoLaw,
+      title: "Ask which law sets the time for the other kinds", from: "13.6.3.2", wants: Obligation, subject: "what-sets-how-long-content-is-kept", reads: [Obligation], mayRead: [KnowledgeSources], prompt: prompts.kindsWithNoLaw,
       due: (f) => (rules(f).length > duties(f).length ? [{ inputs: { ...kinds(f), ...laws(f) }, basis: [...register(f), ...map(f)] }] : []),
     }),
     ...Object.fromEntries(requestInTheirWords({
@@ -204,7 +204,7 @@ const howLongKept = activity({
       due: (f) => [{ basis: [...map(f), ...register(f)] }],
     }).map((t, n) => [`13.6.3.2.N${6 + n}`, t])),
     "13.6.3.2.N8": request({
-      title: "Ask for the policy on keeping content", from: "13.6.3.2", wants: Policy, subject: "keeping-content", reads: [KnowledgeSources, Obligation, DecisionRecord], prompt: prompts.policyOnKeeping,
+      title: "Ask for the policy on keeping content", from: "13.6.3.2", wants: Policy, subject: "keeping-content", reads: [Obligation, DecisionRecord], mayRead: [KnowledgeSources], prompt: prompts.policyOnKeeping,
       due: (f) => (anotherKeeper(f) ? [{ inputs: { decision: answer(f), ...kinds(f), ...laws(f) }, basis: [...map(f), ...register(f)] }] : []),
     }),
   },

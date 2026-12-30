@@ -83,7 +83,7 @@ export const a13_5_3_1 = activity({
       },
     }),
     "13.5.3.1.N5": request({
-      title: "Ask for an answer to one person holding all the knowledge", from: "13.5.3.1", wants: Risk, subject: ONE_HOLDER, reads: [KnowledgeArticle], prompt: prompts.oneHolder,
+      title: "Ask for an answer to one person holding all the knowledge", from: "13.5.3.1", wants: Risk, subject: ONE_HOLDER, reads: [], mayRead: [KnowledgeArticle], prompt: prompts.oneHolder,
       due: (f) => (onlyExpert(f) === undefined ? [] : [{ inputs: { articles: show(approved(f), "title", "expert", "archive_location") }, basis: basisOf(KnowledgeArticle, approved(f)) }]),
     }),
   },

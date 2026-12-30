@@ -137,7 +137,7 @@ export const reviewQuality = activity({
       fill: ["name", "purpose", "sponsor", "manager", "ends"], confirm: {},
     }),
     "13.3.4.5.N11": request({
-      title: "Ask for each fix that is late or not checked", from: "13.3.4.5", wants: CorrectiveAction, subject: FIXES, reads: [CorrectiveAction], prompt: prompts.fixToFollowUp,
+      title: "Ask for each fix that is late or not checked", from: "13.3.4.5", wants: CorrectiveAction, subject: FIXES, reads: [], mayRead: [CorrectiveAction], prompt: prompts.fixToFollowUp,
       due: (f) => all(f, CorrectiveAction).filter((r) => needsLook(r, f.today)).map((r) => ({ of: r.id, inputs: { today: f.today, fix: show([r], "title", "status", "owner", "steps") }, basis: basisOf(CorrectiveAction, [r]) })),
     }),
     ...Object.fromEntries(requestInTheirWords({

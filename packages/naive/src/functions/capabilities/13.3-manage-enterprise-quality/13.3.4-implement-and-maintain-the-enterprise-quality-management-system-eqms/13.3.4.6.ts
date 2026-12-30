@@ -45,7 +45,7 @@ export const makeRoomForImprovement = activity({
     { record: Request, which: requestsFor(Partner, HELP), fields: RAISED, unless: "no outside help is named or wanted" },
   ], [Postmortem, MetricReading]),
   tasks: {
-    "13.3.4.6.1": task.hole("Reward quality excellence", "no record type can hold how good work is rewarded yet"),
+    "13.3.4.6.1": task.hole("Reward quality excellence", "no task writes the program that rewards good work yet"),
     "13.3.4.6.4": leaving(task.code.compute({
       title: "Prepare the list of who hears about each improvement", act: create(ProjectStakeholderRegister, "id", { ids: [HEARS] }), reads: [Project],
       compute: (f) => improvements(f).map((p) => ({ id: `${HEARS}${p.id}`, value: { id: `${HEARS}${p.id}`, project: p.id } })),
