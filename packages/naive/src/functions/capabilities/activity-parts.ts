@@ -19,6 +19,8 @@ export const called = (wants: RecordHandle, subject: string, of?: string): About
 export const all = (f: Facts, type: RecordHandle): readonly Rec[] => f.records.get(placeOf(type)) ?? [];
 /** Each record as a request's basis names it. Pure. */
 export const basisOf = (type: RecordHandle, records: readonly Rec[]): readonly string[] => records.map((r) => `${type.id}/${r.id}`);
+/** How the id of the content project begins, which 13.6.1.1 proposes. 13.9.3.1 leaves such a project alone. */
+export const CONTENT_WORK = "content-work-";
 /** The day that many years before another. Pure. */
 export const yearsBefore = (day: string, years: number): string => `${Number(day.slice(0, 4)) - years}${day.slice(4)}`;
 

@@ -20,7 +20,6 @@ import { PublicationPolicy } from "../../../../records/types/publication-policy.
 import { Request } from "../../../../records/types/request.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
 import { VentureDataModel } from "../../../../records/types/venture-data-model.record.ts";
-import { Process } from "../../../../records/types/process.record.ts";
 import { all, basisOf, leftBehind, RAISED, request, requestInTheirWords, requestsFor } from "../../activity-parts.ts";
 
 /** What each prompt says of a map that is not there or not filled in. */
@@ -215,5 +214,4 @@ export const program = process(e13_6_3, {
   title: "Define content systems of record and storage requirements",
   activities: { "13.6.3.1": whoMayReach, "13.6.3.2": howLongKept },
   triggers: [{ kind: "request" }, changed(TeamPlan, ["roles"]), changed(KnowledgeSources, ["rules"])],
-  writes: [Process, DecisionRecord],
 });

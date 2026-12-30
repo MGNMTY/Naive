@@ -8,8 +8,8 @@ import { Project } from "../../../../records/types/project.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
-import { all, basisOf, leftBehind, RAISED, request, requestsFor } from "../../activity-parts.ts";
-import { CONTENT_WORK, contentProject, decided, decision, listOf, paidNow, settled, show, strategy, type Way } from "./content-parts.ts";
+import { all, basisOf, CONTENT_WORK, leftBehind, RAISED, request, requestsFor } from "../../activity-parts.ts";
+import { contentProject, decided, decision, listOf, paidNow, settled, show, strategy, type Way } from "./content-parts.ts";
 
 export const prompts = {
   waysToPay: {

@@ -325,5 +325,5 @@ export const program = process(e13_1_5, {
     { kind: "request" }, changed(MetricReading, ["value"]), changed(Metric, ["target"]), changed(Postmortem, ["contributing_causes"]), changed(BenchmarkComparison, ["our_value", "median", "comparable"]), changed(Goal, ["statement"]),
     changed(DecisionRecord, ["answer"]), changed(ProcessImprovement, ["process"]), changed(Project, ["ends", "manager"]), changed(Process, ["steps"]),
   ],
-  writes: [Process, DecisionRecord, Handoff],
+  writes: [Process, Handoff],
 });

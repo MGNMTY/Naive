@@ -31,7 +31,7 @@ export const program = process(e13_9_3, {
     "13.9.3.6": keepsTheAnswer,
   },
   triggers: [
-    { kind: "request" }, changed(Project, ["cost_to_date"]), reaches(HazardousSubstance, "active", {}), changed(HazardousSubstance, ["protection"]),
+    { kind: "request" }, changed(Project, ["cost_to_date", "budget"]), reaches(HazardousSubstance, "active", {}), changed(HazardousSubstance, ["protection"]),
     changed(People, ["people"]), changed(Obligation, ["title", "basis"]),
   ],
 });

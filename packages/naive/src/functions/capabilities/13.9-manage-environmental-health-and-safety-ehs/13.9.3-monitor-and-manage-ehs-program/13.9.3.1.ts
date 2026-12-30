@@ -12,7 +12,7 @@ import { MoneySummary } from "../../../../records/types/money-summary.record.ts"
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Project } from "../../../../records/types/project.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
-import { all, basisOf, leftBehind, RAISED, request, requestsFor } from "../../activity-parts.ts";
+import { all, basisOf, CONTENT_WORK, leftBehind, RAISED, request, requestsFor } from "../../activity-parts.ts";
 import { duties, lastYear, PORTFOLIO, show } from "../ehs-parts.ts";
 
 /** The prompts this activity sends, beside the tasks that send them (B15 rule 8). */
@@ -46,7 +46,8 @@ const readingOf = (p: Rec, f: Facts): string => `${measureOf(p)}-${lastYear(f).l
 type Benefit = { readonly metric?: unknown };
 const benefits = (v: Rec["value"]): readonly Benefit[] => (Array.isArray(v["benefits"]) ? v["benefits"] as readonly Benefit[] : []);
 const namesIt = (p: Rec): boolean => benefits(p.value).some((b) => b.metric === measureOf(p));
-const unnamed = (f: Facts): readonly Rec[] => work(f).filter((p) => !namesIt(p));
+/** The work that does not name its measure yet. The content project belongs to 13.6.1, which writes its benefits. */
+const unnamed = (f: Facts): readonly Rec[] => work(f).filter((p) => !p.id.startsWith(CONTENT_WORK) && !namesIt(p));
 /** The work whose budget says no budget record it is paid from. */
 const unfunded = (f: Facts): readonly Rec[] => work(f).filter((p) => p.value["status"] === "active" && money(p, "budget").source === undefined);
 
@@ -120,7 +121,7 @@ export const weighsTheCost = activity({
     }),
     // Last, because a change to work under way waits for a yes, and what is built on it waits too.
     "13.9.3.1.N8": task.worker.generate({
-      title: "Name the measure among the benefits of the work", act: modify(Project, ["benefits"]), reads: [Project], prompt: prompts.benefitsKept, fills: ["benefits"],
+      title: "Name the measure among the benefits of the work", act: modify(Project, ["benefits"], { notIds: [CONTENT_WORK] }), reads: [Project], prompt: prompts.benefitsKept, fills: ["benefits"],
       each: (f) => unnamed(f).map((p) => ({ about: p.id, inputs: { work: show([p], "name", "purpose", "benefits"), measure: measureOf(p) }, fixed: { id: p.id } })),
       refuse: (r, f) => {
         const p = work(f).find((x) => x.id === r.id), was = p ? benefits(p.value) : [], now = benefits(r.value);

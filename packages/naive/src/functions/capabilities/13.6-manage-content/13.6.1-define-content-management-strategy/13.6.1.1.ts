@@ -9,8 +9,8 @@ import { KnowledgeArticle } from "../../../../records/types/knowledge-article.re
 import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
 import { Project } from "../../../../records/types/project.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
-import { all, basisOf, leftBehind, RAISED, request, requestsFor } from "../../activity-parts.ts";
-import { CONTENT_WORK, COUNTED_FROM, decided, decision, show, STRATEGY, strategy } from "./content-parts.ts";
+import { all, basisOf, CONTENT_WORK, leftBehind, RAISED, request, requestsFor } from "../../activity-parts.ts";
+import { COUNTED_FROM, decided, decision, show, STRATEGY, strategy } from "./content-parts.ts";
 
 export const prompts = {
   contentFor: {

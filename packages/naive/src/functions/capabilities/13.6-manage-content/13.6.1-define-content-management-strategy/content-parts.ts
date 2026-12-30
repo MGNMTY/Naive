@@ -10,12 +10,10 @@ import { DecisionRecord } from "../../../../records/types/decision-record.record
 import { KnowledgeArticle } from "../../../../records/types/knowledge-article.record.ts";
 import { Project } from "../../../../records/types/project.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
-import { all } from "../../activity-parts.ts";
+import { all, CONTENT_WORK } from "../../activity-parts.ts";
 
 /** The decision on what the content is for, which 13.6.1.1 takes and the activities after it read. */
 export const STRATEGY = "content-strategy";
-/** How the id of the content project begins, which 13.6.1.1 proposes. */
-export const CONTENT_WORK = "content-work-";
 /** The one procedure for content, which 13.6.1.4 writes. */
 export const PROCEDURE = "look-after-content";
 /** Where a reading of how much the content is used says it came from. 13.6.1.8 takes them, and 13.6.1.1 knows them by it. */

@@ -13,7 +13,6 @@ import { makeRoomForImprovement, prompts as p6 } from "./13.3.4.6.ts";
 import { changed, process } from "../../../../engine/program/program.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 
 /** The prompts this program sends (B15 rule 8), each written beside the task that sends it. 13.3.4.4 sends none. */
@@ -30,5 +29,5 @@ export const program = process(e13_3_4, {
     "13.3.4.6": makeRoomForImprovement,
   },
   triggers: [{ kind: "request" }, changed(Goal, ["statement", "measures", "status"]), changed(Process, ["inputs", "outputs", "status"])],
-  writes: [Process, DecisionRecord, Handoff],
+  writes: [Handoff],
 });
