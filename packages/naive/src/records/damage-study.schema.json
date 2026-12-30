@@ -43,7 +43,8 @@
         "minLength": 1
       },
       "minItems": 1,
-      "description": "Who did the study, by people record id or by the name of the firm"
+      "description": "Who did the study, by people record id or by the name of the firm",
+      "x-person-act": true
     },
     "began_on": {
       "type": "string",
@@ -53,7 +54,8 @@
     "ordered_by": {
       "type": "string",
       "pattern": "^[a-z0-9-]+$",
-      "description": "Who asked for the study"
+      "description": "Who asked for the study",
+      "x-person-act": true
     },
     "privileged": {
       "type": "boolean",

@@ -76,7 +76,8 @@
     },
     "explained_by": {
       "type": "string",
-      "description": "The people id of whoever answers for it"
+      "description": "The people id of whoever answers for it",
+      "x-person-act": true
     },
     "explained_on": {
       "type": "string",

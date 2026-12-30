@@ -240,7 +240,7 @@
           "description": "That the customer agrees with this wording",
           "properties": {
             "on": { "type": "string", "description": "The day they agreed", "format": "date" },
-            "by": { "type": "string", "description": "Who agreed, by party record id", "pattern": "^[a-z0-9-]+$" },
+            "by": { "type": "string", "description": "Who agreed, by party record id", "pattern": "^[a-z0-9-]+$", "x-person-act": true },
             "interaction": { "type": "string", "description": "The interaction id in which they agreed", "pattern": "^[a-z0-9-]+$" }
           }
         },
@@ -449,7 +449,7 @@
               "description": "Who agreed that these people and this time can be promised",
               "items": {
                 "type": "object", "required": ["by", "on"], "additionalProperties": false,
-                "properties": { "by": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The people record id of who agreed" }, "on": { "type": "string", "format": "date" } }
+                "properties": { "by": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The people record id of who agreed", "x-person-act": true }, "on": { "type": "string", "format": "date" } }
               }
             }
           }
@@ -629,7 +629,7 @@
             "type": "object", "required": ["side", "by", "on"], "additionalProperties": false,
             "properties": {
               "side": { "enum": ["gives", "gets"], "description": "The side that gives the service, or the side that gets it" },
-              "by": { "type": "string", "minLength": 1, "description": "Who said yes" },
+              "by": { "type": "string", "minLength": 1, "description": "Who said yes", "x-person-act": true },
               "on": { "type": "string", "format": "date", "description": "The day they said it" }
             }
           }

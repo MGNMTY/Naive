@@ -229,7 +229,8 @@
     "confirmed_by": {
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9-]*$",
-      "description": "The party id of who said, for the customer, that they received it"
+      "description": "The party id of who said, for the customer, that they received it",
+      "x-person-act": true
     },
     "confirmed_on": {
       "type": "string",
