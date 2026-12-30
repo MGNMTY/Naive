@@ -94,7 +94,7 @@
       {
         "file": "packages/naive/src/interfaces/tests/rerun-on-postgres-test.ts",
         "at": "a2e920ac5ac72cd3ad88e1be8411e3c65af6367c",
-        "what": "A wrong example. The ten moments were worked out from one rerun timed alone, and the kills run two at a time. Where two are much slower than one, all ten came before the run was open, and the case failed with nothing wrong in the code. The five late kills now also wait until the run is open. The moments, and every check after a kill, are as they were.",
+        "what": "A wrong example. The ten moments were worked out from one rerun timed alone, and the kills run two at a time. Where two are much slower than one, all ten came before the run was open, and the case failed with nothing wrong in the code. The four latest kills now also wait until the run is open. The moments, and every check after a kill, are as they were.",
         "agreed_by": "EE-689"
       }
     ],
