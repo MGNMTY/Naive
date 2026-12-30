@@ -153,6 +153,18 @@
         "at": "d623583f1061ea65c3676ffb4419b5c2cf815331",
         "what": "An extra case: what is still to be built names a record type that is there, and the activity does not write that type yet. The other cases are unchanged.",
         "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/functions/marketing-and-sales/3.5-develop-and-manage-sales-plans/3.5.3-develop-and-manage-sales-proposals-bids-and-quotes/3.5.3.12-manage-internal-approvals/what-it-writes.ts",
+        "at": "f92e317a40e36e18ddeccd18466b9682c20e9c30",
+        "what": "Clashed with EE-679, which adds the record types the functions need: the part that waited for service-solution is kept word for word as still to be built. What the activity writes and its examples are unchanged.",
+        "agreed_by": "EE-678"
+      },
+      {
+        "file": "packages/naive/src/functions/marketing-and-sales/3.5-develop-and-manage-sales-plans/3.5.3-develop-and-manage-sales-proposals-bids-and-quotes/3.5.3.3-review-rfp-rfq-request/what-it-writes.ts",
+        "at": "f92e317a40e36e18ddeccd18466b9682c20e9c30",
+        "what": "Clashed with EE-679, which adds the record types the functions need: the part that waited for customer-requirement and service-solution is kept word for word as still to be built. What the activity writes and its examples are unchanged.",
+        "agreed_by": "EE-678"
       }
     ]
   }

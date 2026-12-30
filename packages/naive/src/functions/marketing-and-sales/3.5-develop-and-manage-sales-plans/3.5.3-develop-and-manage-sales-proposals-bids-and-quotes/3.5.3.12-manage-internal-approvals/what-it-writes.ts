@@ -8,6 +8,7 @@ import { Meeting } from "../../../../../records/types/meeting.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
 import { Quote } from "../../../../../records/types/quote.record.ts";
+import { ServiceSolution } from "../../../../../records/types/service-solution.record.ts";
 import { E3_5_3_12 } from "../../../handles.ts";
 import { input, rec, writes, type Specification } from "../../../what-an-activity-writes.ts";
 
@@ -95,6 +96,9 @@ export const specification: Specification = {
     due: { by: "code", from: ["opportunity.solicitation.due_at", "quote.valid_until"], says: "When the offer is due, or the start of the last day the price holds, whichever comes first." },
     status: { by: "code", from: [], says: "Moved from deferred, where 3.5.3.10 leaves it, to open once the reasons are there. A question that has its reasons and is deferred was put off by a person, so it stays as it is. Only a person answers it." },
   })],
+  toBeBuilt: [
+    { record: ServiceSolution, says: "The people and time the bid promises, and who agreed to that and when (takes.agreed[].by, takes.agreed[].on)." },
+  ],
   notYet: [{ input: InterestDeclaration, meanwhile: "Whoever decides is not told of a personal interest someone on the bid has in the customer or a supplier, so they ask for it themselves." }],
   closes: [
     "Every departure from our standard price or terms, and the case for it",
