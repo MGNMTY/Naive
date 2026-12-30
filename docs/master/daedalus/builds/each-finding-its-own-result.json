@@ -10,6 +10,28 @@
     "EE-354"
   ],
   "no_design": "It gives every written check the form in which two checks already hand over their findings, and gives the root rule the entry point it lacked. It adds no node kind, statechart, record type or layer of a business, so there is no design module to name.",
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "node-sarif-builder",
+        "where": "the package on npm",
+        "outcome": "Used. It builds the log our findings go into (EE-735)."
+      },
+      {
+        "name": "@types/sarif",
+        "where": "the package on npm",
+        "outcome": "Used. It holds the types of the format (EE-735)."
+      },
+      {
+        "name": "@microsoft/sarif-builder",
+        "where": "the package on npm",
+        "outcome": "Not used. It is an old beta (EE-735)."
+      }
+    ],
+    "decided": "both",
+    "decided_by": "EE-735"
+  },
+  "outside": [],
   "spec": {
     "version": 1,
     "kinds": [],
