@@ -4,6 +4,7 @@
   "repo": "Naive",
   "canonicalUrl": "https://github.com/MGNMTY/Naive",
   "visibility": "private",
+  "kinds": "packages/naive/src/engine/kinds/index.ts",
   "packages": [
     {
       "name": "naive-framework",

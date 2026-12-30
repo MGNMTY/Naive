@@ -8,7 +8,7 @@
 //   C2 the record a ref link names does not name the citing view;
 //   C3 a record names a view that does not exist, or that does not link the record;
 //   C4 a citation the detector finds outside any ref link is not in citations.json, or one listed there is no longer
-//      found (stale). The detector reads author-year citations and standard-shaped names (check-adopted's PATTERNS).
+//      found (stale). The detector reads author-year citations and standard-shaped names (standard-names.ts's PATTERNS).
 // citations/ lists today's unlinked citations per file and may only shrink; --fix lowers it and never adds.
 // The rules are pure; files are read through Files at the edge, so the test breaks each rule on an in-memory tree.
 //
@@ -20,11 +20,13 @@ import { CannotRun } from "../../effect-base/src/errors.ts";
 import { Files } from "../../effect-base/src/fs.ts";
 import { readKeyedLists, writeKeyedLists } from "./baseline-shards.ts";
 import { describe, runMain } from "../../effect-base/src/run.ts";
-import { PATTERNS } from "../../naive/src/terms/standards/check-adopted.ts";
+import { PATTERNS } from "../../effect-base/src/standard-names.ts";
+import { startedAs } from "../../effect-base/src/started.ts";
+import { listAt } from "./where.ts";
 
 export const MASTER = "docs/master";
 /** The shrink-only list of unlinked citations, one shard per citing file under this directory (baseline-shards.ts). */
-export const LIST = "packages/daedalus/src/citations";
+export const LIST = listAt("packages/daedalus/src/citations");
 /** What the list is, written at its head by --fix. */
 export const SAYS = "Citations in docs/master found with no ref link, by file. It may only shrink: link a citation to its catalog record ([text](ref:<id>)) and run --fix (EE-403).";
 export const STANDARDS = "packages/naive/src/terms/standards";
@@ -179,7 +181,7 @@ export const checkCitations = Effect.fn("daedalus.checkCitations")(function* (ro
   return findings(yield* readInput(root));
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const args = process.argv.slice(2);
   const at = args.indexOf("--root");
   const root = at >= 0 && args[at + 1] ? args[at + 1]! : process.cwd();

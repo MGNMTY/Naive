@@ -16,6 +16,7 @@ import { readFileSync, statSync } from "node:fs";
 import { dirname } from "node:path";
 import { needNow } from "./need-now.ts";
 import { isVentureDir, logicalFiles, ventureFile } from "../core/venture-paths.ts";
+import { oncePerPattern } from "../core/patterns.ts";
 import { git, isHosted } from "../core/runtime.ts";
 import { exitCriteria } from "./canonical.ts";
 import { readDataModel, venturePaths } from "../records/index.ts";
@@ -35,7 +36,7 @@ function firstSeen(file: string): string | null {
   return day(statSync(file).mtime.toISOString());
 }
 
-const glob = (g: string) => new RegExp("^" + g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\//g, "\0").replace(/\*/g, "[^/]*").replace(/\0/g, "(?:[^/]+/)*") + "$");
+const glob = oncePerPattern((g) => new RegExp("^" + g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\//g, "\0").replace(/\*/g, "[^/]*").replace(/\0/g, "(?:[^/]+/)*") + "$"));
 
 export function timeToReady(dir: string) {
   const model = readDataModel();

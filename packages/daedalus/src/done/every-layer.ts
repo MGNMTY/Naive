@@ -10,6 +10,7 @@ import { pathToFileURL } from "node:url";
 import { Effect } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { runMain } from "../../../effect-base/src/run.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 import { LAYERS, readDesign, type Design } from "../standard/shape.ts";
 
 /** What a design of the whole platform leaves out, one line for each. Pure. */
@@ -19,7 +20,7 @@ export function leftOut(design: Design): readonly string[] {
   return LAYERS.flatMap((l) => (!places.includes(l) ? [`the layer ${l} is left out`] : joined.has(l) ? [] : [`no connection reaches the layer ${l}`]));
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   await runMain(Effect.gen(function* () {
     const file = process.argv[2];
     if (file === undefined) return yield* new CannotRun({ message: "usage: node packages/daedalus/src/done/every-layer.ts <file>.design.ts" });

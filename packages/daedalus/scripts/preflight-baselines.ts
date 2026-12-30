@@ -28,6 +28,9 @@ import { Effect } from "effect";
 import { CannotRun } from "../../effect-base/src/errors.ts";
 import { runProcess } from "../../effect-base/src/process.ts";
 import { runMain } from "../../effect-base/src/run.ts";
+import { startedAs } from "../../effect-base/src/started.ts";
+import { mainRef } from "../../effect-base/src/main-ref.ts";
+import { INSTALLED, listAt, repository } from "../src/where.ts";
 
 /** A file a fix to a baseline may touch besides the docs: a glob, and when given, the only fields it may change. */
 export interface FixTarget { readonly paths: string; readonly fields?: readonly string[] }
@@ -50,7 +53,7 @@ export interface Baseline {
   readonly namedIn?: string;
 }
 
-const b = (file: string, check: string, fixes: readonly FixTarget[] = [], moves?: readonly string[], namedIn?: string): Baseline => ({ file, check, owner: "F-master", routing: "checkable", fixes, ...(moves ? { moves } : {}), ...(namedIn ? { namedIn } : {}) });
+const b = (file: string, check: string, fixes: readonly FixTarget[] = [], moves?: readonly string[], namedIn?: string): Baseline => ({ file: listAt(file), check, owner: "F-master", routing: "checkable", fixes, ...(moves ? { moves } : {}), ...(namedIn ? { namedIn } : {}) });
 
 /** Every shrink-only baseline in this repository, with the check that decides it. */
 export const BASELINES: readonly Baseline[] = [
@@ -254,7 +257,7 @@ export function baselineFindings(registry: readonly Baseline[], seen: readonly S
   return out;
 }
 
-let ROOT = new URL("../../..", import.meta.url).pathname;
+let ROOT = repository();
 
 const git = Effect.fn("baselines.git")(function* (args: readonly string[]) {
   const r = yield* runProcess({ feature: "preflight", command: "git", args, cwd: ROOT });
@@ -331,21 +334,23 @@ export const checkBaselines = Effect.fn("checkBaselines")(function* (base: strin
   for (const path of changedDecisions) decisions.push({ path, value: parse(yield* git(["show", `${head}:${path}`]).pipe(Effect.orElseSucceed(() => ""))) });
   const exempt = growthExemption(pinBumped, decisions);
   const there = (names: readonly string[], file: string): boolean => names.some((f) => (file.endsWith("/") ? f.startsWith(file) : f === file));
-  const findings = baselineFindings(BASELINES.filter((x) => there(files, x.file) || !there(own, x.file)), seen, exempt);
+  // Another repository keeps only some of these lists, so there one counts once the base or the head holds it.
+  const onBase = INSTALLED ? (yield* git(["ls-tree", "-r", "--name-only", base])).split("\n") : [];
+  const kept = INSTALLED ? BASELINES.filter((x) => there(own, x.file) || there(onBase, x.file)) : BASELINES;
+  const findings = baselineFindings(kept.filter((x) => there(files, x.file) || !there(own, x.file)), seen, exempt);
   if (exempt !== null && findings.length === 0) yield* Effect.log(`baselines: growth allowed because ${exempt}`);
   return findings;
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const args = process.argv.slice(2);
   const i = args.indexOf("--base");
-  const base = i >= 0 ? args[i + 1] : "origin/main";
   const hi = args.indexOf("--head");
   const head = hi >= 0 && args[hi + 1] ? args[hi + 1] : "HEAD";
   const ri = args.indexOf("--root");
   if (ri >= 0 && args[ri + 1]) ROOT = args[ri + 1];
   await runMain(Effect.gen(function* () {
-    const findings = yield* checkBaselines(base, head);
+    const findings = yield* checkBaselines(i >= 0 ? args[i + 1] : yield* mainRef(ROOT), head);
     if (args.includes("--json")) console.log(JSON.stringify({ baselines: BASELINES.length, findings }, null, 2));
     else console.log(findings.length ? `baselines: ${findings.length} findings\n${findings.map((f) => `  ${f}`).join("\n")}` : `baselines: ${BASELINES.length} registered, none unregistered, none grew outside an upgrade, a signed baseline reset or a rule new in the change`);
     if (findings.length) process.exitCode = 1;

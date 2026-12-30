@@ -9,7 +9,7 @@ import { Effect, Schema } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { Files, readJson } from "../../../effect-base/src/fs.ts";
 import { describe } from "../../../effect-base/src/run.ts";
-import { BLOCK_KINDS, REGISTERED } from "../../../naive/src/engine/kinds/index.ts";
+import { nodeKinds } from "../node-kinds.ts";
 import { buildRecords } from "../builds.ts";
 import { MASTER, root } from "./check-design-docs-baseline.ts";
 import { modelFolders } from "./check-design-docs-models.ts";
@@ -76,9 +76,10 @@ export const contractFindingsOnDisk = Effect.fn("contractFindingsOnDisk")(functi
     }
   }
   const builds = new Set((yield* buildRecords(root)).map((r) => r.id));
+  const { BLOCK_KINDS, REGISTERED } = yield* nodeKinds(root);
   const world: World = {
     kinds: REGISTERED,
-    schemaKinds: new Set(BLOCK_KINDS.map((k) => k.id as string)),
+    schemaKinds: new Set(BLOCK_KINDS.map((k) => k.id)),
     invariants,
     builds,
     decisions: yield* decisionsOnDisk(),

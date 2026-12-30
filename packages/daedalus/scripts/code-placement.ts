@@ -53,11 +53,13 @@ import { CannotRun } from "../../effect-base/src/errors.ts";
 import { readJson, Files, writeJson } from "../../effect-base/src/fs.ts";
 import { runProcess } from "../../effect-base/src/process.ts";
 import { describe, runMain } from "../../effect-base/src/run.ts";
+import { startedAs } from "../../effect-base/src/started.ts";
 import { allSpecifiers, CODE, unitOf } from "./dependency-rules.ts";
 import { labelOf, parseLayers, type LayerMap } from "./layer-rules.ts";
+import { listAt, repository } from "../src/where.ts";
 
-export const LIST = "packages/daedalus/scripts/code-placement.json";
-const LAYERS = "packages/daedalus/scripts/layers.json";
+export const LIST = listAt("packages/daedalus/scripts/code-placement.json");
+const LAYERS = listAt("packages/daedalus/scripts/layers.json");
 
 /** Tests, fixtures and demos: they run the code and do not hold it in place. */
 const TEST = /-(?:test|for-tests)\.(mjs|cjs|js|ts|tsx)$|\/(tests|fixtures|demo)\/|(^|\/)test\.ts$|^packages\/naive\/test\//;
@@ -270,10 +272,10 @@ export const checkCodePlacement = Effect.fn("checkCodePlacement")(function* (roo
   return { tree, found, listed, errors: compare(found, listed) };
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const args = process.argv.slice(2);
   const at = args.indexOf("--root");
-  const root = at >= 0 && args[at + 1] ? args[at + 1]! : new URL("../../..", import.meta.url).pathname;
+  const root = at >= 0 && args[at + 1] ? args[at + 1]! : repository();
   await runMain(Effect.gen(function* () {
     const { tree, found, listed, errors } = yield* checkCodePlacement(root);
     if (args.includes("--fix")) {

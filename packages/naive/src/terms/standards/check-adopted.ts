@@ -8,7 +8,7 @@
 //   A2 a standard whose matching record's status is not adopted fails.
 // A record matches when the sentence holds its id, its name, its identifier, its identifier without the year, or a
 // short form in ALIASES. A standard the catalog does not hold yet is seen by its short form in ALIASES or by a pattern
-// in PATTERNS (ISO, IEC and IEEE numbers, WCAG, OWASP, RFC). A sentence with no adopt word is never read, and neither is a line with none.
+// in PATTERNS (packages/effect-base/src/standard-names.ts: ISO, IEC and IEEE numbers, WCAG, OWASP, RFC). A sentence with no adopt word is never read, and neither is a line with none.
 // It fails closed: a catalog record that cannot be read is exit 2, never a pass. The rules are pure, and files are read
 // through VentureFs at the edge, so a test breaks each rule on an in-memory tree.
 //
@@ -19,15 +19,8 @@ import { Effect } from "effect";
 import { CannotRun } from "../../core/effect/errors.ts";
 import { readJson, VentureFs } from "../../core/effect/fs.ts";
 import { describe, runMain } from "../../core/effect/run.ts";
+import { PATTERNS } from "../../../../effect-base/src/standard-names.ts";
 import type { Standard } from "../../records/types/records.d.ts";
-
-/** Standard-shaped names, so a standard the catalog does not hold is still seen. */
-export const PATTERNS: readonly { readonly name: string; readonly re: RegExp }[] = [
-  { name: "ISO, IEC or IEEE number", re: /\b(?:ISO|IEC|IEEE)(?:\/(?:ISO|IEC|IEEE))*\s+\d+(?:[.-]\d+)*(?::\d{4})?/g },
-  { name: "WCAG version", re: /\bWCAG\s+\d+(?:\.\d+)?/g },
-  { name: "OWASP project", re: /\bOWASP\s+[A-Z][A-Za-z0-9]*/g },
-  { name: "RFC", re: /\bRFC\s?\d{3,5}\b/g },
-];
 
 /** Short forms of standards the master design names, by the catalog id they match. A short form is seen even when the
  * catalog holds no record for its id, so a standard with no standard-shaped name is refused before it is recorded. */

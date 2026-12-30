@@ -31,12 +31,14 @@ import { Effect, Schema } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { readJson, Files, writeJson } from "../../../effect-base/src/fs.ts";
 import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 import { MASTER, readViews, root, viewId, type View } from "./check-design-docs-baseline.ts";
 import { NOT_VIEWS } from "../manifest.ts";
 import { readKeyedLists, writeKeyedLists } from "../baseline-shards.ts";
+import { listAt } from "../where.ts";
 
 /** The shrink-only list of undeclared links, one shard per view under this directory (baseline-shards.ts). */
-export const LIST = "packages/daedalus/src/checks/view-links";
+export const LIST = listAt("packages/daedalus/src/checks/view-links");
 
 const Use = Schema.Struct({ member: Schema.String, pin: Schema.optional(Schema.String), why: Schema.String });
 const OffGraph = Schema.Struct({ view: Schema.String, rule: Schema.String, why: Schema.String });
@@ -231,7 +233,7 @@ export const checkViewInterfaces = Effect.fn("checkViewInterfaces")(function* ()
   return { views: faces.length, edges: edgesOf(faces), unlinked, listed, errors: [...ruleFindings(faces), ...compareLinks(unlinked, listed)] };
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   await runMain(Effect.gen(function* () {
     const r = yield* checkViewInterfaces();
     if (process.argv.includes("--fix")) {

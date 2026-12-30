@@ -8,6 +8,7 @@ import { Effect, Schema } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { readJson, Files, writeJson } from "../../../effect-base/src/fs.ts";
 import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 import { edgesOf, readFaces, type Edge } from "../checks/check-view-interfaces.ts";
 import { RULES } from "../rules/registry.ts";
 import {
@@ -23,8 +24,9 @@ import {
   type CapabilityFacts,
   type ConsumerReadinessReport,
 } from "./schema.ts";
+import { listAt } from "../where.ts";
 
-export const LIST = "packages/daedalus/src/consumer-readiness/unused.json";
+export const LIST = listAt("packages/daedalus/src/consumer-readiness/unused.json");
 export const DEFAULT_MAX_RELEASES = 2;
 
 const BUILTIN_KINDS = ["module", "view", "check", "standard"] as const;
@@ -226,7 +228,7 @@ function parseNumberFlag(args: readonly string[], flag: string, fallback: number
   return fallback;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const args = process.argv.slice(2);
   const at = args.indexOf("--root");
   const rootDir = at >= 0 && args[at + 1] ? args[at + 1]! : process.cwd();

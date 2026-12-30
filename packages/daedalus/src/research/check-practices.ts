@@ -12,11 +12,13 @@ import { Effect } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { readJson, Files } from "../../../effect-base/src/fs.ts";
 import { runMain } from "../../../effect-base/src/run.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 import { readViews, root } from "../checks/check-design-docs-baseline.ts";
 import { readAllPartitionViews } from "../checks/check-view-sections.ts";
 import { againstBaseline, findingsOf, rowOf, tableOf, type Finding, type Research } from "./practice.ts";
+import { listAt } from "../where.ts";
 
-export const BASELINE = "packages/daedalus/src/research/practices.json";
+export const BASELINE = listAt("packages/daedalus/src/research/practices.json");
 const SKIP = new Set(["node_modules", "dist", ".git"]);
 
 /** Every research module under packages/. */
@@ -67,7 +69,7 @@ export const checkPractices = Effect.fn("checkPractices")(function* () {
   return { views: views.length, listed: listed.views.length, found, findings };
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   await runMain(Effect.gen(function* () {
     const r = yield* checkPractices();
     const only = process.argv.indexOf("--table");

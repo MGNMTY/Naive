@@ -8,9 +8,10 @@
 // Daedalus-managed repository may carry that file without adding it to the shrink-only root.json baseline.
 
 import { Schema } from "effect";
+import { listAt } from "./where.ts";
 
 /** The list beside this file. */
-export const ROOT_LIST = "packages/daedalus/src/root.json";
+export const ROOT_LIST = listAt("packages/daedalus/src/root.json");
 
 /** Canonical repository manifest permitted at the repo root by EE-471. */
 export const DAEDALUS_MANIFEST = "daedalus.manifest.json";

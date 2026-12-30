@@ -14,6 +14,8 @@ import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { Files } from "../../../effect-base/src/fs.ts";
 import { runProcess } from "../../../effect-base/src/process.ts";
 import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
+import { repository } from "../where.ts";
 
 /** What the work is done with (Torian, 2026-12-25 21:20Z): pstack, Daedalus and what a task needs. */
 const PLUGINS: readonly string[] = ["pstack", "daedalus"];
@@ -98,10 +100,10 @@ const sentBy = Effect.fnUntraced(function* (root: string) {
   return longest ?? (yield* new CannotRun({ message: "the session sent nothing to a model" }));
 }, Effect.scoped);
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const at = process.argv.indexOf("--sent");
   const saved = at > 0 ? process.argv[at + 1] : undefined;
-  const root = resolve(new URL("../../../..", import.meta.url).pathname);
+  const root = resolve(repository());
   await runMain(Effect.gen(function* () {
     const fs = yield* Files;
     const sent = saved !== undefined ? yield* fs.readText(resolve(saved)).pipe(Effect.mapError(cannot)) : yield* sentBy(root);

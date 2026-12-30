@@ -20,6 +20,7 @@ import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { Files, readJson, writeJson } from "../../../effect-base/src/fs.ts";
 import { Process } from "../../../effect-base/src/process.ts";
 import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 import { readViews, root } from "./check-design-docs-baseline.ts";
 import { readAllPartitionViews } from "./check-view-sections.ts";
 import { Layer, readDesign, type Design as DesignType } from "../standard/shape.ts";
@@ -27,9 +28,10 @@ import { nearest, type Decided } from "../groundwork/decisions-before.ts";
 import { Before, lacks, statementsIn, type Finding, type Neighbour, type World } from "../groundwork/groundwork.ts";
 import { loadUse } from "../groundwork/run-use.ts";
 import { Recording } from "../groundwork/use.ts";
+import { listAt } from "../where.ts";
 
-export const BASELINE = "packages/daedalus/src/checks/groundwork.json";
-const LAYER_PATHS = "packages/daedalus/src/checks/layer-paths.json";
+export const BASELINE = listAt("packages/daedalus/src/checks/groundwork.json");
+const LAYER_PATHS = listAt("packages/daedalus/src/checks/layer-paths.json");
 const SKIP = new Set(["node_modules", "dist", ".git"]);
 const CODE = /\.(ts|mjs)$/, TEST = /-(test|for-tests)\.(ts|mjs)$|\/tests\//;
 const Decision = Schema.Struct({ id: Schema.String, decision: Schema.String, status: Schema.String, supersedes: Schema.optionalKey(Schema.Array(Schema.String)) });
@@ -141,7 +143,7 @@ const every = Effect.fnUntraced(function* () {
 
 const printed = (file: string, found: readonly Finding[]): string[] => [`${file}: ${found.length === 0 ? "its groundwork is there" : `REFUSED, ${found.length} thing${found.length === 1 ? " is" : "s are"} missing`}`, ...found.map((f) => `  ${f.rule}: ${f.message}`)];
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   await runMain(Effect.gen(function* () {
     const args = process.argv.slice(2), file = args.find((a) => !a.startsWith("--")), back = args.includes("--before");
     if (args.some((a) => a.startsWith("--") && a !== "--before") || (back && !file) || (file && !file.endsWith(".design.ts")))

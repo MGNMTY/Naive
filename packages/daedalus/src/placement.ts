@@ -22,9 +22,11 @@ import { CannotRun } from "../../effect-base/src/errors.ts";
 import { readJson, Files, writeJson } from "../../effect-base/src/fs.ts";
 import { runProcess } from "../../effect-base/src/process.ts";
 import { describe, runMain } from "../../effect-base/src/run.ts";
+import { startedAs } from "../../effect-base/src/started.ts";
+import { listAt } from "./where.ts";
 
 /** The baseline beside this file. */
-export const LIST = "packages/daedalus/src/placement.json";
+export const LIST = listAt("packages/daedalus/src/placement.json");
 
 /** What a module folder's manifest came to: decoded, absent, or present but not decoding (with why). */
 export type Manifest =
@@ -186,7 +188,7 @@ export const checkPlacement = Effect.fn("daedalus.checkPlacement")(function* (ro
   return { placements, listed, errors: [...(rootList ? rootErrors(repo.files, rootList) : []), ...compare(placements, listed)] };
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const args = process.argv.slice(2);
   const at = args.indexOf("--root");
   const root = at >= 0 && args[at + 1] ? args[at + 1]! : process.cwd();

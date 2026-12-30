@@ -28,11 +28,13 @@
 
 import { Effect } from "effect";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { readJson, Files, writeJson } from "../../../effect-base/src/fs.ts";
 import { runMain } from "../../../effect-base/src/run.ts";
-import { readOwners } from "./check-not-built.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
+import { OWNERS, readOwners } from "./check-not-built.ts";
+import { listAt, repository } from "../where.ts";
 
 type Row = { id?: unknown };
 
@@ -47,7 +49,7 @@ export type World = { readonly files: ReadonlySet<string>; readonly runs: string
 /** decision-enforcers.json: the in-force decisions that name no enforcer yet. */
 export type Listed = { readonly says: string; readonly missing: readonly string[] };
 
-export const ENFORCERS = "packages/daedalus/src/checks/decision-enforcers.json";
+export const ENFORCERS = listAt("packages/daedalus/src/checks/decision-enforcers.json");
 type Log = { decisions?: Row[] };
 
 /** What one run found: the repeated ids, the files whose name is not their id, and how many entries were read. */
@@ -140,16 +142,17 @@ export const checkEnforcers = Effect.fn("checkEnforcers")(function* (root: strin
   const workflows = (yield* fs.list(join(root, ".github/workflows")).pipe(Effect.orElseSucceed((): string[] => []))).filter((f) => /\.ya?ml$/.test(f));
   const texts = [yield* fs.readText(join(root, "test.ts")).pipe(Effect.orElseSucceed(() => ""))];
   for (const w of workflows) texts.push(yield* fs.readText(join(root, ".github/workflows", w)).pipe(Effect.orElseSucceed(() => "")));
-  const owners = new Set(yield* readOwners(root));
+  // A repository with no owners' page has no owners: an enforcer that names one is then a finding.
+  const owners = new Set((yield* fs.exists(join(root, OWNERS))) ? yield* readOwners(root) : []);
   return { errors: enforcerErrors(decisions, { files, runs: texts.join("\n"), owners }, listed), next: lowered(decisions, listed) };
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const args = process.argv.slice(2);
   const at = args.indexOf("--root");
   const fix = args.includes("--fix");
   const positional = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--root");
-  const repo = fileURLToPath(new URL("../../../..", import.meta.url));
+  const repo = repository();
   const root = at >= 0 ? args[at + 1]! : repo;
   const path = positional[0] ?? join(root, "docs/decisions");
   const enforce = positional.length === 0;

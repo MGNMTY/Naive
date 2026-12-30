@@ -35,6 +35,7 @@ import { CannotRun, Refused } from "../../effect-base/src/errors.ts";
 import { NodeFs, Files } from "../../effect-base/src/fs.ts";
 import { runProcess } from "../../effect-base/src/process.ts";
 import { runMain } from "../../effect-base/src/run.ts";
+import { startedAs } from "../../effect-base/src/started.ts";
 import { nowIso } from "../../../packages/naive/src/platform/clock.ts";
 import { STATUSES, rollup, roadmapItemState, type RoadmapData, type RoadmapState, type ViewLevel } from "../../../packages/naive/src/engine/kinds/roadmap-item.ts";
 import type { EdgeKind, Effective, Instant, NodeId } from "../../statechart/src/machine.ts";
@@ -56,6 +57,8 @@ import { Recording } from "../src/groundwork/use.ts";
 import * as requirements from "./requirement-state.ts";
 import { phaseRead, type PhaseRead } from "./roadmap-exit.ts";
 import { verified, viewFolder, wellFormedAgreement } from "./preflight.ts";
+import { mainRef } from "../../effect-base/src/main-ref.ts";
+import { listAt, repository } from "../src/where.ts";
 
 /** The plan: its phases, and the agreement behind the set of items it holds. */
 export const PLAN = "docs/master/roadmap/plan.json";
@@ -631,7 +634,7 @@ const required = Effect.fn("roadmap-state.required")(function* (reader: Reader, 
 export const readFacts = Effect.fn("roadmap-state.readFacts")(function* (root: string, ref: string, r: Roadmap) {
   const folders = lines(yield* git(root, ["ls-tree", "--name-only", ref, "docs/master/"])).map((p) => p.slice("docs/master/".length));
   // gap-table/ holds one shard per subject with no gap table yet; a ref from before the split holds gap-table.json.
-  const shards = lines(yield* git(root, ["ls-tree", "-r", "--name-only", ref, "packages/daedalus/src/checks/gap-table/"]).pipe(Effect.orElseSucceed(() => ""))).filter((f) => f.endsWith(".json"));
+  const shards = lines(yield* git(root, ["ls-tree", "-r", "--name-only", ref, listAt("packages/daedalus/src/checks/gap-table/")]).pipe(Effect.orElseSucceed(() => ""))).filter((f) => f.endsWith(".json"));
   const missing = new Set<string>();
   if (shards.length > 0) {
     const read = yield* Effect.forEach(shards, (f) => git(root, ["show", `${ref}:${f}`]).pipe(Effect.flatMap((text) => json(f, text))), READS);
@@ -640,7 +643,7 @@ export const readFacts = Effect.fn("roadmap-state.readFacts")(function* (root: s
       if (typeof m === "string") missing.add(m);
     }
   } else {
-    const gap = yield* git(root, ["show", `${ref}:packages/daedalus/src/checks/gap-table.json`]).pipe(Effect.option);
+    const gap = yield* git(root, ["show", `${ref}:${listAt("packages/daedalus/src/checks/gap-table.json")}`]).pipe(Effect.option);
     for (const m of gap._tag === "Some" ? ((yield* json("gap-table.json", gap.value)) as { missing?: string[] }).missing ?? [] : []) missing.add(m);
   }
   const ledger = lines(yield* git(root, ["ls-tree", "--name-only", ref, "docs/debt/not-built/"]));
@@ -744,8 +747,8 @@ export const checkPlan = Effect.fn("roadmap-state.checkPlan")(function* (root: s
   return planChanges(before, after, addedBuilds(yield* buildIdsAt(root, base), paths));
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const root = new URL("../../..", import.meta.url).pathname;
+if (import.meta.url === startedAs()) {
+  const root = repository();
   const args = process.argv.slice(2);
   const arg = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
   const program = Effect.gen(function* () {
@@ -772,7 +775,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       return;
     }
     if (args.includes("--check-plan")) {
-      const found = yield* checkPlan(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD");
+      const found = yield* checkPlan(root, arg("--base") ?? (yield* mainRef(root)), arg("--head") ?? "HEAD");
       for (const line of found.length ? found.map((f) => `FAIL  roadmap: ${f}`) : ["pass  roadmap: the plan change keeps every rule (EE-360)"]) console.log(line);
       if (found.length) process.exitCode = 1;
       return;
@@ -787,7 +790,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (args.includes("--requirements")) {
       if (args.includes("--ref")) return yield* new Refused({ rule: "roadmap-state", message: "--requirements reads the working folder, because a proof runs there: check out the commit instead of naming it with --ref" });
       const only = arg("--only");
-      const reading = yield* requirements.readRequirements(root, { run: args.includes("--run"), ...(only === undefined ? {} : { only }) });
+      const all = args.includes("--all-passing");
+      const reading = yield* requirements.readRequirements(root, { run: args.includes("--run"), allPassing: all, ...(only === undefined ? {} : { only }) });
       if (reading.requirements.length === 0) return yield* new Refused({ rule: "roadmap-state", message: `no requirement's id holds ${JSON.stringify(only)}` });
       if (args.includes("--json")) console.log(JSON.stringify(reading, null, 2));
       else {
@@ -795,8 +799,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         const items = new Map(phases.flatMap((p) => p.items).flatMap((i) => Object.keys(i.views).map((v) => [v, `roadmap item ${i.id}: ${stateText(i)}`] as const)));
         for (const line of requirements.report(reading, items)) console.log(line);
       }
-      const all = args.includes("--all-passing");
       const open = requirements.unmet(reading.requirements, all);
+      if (reading.cannot > 0) console.error(`No proof was run: ${reading.cannot} requirements cannot pass whatever a run says. Leave --all-passing out to run every proof.`);
       for (const r of open) console.error(`FAIL  ${r.id} is ${r.state}: ${r.why}`);
       if (open.length > 0) process.exitCode = 1;
       return;
