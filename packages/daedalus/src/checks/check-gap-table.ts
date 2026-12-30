@@ -41,6 +41,7 @@ import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { Files } from "../../../effect-base/src/fs.ts";
 import { readMembers, writeMembers } from "../baseline-shards.ts";
 import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 import { nodeKinds } from "../node-kinds.ts";
 import { anchorOf, entryId, LEDGER } from "./check-not-built.ts";
 import { ownRows, SHARED_HEADING, type OwnRow } from "./shared-gap-rows.ts";
@@ -196,7 +197,7 @@ export const checkGapTable = Effect.gen(function* () {
   return { subjects, kinds, tables, shared, own, listed, pages, pagesListed, viewsWithTable, errors: [...sharedErrors, ...gapErrors(subjects, kinds, tables, listed, ledger, own), ...pageErrors(pages, viewsWithTable, pagesListed, ledger)] };
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const json = process.argv.includes("--json"), fix = process.argv.includes("--fix");
   await runMain(Effect.gen(function* () {
     const r = yield* checkGapTable;

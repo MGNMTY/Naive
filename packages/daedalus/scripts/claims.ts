@@ -32,6 +32,7 @@ import { CannotRun, Refused } from "../../effect-base/src/errors.ts";
 import { Process } from "../../effect-base/src/process.ts";
 import { Files } from "../../effect-base/src/fs.ts";
 import { runMain } from "../../effect-base/src/run.ts";
+import { startedAs } from "../../effect-base/src/started.ts";
 import { nowIso } from "../../../packages/naive/src/platform/clock.ts";
 import type { Instant } from "../../statechart/src/machine.ts";
 import {
@@ -470,7 +471,7 @@ export function claimable(r: { readonly state: string; readonly failing: readonl
 
 const AGENT = /^[a-z0-9][a-z0-9_-]*:[^\s:]+$/;
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const root = repository();
   const [command = "", ...args] = process.argv.slice(2);
   const flag = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };

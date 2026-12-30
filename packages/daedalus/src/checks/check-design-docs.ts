@@ -12,6 +12,7 @@
 
 import { Effect } from "effect";
 import { runMain } from "../../../effect-base/src/run.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 import { report } from "./check-design-docs-baseline.ts";
 import { MODEL_GATES, modelFindings } from "./check-design-docs-models.ts";
 import { TEXT_GATES, textFindings } from "./check-design-docs-text.ts";
@@ -24,7 +25,7 @@ export const checkDesignDocs = Effect.fn("checkDesignDocs")(function* () {
   return [...(yield* textFindings()), ...(yield* modelFindings()), ...(yield* contractFindingsOnDisk())];
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   await runMain(Effect.gen(function* () {
     const out = yield* report("design docs", GATES, yield* checkDesignDocs(), process.argv);
     for (const line of out.lines) console.log(line);

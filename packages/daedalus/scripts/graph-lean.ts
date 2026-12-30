@@ -25,6 +25,7 @@ import { KINDS as LAYER_B, WORDS } from "../../naive/src/engine/kinds/index.ts";
 import { REGISTERED as CONFORMANCE, renderStatechartCases, STATECHART_CASES } from "../../statechart/src/conformance.ts";
 import { describe, kindProblems } from "../../statechart/src/machine.ts";
 import type { Actor, Authority, Instant, KindId, RegisteredKind, StepCtx, SystemId } from "../../statechart/src/machine.ts";
+import { startedAs } from "../../effect-base/src/started.ts";
 
 export const TABLES = "packages/naive/lean/Naive/Generated/GraphTables.lean";
 export const CASES = "packages/naive/lean/Naive/Generated/GraphCases.lean";
@@ -223,7 +224,7 @@ export function renderCases(): string {
   return out.join("\n");
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const root = new URL("../../..", import.meta.url).pathname;
   const problems = kindProblems(new Map(KINDS.map((k) => [k.id, k])), WORDS);
   if (problems.length) { for (const p of problems) console.error(p); process.exit(1); }

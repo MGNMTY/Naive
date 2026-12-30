@@ -3,6 +3,7 @@
 //   node packages/daedalus/scripts/ci-paths.ts gate --labels "<names>" --actor "<login>" -- <file>...
 //
 // Prints docs_only, label (docs-only or code), site and lean, one key per line.
+import { startedAs } from "../../effect-base/src/started.ts";
 
 /** Files the site imports from naive-framework (file:../..), as source paths. The site names the .mjs or .ts
  *  export. dist/ is not committed, so a change that can affect the build is the source file. */
@@ -127,7 +128,7 @@ function opt(name: string): string {
   return at >= 0 ? process.argv[at + 1] ?? "" : "";
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const dash = process.argv.indexOf("--");
   const files = (dash >= 0 ? process.argv.slice(dash + 1) : []).filter((file) => file !== "");
   const labels = opt("--labels").split(/\s+/).filter((label) => label !== "");

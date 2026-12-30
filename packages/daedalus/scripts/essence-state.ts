@@ -11,6 +11,7 @@
 import { DateTime, Effect } from "effect";
 import { CannotRun, Refused } from "../../effect-base/src/errors.ts";
 import { runMain } from "../../effect-base/src/run.ts";
+import { startedAs } from "../../effect-base/src/started.ts";
 import { BuildRecord, FIVE_STEP, FiveStepEntry, preflight } from "./preflight.ts";
 import { BUILD_DIRS } from "../src/builds.ts";
 import { checkViewInterfaces } from "../src/checks/check-view-interfaces.ts";
@@ -23,7 +24,7 @@ import { BEFORE } from "../../statechart/src/alpha.ts";
 import { rankViews } from "./claims.ts";
 import { mainRef, repository } from "../src/where.ts";
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const args = process.argv.slice(2);
   const arg = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
   const root = repository();

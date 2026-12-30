@@ -6,6 +6,7 @@
 import { Effect, type Layer } from "effect";
 import { NodeFs } from "../../effect-base/src/fs.ts";
 import { runMain } from "../../effect-base/src/run.ts";
+import { startedAs } from "../../effect-base/src/started.ts";
 import { checkExtensions } from "../../naive/src/engine/kinds/extension-install-check.ts";
 import { bundle } from "../../naive/src/platform/extensions/bundled.ts";
 import { DAEDALUS } from "../src/extension.ts";
@@ -13,7 +14,7 @@ import { DAEDALUS } from "../src/extension.ts";
 /** The bundle this Naive platform's build compiles in: Daedalus, with no released version yet. */
 export const daedalusBundle: Layer.Layer<never> = bundle([DAEDALUS]);
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   await runMain(Effect.gen(function* () {
     const found = yield* checkExtensions().pipe(Effect.provide(daedalusBundle));
     console.log(`extensions: 1 bundled, ${found.length} broken rules`);

@@ -22,7 +22,7 @@ Daedalus driving and driven ports ([EE-392](../../../../docs/decisions/EE-392.js
 | `cli.ts` | Full `daedalus` CLI (`plan`, `pin`, `rules list`, `check`, `inspect`, `query`, `contract`, `mcp`, `serve`, `init`, and the programs `preflight`, `claims`, `state` and `draft`) |
 | `bin.ts` | What `daedalus` starts once the package is installed |
 | `init.ts` | Sets a repository up: its manifest, the folders a build is recorded in and its own empty lists. It never changes a file that is there |
-| `package-test.ts` | Packs the kit, installs it in a small repository made for the test, and starts every command from there |
+| `package-test.ts` | Packs the kit, installs it in a small repository made for the test, in a folder with a space and an accent in its path, and starts every command and both servers from there |
 | `ports-test.ts` | Unit tests for table invariants, pure renderers, in-memory adapters, and Effect spans |
 | `driving-ports-test.ts` | Unit and integration tests for graph queries, OpenAPI contract, MCP stdio server, local HTTP server on `127.0.0.1:0`, and CLI wiring |
 | `wsv5-git-smoke-test.ts` | WSV-5 real temporary git repository smoke test exercising detached worktrees, `daedalusVersion` resolution, legacy `company/daedalus.json` fallback, cleanup, and CLI subprocess |
@@ -59,7 +59,7 @@ flowchart LR
 | Command | What it does there |
 |---|---|
 | `daedalus init` | Writes what is missing, and nothing the second time |
-| `daedalus check all --text` | Runs every rule that applies, and prints what failed and the counts |
+| `daedalus check all --text --base <commit> --head <commit>` | Runs every rule that applies, and prints what failed and the counts |
 | `daedalus preflight` | Refuses a change to code that has no plan, or that changes a locked test |
 | `daedalus state` | Says where a build stands |
 | `daedalus draft <page>` | Reads one design page |
@@ -67,5 +67,5 @@ flowchart LR
 [`../where.ts`](../where.ts) says which repository is judged and where its lists sit.
 [`../rules/applies.ts`](../rules/applies.ts) names what each rule reads: a rule about Naive's product or about the kit's own code does not apply elsewhere, and any other rule applies once its parts are there.
 A repository starts with few rules and takes on one more with each part it adopts.
-With no `--base`, a change is compared with the first of `origin/main`, the remote's own default branch, `main` and `master` that exists.
+With no `--base`, `preflight` and `state` compare a change with the first of `origin/main`, the remote's own default branch, `main` and `master` that exists. `check all` picks no commit by itself: without the two commits, a rule that compares them could not run.
 The change that first brings `daedalus.manifest.json` needs no plan; a later change to a setting does.

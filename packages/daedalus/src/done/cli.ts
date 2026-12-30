@@ -19,6 +19,7 @@ import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { Files, readJson, writeJson } from "../../../effect-base/src/fs.ts";
 import { runProcess } from "../../../effect-base/src/process.ts";
 import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 import { dispatchRule } from "../rules/dispatch.ts";
 import { RULES } from "../rules/registry.ts";
 import { loadCorpus } from "../testing/runner.ts";
@@ -151,7 +152,7 @@ const show = (s: Standing, all: boolean): void => {
   }
 };
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const args = process.argv.slice(2);
   const only = args.includes("--item") ? Number(args[args.indexOf("--item") + 1]) : null;
   const root = resolve(repository());
