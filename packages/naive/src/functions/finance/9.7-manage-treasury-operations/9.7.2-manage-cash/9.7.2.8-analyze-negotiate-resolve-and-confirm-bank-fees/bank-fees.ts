@@ -7,13 +7,14 @@ import { Invoice } from "../../../../../records/types/invoice.record.ts";
 import { MoneyAccount } from "../../../../../records/types/money-account.record.ts";
 import { Payment } from "../../../../../records/types/payment.record.ts";
 import { Quote } from "../../../../../records/types/quote.record.ts";
+import { Supplier } from "../../../../../records/types/supplier.record.ts";
 import { monthStart, ready, split } from "../../treasury-records.ts";
 import { leftOut, rounded, say, sum } from "../../../figures-and-words.ts";
 import { kept, one, todayOf, type Kept } from "../../../records-of-a-run.ts";
 import { notAsked, openOf, requestOf, type Asking } from "../../../asks-for-records.ts";
 import { isOpen, notPut, type Inquiry } from "../../../open-questions.ts";
 
-const READS = [Invoice, MoneyAccount] as const, MAY_READ = [Quote, Payment] as const;
+const READS = [Invoice, MoneyAccount] as const, MAY_READ = [Quote, Payment, Supplier] as const;
 /** How the ids of this activity's questions begin. */
 const FEES = "bank-fees-";
 type Bill = Kept<Invoice>;
@@ -21,7 +22,9 @@ type Line = Invoice["lines"][number];
 type Fault = NonNullable<Invoice["exceptions"]>[number];
 type Method = NonNullable<Payment["method"]>;
 
-const accountsAt = (f: Facts, bank: string | undefined): readonly Kept<MoneyAccount>[] => kept(f, MoneyAccount).filter((a) => a.value.party !== undefined && a.value.party === bank);
+/** Whether a party is the bank a bill came from: a bill names the supplier, and an account and some price lists name the party behind it. */
+const isBank = (f: Facts, supplier: string | undefined, party: string | undefined): boolean => party !== undefined && supplier !== undefined && (party === supplier || party === one(f, Supplier, supplier)?.value.party);
+const accountsAt = (f: Facts, bank: string | undefined): readonly Kept<MoneyAccount>[] => kept(f, MoneyAccount).filter((a) => isBank(f, bank, a.value.party));
 /** Every bill from a bank the business has an account with, the settled ones too. */
 const billed = (f: Facts): readonly Bill[] => kept(f, Invoice).filter(({ value: b }) =>
   b.direction === "received" && b.status !== "void" && b.status !== "draft" && (b.kind === undefined || b.kind === "invoice") && accountsAt(f, b.supplier).length > 0);
@@ -31,7 +34,7 @@ const toCheck = (f: Facts): readonly Bill[] => billed(f).filter((b) => b.value.s
 
 /** The price agreed for a service on the day of the bill, from the newest price list the bank gave by then. */
 const agreed = (f: Facts, b: Bill, l: Line): number | undefined => kept(f, Quote).map((q) => q.value)
-  .filter((q) => q.direction === "received" && (q.status === "issued" || q.status === "settled") && (q.supplier ?? q.party) === b.value.supplier && q.issue_date <= b.value.issue_date && (!q.valid_until || q.valid_until >= b.value.issue_date))
+  .filter((q) => q.direction === "received" && (q.status === "issued" || q.status === "settled") && (q.supplier === undefined ? isBank(f, b.value.supplier, q.party) : q.supplier === b.value.supplier) && q.issue_date <= b.value.issue_date && (!q.valid_until || q.valid_until >= b.value.issue_date))
   .toSorted((x, y) => y.issue_date.localeCompare(x.issue_date))
   .flatMap((q) => q.lines).find((x) => x.description.trim().toLowerCase() === l.description.trim().toLowerCase() && x.unit_price?.currency === l.unit_price?.currency)?.unit_price?.value;
 

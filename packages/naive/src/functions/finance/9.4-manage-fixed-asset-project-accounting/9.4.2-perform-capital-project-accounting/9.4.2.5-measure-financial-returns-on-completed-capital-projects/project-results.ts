@@ -69,7 +69,7 @@ const foundFor = (f: Facts, p: Plan, o: Outcome): Found | null => {
   const benefit = p.value.benefits?.find((b) => b.metric !== undefined && b.metric === o.measure), reading = o.measure === undefined ? undefined : readingOf(f, p, o.measure);
   if (benefit?.target === undefined || !reading) return null;
   // A promise of fewer or less is kept from above.
-  const { target, what } = benefit, { value } = reading.value, less = /\b(fewer|less|lower|reduce|cut|shorter|faster)\b/i.test(what);
+  const { target, what } = benefit, { value } = reading.value, less = /\b(few|fewer|less|lower\w*|reduc\w+|cut|cuts|cutting|short\w*|fast\w*)\b/i.test(what);
   return { actual: String(value), result: graded(o, f.today, less ? value <= target : value >= target, !less && value > 0), evidence: [`metric-reading/${reading.id}`] };
 };
 /** An outcome with what was found. One a person recorded is theirs, and one that says the same already keeps its day. */

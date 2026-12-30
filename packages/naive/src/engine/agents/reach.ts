@@ -93,7 +93,6 @@ export const actedTypes = (facts: ProgramFacts, fn: string): ReadonlySet<string>
  * programs has an act on it (`actedTypes`), and an entry goes once a task of its own function has one.
  */
 const KEPT_WRITES: Readonly<Record<string, readonly string[]>> = {
-  capabilities: ["metric-reading"],
   finance: ["forecast"],
 };
 

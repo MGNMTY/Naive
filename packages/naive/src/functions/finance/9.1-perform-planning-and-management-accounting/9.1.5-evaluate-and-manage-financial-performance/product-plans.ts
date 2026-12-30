@@ -33,14 +33,17 @@ export const uncosted = (projects: readonly Project[], currency: string): readon
 export const BASE = "base";
 type Line = Forecast["lines"][number];
 /** One case of the forecast for one product, in the order of its periods. */
-export interface Case { readonly scenario: string; readonly lines: readonly Line[]; /** Whether it says what it rests on. */ readonly rests: boolean; readonly ends: string }
+export interface Case { readonly kind: Forecast["kind"]; readonly scenario: string; readonly lines: readonly Line[]; /** Whether it says what it rests on. */ readonly rests: boolean; readonly ends: string }
 /** Every case of one kind somebody approved for a product, by its name. Where two forecasts of one case cover a period, the later one says it. */
 const casesOfKind = (f: Facts, product: string, kind: Forecast["kind"]): readonly Case[] => {
   const all = valuesOf(f, Forecast).filter((x) => x.status === "approved" && x.kind === kind && x.lines.some((l) => l.product === product)).toSorted((a, b) => a.period_start.localeCompare(b.period_start) || a.id.localeCompare(b.id));
   return distinct(all.map((x) => x.scenario)).map((scenario) => {
     const own = all.filter((x) => x.scenario === scenario), byPeriod = new Map<string, readonly Line[]>();
-    for (const x of own) for (const period of distinct(x.lines.map((l) => l.period))) byPeriod.set(period, x.lines.filter((l) => l.period === period && l.product === product));
-    return { scenario, rests: own.every((x) => (x.assumptions ?? []).length > 0), ends: own.map((x) => x.period_end).toSorted().at(-1) ?? "", lines: [...byPeriod].toSorted(([a], [b]) => a.localeCompare(b)).flatMap(([, lines]) => lines) };
+    for (const x of own) {
+      const mine = x.lines.filter((l) => l.product === product);
+      for (const period of distinct(mine.map((l) => l.period))) byPeriod.set(period, mine.filter((l) => l.period === period));
+    }
+    return { kind, scenario, rests: own.every((x) => (x.assumptions ?? []).length > 0), ends: own.map((x) => x.period_end).toSorted().at(-1) ?? "", lines: [...byPeriod].toSorted(([a], [b]) => a.localeCompare(b)).flatMap(([, lines]) => lines) };
   });
 };
 /**

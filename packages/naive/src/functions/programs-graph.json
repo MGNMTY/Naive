@@ -10549,6 +10549,15 @@
           ]
         },
         {
+          "id": "9.2.5.3.N3",
+          "do": "Withdraw the request once the customer lets the complaint go",
+          "engine": "code",
+          "activity": "9.2.5.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
           "id": "9.2.5.4.N1",
           "do": "Call the meeting on a disputed bill",
           "engine": "code",

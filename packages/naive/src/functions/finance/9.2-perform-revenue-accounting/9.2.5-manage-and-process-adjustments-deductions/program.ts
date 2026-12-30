@@ -18,7 +18,7 @@ import { Policy } from "../../../../records/types/policy.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 import { answer, workable } from "../business.ts";
-import { notAsked, overtaken, raise, update, type Asking } from "../../asks-for-records.ts";
+import { notAsked, overtaken, raise, takeBack, update, type Asking } from "../../asks-for-records.ts";
 import { ask, askAgain, notPut, type Inquiry } from "../../open-questions.ts";
 import { agendaTask, callTask, heldTask, unheld, type Calling } from "../meetings.ts";
 import { judgeable, QUESTIONS } from "./disputes.ts";
@@ -43,7 +43,7 @@ export const prompts = {
 
 const SETTLES = ["question", "options", "due", "decides", "candidates"] as const;
 const asking: Inquiry = { questions: change.questions, ids: QUESTIONS, reads: [Invoice, SupportCase], mayRead: [Policy, Payment, JournalEntry], words: ["reasons"], settles: SETTLES };
-const wanting: Asking = { from: reply.FROM, wants: reply.wants, types: [SupportCase], reads: [DecisionRecord, SupportCase, Invoice], mayRead: [] };
+const wanting: Asking = { from: reply.FROM, wants: reply.wants, types: [SupportCase], reads: [DecisionRecord, SupportCase, Invoice], mayRead: [], over: reply.isWithdrawn };
 const talkReads = [Invoice, SupportCase, DecisionRecord] as const;
 const calling: Calling = { plans: meeting.plans, ids: meeting.IDS, things: "bills", asks: prompts.sayWhatWasSaid, reads: talkReads, mayRead: [] };
 const hearing: Inquiry = { questions: meeting.heard, ids: [QUESTIONS], reads: talkReads, mayRead: [Meeting], words: ["reasons"] };
@@ -92,6 +92,7 @@ export const program = process(e9_2_5, {
       tasks: {
         "9.2.5.3.N1": raise(wanting, "Ask customer service to answer the customer"),
         "9.2.5.3.N2": update(wanting, "Bring the request for an answer up to date"),
+        "9.2.5.3.N3": takeBack(wanting, "Withdraw the request once the customer lets the complaint go"),
       },
     }),
     "9.2.5.4": activity({

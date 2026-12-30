@@ -2,13 +2,14 @@
 // asks them to pass on what a person settled, or that the bill was cancelled. Nothing is offered before that. Pure.
 import type { Facts } from "../../../../../engine/program/program.ts";
 import type { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
+import type { Request } from "../../../../../records/types/request.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
 import { E9_2_5_3 } from "../../../handles.ts";
 import type { Work } from "../../business.ts";
 import { currencyOf } from "../../money.ts";
 import type { Want } from "../../../asks-for-records.ts";
 import { inWords } from "../../../figures-and-words.ts";
-import type { Kept } from "../../../records-of-a-run.ts";
+import { kept, type Kept } from "../../../records-of-a-run.ts";
 import { disputes, isCancelled, isLetGo, settledOn, type Dispute } from "../disputes.ts";
 
 export const FROM: string = E9_2_5_3;
@@ -41,3 +42,5 @@ export const wants = (f: Facts): readonly Want[] => answers(f).ready.map((a) => 
   type: SupportCase, subject: { type: SupportCase, id: a.said.id }, basis: [...(a.decision ? [`decision-record/${a.decision.id}`] : []), `support-case/${a.said.id}`, `invoice/${a.bill.id}`],
   about: `Answer the customer, who said: ${sentence(a.said.value.summary)} ${wordsFor(a)}`,
 }));
+/** Whether the customer let go of the complaint an open request was to answer. */
+export const isWithdrawn = ({ value: r }: Kept<Request>, f: Facts): boolean => kept(f, SupportCase).some((c) => isLetGo(c) && r.basis?.includes(`support-case/${c.id}`));

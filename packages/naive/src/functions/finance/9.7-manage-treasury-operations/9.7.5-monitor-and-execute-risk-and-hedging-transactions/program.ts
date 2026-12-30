@@ -9,6 +9,7 @@ import { interestEntry, interestExit } from "./9.7.5.2-manage-interest-rate-risk
 import { currencyEntry, currencyExit } from "./9.7.5.3-manage-foreign-exchange-risk/currency-position.ts";
 import { creditEntry, creditExit } from "./9.7.5.4-manage-exposure-risk/credit-exposure.ts";
 import { Contract } from "../../../../records/types/contract.record.ts";
+import { Customer } from "../../../../records/types/customer.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { ExchangeRate } from "../../../../records/types/exchange-rate.record.ts";
 import { FinancialInstrument } from "../../../../records/types/financial-instrument.record.ts";
@@ -58,7 +59,7 @@ export const program = process(e9_7_5, {
       title: "Manage exposure risk",
       entry: creditEntry,
       // Nothing is stored, because the figures follow from records others wrote.
-      exit: { says: "what each customer owes, how late they pay and how far they are over their credit are said", reads: [Contract, Invoice, Payment, DecisionRecord].map(placeOf), check: creditExit },
+      exit: { says: "what each customer owes, how late they pay and how far they are over their credit are said", reads: [Contract, Invoice, Payment, DecisionRecord, Customer].map(placeOf), check: creditExit },
       tasks: {
         "9.7.5.4.1": task.hole("Determine current customer exposures and limit exceptions", "not written yet"),
         "9.7.5.4.2": task.hole("Resolve customer exposure limit violations", "not written yet"),

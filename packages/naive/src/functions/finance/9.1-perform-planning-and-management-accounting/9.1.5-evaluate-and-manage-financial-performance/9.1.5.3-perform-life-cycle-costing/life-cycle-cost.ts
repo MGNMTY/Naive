@@ -18,15 +18,16 @@ const projectsOf = (f: Facts, p: Product): readonly Project[] => projectsFor(f, 
 const stage = (c: Case, name: "operation" | "retirement"): Case["lines"] => c.lines.filter((l) => l.life_stage === name);
 /** The cases that say how much of a product will be made. */
 const livesOf = (f: Facts, product: string): readonly Case[] => casesOf(f, product, ["cost", "sales", "demand", "production"], (c) => unitsOf(stage(c, "operation")) > 0);
-const amounts = (lines: Case["lines"], currency: string): number => sum(lines.flatMap((l) => l.amount?.currency === currency ? [l.amount.value] : []));
+/** The amounts of a cost forecast. In a forecast of sales an amount is what customers pay, so it is no cost. */
+const amounts = (c: Case, name: "operation" | "retirement", currency: string): number => c.kind !== "cost" ? 0 : sum(stage(c, name).flatMap((l) => l.amount?.currency === currency ? [l.amount.value] : []));
 
 const lifeOf = (f: Facts, product: Product): Worked => {
   const { id } = product, one = planFor(f, id)?.unit_cost, projects = projectsOf(f, product), cases = livesOf(f, id), base = cases.find((c) => c.scenario === BASE);
   if (!one || !areCosted(projects) || !base) return { figures: {}, notes: [`${id} is left out, because ${!one ? "no approved list of parts says what one costs" : !base ? "no base case says how many will be made" : "no project says what it costs to develop and launch"}.`] };
   const { currency } = one, development_and_launch = budgetOf(projects, currency);
-  const costOf = (c: Case) => { const running = unitsOf(stage(c, "operation")) * one.value + amounts(stage(c, "operation"), currency), retirement = amounts(stage(c, "retirement"), currency); return { development_and_launch, running, retirement, whole: tidy(development_and_launch + running + retirement) }; };
+  const costOf = (c: Case) => { const running = unitsOf(stage(c, "operation")) * one.value + amounts(c, "operation", currency), retirement = amounts(c, "retirement", currency); return { development_and_launch, running, retirement, whole: tidy(development_and_launch + running + retirement) }; };
   const cost = costOf(base), named = outlay(f).filter((p) => p.product === id), spent = tidy(net(named.filter((p) => p.currency === currency))), looked = valuesOf(f, JournalEntry).length > 0;
-  const planned = cases.flatMap((c) => [...stage(c, "operation"), ...stage(c, "retirement")]).map((l) => l.amount?.currency), missing = uncosted(projects, currency), foreign = distinct([...named.map((p) => p.currency), ...planned]).filter((c) => c !== currency);
+  const planned = cases.filter((c) => c.kind === "cost").flatMap((c) => [...stage(c, "operation"), ...stage(c, "retirement")]).map((l) => l.amount?.currency), missing = uncosted(projects, currency), foreign = distinct([...named.map((p) => p.currency), ...planned]).filter((c) => c !== currency);
   return {
     figures: {
       "The cost of the whole life and of each stage": cost,
@@ -36,7 +37,7 @@ const lifeOf = (f: Facts, product: Product): Worked => {
     notes: [
       ...(looked ? [] : ["Nothing is posted yet, so what has been spent is not known."]),
       ...(looked && spent > cost.whole ? [`More has been spent on ${id} already than its whole life was expected to cost.`] : []),
-      ...(stage(base, "retirement").length ? [] : [`The forecast says nothing of what it costs to end ${id}.`]),
+      ...(base.kind === "cost" && stage(base, "retirement").length ? [] : [`The forecast says nothing of what it costs to end ${id}.`]),
       ...(missing.length ? [`${listed(missing)} gives no budget in ${currency}, so ${id} costs more than this says.`] : []),
       ...(foreign.length ? [`Amounts for ${id} in ${listed(foreign)} are left out, because the plan is in ${currency}.`] : []),
     ],

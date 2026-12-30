@@ -124,8 +124,8 @@ export const costOfABadMove = (f: Facts, all: readonly Position[]): PerCurrency<
 };
 
 const isDay = (d: string | undefined): d is string => d !== undefined;
-/** Whether an earlier question on a currency still settles it. An answer holds until the day it was to be covered by. */
-const stands = (f: Facts, d: DecisionRecord): boolean => d.status === "open" || (d.due ?? d.id.slice(-10)).slice(0, 10) >= f.today;
+/** Whether an earlier question on a currency still settles it. An answer holds until the day it was to be covered by, and one with no such day until there is one. */
+const stands = (f: Facts, d: DecisionRecord, day: string | undefined): boolean => d.status === "open" || (d.due ? d.due.slice(0, 10) >= f.today : day === undefined);
 /** Whether a deal fixes a rate worse than the one today: less for money that comes in, or more for money that goes out. */
 const isWorse = (p: Position, d: FinancialInstrument): boolean => { const r = d.contract_rate, at = r?.base_currency === p.cur ? r.rate : r ? 1 / r.rate : p.rate.own; return p.open < 0 ? at > p.rate.own : at < p.rate.own; };
 /** The figures the reasons have to give, so that a question left open is brought up to date when one of them moves. */
@@ -140,8 +140,9 @@ const whyNothingExpected = (f: Facts): string => {
 const questionOn = (f: Facts, p: Position): readonly Question[] => {
   const { cur, own } = p, open = Math.abs(p.open), most = p.most?.value ?? null;
   if (open <= (most ?? 0)) return [];
-  const start = `hedge-${cur.toLowerCase()}-`, standing = asked(f).filter((d) => d.id.startsWith(start) && stands(f, d.value)).toSorted((a, b) => b.id.localeCompare(a.id))[0];
-  const day = p.bills.map((i) => i.due_date).filter(isDay).filter((d) => d >= f.today).toSorted()[0], hoped = expectedFlows(f).filter((x) => x.currency === cur), policies = inForce(f, "treasury"), rate = p.rate.record, cash = cashHeld(f)[cur] ?? 0, must = mustSay(p, hoped);
+  const day = p.bills.map((i) => i.due_date).filter(isDay).filter((d) => d >= f.today).toSorted()[0];
+  const start = `hedge-${cur.toLowerCase()}-`, standing = asked(f).filter((d) => d.id.startsWith(start) && stands(f, d.value, day)).toSorted((a, b) => b.id.localeCompare(a.id))[0];
+  const hoped = expectedFlows(f).filter((x) => x.currency === cur), policies = inForce(f, "treasury"), rate = p.rate.record, cash = cashHeld(f)[cur] ?? 0, must = mustSay(p, hoped);
   return [{
     id: `${start}${f.today}`, ...(standing ? { standing } : {}),
     opensWith: DRAWN_UP, settled: {

@@ -2,13 +2,14 @@
 // they are over the credit they were given once what backs the debt is taken off. Nothing is stored.
 import type { Facts } from "../../../../../engine/program/program.ts";
 import { Contract } from "../../../../../records/types/contract.record.ts";
+import { Customer } from "../../../../../records/types/customer.record.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Invoice } from "../../../../../records/types/invoice.record.ts";
 import { Payment } from "../../../../../records/types/payment.record.ts";
 import { billsOf, type Bill } from "../../bills.ts";
 import { daysBetween, ready, split } from "../../treasury-records.ts";
 import { leftOut, rounded, say, sum } from "../../../figures-and-words.ts";
-import { kept, todayOf, type Kept } from "../../../records-of-a-run.ts";
+import { kept, one, todayOf, type Kept } from "../../../records-of-a-run.ts";
 
 type OwnedBill = Bill & { readonly customer: string };
 const sent = (f: Facts): readonly Bill[] => billsOf(f).filter((b) => b.bill.direction === "issued");
@@ -20,7 +21,7 @@ const received = (f: Facts): readonly Kept<Payment>[] => kept(f, Payment).filter
 /** Contracts in which somebody promises to pay when the customer does not. Any other contract with the customer backs nothing. */
 const promises = (f: Facts): readonly Kept<Contract>[] => kept(f, Contract).filter(({ value: c }) => c.status === "issued" && /guarant|surety|collateral|promise to pay|pays? (?:if|when|what)|security for/i.test([c.title, ...(c.terms ?? []).map((t) => t.text)].join("\n")));
 const isWhole = ({ value: c }: Kept<Contract>): boolean => c.amount !== undefined && c.ends !== undefined;
-const backing = (f: Facts, customer: string, currency: string): number => { const today = todayOf(f); return sum(promises(f).filter(isWhole).map((c) => c.value).filter((c) => c.counterparty === customer && (c.starts ?? "") <= today && (c.ends ?? "") >= today).flatMap((c) => c.amount?.currency === currency ? [c.amount.value] : [])); };
+const backing = (f: Facts, customer: string, currency: string): number => { const today = todayOf(f), party = one(f, Customer, customer)?.value.party; return sum(promises(f).filter(isWhole).map((c) => c.value).filter((c) => (c.counterparty === customer || (party !== undefined && c.counterparty === party)) && (c.starts ?? "") <= today && (c.ends ?? "") >= today).flatMap((c) => c.amount?.currency === currency ? [c.amount.value] : [])); };
 
 /** The decisions on a customer's credit: the first one, and each review of it. Their ids say whose they are (9.2.1). */
 const decisionsOn = (f: Facts, customer: string): readonly DecisionRecord[] => kept(f, DecisionRecord).map((d) => d.value).filter((d) => d.status === "decided" && new Set([`credit-${customer}`, `credit-review-${customer}`]).has(d.id.replace(/-\d{4}-\d\d$/, "")))

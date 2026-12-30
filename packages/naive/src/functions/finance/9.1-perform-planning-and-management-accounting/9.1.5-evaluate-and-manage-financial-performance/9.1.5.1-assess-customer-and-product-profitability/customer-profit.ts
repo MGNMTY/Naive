@@ -33,10 +33,12 @@ const money = (f: Facts): Worked => {
       "The fixed cost each one carries by its share of sales, and whether a loss is real or comes from the split": { customers: after(customerOf), products: after(productOf) },
     } };
   };
+  const unsorted = valuesOf(f, LedgerAccount).filter((a) => a.account_type === "expense" && a.cost_behaviour === undefined && all.some((p) => p.account === a.id && !p.customer && !p.product)).map((a) => a.id);
   const halfNamed = distinct(all.filter((p) => typeOf(p) === "expense" && !p.customer !== !p.product).map((p) => p.account)), worked = forEach(currenciesOf(...all, ...bills), inCurrency);
   return { ...worked, notes: [
     ...worked.notes,
     ...(billed ? [] : ["There are no sales bills, so nothing says what each customer bought."]),
+    ...(unsorted.length ? [`Nobody said whether ${listed(unsorted)} moves with sales, so it counts as a fixed cost.`] : []),
     ...(halfNamed.length ? [`Some costs on ${listed(halfNamed)} name a customer or a product and not both, so they count only for the one they name.`] : []),
   ] };
 };
