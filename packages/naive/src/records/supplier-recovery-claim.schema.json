@@ -1,0 +1,454 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "supplier-recovery-claim.schema.json",
+  "title": "Supplier recovery claim",
+  "description": "One claim the business makes on a supplier for goods at fault: what was wrong and what proves it, the contract term it rests on, each cost claimed, what the supplier answered, what both agreed in writing and what came back. At <business>/support/supplier-recovery-claims/<id>.json (established commercial usage: supplier warranty recovery).",
+  "type": "object",
+  "required": [
+    "id",
+    "supplier",
+    "fault",
+    "asks_for"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "issued",
+        "settled",
+        "disputed",
+        "void"
+      ],
+      "description": "Where it stands in the commitment lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "supplier": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The supplier"
+    },
+    "supplier_reference": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The supplier's own number for the claim"
+    },
+    "purchase_order": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The order the goods came on"
+    },
+    "recall": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The recall it belongs to, when it is one"
+    },
+    "goods": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "what",
+          "count"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The part or product"
+          },
+          "part_number": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Its part number"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "How many"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Serial or batch numbers"
+          }
+        },
+        "description": "One kind of goods"
+      },
+      "description": "The goods at fault"
+    },
+    "fault": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What was wrong"
+    },
+    "proof": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "What proves it: warranty claims, test results, photos, as record ids or file names"
+    },
+    "term": {
+      "type": "object",
+      "required": [
+        "says"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "contract": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The contract"
+        },
+        "says": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The term, in its own words"
+        }
+      },
+      "description": "What the claim rests on"
+    },
+    "costs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "what",
+          "sum"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "enum": [
+              "labour",
+              "parts",
+              "freight",
+              "notice",
+              "other"
+            ],
+            "description": "What the money went on"
+          },
+          "quantity": {
+            "type": "number",
+            "minimum": 0,
+            "description": "How many hours or parts"
+          },
+          "rate": {
+            "type": "number",
+            "minimum": 0,
+            "description": "The price of one, in the same currency"
+          },
+          "sum": {
+            "type": "object",
+            "required": [
+              "amount",
+              "currency"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "amount": {
+                "type": "number",
+                "minimum": 0,
+                "description": "The sum"
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$",
+                "description": "ISO 4217 code"
+              }
+            },
+            "description": "What it came to"
+          },
+          "shown_by": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The one warranty claim, customer or bill it traces to"
+          }
+        },
+        "description": "One cost"
+      },
+      "description": "Each cost claimed. Their sum is the sum claimed"
+    },
+    "asks_for": {
+      "enum": [
+        "money",
+        "credit",
+        "new-parts",
+        "repair"
+      ],
+      "description": "What the business wants"
+    },
+    "sent_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it was sent"
+    },
+    "answer_due": {
+      "type": "string",
+      "format": "date",
+      "description": "The day an answer is due"
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The person or role who follows it up"
+    },
+    "answers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "on",
+          "said"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day"
+          },
+          "said": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Their answer"
+          },
+          "offers": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What they offered"
+          }
+        },
+        "description": "One answer"
+      },
+      "description": "What the supplier said and offered"
+    },
+    "returns": {
+      "type": "object",
+      "required": [
+        "what",
+        "paid_by"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "what": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The goods"
+        },
+        "paid_by": {
+          "enum": [
+            "business",
+            "supplier"
+          ],
+          "description": "Who pays for it"
+        },
+        "how": {
+          "type": "string",
+          "minLength": 1,
+          "description": "How they go back"
+        }
+      },
+      "description": "Which goods go back and who pays"
+    },
+    "agreed": {
+      "type": "object",
+      "required": [
+        "what",
+        "on"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "what": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The agreement"
+        },
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day"
+        },
+        "document": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The document that holds it"
+        }
+      },
+      "description": "What both agreed in writing"
+    },
+    "recovered": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "on",
+          "sum"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day"
+          },
+          "sum": {
+            "type": "object",
+            "required": [
+              "amount",
+              "currency"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "amount": {
+                "type": "number",
+                "minimum": 0,
+                "description": "The sum"
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$",
+                "description": "ISO 4217 code"
+              }
+            },
+            "description": "How much, in money or credit"
+          }
+        },
+        "description": "One time"
+      },
+      "description": "What came back, each time"
+    },
+    "decision": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The decision to claim"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Supplier recovery claim follows the commitment lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "issued": {
+          "stage": "open"
+        },
+        "settled": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "disputed": {
+          "stage": "open"
+        },
+        "void": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "issue": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person issues {id}, because issuing commits the business to it."
+        },
+        "settle": {
+          "class": "observation",
+          "by": {
+            "system": "naive:evidence"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "why": "{id} is settled when the records that settle it show it; the system reports it."
+        },
+        "dispute": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person records that {id} is disputed."
+        },
+        "void": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person voids {id} once it is issued; Naive's code may void a draft too."
+        },
+        "void-draft": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Only a person voids {id} once it is issued; Naive's code may void a draft too."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "issue",
+          "to": "issued"
+        },
+        {
+          "from": "issued",
+          "on": "settle",
+          "to": "settled"
+        },
+        {
+          "from": "issued",
+          "on": "dispute",
+          "to": "disputed"
+        },
+        {
+          "from": "disputed",
+          "on": "settle",
+          "to": "settled"
+        },
+        {
+          "from": "issued",
+          "on": "void",
+          "to": "void"
+        },
+        {
+          "from": "disputed",
+          "on": "void",
+          "to": "void"
+        },
+        {
+          "from": "draft",
+          "on": "void-draft",
+          "to": "void"
+        }
+      ]
+    }
+  ]
+}
