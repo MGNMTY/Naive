@@ -4,17 +4,18 @@ import { readersOfWhatItWrites, readsAndWritesExist, servesItsParent } from "../
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { CommunicationTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { ConsentControl, CustomerServiceAgent, PressReleaseRequest, RecallNoticeDocument } from "../../../shared/owed.ts";
+import { CustomerServiceAgent, PressReleaseRequest, RecallNoticeDocument } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { Consent } from "../../../../records/types/consent.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { MarketingBrand } from "../../../../records/types/marketing-brand.record.ts";
 import { ProductRegistration } from "../../../../records/types/product-registration.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
 import { Recall } from "../../../../records/types/recall.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 import { SupportPolicy } from "../../../../records/types/support-policy.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const RecallHazardAssessed = owed("recall-hazard-assessed", "trigger", "an event with no module yet", "a recall's hazard is assessed");
 
 // APQC PCF 8.0, element 20113, name: "Manage recall related communications"
@@ -48,7 +49,7 @@ export const e6_4_3: Element = {
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: PublicationPolicy, source: BUSINESS },
-    { ref: ConsentControl, source: BUSINESS },
+    { ref: Consent, source: BUSINESS },
   ], VIEW_DRAFT),
   mechanism: proposed({ role: CustomerServiceAgent, place: "inside" }, VIEW_DRAFT),
   trigger: proposed([{ kind: "event", ref: RecallHazardAssessed }], VIEW_DRAFT),

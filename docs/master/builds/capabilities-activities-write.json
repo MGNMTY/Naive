@@ -1,0 +1,34 @@
+{
+  "id": "capabilities-activities-write",
+  "realizes": [
+    "C2.13"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-633",
+    "EE-670",
+    "EE-679",
+    "EE-698",
+    "EE-710"
+  ],
+  "no_design": "The activities of the Capabilities view that wrote no record write what EE-679 agrees, and 13.5.4.1, 13.8.5 and 13.9.3.3 what was specified while they were written, on the runner that is there. They add no record type, no lifecycle and no rule of the runner. The test of the specifications was committed failing at 11:36Z on 2026-12-26 (539ad3965d), the test that really runs each activity at 13:49Z (88271342db), and the first activity was written at 16:57Z. Both tests and the specifications were changed several times while the activities were built, so the order of the commits does not show for every activity that its failing test came first. EE-698 allows this. The commit named here as the skeleton holds the locked tests together with the activities they test.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [
+      "packages/naive/src/functions/capabilities/writes-acceptance-test.ts"
+    ],
+    "skeleton": "7f47e5c6e6285ed3ffbfddd2d47f5cac0cf2f183",
+    "frozen": [
+      "packages/naive/src/functions/capabilities/specified.ts",
+      "packages/naive/src/functions/capabilities/writes-test.ts",
+      "packages/naive/src/functions/capabilities/writes-acceptance-test.ts",
+      "packages/naive/src/functions/capabilities/writes-run-for-tests.ts",
+      "packages/naive/src/functions/capabilities/writes-stand-in-test.ts",
+      "packages/naive/src/functions/capabilities/writes-stand-in-for-tests.ts"
+    ],
+    "agreed_by": "EE-679"
+  }
+}

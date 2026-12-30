@@ -623,6 +623,8 @@ def element_slot : Table := {
 def emergency_plan : Table := account_reconciliation
 /-- The employee-certificate kind's table, as describe in machine.ts gives it. -/
 def employee_certificate : Table := access_grant
+/-- The employee-communication kind's table, as describe in machine.ts gives it. -/
+def employee_communication : Table := account_reconciliation
 /-- The employee-journey kind's table, as describe in machine.ts gives it. -/
 def employee_journey : Table := account_reconciliation
 /-- The employee-suggestion kind's table, as describe in machine.ts gives it. -/
@@ -1111,6 +1113,8 @@ def pay_run : Table := exercise
 def payment : Table := asset_booking
 /-- The penetration-test kind's table, as describe in machine.ts gives it. -/
 def penetration_test : Table := audit
+/-- The people-program kind's table, as describe in machine.ts gives it. -/
+def people_program : Table := audit
 /-- The performance-review kind's table, as describe in machine.ts gives it. -/
 def performance_review : Table := account_reconciliation
 /-- The permission kind's table, as describe in machine.ts gives it. -/
@@ -1523,6 +1527,48 @@ def recipe : Table := {
 }
 /-- The recruiting-event kind's table, as describe in machine.ts gives it. -/
 def recruiting_event : Table := audit
+/-- The relationship kind's table, as describe in machine.ts gives it. -/
+def relationship : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "proposed", stage := .proposed, absorbing := false },
+    { name := "prospect", stage := .«open», absorbing := false },
+    { name := "dropped", stage := .gone, absorbing := true },
+    { name := "contacted", stage := .«open», absorbing := false },
+    { name := "engaged", stage := .«open», absorbing := false },
+    { name := "declined", stage := .«open», absorbing := false },
+    { name := "lapsed", stage := .«open», absorbing := false },
+    { name := "committed", stage := .done, absorbing := false },
+    { name := "ended", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "create", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "accept", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "drop", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "contact", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "engage", cls := .observation, fire := .system "naive:evidence", agent := .refuse, overridable := false },
+    { kind := "decline", cls := .observation, fire := .system "naive:evidence", agent := .refuse, overridable := false },
+    { kind := "lapse", cls := .observation, fire := .system "clock", agent := .refuse, overridable := false },
+    { kind := "re-engage", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "commit", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "end", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "create", to := some "proposed", guards := [] },
+    { src := "proposed", event := "accept", to := some "prospect", guards := [] },
+    { src := "proposed", event := "drop", to := some "dropped", guards := [] },
+    { src := "prospect", event := "contact", to := some "contacted", guards := [] },
+    { src := "contacted", event := "engage", to := some "engaged", guards := [] },
+    { src := "contacted", event := "decline", to := some "declined", guards := [] },
+    { src := "engaged", event := "decline", to := some "declined", guards := [] },
+    { src := "contacted", event := "lapse", to := some "lapsed", guards := [] },
+    { src := "engaged", event := "lapse", to := some "lapsed", guards := [] },
+    { src := "declined", event := "re-engage", to := some "contacted", guards := [] },
+    { src := "lapsed", event := "re-engage", to := some "contacted", guards := [] },
+    { src := "engaged", event := "commit", to := some "committed", guards := [] },
+    { src := "committed", event := "end", to := some "ended", guards := [] }
+  ]
+}
 /-- The request kind's table, as describe in machine.ts gives it. -/
 def request : Table := {
   states := [

@@ -15,6 +15,7 @@ import { Goal } from "../../../../records/types/goal.record.ts";
 import { Incident } from "../../../../records/types/incident.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 
 const QuarterlyRiskReviewDue = owed("quarterly-risk-review-due", "trigger", "a schedule with no module yet", "a quarter ends and the quarterly risk review is due");
@@ -25,7 +26,7 @@ const ExerciseNamedNewRisk = owed("exercise-named-new-risk", "trigger", "an even
 // APQC PCF 8.0, element 16445, name: "Oversee and coordinate enterprise risk management activities"
 // APQC PCF 8.0, element 16445, definition: "Coordinating to plan, organize, lead, and control the activities of an organization in order to minimize the special effects of risk on capital and earnings."
 // Ours, printed from the slots below, name: "Oversee each risk to the business as a whole"
-// Ours, printed from the slots below, definition: "Oversee each risk to the business as a whole, so that what could harm the business as a whole is answered before it happens. What could happen is stated by the risk record. What would cause it is stated by the risk record. Its likelihood is stated by the risk record. What it would do is stated by the risk record and expected loss, which activity 11.1.2.2 computes. What is done about it is stated by the risk treatment decision and risk treatment status, which activity 11.1.2.4 computes. Who answers for it is stated by the risk record. When it is looked at again is stated by the risk record and risks due, which activity 11.1.2.5 computes. It starts when the risk policy is accepted, a quarter ends and the quarterly risk review is due, an incident names a new risk, an audit finding names a new risk or an exercise names a new risk. It reads the policy, goal, constraints, money summary, incident, audit finding, exercise and control records. It is held to the risk tolerance and decision rights records. The risk and compliance agent performs it. It writes the risk record. It records the risk treatment decision. It raises a request to review function risks and an objective request. It computes expected loss, risk treatment status, risks due and risk process conformance. It compiles risk register document."
+// Ours, printed from the slots below, definition: "Oversee each risk to the business as a whole, so that what could harm the business as a whole is answered before it happens. What could happen is stated by the risk record. What would cause it is stated by the risk record. Its likelihood is stated by the risk record. What it would do is stated by the risk record and expected loss, which activity 11.1.2.2 computes. What is done about it is stated by the risk treatment decision and risk treatment status, which activity 11.1.2.4 computes. Who answers for it is stated by the risk record. When it is looked at again is stated by the risk record and risks due, which activity 11.1.2.5 computes. It starts when the risk policy is accepted, a quarter ends and the quarterly risk review is due, an incident names a new risk, an audit finding names a new risk or an exercise names a new risk. It reads the policy, goal, constraints, money summary, incident, audit finding, exercise and control records. It is held to the risk tolerance and decision rights records. The risk and compliance agent performs it. It writes the risk, audit finding and request records. It records the risk treatment decision. It raises a request to review function risks and an objective request. It computes expected loss, risk treatment status, risks due and risk process conformance. It compiles risk register document."
 export const e11_1_2: Element = {
   id: "11.1.2", level: 3, parent: E11_1,
   pcf_id: 16445,
@@ -49,6 +50,8 @@ export const e11_1_2: Element = {
     { record: RiskRegisterDocumentDocument, type: "compiled", place: "inside" },
     { record: ReviewFunctionRisksRequest, type: "stored", place: "inside" },
     { record: ObjectiveRequest, type: "stored", place: "inside" },
+    { record: AuditFinding, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed","compiled"], VIEW_DRAFT),
   inputs: proposed([

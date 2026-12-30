@@ -4,16 +4,14 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { RequestTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { Founder, RefundDecision } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { ReturnAuthorisation } from "../../../../../records/types/return-authorisation.record.ts";
 import { ReturnedItem } from "../../../../../records/types/returned-item.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
 import { SupportPolicy } from "../../../../../records/types/support-policy.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10364, name: "Authorize return"
 // APQC PCF 8.0, element 10364, definition: "Approving and carrying forward the requests by the customers to return the product. This is part of the process of returning a product in order to receive a refund, replacement, or repair during the product's warranty period."

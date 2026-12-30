@@ -62,7 +62,7 @@ Definition: Matches delivery work to the people and suppliers who can do it: com
 
 | Child | What it adds |
 |---|---|
-| 5.2.1 Manage service delivery resource demand | computed demand for delivery work, its skill gaps and forecast accuracy, and the agreed demand sent to Finance's one forecast |
+| 5.2.1 Manage service delivery resource demand | computed demand for delivery work, its skill gaps and forecast accuracy, and the agreed demand sent to Finance for the business's one forecast |
 | 5.2.2 Create and manage resource plan | the computed resource plan, decisions on each capacity gap, and requests to Human capital and Supply chain to fill it |
 | 5.2.3 Enable service delivery resources | computed delivery readiness per offer, and requests to Human capital and Capabilities for training and its materials |
 

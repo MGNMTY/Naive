@@ -7,7 +7,7 @@ import { DecisionRecord } from "../../../../../records/types/decision-record.rec
 import { Partner } from "../../../../../records/types/partner.record.ts";
 import { Risk } from "../../../../../records/types/risk.record.ts";
 import { E3_4_2_7 } from "../../../handles.ts";
-import { Relationship } from "./element.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { input, rec, writes, type Specification } from "../../../what-an-activity-writes.ts";
 
 const shop: Partner = { id: "test-corner-shop", status: "active", party: "test-corner-shop", kind: "reseller", purpose: "Sell test jam to families near the test school", owner: "test-founder", renews_on: "2026-12-31" };

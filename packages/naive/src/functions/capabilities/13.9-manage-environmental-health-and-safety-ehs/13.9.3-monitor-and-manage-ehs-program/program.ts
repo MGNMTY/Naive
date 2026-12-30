@@ -1,52 +1,38 @@
-// capabilities 13.9.3 "Monitor and manage EHS program". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
-// Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
+// capabilities 13.9.3 "Monitor and manage EHS program". packages/naive/importers/generate-programs.ts wrote its skeleton from the
+// element tree (B15, EE-340); its guards, checks, tasks and prompts are written by pull request.
+//
+// Five of its activities do what ./writes.ts says of them, each in its own file beside this one. 13.9.3.2 is not written yet.
 
 import { e13_9_3 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { Handoff } from "../../../../records/types/handoff.record.ts";
-import { Process } from "../../../../records/types/process.record.ts";
+import { activity, changed, process, reaches, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { HazardousSubstance } from "../../../../records/types/hazardous-substance.record.ts";
+import { Lease } from "../../../../records/types/lease.record.ts";
+import { Obligation } from "../../../../records/types/obligation.record.ts";
+import { People } from "../../../../records/types/people.record.ts";
+import { Project } from "../../../../records/types/project.record.ts";
+import { weighsTheCost } from "./13.9.3.1.ts";
+import { plansForEmergencies } from "./13.9.3.3.ts";
+import { makesLessWaste } from "./13.9.3.4.ts";
+import { teachesSafeWork } from "./13.9.3.5.ts";
+import { keepsTheAnswer } from "./13.9.3.6.ts";
 
 export const program = process(e13_9_3, {
   title: "Monitor and manage EHS program",
   activities: {
-    "13.9.3.1": activity({
-      title: "Manage EHS costs and benefits",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "13.9.3.1": weighsTheCost,
     "13.9.3.2": activity({
       title: "Measure and report EHS performance",
       entry: unwritten,
       exit: unchecked,
       tasks: {},
     }),
-    "13.9.3.3": activity({
-      title: "Implement emergency response program",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
-    "13.9.3.4": activity({
-      title: "Implement pollution prevention program",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
-    "13.9.3.5": activity({
-      title: "Train and educate functional employees",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
-    "13.9.3.6": activity({
-      title: "Provide EHS support",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "13.9.3.3": plansForEmergencies,
+    "13.9.3.4": makesLessWaste,
+    "13.9.3.5": teachesSafeWork,
+    "13.9.3.6": keepsTheAnswer,
   },
-  triggers: [{ kind: "request" }],
-  writes: [Process, DecisionRecord, Handoff],
+  triggers: [
+    { kind: "request" }, changed(Project, ["cost_to_date", "budget"]), reaches(HazardousSubstance, "active", {}), changed(HazardousSubstance, ["protection"]),
+    changed(People, ["people"]), reaches(Lease, "active", {}), changed(Obligation, ["title", "basis"]),
+  ],
 });

@@ -3,6 +3,9 @@
 // `LEFT` holds the rest, with the reason it writes nothing for now.
 // What an activity fills on a record type agreed since then is in record-types-to-come/, among that type's writers.
 import type { ElementId } from "../../core/element-id.ts";
+import type { RecordHandle } from "../../records/record-type.ts";
+import { EmployeeCommunication } from "../../records/types/employee-communication.record.ts";
+import { Relationship } from "../../records/types/relationship.record.ts";
 import * as H from "./handles.ts";
 import type { Specification } from "./what-an-activity-writes.ts";
 import { specification as s3_2_2_4 } from "./3.2-develop-marketing-strategy/3.2.2-develop-and-manage-brands/3.2.2.4-assess-brand-performance-management/what-it-writes.ts";
@@ -46,6 +49,7 @@ export const SPECIFIED: readonly Specification[] = [
  * copy would go stale. `compiled`: its result is a document drawn from records others write. `type-to-come`: the record
  * type it would write is not in the data model yet, and `needs` names it. `field-to-come`: the type is there without the
  * field, which `needs` names as `<record type>.<field>`. One that waits for a type may wait for such a field as well.
+ * `to-be-built`: the record types it would write or ask for are there, `types` names them, and its work is not built.
  * `second-request-to-come`: it asks another function for something, and once somebody has answered, a change in what the
  * request rests on has to be asked for in a request of its own (EE-654), which no request can be named for yet.
  * `quiet-wait-to-come`: on an ordinary day it has nothing to do, and a run would ask a person for a record that nobody
@@ -53,7 +57,8 @@ export const SPECIFIED: readonly Specification[] = [
  */
 export type Left =
   | { readonly activity: ElementId; readonly why: "computed" | "compiled" | "second-request-to-come" | "quiet-wait-to-come"; readonly says: string }
-  | { readonly activity: ElementId; readonly why: "type-to-come" | "field-to-come"; readonly needs: readonly string[]; readonly says: string };
+  | { readonly activity: ElementId; readonly why: "type-to-come" | "field-to-come"; readonly needs: readonly string[]; readonly says: string }
+  | { readonly activity: ElementId; readonly why: "to-be-built"; readonly types: readonly [RecordHandle, ...RecordHandle[]]; readonly says: string };
 export const LEFT: readonly Left[] = [
   { activity: H.E3_3_3_9, why: "quiet-wait-to-come", says: "It will have a person tell each customer whose price changes, and keep that they were told. Most days no price changes." },
   { activity: H.E3_5_4_3, why: "quiet-wait-to-come", says: "It will put on each draft order the day it can be promised. An order for goods needs no service offer, and one for work needs no stock." },
@@ -68,14 +73,14 @@ export const LEFT: readonly Left[] = [
   { activity: H.E3_5_4_4, why: "second-request-to-come", says: "It will put the way an accepted order is filled on the order, and ask whoever fills it." },
   { activity: H.E3_2_3_1, why: "computed", says: "What each price would leave over its cost and how it sits beside what rivals ask is worked out from the tested prices, the products, the service offers, the rivals and the money summary each time it is read. The target prices that rest on it are added by 3.2.3.3 to the one decision on the pricing strategy, so nothing is written here." },
   { activity: H.E3_2_4_8, why: "compiled", says: "The roadmap is a document drawn from the channels and the planned improvements kept on each of them, and it is read there. The dated work in it belongs to projects, which another function owns, so nothing is written here." },
-  { activity: H.E3_2_6_4, why: "type-to-come", needs: ["employee-communication"], says: "Its result is a request to the function that looks after staff, for a plan of what staff are told, and that plan is not in the data model yet, so there is nothing a request could ask for and nothing is written now." },
+  { activity: H.E3_2_6_4, why: "to-be-built", types: [EmployeeCommunication], says: "It will ask the function that looks after staff for a plan of what staff are told about the marketing." },
   { activity: H.E3_3_2_2, why: "computed", says: "What marketing costs is added up from the costs on each channel, the paid services, the hours and the campaigns each time it is read, so nothing is written and a stored total cannot go stale." },
   { activity: H.E3_3_3_5, why: "computed", says: "How the prices did is worked out from the price list, the orders and the forecast each time it is read, and the reason for a new price is written by 3.3.3.6 on the next price list, so nothing is written here." },
   { activity: H.E3_3_3_11, why: "computed", says: "How our prices sit beside those of rivals is worked out from the price list and the prices read on the competitor records each time it is read, and a study of rival prices is written under 3.1, so nothing is written here." },
   { activity: H.E3_3_4_6, why: "computed", says: "How a promotion did is counted from the campaign, the exchanges and the possible sales each time it is read, and the lessons drawn from it are written on the campaign by 3.3.4.8, so nothing is written here." },
-  { activity: H.E3_3_5_1, why: "computed", says: "What a customer is worth over the years is worked out from what they have ordered and how long customers stay, each time it is asked for. The orders are there to read today, while how long a customer stays waits for the relationship type. Nothing is written, because a stored figure would go out of date with the next order." },
+  { activity: H.E3_3_5_1, why: "computed", says: "What a customer is worth over the years is worked out from what they have ordered and how long customers stay, each time it is asked for. The orders are there to read today, while how long a customer stays belongs on the relationship, which no activity here writes for a customer yet. Nothing is written, because a stored figure would go out of date with the next order." },
   { activity: H.E3_3_5_2, why: "computed", says: "The trend in what each customer spends is worked out from the dates and totals of the sales orders each time it is asked for, so nothing is written." },
-  { activity: H.E3_3_5_3, why: "computed", says: "The shares of customers kept and lost are worked out from the customer relationships each time they are asked for. That type is not in the data model yet, so until it is only who has stopped ordering can be read, from the sales orders. Nothing is written here, because a stored share would go out of date with the next customer who leaves." },
+  { activity: H.E3_3_5_3, why: "computed", says: "The shares of customers kept and lost are worked out from the customer relationships each time they are asked for. No activity here writes one for a customer yet, so until one does only who has stopped ordering can be read, from the sales orders. Nothing is written here, because a stored share would go out of date with the next customer who leaves." },
   { activity: H.E3_3_5_4, why: "computed", says: "How customers behave and how satisfied they are is worked out each time it is asked for, from the support cases and from the answers customers give to surveys, which Customer Service keeps. The customer accounts say how closely each is looked after and what was agreed with it. Nothing is written here." },
   { activity: H.E3_3_6_2, why: "computed", says: "What visitors do on the website is worked out from the customer journeys, the sitemap and the exchanges each time it is read, and the change to make to a path is written on the customer journey by 3.2.4.7, so nothing is written here." },
   { activity: H.E3_3_6_3, why: "computed", says: "The patterns in what customers buy are worked out from the orders each time they are read, and a customer group or a study that follows from them is written under 3.1, so nothing is written here." },
@@ -83,12 +88,12 @@ export const LEFT: readonly Left[] = [
   { activity: H.E3_4_1_2, why: "computed", says: "How sales move in each group of customers is worked out from the sales orders each time it is asked for. An order names its customer and not a group, so each customer is placed by the definition written on the segment. Nothing is written." },
   { activity: H.E3_4_1_3, why: "computed", says: "The sales forecast is worked out from the open opportunities and past sales orders each time one of them changes, so nothing is written." },
   { activity: H.E3_4_1_4, why: "computed", says: "What each promotion added to sales is worked out from the campaigns and the sales orders, and nothing is written here because the lessons a promotion taught are kept on the campaign by activity 3.3.4.8." },
-  { activity: H.E3_4_2_1, why: "type-to-come", needs: ["relationship"], says: "A company worth selling together with is a relationship at its first stage, and that type does not exist yet; the channels, segments and competitors it is found from are read where they are, and nothing is written in its place." },
+  { activity: H.E3_4_2_1, why: "to-be-built", types: [Relationship], says: "It will propose a relationship with each company worth selling together with, found from the channels, segments and competitors." },
   { activity: H.E3_4_3_1, why: "computed", says: "Each product's share of its market is worked out from the sales orders and the market counts each time it is asked for, so nothing is written." },
   { activity: H.E3_4_3_2, why: "computed", says: "The income to expect from each product is worked out from how many the sales forecast expects to sell and the price and discounts on the price list, and set beside what the sales orders show was really sold, so nothing is written." },
   { activity: H.E3_4_3_3, why: "computed", says: "The cost of each extra unit sold is worked out from the materials on the bill of materials, the commission and other charges on the channel, the freight on the shipments and the units in the sales forecast. Each of those is kept on its own record, so nothing is written here. What the labor in one unit costs is on no record yet." },
   { activity: H.E3_4_3_4, why: "computed", says: "The steady costs of selling are worked out from the lines of the budget, the rent on the leases, and what each fixed asset cost and how long it lasts. Finance keeps the budget and Assets keeps the other two, so nothing is written here. No record says yet up to what sales volume a cost stays the same." },
   { activity: H.E3_4_3_5, why: "computed", says: "The profit to expect from sales is worked out from the income and the costs beside it in the sales budget proposal, so nothing is written." },
-  { activity: H.E3_5_1_1, why: "type-to-come", needs: ["relationship"], says: "Its result is a proposed relationship with each person or company that might buy; the relationship type is not in the data model yet, and a sale is opened only once someone shows interest (3.5.1.2), so nothing is written now." },
-  { activity: H.E3_5_5_4, why: "type-to-come", needs: ["relationship"], says: "Its result is the kept details of each sales partner on the relationship, a type that is not in the data model yet, so none of them are written now. The partner record that exists is External Relationships' to write. The notice to end an agreement has its place on the contract with that partner, and nothing writes it there yet." },
+  { activity: H.E3_5_1_1, why: "to-be-built", types: [Relationship], says: "It will propose a relationship with each person or company that might buy. A sale is opened only once someone shows interest (3.5.1.2)." },
+  { activity: H.E3_5_5_4, why: "to-be-built", types: [Relationship], says: "It will keep the details of each sales partner on the relationship. The partner record that exists is External Relationships' to write. The notice to end an agreement has its place on the contract with that partner, and nothing writes it there yet." },
 ];

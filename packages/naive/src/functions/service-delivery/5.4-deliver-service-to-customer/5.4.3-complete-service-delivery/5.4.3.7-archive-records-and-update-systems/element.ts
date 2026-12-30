@@ -4,13 +4,11 @@ import { InformationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { E5_4_3, E5_4_3_7 } from "../../../handles.ts";
 import { ServiceDeliveryAgent, UpdateCustomerRequest } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { KnowledgeArticle } from "../../../../../records/types/knowledge-article.record.ts";
 import { Permission } from "../../../../../records/types/permission.record.ts";
 import { Policy } from "../../../../../records/types/policy.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { ServiceEngagement } from "../../../../../records/types/service-engagement.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 20084, name: "Archive records and update systems"
 // APQC PCF 8.0, element 20084, definition: "Completing and archiving all records associated with requested services. Update all necessary systems to reflect those changes."

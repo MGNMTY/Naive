@@ -93,7 +93,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 | Authority | A person switches the function on, approves each service level, decides each go-live and accepts each change of scope. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
 | Behavior | The lifecycle of each kind under Build contracts. | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | 7 record types: the business owns `service-level`, `customer-requirement` and `service-solution`, a process group the rest. | One owner per record type: the ownership view. A service system's parts cite connections: `C5:connection`. |
-| Derivation | Computed: service demand, the skill gap, the resource plan, delivery readiness, service performance, the engagement margin. Compiled: the service catalogue and the engagement close report. | Forecast, budget and invoices, all Finance's. |
+| Derivation | Computed: service demand, the skill gap, the resource plan, delivery readiness, service performance, the engagement margin. Compiled: the service catalogue and the engagement close report. | Budget and invoices, Finance's; the forecast, the business's. |
 | Effects | A delivery and a message to a customer leave the box; a person or a signed agreement stands behind each. | The outside boundary view's rule for effects. |
 | Observation | Every write and decision lands on the timeline through the door. | None. |
 

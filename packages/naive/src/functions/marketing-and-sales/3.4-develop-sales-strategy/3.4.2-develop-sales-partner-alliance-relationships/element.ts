@@ -21,11 +21,11 @@ import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Partner } from "../../../../records/types/partner.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 import { Segment } from "../../../../records/types/segment.record.ts";
 
-export const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const PartnerChannelSelected = owed("partner-channel-selected", "trigger", "an event with no module yet", "a partner channel is selected");
 const MajorCustomerNamed = owed("major-customer-named", "trigger", "an event with no module yet", "a major customer is named");
 

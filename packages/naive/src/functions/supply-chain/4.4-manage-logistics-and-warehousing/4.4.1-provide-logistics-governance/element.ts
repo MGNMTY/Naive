@@ -12,11 +12,11 @@ import { DecisionRights } from "../../../../records/types/decision-rights.record
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { ProcurementPlan } from "../../../../records/types/procurement-plan.record.ts";
 import { ProductionStrategy } from "../../../../records/types/production-strategy.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { Shipment } from "../../../../records/types/shipment.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
 import { SupportPolicy } from "../../../../records/types/support-policy.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const LogisticsAndWarehousingSwitchedOn = owed("logistics-and-warehousing-switched-on", "trigger", "an event with no module yet", "logistics and warehousing switches on");
 const TransportCostCrossedLine = owed("transport-cost-crossed-line", "trigger", "an event with no module yet", "transport cost crosses a line");
 

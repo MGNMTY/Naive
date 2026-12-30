@@ -4,12 +4,10 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { ChangeTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { ExternalRelationshipsAgent, JoinKeepOrLeaveDecision, MembershipAgreementAndFeeRequest, RelationshipReview, RelationshipReviewComputation, StakeholderAgreement } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { Budget } from "../../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Partner } from "../../../../../records/types/partner.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 12881, name: "Extend or change the relationships"
 // APQC PCF 8.0, element 12881, definition: "Providing additional information or inclusion for third party trade or industry entities; or changing existing parameters to modify the current relationship. Communicate and execute changes."

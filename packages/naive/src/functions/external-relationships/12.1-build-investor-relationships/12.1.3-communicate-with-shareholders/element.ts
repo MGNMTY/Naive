@@ -16,13 +16,13 @@ import { MoneySummary } from "../../../../records/types/money-summary.record.ts"
 import { Ownership } from "../../../../records/types/ownership.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
 import { Raise } from "../../../../records/types/raise.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { StrategyBrief } from "../../../../records/types/strategy-brief.record.ts";
 import { Vision } from "../../../../records/types/vision.record.ts";
 
 const ShareholderList = owed("shareholder-list", "record-type", "the function views name it; its schema is not built");
 const BoardUpdateDocument = owed("board-update", "document-kind", "a document kind with no module yet", "board update");
 const AnswerTheAsksRequest = owed("answer-the-asks", "request", "a request kind with no module yet", "answer the asks");
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const InformationRightsInEachAgreementControl = owed("information-rights-in-each-agreement", "control", "a rule the function views name, with no module yet", "information rights in each agreement");
 const ShareholderQuestionRouted = owed("shareholder-question-routed", "trigger", "a request with no module yet", "a shareholder's question is routed to External relationships");
 const OwnershipHolderAdded = owed("ownership-holder-added", "trigger", "an event with no module yet", "the ownership record gains a holder");

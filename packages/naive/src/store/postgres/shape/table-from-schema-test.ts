@@ -87,6 +87,12 @@ const cases: readonly (readonly [string, () => void])[] = [
     const sql = tableSql(tableFor("empty", {}));
     assert.ok(sql.startsWith("create table if not exists empty ("));
   }],
+  ["the consent record's table leaves the name consent to a guest's yes to being recorded", () => {
+    const t = tableFor("consent", readSchema("consent.schema.json") as never);
+    assert.equal(t.name, "consent_answer");
+    assert.equal(t.columns.find((c) => c.field === "answer")?.type, "text");
+    assert.ok(tableSql(t).startsWith("create table if not exists consent_answer ("));
+  }],
 ];
 
 let held = 0;

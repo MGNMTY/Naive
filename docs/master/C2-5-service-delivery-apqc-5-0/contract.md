@@ -46,7 +46,7 @@ Folder and file names are head-noun titles of the process groups (B7), drafted (
 | Input | connection | IT (8.0) | 4 | 5.3.1, 5.3.2 |
 | Input | budget | Finance (9.0) | 3 | 5.2.2, 5.3.1 |
 | Input | spend-register | Finance (9.0) | 3 | 5.1.1 |
-| Input | forecast | Finance (9.0), 9.1.2 | 3 | 5.2.1 |
+| Input | forecast | the business (0), written by 9.1.2 | 3 | 5.2.1 |
 | Input | invoice | Finance (9.0), 9.2.2 | 6 | 5.4.3 |
 | Input | fixed-asset | Assets (10.0) | 11 | 5.3.1 |
 | Input | lease | Assets (10.0) | 4 | 5.3.1 |
@@ -77,7 +77,7 @@ Inbound: a process imports a record that no workflow produces today.
 | RQ10 | sales-order | 5.4.1 | Marketing and sales (3.0), 3.5.4 | joins RQ9 |
 | RQ11 | contract | 5.4.1 | External relationships (12.0), drafted by 3.5.3 (EE-598) | 0 producers today; the signed terms an engagement opens from |
 | RQ12 | contract | 5.4.3 | External relationships (12.0) | joins RQ11 |
-| RQ13 | forecast | 5.2.1 | Finance (9.0), 9.1.2 | 0 producers today; one forecast (C1 R7) |
+| RQ13 | forecast | 5.2.1 | Finance (9.0), 9.1.2; the business owns it | 0 producers today; one forecast (C1 R7) |
 | RQ14 | invoice | 5.4.3 | Finance (9.0), 9.2.2 | 0 producers today; payments read back at close |
 | RQ15 | survey | 5.1.1 | Customer service (6.0), the customer part of survey | 0 producers today; results of RO1 |
 | RQ16 | function-switch | 5.0 | venture (0) | control; code proposes the switch on a decision card and only a person signs it |
@@ -90,7 +90,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 | RO1 | 5.1.1 | delivery satisfaction survey for each closed engagement | Customer service (6.0), owner of customer-survey (6.5.x) |
 | RO2 | 5.1.2 | list price for each offer | Marketing and sales (3.0), owner of price-list (3.3.3) |
 | RO3 | 5.1.2 | retired 2026-12-21: 5.1.2.2 writes the labor policy for delivery as Service delivery's own policy | none |
-| RO4 | 5.2.1 | service demand lines in the forecast, with the customers' input as evidence | Finance (9.0), which records it (9.1.2) |
+| RO4 | 5.2.1 | service demand lines in the forecast, with the customers' input as evidence | Finance (9.0), whose 9.1.2 writes the forecast; its owner is the business (0) |
 | RO5 | 5.2.2 | staffing and shifts for a covered gap | Human capital (7.0), owner of team-plan and shift-schedule |
 | RO6 | 5.2.2 | subcontracted skills or capacity | Supply chain (4.0), owner of requisition (4.2.4) |
 | RO7 | 5.2.2 | skills the offers need, in the skills taxonomy | Human capital (7.0), owner of skill |
@@ -178,7 +178,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 - The engagement's `changes` (scope changes) and IT's change-request (8.6.3) share the word change; they are different records. The glossary should say so.
 - C3's engagement program and this function's engagement shared a word; the rename to service-engagement settles it in the design, and the code still uses `engagement` (route service-delivery/engagements).
 - 5.2 stores nothing: all of its results are Computed, decisions or requests. No process group has a master record of its own (EE-641), so nothing is missing.
-- C1 R7 is applied as before for Service delivery: 5.2.1 computes service-demand and requests the forecast lines from Finance (RO4). Supply chain's 4.1.2 writes its own forecast (EE-658).
+- C1 R7 (one forecast, owned by the business) is applied: 5.2.1 computes service-demand and requests the forecast lines from Finance (RO4). Supply chain's 4.1.2 writes its own forecast (EE-658).
 - labor policy: under the decision of 2026-12-21 each function writes its own policies, so 5.1.2.2 writes it, RO3 is retired, and the placement rule puts policy at the venture.
 - activity is written by the command `naive activity --write`, not by any workflow, so contracts count 0 producers; this view counts the command as one.
 
@@ -196,7 +196,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The Marketing and sales view | Owner of sales orders and the price list; the port to the customer. |
 | The External relationships view | Keeps every contract, a customer's too (EE-598). |
 | The Human capital view | Owner of people, the team plan, skills, shifts and training. |
-| The Finance view | Owner of the forecast, invoices and budget. One forecast: 5.2.1 computes demand and asks for the lines. |
+| The Finance view | Owner of invoices and budget, and a writer of the business's one forecast: 5.2.1 computes demand and asks for the lines. |
 | The Supply chain view | Owner of requisitions and purchase orders for subcontracted work. The other function that is a switch. |
 | The Customer service view | Owner of the support policy, with its own response targets, and of surveys. |
 | The IT view | Owner of connections. It writes IT's own service levels. |

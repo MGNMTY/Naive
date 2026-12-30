@@ -4,12 +4,10 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { RelationshipTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { MarketingAndSalesAgent, NoContactDetailsInAnyRecordControl, StakeholderProfile } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
 import { Party } from "../../../../../records/types/party.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { Segment } from "../../../../../records/types/segment.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10188, name: "Identify potential customers"
 // APQC PCF 8.0, element 10188, definition: "Identifying people who can be converted into customers. Leverage personal and professional networks, business research over databases and directories, and secondary research."

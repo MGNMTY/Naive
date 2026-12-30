@@ -4,12 +4,10 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { FeedbackTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { ComplaintAnalysisComputation, CustomerServiceAgent, InternationalComplaintsHandlingStandardControl, RedressDecision, ReplyDocument } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { Activity } from "../../../../../records/types/activity.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { Request } from "../../../../../records/types/request.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10397, name: "Receive customer complaints"
 // APQC PCF 8.0, element 10397, definition: "Receiving any complaints or grievances from customers for the organization's products/services. Receive objections, complaints, and criticism from customers regarding products/services through email, telephone, online forms, text messages, social media, in person, etc. Dedicate equipment, systems, and personnel."

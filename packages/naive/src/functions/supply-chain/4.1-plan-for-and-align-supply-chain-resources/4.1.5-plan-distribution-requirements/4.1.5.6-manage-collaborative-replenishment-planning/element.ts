@@ -4,14 +4,12 @@ import { PlanTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { StockPositionComputation, SupplyChainAgent } from "../../../../shared/owed.ts";
 import { E4_1_5, E4_4_3_1 } from "../../../handles.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Forecast } from "../../../../../records/types/forecast.record.ts";
 import { InventoryItem } from "../../../../../records/types/inventory-item.record.ts";
 import { ProcurementPlan } from "../../../../../records/types/procurement-plan.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { Supplier } from "../../../../../records/types/supplier.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10256, name: "Manage collaborative replenishment planning"
 // APQC PCF 8.0, element 10256, definition: "Administering the plan for collaborative replenishment of goods. Replenish inventory by creating a plan in case of faulty production."

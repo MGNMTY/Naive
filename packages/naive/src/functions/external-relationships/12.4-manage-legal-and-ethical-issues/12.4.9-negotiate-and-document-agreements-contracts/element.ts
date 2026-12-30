@@ -10,9 +10,9 @@ import { Constraints } from "../../../../records/types/constraints.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Raise } from "../../../../records/types/raise.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const ContractForAnotherRoleRequest = owed("contract-for-another-role", "request", "a request kind with no module yet", "contract for another role");
 const SignedByAPersonControl = owed("signed-by-a-person", "control", "a rule the function views name, with no module yet", "rule that a person signs it");
 const RelationshipReachedAgreement = owed("relationship-reached-agreement", "trigger", "an event with no module yet", "a relationship of External relationships' own reaches the point of an agreement");

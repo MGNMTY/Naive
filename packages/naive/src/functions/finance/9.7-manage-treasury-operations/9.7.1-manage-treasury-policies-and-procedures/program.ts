@@ -2,8 +2,22 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e9_7_1 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { linkEntry, linkExit, linksWanted } from "./9.7.1.8-define-treasury-security-requirements/bank-link-rules.ts";
+import { draft, redraft } from "../../asks-for-records.ts";
+import { Connection } from "../../../../records/types/connection.record.ts";
+
+/** The prompts this program sends, beside the tasks that send them (B15 rule 8). */
+export const prompts = {
+  askForSafeLink: {
+    id: "askForSafeLink",
+    text: "Read the account, the risks to it and the most that may leave in one payment. Write the field about of one request to IT: how the link to this account has to be set up so that it is safe. Say that nobody signs in with a password alone and that nobody releases a payment they prepared. Name the account as it is written. Name each risk to this account by its title, word for word, and say what the link has to do about it. When a most in one payment is given, say it as it is written and that nothing above it may leave. When no risk to this account is given, say that these are the usual rules, and name any risk that names no account. Never make up a risk, an amount, a tool or a person, and never write an account number, a balance or a password. Write short plain sentences.",
+  },
+  correctSafeLink: {
+    id: "correctSafeLink",
+    text: "A request to IT for a safe link to this account waits for an answer, and the account, a risk or the most in one payment has changed since. Write the field about again, whole, from what is shown now, and leave out anything that is no longer there. Say that nobody signs in with a password alone and that nobody releases a payment they prepared. Name the account as it is written, each risk to it by its title, word for word, and any most in one payment as it is written. When no risk to this account is given, say that these are the usual rules, and name any risk that names no account. Never make up a risk, an amount, a tool or a person, and never write an account number, a balance or a password.",
+  },
+} as const;
 
 export const program = process(e9_7_1, {
   title: "Manage treasury policies and procedures",
@@ -52,11 +66,18 @@ export const program = process(e9_7_1, {
     }),
     "9.7.1.8": activity({
       title: "Define treasury security requirements",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
+      entry: linkEntry,
+      exit: linkExit,
+      tasks: {
+        "9.7.1.8.N1": draft(linksWanted, Connection, "Ask IT for a safe link to each account", prompts.askForSafeLink),
+        "9.7.1.8.N2": redraft(linksWanted, Connection, "Bring a request nobody answered up to date", prompts.correctSafeLink),
+      },
     }),
   },
-  triggers: [{ kind: "request" }],
-  writes: [DecisionRecord],
+  // One try, because the model already gets three drafts in a pass and a second pass would ask it the same thing.
+  maxTries: 1,
+  // A schedule and no record trigger, which is a true cycle and no matter of order: this process and Strategy 1.1.4 each read the
+  // requests the other writes, so each would start the other (check-programs, B15 AE-1). A link to a bank can wait some days.
+  triggers: [{ kind: "schedule", every: "weekly" }],
+  writes: [],
 });

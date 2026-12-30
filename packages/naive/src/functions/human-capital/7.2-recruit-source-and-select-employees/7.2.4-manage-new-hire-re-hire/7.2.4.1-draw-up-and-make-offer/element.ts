@@ -4,15 +4,13 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { AgreementTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { HumanCapitalAgent } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { Budget } from "../../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { CompensationPlan } from "../../../../../records/types/compensation-plan.record.ts";
 import { EmploymentContract } from "../../../../../records/types/employment-contract.record.ts";
 import { JobRequisition } from "../../../../../records/types/job-requisition.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 10463, name: "Draw up and make offer"
 // APQC PCF 8.0, element 10463, definition: "Compiling job-related information for the selected candidates in order to make up a job. Include information about the job description, reporting relationship, salary, bonus potential, benefits, and vacation allotment."

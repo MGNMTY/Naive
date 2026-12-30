@@ -4,14 +4,12 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { EventTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { Founder, RecordTheObligationRequest } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { AdvocacyPosition } from "../../../../../records/types/advocacy-position.record.ts";
 import { Delegation } from "../../../../../records/types/delegation.record.ts";
 import { Meeting } from "../../../../../records/types/meeting.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { PublicationPolicy } from "../../../../../records/types/publication-policy.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 12874, name: "Liaise with authorities"
 // APQC PCF 8.0, element 12874, definition: "Meeting with government heads and representatives."

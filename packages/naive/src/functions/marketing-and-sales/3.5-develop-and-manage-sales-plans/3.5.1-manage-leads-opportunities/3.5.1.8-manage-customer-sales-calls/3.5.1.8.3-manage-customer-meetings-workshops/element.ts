@@ -4,14 +4,12 @@ import { type Element, derived, objectOf, proposed } from "../../../../../metamo
 import { EventTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
 import { ContactingAPartyIsAPersonsActControl, Founder, NoContactDetailsInAnyRecordControl } from "../../../../../shared/owed.ts";
-import { owed } from "../../../../../../records/record-type.ts";
 import { Interaction } from "../../../../../../records/types/interaction.record.ts";
 import { Meeting } from "../../../../../../records/types/meeting.record.ts";
 import { Opportunity } from "../../../../../../records/types/opportunity.record.ts";
 import { Product } from "../../../../../../records/types/product.record.ts";
 import { PublicationPolicy } from "../../../../../../records/types/publication-policy.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 20012, name: "Manage customer meetings/workshops"
 // APQC PCF 8.0, element 20012, definition: "Arranging and leading meetings, seminars, workshops and training events with customers to educate them about current offerings, best practices and technological advances to provide more value to customers and to increase their attrition and loyalty."

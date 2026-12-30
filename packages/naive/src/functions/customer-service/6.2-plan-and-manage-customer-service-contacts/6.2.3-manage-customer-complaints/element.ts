@@ -16,12 +16,12 @@ import { MetricReading } from "../../../../records/types/metric-reading.record.t
 import { Metric } from "../../../../records/types/metric.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 import { SupportPolicy } from "../../../../records/types/support-policy.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const RequestClassedAsComplaint = owed("request-classed-as-complaint", "trigger", "an event with no module yet", "a customer request is classed as a complaint");
 const CaseReclassedAsComplaint = owed("case-reclassed-as-complaint", "trigger", "an event with no module yet", "a support case is reclassed as a complaint");
 

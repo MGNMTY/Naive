@@ -204,7 +204,7 @@ Definition: Negotiates and documents the agreements with every party outside the
 | End state | each agreement signed by a person and recorded with its terms, or a request for an employee's terms accepted by Human capital |
 | Primary output | stakeholder-agreement |
 | Outputs | stakeholder-agreement (Stored); request: contract for another role (Request) |
-| Inputs | relationship (function); raise (boundary); obligation (boundary); risk (boundary); constraints (boundary) |
+| Inputs | relationship (venture); raise (boundary); obligation (boundary); risk (boundary); constraints (boundary) |
 | Controls | decision-rights (legal terms); signed by a person |
 | Mechanisms | external relationships agent (draft, judge); code (store, compute, compile, route, deliver); founder (decide, approve, send, commit) |
 | Measures | agreements with every term owned; days from term sheet to signature |

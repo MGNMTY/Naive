@@ -4,13 +4,11 @@ import { ResourceTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { E5_4_1 } from "../../../handles.ts";
 import { CoverCapacityGapDecision, ServiceDeliveryAgent } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { People } from "../../../../../records/types/people.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { ServiceEngagement } from "../../../../../records/types/service-engagement.record.ts";
 import { ServiceOffer } from "../../../../../records/types/service-offer.record.ts";
 import { Supplier } from "../../../../../records/types/supplier.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 20065, name: "Identify, select, and assign resources"
 // APQC PCF 8.0, element 20065, definition: "Identifying, selecting, and assigning resources required to deliver service to the customer. Ensure that all objectives are established and met, and the all rules of engagement have been identified and communicated."

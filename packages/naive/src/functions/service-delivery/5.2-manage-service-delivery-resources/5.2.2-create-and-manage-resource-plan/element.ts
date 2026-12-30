@@ -10,6 +10,7 @@ import { Activity } from "../../../../records/types/activity.record.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
+import { Ranking } from "../../../../records/types/ranking.record.ts";
 import { ServiceEngagement } from "../../../../records/types/service-engagement.record.ts";
 import { ServiceSystem } from "../../../../records/types/service-system.record.ts";
 import { ShiftSchedule } from "../../../../records/types/shift-schedule.record.ts";
@@ -22,7 +23,7 @@ const ServiceEngagementAssignmentsChanged = owed("service-engagement-assignments
 // APQC PCF 8.0, element 20050, name: "Create and manage resource plan"
 // APQC PCF 8.0, element 20050, definition: "Identifying the need for and creating a resource plan. Understand resource demand and align with capacity, skills, and capabilities. Enlist suppliers and partners to supplement needed skills and capabilities. Monitor and manage capabilities and skills with an eye on critical resources and supplier capacity."
 // Ours, printed from the slots below, name: "Keep the plan for covering all delivery work with people and suppliers"
-// Ours, printed from the slots below, definition: "Keep the plan for covering all delivery work with people and suppliers, so that those who work on covering all delivery work with people and suppliers reach one result by a date, and each knows their part. The result it is meant to reach is stated by the agreed demand decision. The work that gets there is stated by service demand, which activity 5.2.1.2 computes and the service engagement record. Who does each part is stated by resource plan, which activity 5.2.2.2 computes and the cover capacity gap decision. By when each part is done is stated by resource plan, which activity 5.2.2.2 computes. The money and hours it may use are stated by the budget record. What it takes for granted is stated by service demand, which activity 5.2.1.2 computes and skill gap, which activity 5.2.1.5 computes. Whether it is on course is seen from resource plan, which activity 5.2.2.6 computes. It is approved only by the decision rights record. It starts when the service demand changes, the assignments of a service engagement change or the weekly review falls due. It reads the service demand, skill gap, service engagement, service system, people, team plan, shift schedule, activity, supplier and budget records. It is held to the function switch and decision rights records. The service delivery agent performs it. It records the cover capacity gap decision. It raises a staffing and shifts request, a subcontract request and a skills taxonomy request. It computes resource plan."
+// Ours, printed from the slots below, definition: "Keep the plan for covering all delivery work with people and suppliers, so that those who work on covering all delivery work with people and suppliers reach one result by a date, and each knows their part. The result it is meant to reach is stated by the agreed demand decision. The work that gets there is stated by service demand, which activity 5.2.1.2 computes and the service engagement record. Who does each part is stated by resource plan, which activity 5.2.2.2 computes and the cover capacity gap decision. By when each part is done is stated by resource plan, which activity 5.2.2.2 computes. The money and hours it may use are stated by the budget record. What it takes for granted is stated by service demand, which activity 5.2.1.2 computes and skill gap, which activity 5.2.1.5 computes. Whether it is on course is seen from resource plan, which activity 5.2.2.6 computes. It is approved only by the decision rights record. It starts when the service demand changes, the assignments of a service engagement change or the weekly review falls due. It reads the service demand, skill gap, service engagement, service system, people, team plan, shift schedule, activity, supplier and budget records. It is held to the function switch and decision rights records. The service delivery agent performs it. It writes the ranking record. It records the cover capacity gap decision. It raises a staffing and shifts request, a subcontract request and a skills taxonomy request. It computes resource plan."
 export const e5_2_2: Element = {
   id: "5.2.2", level: 3, parent: E5_2,
   pcf_id: 20050,
@@ -43,6 +44,7 @@ export const e5_2_2: Element = {
     { record: StaffingAndShiftsRequest, type: "stored", place: "inside" },
     { record: SubcontractRequest, type: "stored", place: "inside" },
     { record: SkillsTaxonomyRequest, type: "stored", place: "inside" },
+    { record: Ranking, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["computed","stored"], VIEW_DRAFT),
   inputs: proposed([

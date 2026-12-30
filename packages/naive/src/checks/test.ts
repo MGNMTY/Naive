@@ -96,6 +96,19 @@ fine("a reading of an initiative and a metric the venture has passes", "check-ve
 broken("a reading of an initiative the venture lacks fails", "check-ventures.ts", (d) => reading(d, { initiative: "nope", metric: "test-metric" }), /initiative-performance\/test-reading: initiative nope is not in strategy\/initiatives/);
 broken("a reading on a metric the venture lacks fails", "check-ventures.ts", (d) => reading(d, { initiative: "test-initiative", metric: "nope" }), /initiative-performance\/test-reading: metric nope is not in capabilities\/metrics/);
 
+// Every reference a catalog entry gives check-ventures to resolve is followed, through lists and groups, to the record it names.
+const scoring = (d: string, change: Record<string, unknown> = {}) => {
+  for (const folder of ["people", "strategy/prioritization-models", "business/rankings"]) mkdirSync(join(d, folder), { recursive: true });
+  writeFileSync(join(d, "people/people.json"), JSON.stringify({ people: [{ id: "test-person" }] }));
+  writeFileSync(join(d, "strategy/prioritization-models/test-model.json"), JSON.stringify({ id: "test-model" }));
+  writeFileSync(join(d, "business/rankings/test-ranking.json"), JSON.stringify({ id: "test-ranking", model: "test-model", judges: [{ person: "test-person" }, { role: "accountant" }], ...change }));
+};
+fine("a ranking of a model, a person and a role that are there passes", "check-ventures.ts", (d) => scoring(d));
+broken("a ranking of a model the venture lacks fails", "check-ventures.ts", (d) => scoring(d, { model: "nope" }), /business\/rankings\/test-ranking: model nope is not in strategy\/prioritization-models/);
+broken("a judge the venture's people do not name fails", "check-ventures.ts", (d) => scoring(d, { judges: [{ person: "nobody" }] }), /test-ranking: judges\[\]\.person nobody is not in people\/people\.json/);
+broken("a judge in a role the library lacks fails", "check-ventures.ts", (d) => scoring(d, { judges: [{ role: "nope" }] }), /test-ranking: judges\[\]\.role nope is not in the role library/);
+broken("a decision the venture lacks fails", "check-ventures.ts", (d) => scoring(d, { decision: "nope" }), /test-ranking: decision nope is not in decisions/);
+
 expect("check-execution passes on the software example", run("check-execution.ts", [venture]).status === 0);
 broken("a class the role does not own fails", "check-execution.ts", (d) => edit(handoff(d, "json-output"), (h: Handoff) => { h.decision_classes.push("new-structure"); }), /belongs to architect/);
 broken("no self-proof criterion fails", "check-execution.ts", (d) => edit(handoff(d, "flag-fixes"), (h: Handoff) => { h.done_criteria = h.done_criteria.filter((c) => c.kind !== "self-proof"); }), /no self-proof/);

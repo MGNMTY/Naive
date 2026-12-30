@@ -3,8 +3,22 @@
 
 import { e9_7_5 } from "./element.ts";
 import { foreignExchangeRiskRule } from "./9.7.5.3-manage-foreign-exchange-risk/foreign-exchange-risk.ts";
+import { placeOf } from "../../../../engine/program/acts.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { interestEntry, interestExit } from "./9.7.5.2-manage-interest-rate-risk/interest-rate-risk.ts";
+import { currencyEntry, currencyExit } from "./9.7.5.3-manage-foreign-exchange-risk/currency-position.ts";
+import { creditEntry, creditExit } from "./9.7.5.4-manage-exposure-risk/credit-exposure.ts";
+import { Contract } from "../../../../records/types/contract.record.ts";
+import { Customer } from "../../../../records/types/customer.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { ExchangeRate } from "../../../../records/types/exchange-rate.record.ts";
+import { FinancialInstrument } from "../../../../records/types/financial-instrument.record.ts";
+import { Forecast } from "../../../../records/types/forecast.record.ts";
+import { Invoice } from "../../../../records/types/invoice.record.ts";
+import { JournalEntry } from "../../../../records/types/journal-entry.record.ts";
+import { LedgerAccount } from "../../../../records/types/ledger-account.record.ts";
+import { Payment } from "../../../../records/types/payment.record.ts";
+import { Policy } from "../../../../records/types/policy.record.ts";
 
 export const program = process(e9_7_5, {
   title: "Monitor and execute risk and hedging transactions",
@@ -17,8 +31,9 @@ export const program = process(e9_7_5, {
     }),
     "9.7.5.2": activity({
       title: "Manage interest rate risk",
-      entry: unwritten,
-      exit: unchecked,
+      entry: interestEntry,
+      // Nothing is stored, because the figures follow from records others wrote.
+      exit: { says: "what a rise in rates would cost, what falls due and what is left to cover are said", reads: [FinancialInstrument, Forecast, Policy].map(placeOf), check: interestExit },
       tasks: {
         "9.7.5.2.1": task.hole("Manage interest rate market data", "not written yet"),
         "9.7.5.2.2": task.hole("Determine interest rate exposure for all markets", "not written yet"),
@@ -28,8 +43,9 @@ export const program = process(e9_7_5, {
     }),
     "9.7.5.3": activity({
       title: "Manage foreign exchange risk",
-      entry: unwritten,
-      exit: unchecked,
+      entry: currencyEntry,
+      // Nothing is stored, because the figures follow from records others wrote.
+      exit: { says: "the position in each foreign currency and what a move would cost are said", reads: [JournalEntry, LedgerAccount, ExchangeRate, FinancialInstrument, Forecast, Policy].map(placeOf), check: currencyExit },
       when: [asWhen(foreignExchangeRiskRule)],
       tasks: {
         "9.7.5.3.1": task.hole("Manage foreign exchange market data", "not written yet"),
@@ -41,8 +57,9 @@ export const program = process(e9_7_5, {
     }),
     "9.7.5.4": activity({
       title: "Manage exposure risk",
-      entry: unwritten,
-      exit: unchecked,
+      entry: creditEntry,
+      // Nothing is stored, because the figures follow from records others wrote.
+      exit: { says: "what each customer owes, how late they pay and how far they are over their credit are said", reads: [Contract, Invoice, Payment, DecisionRecord, Customer].map(placeOf), check: creditExit },
       tasks: {
         "9.7.5.4.1": task.hole("Determine current customer exposures and limit exceptions", "not written yet"),
         "9.7.5.4.2": task.hole("Resolve customer exposure limit violations", "not written yet"),
@@ -69,6 +86,8 @@ export const program = process(e9_7_5, {
       tasks: {},
     }),
   },
-  triggers: [{ kind: "request" }],
-  writes: [DecisionRecord],
+  // A schedule and no record trigger, because the week is the right beat: a rate moves every day, and the figures are said to be read
+  // once a week.
+  triggers: [{ kind: "schedule", every: "weekly" }],
+  writes: [],
 });

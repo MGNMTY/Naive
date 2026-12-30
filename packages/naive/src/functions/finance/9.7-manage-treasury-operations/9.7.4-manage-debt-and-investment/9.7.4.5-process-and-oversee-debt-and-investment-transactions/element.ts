@@ -4,7 +4,6 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { TransactionTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { Founder, InvestmentPolicyControl } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { Contract } from "../../../../../records/types/contract.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Exit } from "../../../../../records/types/exit.record.ts";
@@ -18,8 +17,7 @@ import { JournalEntry } from "../../../../../records/types/journal-entry.record.
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { Ownership } from "../../../../../records/types/ownership.record.ts";
 import { Raise } from "../../../../../records/types/raise.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 10911, name: "Process and oversee debt and investment transactions"
 // APQC PCF 8.0, element 10911, definition: "Tracking loans taken and money invested in different options. Arrange and supervise loans from banks and individuals and investments in different available and profitable options."

@@ -27,7 +27,7 @@ Definition: Opens, approves, posts and tracks requisitions, each for a seat in t
 | Trigger | the team plan opens a person seat |
 | End state | a requisition approved by a person and posted, or closed with a reason |
 | Primary output | job-requisition |
-| Outputs | job-requisition (Stored); staffing alignment (Computed); request: publish posting (Request) |
+| Outputs | job-requisition (Stored); relationship (Stored); staffing alignment (Computed); request: publish posting (Request) |
 | Inputs | team-plan (function); role (function); budget (boundary); money-summary (boundary) |
 | Controls | decision rights; delegation; publication policy; internal terms |
 | Mechanisms | human capital agent (generate, judge); code (store, compute, compile); the founder or a person the delegation names (decide, person store) |
@@ -54,7 +54,7 @@ Definition: Finds people who could fill an open seat, a cofounder included, and 
 | Trigger | a requisition is approved, or the founder seeks a cofounder (the cofounder stakeholder profile) |
 | End state | a pool per requisition, each candidate matched to the role's stakeholder profile |
 | Primary output | relationship |
-| Outputs | relationship (Stored); job-requisition (Stored); channel yield (Computed); request: recruitment vendor (Request); recruiting-event (Stored) |
+| Outputs | relationship (Stored); job-requisition (Stored); consent (Stored); channel yield (Computed); request: recruitment vendor (Request); recruiting-event (Stored) |
 | Inputs | job-requisition (own); stakeholder-profile (boundary); party (venture); marketing-brand (boundary); budget (boundary) |
 | Controls | publication policy; no contact details in any record (C3, EE-563) |
 | Mechanisms | human capital agent (generate, judge); code (store, compute, compile); the founder or a person the delegation names (decide, person store) |

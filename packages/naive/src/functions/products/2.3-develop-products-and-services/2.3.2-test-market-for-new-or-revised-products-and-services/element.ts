@@ -19,6 +19,7 @@ import { MarketStudy } from "../../../../records/types/market-study.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
 import { PreRegistration } from "../../../../records/types/pre-registration.record.ts";
 import { ProductCapability } from "../../../../records/types/product-capability.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { Requirement } from "../../../../records/types/requirement.record.ts";
 import { ValidationFeedback } from "../../../../records/types/validation-feedback.record.ts";
 import { ValidationInterview } from "../../../../records/types/validation-interview.record.ts";
@@ -27,7 +28,6 @@ import { ValidationPricing } from "../../../../records/types/validation-pricing.
 import { ValidationProblem } from "../../../../records/types/validation-problem.record.ts";
 
 const ProductMarketFit = owed("product-market-fit", "record-type", "the function views name it; its schema is not built");
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const CapabilityPrototypeWorking = owed("capability-prototype-working", "trigger", "an event with no module yet", "a capability has a working prototype");
 
 // APQC PCF 8.0, element 19996, name: "Test market for new or revised products and services"
