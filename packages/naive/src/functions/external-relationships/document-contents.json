@@ -1380,7 +1380,7 @@
      "item": "Why each large variance happened",
      "state": "absent",
      "fix": "other-record",
-     "note": "financial-statement.note is one remark for the whole statement; variance-explanation, drafted by Finance and not yet on main, holds the figure, the difference and its cause",
+     "note": "financial-statement.note is one remark for the whole statement; variance-explanation holds the figure, the difference and its cause",
      "fields": [],
      "holder": null
     },
