@@ -49,7 +49,7 @@
     "acceptance": [
       "packages/daedalus/src/rules/findings-each-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "5d473512bce8793070a79c882cfafc43aa28b6e8",
     "frozen": [
       "packages/daedalus/src/rules/findings-each-test.ts"
     ],
