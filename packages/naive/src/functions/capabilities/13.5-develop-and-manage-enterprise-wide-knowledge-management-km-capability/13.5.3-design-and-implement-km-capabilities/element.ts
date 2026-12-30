@@ -19,7 +19,7 @@ const KmApproachGapFound = owed("km-approach-gap-found", "trigger", "an event wi
 // APQC PCF 8.0, element 20965, name: "Design and implement KM capabilities"
 // APQC PCF 8.0, element 20965, definition: "Creating knowledge bases and other repositories to preserve and develop company expertise, and to train new employees."
 // Ours, printed from the slots below, name: "Build the capability for keeping knowledge in new ways"
-// Ours, printed from the slots below, definition: "Build the capability for keeping knowledge in new ways, so that the business can do what keeping knowledge in new ways asks of it when it is needed. What it lets the business do is stated by the KM approaches decision. How well it can do it today is stated by km assessment, which activity 13.5.2.1 computes. How well it needs to is stated by the KM strategy decision. It rests on a request request that activity 13.5.3.4 raises, a request request that activity 13.5.3.3 raises and the connection record. What the shortfall costs is stated by nothing, because nobody has put a price on staying with the old ways. Who answers for it is stated by the KM strategy decision. It starts when the KM strategy is decided or the KM assessment names a gap an approach must close. It reads the performance assessment, knowledge article and connection records. It is held to the KM strategy record. The capabilities agent performs it. It writes the request, metric, organizational change and process improvement records. It records the KM approaches decision."
+// Ours, printed from the slots below, definition: "Build the capability for keeping knowledge in new ways, so that the business can do what keeping knowledge in new ways asks of it when it is needed. What it lets the business do is stated by the KM approaches decision. How well it can do it today is stated by km assessment, which activity 13.5.2.1 computes. How well it needs to is stated by the KM strategy decision. It rests on the request record that activity 13.5.3.4 writes, the request record that activity 13.5.3.3 writes and the connection record. What the shortfall costs is stated by nothing, because nobody has put a price on staying with the old ways. Who answers for it is stated by the KM strategy decision. It starts when the KM strategy is decided or the KM assessment names a gap an approach must close. It reads the performance assessment, knowledge article and connection records. It is held to the KM strategy record. The capabilities agent performs it. It writes the request, metric, organizational change and process improvement records. It records the KM approaches decision."
 export const e13_5_3: Element = {
   id: "13.5.3", level: 3, parent: E13_5,
   pcf_id: 20965,
@@ -28,7 +28,7 @@ export const e13_5_3: Element = {
     does: proposed({ decision: KmApproachesDecision }, TEMPLATE_DRAFT),
     level: proposed({ computed: KmAssessmentComputation, from: E13_5_2_1 }, TEMPLATE_DRAFT),
     needed: proposed({ decision: KmStrategyDecision }, TEMPLATE_DRAFT),
-    rests_on: proposed([{ request: Request, raised_by: E13_5_3_4 }, { request: Request, raised_by: E13_5_3_3 }, { record: Connection }], TEMPLATE_DRAFT),
+    rests_on: proposed([{ record: Request, writer: E13_5_3_4 }, { record: Request, writer: E13_5_3_3 }, { record: Connection }], TEMPLATE_DRAFT),
     shortfall: proposed({ none: "nobody has put a price on staying with the old ways" }, TEMPLATE_DRAFT),
     owner: proposed({ decision: KmStrategyDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),

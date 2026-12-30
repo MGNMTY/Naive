@@ -2,7 +2,7 @@
 
 Up: [the Capabilities view](README.md)
 
-Re-derived on 2026-12-15 under the metamodel. Our definitions are marked (drafted, person confirms). APQC's text is kept word for word as a reference note. PCF 8.0 has ten process groups in 13.0 and 46 processes. No element is added. A measure's figure, the measure-reading, is computed on read and stored nowhere; only a measure's definition is stored.
+Re-derived on 2026-12-15 under the metamodel. Our definitions are marked (drafted, person confirms). APQC's text is kept word for word as a reference note. PCF 8.0 has ten process groups in 13.0 and 46 processes. No element is added. A measure's figure, the measure-reading, is computed on read and stored nowhere; only a measure's definition is stored. The activities built so far still store a figure they read as a metric reading ([Open work](README.md#open-work)). An Outputs line names the records of a process, and `writes.ts` beside its program names every field and every request.
 
 ## 1. The tree
 

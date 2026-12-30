@@ -14,7 +14,7 @@ import { Request } from "../../../../../records/types/request.record.ts";
 // APQC PCF 8.0, element 21668, name: "Perform content audits"
 // APQC PCF 8.0, element 21668, definition: "Conducting reviews of content to evaluate compliance with defined standards, controls, and retention requirements. Includes auditing for semantic accuracy, metadata completeness, and AI-readiness. Consider leveraging all forms of new and evolving technology such as artificial intelligence (AI)."
 // Ours, printed from the slots below, name: "Carry out the assessment of each piece of content picked for a check"
-// Ours, printed from the slots below, definition: "Carry out the assessment of each piece of content picked for a check, so that whether each piece of content picked for a check is good enough is known from evidence, and something is done about it. What is looked at is stated by the knowledge article record. It is held against the access and retention decision and the obligation record. The evidence is stated by the knowledge sources record and the connection record. What was found is stated by content audit, which activity 13.6.4.5 computes. Who judges is stated by nothing, because code runs the check and nobody is named to judge the result. What is done about it is stated by a request request that activity 13.6.4.6 raises. It starts when the knowledge sources record is written. It reads the knowledge sources and connection records. It is held to the access and retention record. The capabilities agent performs it. It writes the content review, knowledge article and request records."
+// Ours, printed from the slots below, definition: "Carry out the assessment of each piece of content picked for a check, so that whether each piece of content picked for a check is good enough is known from evidence, and something is done about it. What is looked at is stated by the knowledge article record. It is held against the access and retention decision and the obligation record. The evidence is stated by the knowledge sources record and the connection record. What was found is stated by content audit, which activity 13.6.4.5 computes. Who judges is stated by nothing, because code runs the check and nobody is named to judge the result. What is done about it is stated by the request record that activity 13.6.4.6 writes. It starts when the knowledge sources record is written. It reads the knowledge sources and connection records. It is held to the access and retention record. The capabilities agent performs it. It writes the content review, knowledge article and request records."
 export const e13_6_4_5: Element = {
   id: "13.6.4.5", level: 4, parent: E13_6_4,
   pcf_id: 21668,
@@ -25,7 +25,7 @@ export const e13_6_4_5: Element = {
     evidence: proposed([{ record: KnowledgeSources }, { record: Connection }], TEMPLATE_DRAFT),
     found: proposed({ computed: ContentAuditComputation, from: E13_6_4_5 }, TEMPLATE_DRAFT),
     by: proposed({ none: "code runs the check and nobody is named to judge the result" }, TEMPLATE_DRAFT),
-    next: proposed({ request: Request, raised_by: E13_6_4_6 }, TEMPLATE_DRAFT),
+    next: proposed({ record: Request, writer: E13_6_4_6 }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: [
     { record: ContentReview, type: "stored", place: "inside" },

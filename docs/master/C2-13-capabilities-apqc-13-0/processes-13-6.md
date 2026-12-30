@@ -28,7 +28,7 @@ Definition: Decides what content the business keeps and how: objectives, governa
 | Trigger | intake, or content intelligence shows a gap |
 | End state | the content strategy decided |
 | Primary output | decision: content strategy |
-| Outputs | organizational-change (Stored); decision: content strategy (Decision); content-intelligence (Computed); request: content funding (Request); request: content IT needs (Request); measure (Stored, its own definition) |
+| Outputs | organizational-change (Stored); project (Stored); process (Stored); knowledge-article (Stored); project-stakeholder-register (Stored); decision: content strategy (Decision); content-intelligence (Computed); request: content funding (Request); request: content IT needs (Request); measure (Stored, its own definition) |
 | Inputs | knowledge-article (own); publications (own); support-case (boundary) |
 | Controls | publication policy; decision rights |
 | Mechanisms | capabilities agent (generate, judge); code (store, compute, compile); founder (decide, person store) |
@@ -102,7 +102,7 @@ Definition: Runs the places content lives: records where each kind is kept, who 
 | Trigger | a systems-of-record decision, or the audit cadence |
 | End state | knowledge-sources matches the decisions and every non-compliance has a request |
 | Primary output | knowledge-sources |
-| Outputs | knowledge-sources (Stored); content-review (Stored); content-audit (Computed); request: fix non-compliance (Request) |
+| Outputs | knowledge-sources (Stored); content-review (Stored); knowledge-article (Stored); content-audit (Computed); request: fix non-compliance (Request) |
 | Inputs | knowledge-sources (own); connection (boundary); obligation (boundary) |
 | Controls | the decisions of 13.6.3 |
 | Mechanisms | code (store, compute, compile); capabilities agent (generate, judge) |

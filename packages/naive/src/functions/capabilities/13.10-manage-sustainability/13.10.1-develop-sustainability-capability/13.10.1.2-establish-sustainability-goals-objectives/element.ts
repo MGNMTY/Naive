@@ -11,13 +11,13 @@ import { Request } from "../../../../../records/types/request.record.ts";
 // APQC PCF 8.0, element 21594, name: "Establish sustainability goals/objectives"
 // APQC PCF 8.0, element 21594, definition: "Establishing organizational sustainability goals/objectives. Gather, align, and promote organization-wide sustainability goals that collectively address the overall sustainability requirements. Ensure the goals are measurable and have qualitative and quantitative targets."
 // Ours, printed from the slots below, name: "Set each goal for sustainability"
-// Ours, printed from the slots below, definition: "Set each goal for sustainability, so that everyone working on sustainability can tell what is meant to become true, and whether it has. What is true once it is met is stated by a request request that activity 13.10.1.2 raises and the goal record. The figure that shows it is stated by the goal record. The date it is meant for is stated by the goal record. Who answers for it is stated by the goal record. The larger goal it serves is stated by the long term strategy record. It is set, and changed, only by the decision rights record. It starts when the sustainability policy decision is taken. It reads the long term strategy and sustainability policy records. It is held to the decision rights and publication policy records. The capabilities agent performs it. It writes the request record."
+// Ours, printed from the slots below, definition: "Set each goal for sustainability, so that everyone working on sustainability can tell what is meant to become true, and whether it has. What is true once it is met is stated by the request record that activity 13.10.1.2 writes and the goal record. The figure that shows it is stated by the goal record. The date it is meant for is stated by the goal record. Who answers for it is stated by the goal record. The larger goal it serves is stated by the long term strategy record. It is set, and changed, only by the decision rights record. It starts when the sustainability policy decision is taken. It reads the long term strategy and sustainability policy records. It is held to the decision rights and publication policy records. The capabilities agent performs it. It writes the request record."
 export const e13_10_1_2: Element = {
   id: "13.10.1.2", level: 4, parent: E13_10_1,
   pcf_id: 21594,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.95, ["stable"]), content: proposed("set", TEMPLATE_DRAFT) },
   object: proposed(objectOf(GoalTemplate, { of: Goal, words: "sustainability" }, {
-    true_when: proposed([{ request: Request, raised_by: E13_10_1_2 }, { record: Goal }], TEMPLATE_DRAFT),
+    true_when: proposed([{ record: Request, writer: E13_10_1_2 }, { record: Goal }], TEMPLATE_DRAFT),
     measure: proposed({ record: Goal }, TEMPLATE_DRAFT),
     due: proposed({ record: Goal }, TEMPLATE_DRAFT),
     owner: proposed({ record: Goal }, TEMPLATE_DRAFT),

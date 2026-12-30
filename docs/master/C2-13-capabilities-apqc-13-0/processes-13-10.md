@@ -25,7 +25,7 @@ Definition: Sets what sustainability means for this business: its requirements, 
 | Trigger | Strategy's sustainability strategy is accepted, or a disclosure duty arises |
 | End state | the policy decided and every request raised |
 | Primary output | decision: sustainability policy |
-| Outputs | project (Stored); project-step (Stored); material-topic (Stored); decision: sustainability policy (Decision); request: sustainability goals (Request); request: disclosure obligations (Request); measure (Stored, its own definition) |
+| Outputs | project (Stored); project-step (Stored); material-topic (Stored); process (Stored); project-stakeholder-register (Stored); decision: sustainability policy (Decision); request: sustainability goals (Request); request: disclosure obligations (Request); measure (Stored, its own definition) |
 | Inputs | long-term-strategy (boundary); obligation (boundary); supplier (boundary); relationship (boundary); money-summary (boundary) |
 | Controls | decision rights; publication policy |
 | Mechanisms | capabilities agent (generate, judge); founder (decide, person store) |
@@ -49,7 +49,7 @@ Definition: Keeps sustainability going across the business: training, support, a
 | Trigger | the reporting period ends, or a stakeholder asks |
 | End state | the statement compiled and approved; replies sent by their owner |
 | Primary output | sustainability-statement |
-| Outputs | project-step (Stored); sustainability-statement (Compiled); request: sustainability training (Request); request: send statement (Request) |
+| Outputs | project-step (Stored); project (Stored); project-stakeholder-register (Stored); sustainability-statement (Compiled); request: sustainability training (Request); request: send statement (Request) |
 | Inputs | measure-reading (function); relationship (boundary); money-summary (boundary) |
 | Controls | publication policy |
 | Mechanisms | code (store, compute, compile); capabilities agent (generate, judge); founder (decide, person store) |

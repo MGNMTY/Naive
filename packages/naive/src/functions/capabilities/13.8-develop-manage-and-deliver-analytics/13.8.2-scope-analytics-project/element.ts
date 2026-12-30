@@ -20,18 +20,18 @@ const AnalyticsProjectAccepted = owed("analytics-project-accepted", "trigger", "
 // APQC PCF 8.0, element 21460, name: "Scope analytics project"
 // APQC PCF 8.0, element 21460, definition: "Determining the size and scale of the project based upon the collected information and analytics."
 // Ours, printed from the slots below, name: "Scope the project for answering one question with data"
-// Ours, printed from the slots below, definition: "Scope the project for answering one question with data, so that answering one question with data is finished once, on time, for what was agreed. What it makes is stated by the project record. What is in it and out of it is stated by a request request that process 13.8.2 raises. When it starts and ends is stated by the project record. The money and hours it may use are stated by the project record. Who works on it is stated by the project record. What could stop it is stated by a request request that process 13.8.2 raises. The result is accepted only by the model accepted decision. It starts when the analytics project is accepted. It reads the project, connection and venture data model records. The capabilities agent performs it. It writes the project and request records."
+// Ours, printed from the slots below, definition: "Scope the project for answering one question with data, so that answering one question with data is finished once, on time, for what was agreed. What it makes is stated by the project record. What is in it and out of it is stated by the request record that process 13.8.2 writes. When it starts and ends is stated by the project record. The money and hours it may use are stated by the project record. Who works on it is stated by the project record. What could stop it is stated by the request record that process 13.8.2 writes. The result is accepted only by the model accepted decision. It starts when the analytics project is accepted. It reads the project, connection and venture data model records. The capabilities agent performs it. It writes the project and request records."
 export const e13_8_2: Element = {
   id: "13.8.2", level: 3, parent: E13_8,
   pcf_id: 21460,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.79, ["stable"]), content: proposed("scope", NAME_PARSE, null, ["grounded"]) },
   object: proposed(objectOf(ProjectTemplate, { of: Project, words: "answering one question with data" }, {
     result: proposed({ record: Project }, TEMPLATE_DRAFT),
-    scope: proposed({ request: Request, raised_by: E13_8_2 }, TEMPLATE_DRAFT),
+    scope: proposed({ record: Request, writer: E13_8_2 }, TEMPLATE_DRAFT),
     dates: proposed({ record: Project }, TEMPLATE_DRAFT),
     cost: proposed({ record: Project }, TEMPLATE_DRAFT),
     people: proposed({ record: Project }, TEMPLATE_DRAFT),
-    risks: proposed({ request: Request, raised_by: E13_8_2 }, TEMPLATE_DRAFT),
+    risks: proposed({ record: Request, writer: E13_8_2 }, TEMPLATE_DRAFT),
     accepted_by: proposed({ decision: ModelAcceptedDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: [

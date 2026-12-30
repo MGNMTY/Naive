@@ -18,7 +18,7 @@ const ReadingCrossedDecisionCriteria = owed("reading-crossed-decision-criteria",
 // APQC PCF 8.0, element 16392, name: "Manage process performance"
 // APQC PCF 8.0, element 16392, definition: "Evaluating and handling the performance of business processes. Provide training to process owners. Support the execution of business processes. Measure and report the performance of the business processes."
 // Ours, printed from the slots below, name: "Manage the performance of each process the business runs"
-// Ours, printed from the slots below, definition: "Manage the performance of each process the business runs, so that where each process the business runs falls short is seen while there is still time to act. What was expected is stated by the metric record. What happened is stated by the metric reading record. How far apart the two are is the process performance report record. Why they differ is stated by the postmortem record. What is done about it is stated by improvement opportunities, which activity 13.1.5.1 computes and a request request that activity 13.1.4.1 raises. It starts when the weekly process review falls due or a reading crosses its measure's decision criteria. It reads the process, metric, metric reading and postmortem records. It is held to the quality characteristic and quality plan records. The capabilities agent performs it. It writes the process, request and metric records. It compiles process performance report."
+// Ours, printed from the slots below, definition: "Manage the performance of each process the business runs, so that where each process the business runs falls short is seen while there is still time to act. What was expected is stated by the metric record. What happened is stated by the metric reading record. How far apart the two are is the process performance report record. Why they differ is stated by the postmortem record. What is done about it is stated by improvement opportunities, which activity 13.1.5.1 computes and the request record that activity 13.1.4.1 writes. It starts when the weekly process review falls due or a reading crosses its measure's decision criteria. It reads the process, metric, metric reading and postmortem records. It is held to the quality characteristic and quality plan records. The capabilities agent performs it. It writes the process, request and metric records. It compiles process performance report."
 export const e13_1_4: Element = {
   id: "13.1.4", level: 3, parent: E13_1,
   pcf_id: 16392,
@@ -28,7 +28,7 @@ export const e13_1_4: Element = {
     happened: proposed({ record: MetricReading }, TEMPLATE_DRAFT),
     gap: proposed({ record: ProcessPerformanceReportDocument }, TEMPLATE_DRAFT),
     causes: proposed({ record: Postmortem }, TEMPLATE_DRAFT),
-    answer: proposed([{ computed: ImprovementOpportunitiesComputation, from: E13_1_5_1 }, { request: Request, raised_by: E13_1_4_1 }], TEMPLATE_DRAFT),
+    answer: proposed([{ computed: ImprovementOpportunitiesComputation, from: E13_1_5_1 }, { record: Request, writer: E13_1_4_1 }], TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: ProcessPerformanceReportDocument, type: "compiled", place: "inside" },

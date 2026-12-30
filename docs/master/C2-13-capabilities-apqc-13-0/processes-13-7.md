@@ -48,7 +48,7 @@ Definition: Compares the business's figures with peers' from public sources and 
 | Trigger | a measure has a year of readings, or the benchmark review falls due |
 | End state | each compared measure has a dated comparison, marked comparable or not |
 | Primary output | benchmark-comparison |
-| Outputs | benchmark-comparison (Stored); performance-assessment (Stored); process-improvement (Stored); organizational-change (Stored); decision: benchmark sources (Decision); decision: need for change (Decision) |
+| Outputs | benchmark-comparison (Stored); performance-assessment (Stored); process-improvement (Stored); organizational-change (Stored); process (Stored); measure (Stored, its own definition); project (Stored); project-stakeholder-register (Stored); decision: benchmark sources (Decision); decision: need for change (Decision) |
 | Inputs | measure (own); measure-reading (own); industry-anatomy (boundary) |
 | Controls | public sources only |
 | Mechanisms | capabilities agent (generate, judge); code (store, compute, compile); founder (decide, person store) |
@@ -77,7 +77,7 @@ Definition: Takes the readings, finds the trends, reports what they mean, and as
 | Trigger | a measure's frequency comes due |
 | End state | the reading stored, the report compiled, and a request raised for each reading outside its decision criteria |
 | Primary output | measure-reading |
-| Outputs | measure-reading (Computed); measure (Stored); performance-assessment (Stored); performance-report (Compiled); request: improvement (Request) |
+| Outputs | decision-record (Stored); measure-reading (Computed); measure (Stored); performance-assessment (Stored); performance-report (Compiled); request: improvement (Request) |
 | Inputs | measure (own); goal (boundary); money-summary (boundary); strategic-initiative (boundary) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile); capabilities agent (generate, judge) |

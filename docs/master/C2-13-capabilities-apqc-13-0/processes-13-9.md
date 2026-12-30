@@ -22,7 +22,7 @@ Definition: Finds how the business's products, services and operations affect th
 | Trigger | a new product, site, asset or supplier, or the yearly EHS review |
 | End state | every impact on record as an environmental aspect and an audit requested |
 | Primary output | environmental-aspect |
-| Outputs | environmental-aspect (Stored); request: EHS controls (Request); request: EHS audit (Request) |
+| Outputs | environmental-aspect (Stored); measure (Stored, its own definition); request: EHS controls (Request); request: EHS audit (Request) |
 | Inputs | product (boundary); fixed-asset (boundary); lease (boundary); supplier (boundary); hazardous-substance (boundary); risk (boundary); obligation (boundary) |
 | Controls | none |
 | Mechanisms | capabilities agent (generate, judge); founder (decide, person store) |
@@ -47,7 +47,7 @@ Definition: Sets the business's EHS policy from its requirements and risks, and 
 | Trigger | the EHS impacts are known, or an EHS event happens |
 | End state | the policy decided; every event recorded |
 | Primary output | decision: EHS policy |
-| Outputs | decision: EHS policy (Decision); ehs-event (Stored); postmortem (Stored); material-topic (Stored); project (Stored); request: EHS obligations and risks (Request) |
+| Outputs | process (Stored); decision: EHS policy (Decision); ehs-event (Stored); postmortem (Stored); material-topic (Stored); project (Stored); request: EHS obligations and risks (Request) |
 | Inputs | obligation (boundary); risk (boundary); ehs-event (own) |
 | Controls | decision rights |
 | Mechanisms | capabilities agent (generate, judge); founder (decide, person store) |
@@ -62,7 +62,7 @@ Definition: Runs the EHS program: weighs its costs and benefits, reports its per
 
 | Activity | What it adds |
 |---|---|
-| 13.9.3.1 Manage EHS costs and benefits | EHS costs and benefits, computed from Finance's money summary |
+| 13.9.3.1 Manage EHS costs and benefits | EHS costs and benefits, which a person gives, kept as a reading, with the budget asked of Finance |
 | 13.9.3.2 Measure and report EHS performance | the compiled EHS performance report (measures asked of 13.7) |
 | 13.9.3.3 Implement emergency response program | an emergency response program, as an emergency plan with a request for its drill |
 | 13.9.3.4 Implement pollution prevention program | a pollution prevention program, as a decision and a project |
@@ -74,7 +74,7 @@ Definition: Runs the EHS program: weighs its costs and benefits, reports its per
 | Trigger | the EHS reporting period ends, or an event crosses a line |
 | End state | the report compiled and every training need requested |
 | Primary output | ehs-report |
-| Outputs | emergency-plan (Stored); ehs-report (Compiled); project (Stored); request: EHS training (Request); measure (Stored, its own definition) |
+| Outputs | emergency-plan (Stored); decision-record (Stored); knowledge-article (Stored); ehs-report (Compiled); project (Stored); request: EHS training (Request); measure (Stored, its own definition) |
 | Inputs | ehs-event (own); measure-reading (function); money-summary (boundary); obligation (boundary) |
 | Controls | the EHS policy (13.9.2) |
 | Mechanisms | code (store, compute, compile); capabilities agent (generate, judge); founder (decide, person store) |

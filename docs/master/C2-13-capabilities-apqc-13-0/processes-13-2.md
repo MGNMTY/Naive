@@ -23,7 +23,7 @@ Definition: Chooses which one-off work the business funds: sets the portfolio's 
 | Trigger | a strategic initiative is selected (Strategy's start-initiative request), a project is proposed, or the portfolio review falls due |
 | End state | every active project sits in the portfolio and the view compiles |
 | Primary output | project |
-| Outputs | project (Stored); performance-assessment (Stored); decision: portfolio strategy (Decision); decision: portfolio governance (Decision); portfolio-view (Compiled) |
+| Outputs | project (Stored); performance-assessment (Stored); measure (Stored, its own definition); process (Stored); decision: portfolio strategy (Decision); decision: portfolio governance (Decision); portfolio-view (Compiled) |
 | Inputs | project (venture); strategic-initiative (boundary); goal (boundary); budget (boundary); money-summary (boundary) |
 | Controls | decision rights; long-term strategy (Strategy 1.2) |
 | Mechanisms | capabilities agent (generate, judge); code (store, compute, compile); founder (decide, person store) |
@@ -48,7 +48,7 @@ Definition: Groups projects that serve one goal into a program and runs them tog
 | Trigger | two or more projects share a goal, or the program review falls due |
 | End state | the program record current and its report compiled |
 | Primary output | project |
-| Outputs | project (Stored); project-stakeholder-register (Stored); performance-assessment (Stored); program-performance-report (Compiled) |
+| Outputs | project (Stored); project-stakeholder-register (Stored); performance-assessment (Stored); decision-record (Stored); program-performance-report (Compiled) |
 | Inputs | project (venture); goal (boundary); people (boundary); relationship (boundary); budget (boundary) |
 | Controls | portfolio governance (13.2.1) |
 | Mechanisms | capabilities agent (generate, judge); code (store, compute, compile); founder (decide, person store) |
@@ -72,7 +72,7 @@ Definition: Runs each project from scope to close. Other activities of Capabilit
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
-| Trigger | a request to start a project (Strategy 1.3.5), a project another activity proposed (13.1.5, 13.4, 13.8, 13.10), or a milestone or end date |
+| Trigger | a request to start a project (Strategy 1.3.5), a project another activity proposed (13.1.5, 13.3 to 13.10), or a milestone or end date |
 | End state | the project closed with its benefits read against their measures, or stopped by a person |
 | Primary output | project |
 | Outputs | project (Stored); performance-assessment (Stored); project-step (Stored); decision: project activation (Decision); project-status-report (Compiled); request: project resources (Request); request: IT requirements (Request); request: lesson learned (Request); measure (Stored, its own definition) |

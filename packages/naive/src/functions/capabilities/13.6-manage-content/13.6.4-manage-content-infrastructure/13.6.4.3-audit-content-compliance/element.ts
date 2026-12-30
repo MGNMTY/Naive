@@ -12,7 +12,7 @@ import { Request } from "../../../../../records/types/request.record.ts";
 // APQC PCF 8.0, element 21666, name: "Audit content compliance"
 // APQC PCF 8.0, element 21666, definition: "Overseeing activities to verify that content complies with established standards, policies, and requirements across its lifecycle."
 // Ours, printed from the slots below, name: "Check the obligations on the content the business keeps"
-// Ours, printed from the slots below, definition: "Check the obligations on the content the business keeps, so that the business does what it must about the content the business keeps, and can show that it did. What must or must not be done is stated by the obligation record and the access and retention decision. Where it comes from is stated by the obligation record. Who must do it is stated by the knowledge sources record. By when is stated by the obligation record. That it was kept is shown by content audit, which activity 13.6.4.3 computes. What follows when it is not kept is stated by the obligation record and a request request that activity 13.6.4.6 raises. It starts when the knowledge sources record is written. It reads the knowledge sources and obligation records. It is held to the access and retention record. The capabilities agent performs it. It writes the request record. It computes content audit."
+// Ours, printed from the slots below, definition: "Check the obligations on the content the business keeps, so that the business does what it must about the content the business keeps, and can show that it did. What must or must not be done is stated by the obligation record and the access and retention decision. Where it comes from is stated by the obligation record. Who must do it is stated by the knowledge sources record. By when is stated by the obligation record. That it was kept is shown by content audit, which activity 13.6.4.3 computes. What follows when it is not kept is stated by the obligation record and the request record that activity 13.6.4.6 writes. It starts when the knowledge sources record is written. It reads the knowledge sources and obligation records. It is held to the access and retention record. The capabilities agent performs it. It writes the request record. It computes content audit."
 export const e13_6_4_3: Element = {
   id: "13.6.4.3", level: 4, parent: E13_6_4,
   pcf_id: 21666,
@@ -23,7 +23,7 @@ export const e13_6_4_3: Element = {
     bound: proposed({ record: KnowledgeSources }, TEMPLATE_DRAFT),
     due: proposed({ record: Obligation }, TEMPLATE_DRAFT),
     shown: proposed({ computed: ContentAuditComputation, from: E13_6_4_3 }, TEMPLATE_DRAFT),
-    broken: proposed([{ record: Obligation }, { request: Request, raised_by: E13_6_4_6 }], TEMPLATE_DRAFT),
+    broken: proposed([{ record: Obligation }, { record: Request, writer: E13_6_4_6 }], TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: [
     { record: ContentAudit, type: "computed", place: "inside", by: ContentAuditComputation },

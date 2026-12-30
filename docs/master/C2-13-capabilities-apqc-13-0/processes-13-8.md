@@ -10,7 +10,7 @@ How outputs, input sources and done conditions are written is in [section 3 of t
 
 ### 13.8.1 Identify needs from stakeholders (APQC 21459)
 
-Definition: Writes down, before any analysis, the question a stakeholder needs answered and by when, and asks 13.2.3 to run it as a project. (drafted, person confirms)
+Definition: Writes down, before any analysis, the question a stakeholder needs answered and by when, and proposes the project that answers it. (drafted, person confirms)
 
 APQC has no activities under this process; the process itself is the writer of its outputs.
 
@@ -219,7 +219,7 @@ APQC has no activities under this process; the process itself is the writer of i
 | Trigger | the report shows a shortcoming |
 | End state | a request to the owner of each affected record |
 | Primary output | request: remedial action |
-| Outputs | performance-assessment (Stored); request: remedial action (Request) |
+| Outputs | performance-assessment (Stored); decision-record (Stored); request: remedial action (Request) |
 | Inputs | analysis-result (own); process (function); postmortem (function) |
 | Controls | none |
 | Mechanisms | capabilities agent (generate, judge) |

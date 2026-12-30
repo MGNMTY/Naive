@@ -2,8 +2,8 @@
 // specification says (./specified.ts). It fails until the activity is written, and names what is left.
 //   node packages/naive/src/functions/capabilities/writes-acceptance-test.ts [<element id>...]
 //
-// Each activity is really run, once with everything in order, once with nobody answering, once for each input that is
-// missing or not good enough, and on other inputs (./writes-run-for-tests.ts). ./writes-stand-in-test.ts shows that a right build
+// Each activity is really run, once with everything in order, once for each input that is missing or not good enough, and
+// on other inputs, and, where a person is asked, with nobody answering and with a no (./writes-run-for-tests.ts). ./writes-stand-in-test.ts shows that a right build
 // passes this and that a wrong one does not.
 //
 // What it does not prove: that a model writes good words, and that an input that changes after the activity is met is

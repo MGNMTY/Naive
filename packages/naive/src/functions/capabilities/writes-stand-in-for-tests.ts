@@ -1,4 +1,4 @@
-// A program made from a specification alone, for the tests of the tests (./writes-test.ts). No business ever runs it: it
+// A program made from a specification alone, for the test of the tests (./writes-stand-in-test.ts). No business ever runs it: it
 // looks up what to write instead of working it out. It shows that a right build passes the runs of ./writes-run-for-tests.ts, but
 // for two things ./writes-stand-in-test.ts names, and with one fault put in, that a wrong build does not.
 

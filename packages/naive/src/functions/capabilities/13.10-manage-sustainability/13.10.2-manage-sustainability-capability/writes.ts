@@ -290,7 +290,7 @@ export const writes: Specifications = {
     left: [
       { contents: [1], why: "The record of what was sent has no field yet for the standard followed, who is covered and what was left out." },
       { contents: [2], why: "The legal form, trade and country already stand in the business's own record, which only the founder changes. The statement shows them from there." },
-      { contents: [3], why: "The record of each sustainability subject holds the policies, practices and planned work on it, and 13.10.1.1 and 13.9.2.1 write that record. The statement shows them from there." },
+      { contents: [3], why: "The record of each sustainability subject has fields for the policies, practices and planned work on it. 13.10.1.1 and 13.9.2.1 propose that record and leave those fields empty. The statement shows them from there once they are filled." },
       { contents: [6], why: "Each accident and death from work is a record of its own, written on the day it happens. The statement counts those of the period and nothing is asked for." },
       { contents: [7], why: "Each letter from a court or regulator is filed by risk and compliance on the day it comes. The statement counts those of the period and nothing is asked for." },
     ],

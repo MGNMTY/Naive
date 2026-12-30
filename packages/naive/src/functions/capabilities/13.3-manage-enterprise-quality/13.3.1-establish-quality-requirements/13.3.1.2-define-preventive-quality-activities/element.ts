@@ -15,7 +15,7 @@ import { SupportCase } from "../../../../../records/types/support-case.record.ts
 // APQC PCF 8.0, element 17474, name: "Define preventive quality activities"
 // APQC PCF 8.0, element 17474, definition: "Identifying gaps in customer requirements and determining whether the gap will be mitigated through preventive Quality activities or deemed as acceptable risk. The goal of any preventive quality activities is to create provisions to prevent, control, or reduce the risk of not meeting the CtQCs. In addition, any standard methodology that will be used to design or conduct preventive Quality activities are defined and documented."
 // Ours, printed from the slots below, name: "Prevent each risk to good quality"
-// Ours, printed from the slots below, definition: "Prevent each risk to good quality, so that what could harm good quality is answered before it happens. What could happen is stated by the quality plan record. What would cause it is stated by the support case record and the bug record. Its likelihood is stated by a request request that activity 13.3.1.2 raises. What it would do is stated by the support case record and the bug record. What is done about it is stated by the quality plan record. Who answers for it is stated by the quality plan record. When it is looked at again is stated by nothing, because no record says when the ways to prevent poor quality are looked at again. It starts when the quality characteristic record is written. It reads the quality characteristic, quality plan, requirement, support case and bug records. It is held to the values and decision rights records. The capabilities agent performs it. It writes the process, metric and request records."
+// Ours, printed from the slots below, definition: "Prevent each risk to good quality, so that what could harm good quality is answered before it happens. What could happen is stated by the quality plan record. What would cause it is stated by the support case record and the bug record. Its likelihood is stated by the request record that activity 13.3.1.2 writes. What it would do is stated by the support case record and the bug record. What is done about it is stated by the quality plan record. Who answers for it is stated by the quality plan record. When it is looked at again is stated by nothing, because no record says when the ways to prevent poor quality are looked at again. It starts when the quality characteristic record is written. It reads the quality characteristic, quality plan, requirement, support case and bug records. It is held to the values and decision rights records. The capabilities agent performs it. It writes the process, metric and request records."
 export const e13_3_1_2: Element = {
   id: "13.3.1.2", level: 4, parent: E13_3_1,
   pcf_id: 17474,
@@ -23,7 +23,7 @@ export const e13_3_1_2: Element = {
   object: proposed(objectOf(RiskTemplate, { of: QualityPlan, words: "good quality" }, {
     event: proposed({ record: QualityPlan }, TEMPLATE_DRAFT),
     source: proposed([{ record: SupportCase }, { record: Bug }], TEMPLATE_DRAFT),
-    likelihood: proposed({ request: Request, raised_by: E13_3_1_2 }, TEMPLATE_DRAFT),
+    likelihood: proposed({ record: Request, writer: E13_3_1_2 }, TEMPLATE_DRAFT),
     effect: proposed([{ record: SupportCase }, { record: Bug }], TEMPLATE_DRAFT),
     answer: proposed({ record: QualityPlan }, TEMPLATE_DRAFT),
     owner: proposed({ record: QualityPlan }, TEMPLATE_DRAFT),

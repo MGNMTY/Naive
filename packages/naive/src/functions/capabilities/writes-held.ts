@@ -1,7 +1,7 @@
 // Whether an activity, as its element and program stand, does what its specification says (./specified.ts).
 //
 //   heldTo(id, spec, written)   what does not hold yet, in words; empty when the activity is written as specified
-//   built(id, spec)             the smallest activity that would hold, made from the specification alone
+//   built(s)                    the smallest activity that would hold, made from the specification alone
 //
 // `built` writes nothing and is no program. It proves that every specification can be met, so an acceptance test that
 // fails does so because the activity is not written, and not because the test asks for something impossible.

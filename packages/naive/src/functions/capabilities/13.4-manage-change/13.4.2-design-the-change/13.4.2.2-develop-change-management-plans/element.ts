@@ -13,7 +13,7 @@ import { Request } from "../../../../../records/types/request.record.ts";
 // APQC PCF 8.0, element 11153, name: "Develop change management plans"
 // APQC PCF 8.0, element 11153, definition: "Creating a detailed structure summary for the purposes of managing the change. Demonstrate the reasons for the change. Define the type and scope of change. Form a change management team. Create a communication plan."
 // Ours, printed from the slots below, name: "Write the plan for carrying people through a change"
-// Ours, printed from the slots below, definition: "Write the plan for carrying people through a change, so that those who work on carrying people through a change reach one result by a date, and each knows their part. The result it is meant to reach is stated by the change plan record. The work that gets there is stated by the change plan record. Who does each part is stated by the change plan record. By when each part is done is stated by the change plan record. The money and hours it may use are stated by a request request that activity 13.4.2.9 raises. What it takes for granted is stated by the change plan record. Whether it is on course is seen from change adoption, which activity 13.4.3.4 computes. It is approved only by the decision rights record. It starts when the change plan is accepted. It reads the organizational change, change plan and project records. It is held to the decision rights record. The capabilities agent performs it. It writes the organizational change, project, project stakeholder register and request records."
+// Ours, printed from the slots below, definition: "Write the plan for carrying people through a change, so that those who work on carrying people through a change reach one result by a date, and each knows their part. The result it is meant to reach is stated by the change plan record. The work that gets there is stated by the change plan record. Who does each part is stated by the change plan record. By when each part is done is stated by the change plan record. The money and hours it may use are stated by the request record that activity 13.4.2.9 writes. What it takes for granted is stated by the change plan record. Whether it is on course is seen from change adoption, which activity 13.4.3.4 computes. It is approved only by the decision rights record. It starts when the change plan is accepted. It reads the organizational change, change plan and project records. It is held to the decision rights record. The capabilities agent performs it. It writes the organizational change, project, project stakeholder register and request records."
 export const e13_4_2_2: Element = {
   id: "13.4.2.2", level: 4, parent: E13_4_2,
   pcf_id: 11153,
@@ -23,7 +23,7 @@ export const e13_4_2_2: Element = {
     work: proposed({ record: ChangePlan }, TEMPLATE_DRAFT),
     who: proposed({ record: ChangePlan }, TEMPLATE_DRAFT),
     dates: proposed({ record: ChangePlan }, TEMPLATE_DRAFT),
-    cost: proposed({ request: Request, raised_by: E13_4_2_9 }, TEMPLATE_DRAFT),
+    cost: proposed({ record: Request, writer: E13_4_2_9 }, TEMPLATE_DRAFT),
     assumptions: proposed({ record: ChangePlan }, TEMPLATE_DRAFT),
     progress: proposed({ computed: ChangeAdoptionComputation, from: E13_4_3_4 }, TEMPLATE_DRAFT),
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),

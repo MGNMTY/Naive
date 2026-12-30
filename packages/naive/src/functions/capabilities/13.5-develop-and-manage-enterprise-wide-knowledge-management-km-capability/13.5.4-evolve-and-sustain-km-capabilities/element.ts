@@ -18,7 +18,7 @@ const KmUseOutgrewInfrastructure = owed("km-use-outgrew-infrastructure", "trigge
 // APQC PCF 8.0, element 20969, name: "Evolve and sustain KM capabilities"
 // APQC PCF 8.0, element 20969, definition: "Developing resources for improved knowledge management and knowledge engineering. Suggested KPIs"
 // Ours, printed from the slots below, name: "Sustain the capability for keeping knowledge as the business grows"
-// Ours, printed from the slots below, definition: "Sustain the capability for keeping knowledge as the business grows, so that the business can do what keeping knowledge as the business grows asks of it when it is needed. What it lets the business do is stated by the KM strategy decision. How well it can do it today is stated by km assessment, which activity 13.5.2.1 computes. How well it needs to is stated by the metric record. It rests on the KM approach change decision, a request request that activity 13.5.4.2 raises and a request request that activity 13.5.4.3 raises. What the shortfall costs is stated by nothing, because nobody has put a price on knowledge falling out of use. Who answers for it is stated by the KM strategy decision. It starts when the KM assessment falls below a line or use of the knowledge base outgrows its infrastructure. It reads the performance assessment record. It is held to the KM strategy record. The capabilities agent performs it. It writes the request, process improvement and project step records. It records the KM approach change decision."
+// Ours, printed from the slots below, definition: "Sustain the capability for keeping knowledge as the business grows, so that the business can do what keeping knowledge as the business grows asks of it when it is needed. What it lets the business do is stated by the KM strategy decision. How well it can do it today is stated by km assessment, which activity 13.5.2.1 computes. How well it needs to is stated by the metric record. It rests on the KM approach change decision, the request record that activity 13.5.4.2 writes and the request record that activity 13.5.4.3 writes. What the shortfall costs is stated by nothing, because nobody has put a price on knowledge falling out of use. Who answers for it is stated by the KM strategy decision. It starts when the KM assessment falls below a line or use of the knowledge base outgrows its infrastructure. It reads the performance assessment record. It is held to the KM strategy record. The capabilities agent performs it. It writes the request, process improvement and project step records. It records the KM approach change decision."
 export const e13_5_4: Element = {
   id: "13.5.4", level: 3, parent: E13_5,
   pcf_id: 20969,
@@ -27,7 +27,7 @@ export const e13_5_4: Element = {
     does: proposed({ decision: KmStrategyDecision }, TEMPLATE_DRAFT),
     level: proposed({ computed: KmAssessmentComputation, from: E13_5_2_1 }, TEMPLATE_DRAFT),
     needed: proposed({ record: Metric }, TEMPLATE_DRAFT),
-    rests_on: proposed([{ decision: KmApproachChangeDecision }, { request: Request, raised_by: E13_5_4_2 }, { request: Request, raised_by: E13_5_4_3 }], TEMPLATE_DRAFT),
+    rests_on: proposed([{ decision: KmApproachChangeDecision }, { record: Request, writer: E13_5_4_2 }, { record: Request, writer: E13_5_4_3 }], TEMPLATE_DRAFT),
     shortfall: proposed({ none: "nobody has put a price on knowledge falling out of use" }, TEMPLATE_DRAFT),
     owner: proposed({ decision: KmStrategyDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),

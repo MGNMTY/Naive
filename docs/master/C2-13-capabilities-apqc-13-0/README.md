@@ -27,7 +27,7 @@ This view is the function's contract. The detail sits on three pages:
 - [The moves and scenarios of a business process and a postmortem](scenarios.md): the moves each may make and who makes them, and two people acting on one at once.
 - [The kinds](kinds.md): the 15 kinds, the lifecycle each follows, and what each of the nine new ones holds.
 
-No element is added to APQC's tree. Three things mark this function. First, a measure's figure is never stored: code computes it on read from the records the measure's definition names. Only the definition is stored, and each function declares its own. Second, a project is written here and in IT, so the venture owns it. Third, three process groups (13.2, 13.5 and 13.10) own no stored record: the records they write are owned at 13.0, by the venture or by the business.
+No element is added to APQC's tree. Three things mark this function. First, a measure's figure is never stored: code computes it on read from the records the measure's definition names. Only the definition is stored, and each function declares its own. Second, a project is written here and in IT, so the venture owns it. Third, three process groups (13.2, 13.5 and 13.10) own no stored record: the records they write are owned at 13.0, by another process group, by the venture or by the business.
 
 The code holds the 15 kinds on [the kinds page](kinds.md).
 
@@ -375,7 +375,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 ## Open work
 
 - A measure definition with no stored reading: the code still holds a metric reading as a record.
-- One build contract each for the measure and the benchmark comparison, with lifecycle models; the project and knowledge-article contracts brought to the owners the placement rule gives.
+- One build contract each for the measure and the benchmark comparison, with lifecycle models; the contracts of project, knowledge-article, process, postmortem, project-stakeholder-register and benchmark-comparison brought to the owners the placement rule gives.
 - The writers of every record type declared as element outputs in code, so the record placement check proves each owner.
 - The words: main's code says metric where this view and APQC say measure. One noun is chosen through the term engine before the schemas are written.
 - The checker script and its rule tests brought into the repository.
