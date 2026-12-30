@@ -32,7 +32,6 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { nowIso } from "../../../naive/src/platform/clock.ts";
 import { findPins, formatLock, hashLines, LOCK, matchEntries, repin, stateOf, type LockEntry, type Pin } from "./doc-pins.ts";
-import { handOver } from "../../../effect-base/src/run.ts";
 import { repository } from "../where.ts";
 
 const argv = process.argv.slice(2);
@@ -267,7 +266,9 @@ if (fixing || renumbering || confirmAt) {
   writeFileSync(lockFile, formatLock([...[...next.values()].filter((e): e is LockEntry => e !== null), ...added]));
 }
 
-if (!handOver(failures, `${claims} claims in ${docs.length} docs, ${pins.length} pinned to lines`)) {
+// GitHub starts this file before anything is installed, so what prints the findings, which needs a package, is loaded only when it is asked for.
+if (argv.includes("--findings")) (await import("../../../effect-base/src/run.ts")).handOver(failures, `${claims} claims in ${docs.length} docs, ${pins.length} pinned to lines`);
+else {
 for (const x of warnings) console.log(`warn  ${x}`);
 for (const x of failures) console.log(x);
 console.log(`${failures.length ? "FAIL" : "pass"}  ${claims} claims in ${docs.length} docs checked against the code, ${pins.length} pinned to lines (${fresh} fresh)${failures.length ? `, ${failures.length} failing` : ""}`);
