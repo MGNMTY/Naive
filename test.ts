@@ -1013,6 +1013,7 @@ export const steps: Step[] = [
   ["raw source write: text.md with the record, naive check passes, a second write, a duplicate text and a linkedin.com url are refused", "node", ["packages/naive/src/interfaces/tests/raw-source-write-test.ts"]],
   ["no agent's word stands as a person's: a write that fills or changes a field marked x-person-act waits for a person, whatever the record type (EE-683)", "node", ["packages/naive/src/interfaces/tests/person-act-test.ts"]],
   ["every field whose name or description says who did something is marked as a person's act or listed with the reason it is not (EE-683)", "node", ["packages/naive/src/records/person-acts-test.ts"]],
+  ["a person's word in a list inside a list stays with the outermost entry: a review copied to another deliverable, or a deliverable rewritten under its review, is a new claim (EE-683)", "node", ["packages/naive/src/records/person-acts-in-lists-test.ts"]],
   ["every glossary term admitted: valid test, cross-run, Lean theorems named (regenerate with node packages/naive/src/terms/admit.ts)", "node", ["packages/naive/src/terms/admit.ts", "--check"]],
   ["no symbolic check bypasses EE-095: each check and gate is registered, and a symbolic one reaches the engine, admit or a Lean theorem", "node", ["packages/naive/src/terms/bypass-guard-test.ts"]],
   ["Lean agreement: every theorem an admitted term cites is declared in packages/naive/lean/Naive, and every Lean concept has an admitted term", "node", ["packages/naive/src/terms/lean-agreement-test.ts"]],
