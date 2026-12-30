@@ -101,7 +101,7 @@ type DoorCall = (args: RouterArgs) => Effect.Effect<RouterAnswer, NaiveError>;
 
 /**
  * Reads `capabilities/metrics/<metric>.json` and each of its `sources` in `dir`, computes the figure, and writes one
- * `capabilities/metric-readings/<metric>-<as_of>-<hash of the definition and the inputs>` record through the door (actor agent, as the program of Capabilities 13.0, which owns readings) with `as_of` from
+ * `capabilities/metric-readings/<metric>-<as_of>-<hash of the definition and the inputs>` record through the door (actor agent, as the program of Capabilities 13.0) with `as_of` from
  * the clock, `definition_version` set to the metric's defined_on and `inputs` set to each source's route and version.
  * Answers the id of the reading, which is written once: the same inputs on the same day answer the one already there.
  * A metric that names a date covers the period that holds `on`, or today: the reading is of its last day so far, and

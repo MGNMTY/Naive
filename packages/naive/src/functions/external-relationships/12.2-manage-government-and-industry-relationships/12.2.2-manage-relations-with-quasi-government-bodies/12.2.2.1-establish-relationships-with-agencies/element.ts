@@ -4,11 +4,9 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { RelationshipTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { ExternalRelationshipsAgent, StakeholderProfile } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { Party } from "../../../../../records/types/party.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 12875, name: "Establish relationships with agencies"
 // APQC PCF 8.0, element 12875, definition: "Engaging government, regulatory, or industry agencies to establish relationships. Analyze steps and requirements necessary for inclusion, if needed."
@@ -26,7 +24,7 @@ export const e12_2_2_1: Element = {
     history: proposed({ none: "the two have not dealt with each other yet" }, TEMPLATE_DRAFT),
     health: proposed({ record: Relationship }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: Relationship, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [{ record: Relationship, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: StakeholderProfile, place: "inside" },

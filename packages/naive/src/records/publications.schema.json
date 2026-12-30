@@ -22,7 +22,7 @@
           "sources": { "type": "array", "items": { "type": "string" }, "description": "The public MDX variants that compile to it, venture-relative" },
           "output": { "type": "string", "description": "The built output, venture-relative, as naive publish build wrote it" },
           "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "The sha256 of the built output that is live" },
-          "approved_by": { "type": "string", "description": "The person who approved this version. Never an agent." },
+          "approved_by": { "x-person-act": true, "type": "string", "description": "The person who approved this version. Never an agent." },
           "at": { "type": "string", "format": "date-time", "description": "When this version went live" },
           "decision": { "type": "string", "description": "The publish decision record that approved it (decisions/<file>)" },
           "door": { "enum": ["one-way", "two-way"] },
@@ -53,7 +53,7 @@
               "properties": {
                 "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
                 "output": { "type": "string" },
-                "approved_by": { "type": "string" },
+                "approved_by": { "x-person-act": true, "type": "string" },
                 "at": { "type": "string", "format": "date-time" },
                 "decision": { "type": "string" }
               }

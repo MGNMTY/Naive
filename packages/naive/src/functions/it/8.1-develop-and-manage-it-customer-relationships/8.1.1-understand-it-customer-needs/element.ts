@@ -11,6 +11,7 @@ import { IntakeFinished, ItAgent, ItCustomerCapability, ItCustomerCapabilityComp
 import { E1_2_2, E1_2_8 } from "../../../strategy/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
+import { EmployeeCommunication } from "../../../../records/types/employee-communication.record.ts";
 import { Incident } from "../../../../records/types/incident.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
 import { Permission } from "../../../../records/types/permission.record.ts";
@@ -26,7 +27,7 @@ const AgentRoleLeft = owed("agent-role-left", "trigger", "an event with no modul
 // APQC PCF 8.0, element 20609, name: "Understand IT customer needs"
 // APQC PCF 8.0, element 20609, definition: "Assessing the customer communities along with current IT operational capabilities and usage."
 // Ours, printed from the slots below, name: "Understand each need of the people and agents who use IT today"
-// Ours, printed from the slots below, definition: "Understand each need of the people and agents who use IT today, so that the business can tell which needs of the people and agents who use IT today are worth meeting, and when one has been met. Who has it is stated by the service record. What is lacking is stated by it customer capability, which activity 8.1.1.2 computes. Whether it is needed or wanted is stated by nothing, because no record says whether something a user of IT lacks is needed or only wanted. How often it is felt, and what it costs, is stated by the service request record and the incident record. How it is met today is stated by the service record and the permission record. That it is real is shown by the service request record and the incident record. What would count as met is stated by the service level record. It starts when the intake of a new business is finished, a person joins, a person leaves, an agent role joins or an agent role leaves. It reads the people, team plan, connection, permission and service request records. It is held to the venture phase record. The IT agent performs it. It writes the service and it customer need records. It computes it customer capability."
+// Ours, printed from the slots below, definition: "Understand each need of the people and agents who use IT today, so that the business can tell which needs of the people and agents who use IT today are worth meeting, and when one has been met. Who has it is stated by the service record. What is lacking is stated by it customer capability, which activity 8.1.1.2 computes. Whether it is needed or wanted is stated by nothing, because no record says whether something a user of IT lacks is needed or only wanted. How often it is felt, and what it costs, is stated by the service request record and the incident record. How it is met today is stated by the service record and the permission record. That it is real is shown by the service request record and the incident record. What would count as met is stated by the service level record. It starts when the intake of a new business is finished, a person joins, a person leaves, an agent role joins or an agent role leaves. It reads the people, team plan, connection, permission and service request records. It is held to the venture phase record. The IT agent performs it. It writes the service, it customer need and employee communication records. It computes it customer capability."
 export const e8_1_1: Element = {
   id: "8.1.1", level: 3, parent: E8_1,
   pcf_id: 20609,
@@ -44,6 +45,7 @@ export const e8_1_1: Element = {
     { record: Service, type: "stored", place: "inside" },
     { record: ItCustomerCapability, type: "computed", place: "inside", by: ItCustomerCapabilityComputation },
     { record: ItCustomerNeed, type: "stored", place: "inside" },
+    { record: EmployeeCommunication, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([

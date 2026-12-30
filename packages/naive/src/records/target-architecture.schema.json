@@ -67,7 +67,7 @@
         "slot": { "$ref": "#/$defs/slot" },
         "value": { "type": "string", "minLength": 1, "description": "What the maker means for this slot, in their words. Absent for a linked record, whose words stay in it" },
         "origin": { "$ref": "#/$defs/origin" },
-        "accepted_by": { "type": "string", "minLength": 1, "description": "The person who accepted the part. Only a person sets it: the router refuses an agent's write of it, and mentura merge of a decided target decision sets it to the person who merges" },
+        "accepted_by": { "x-person-act": true, "type": "string", "minLength": 1, "description": "The person who accepted the part. Only a person sets it: the router refuses an agent's write of it, and mentura merge of a decided target decision sets it to the person who merges" },
         "accepted_at": { "type": "string", "format": "date-time", "description": "When the part was accepted" },
         "why": { "type": "string", "minLength": 1, "description": "Why the part is in the target, as the proposer or the maker put it" }
       },

@@ -892,7 +892,8 @@
           "signed_off_on": {
             "type": "string",
             "format": "date",
-            "description": "The day they signed it off"
+            "description": "The day they signed it off",
+            "x-person-act": true
           },
           "releases": {
             "type": "array",

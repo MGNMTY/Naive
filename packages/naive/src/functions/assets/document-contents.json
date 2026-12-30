@@ -1,12 +1,12 @@
 {
  "version": "0.1.0",
- "note": "What each of Assets' activities, and each process with no activity under it, must produce, and whether a record it writes can hold it. Each row names in source the published form, template or standard it follows. Some contents are not in it, or only in part; the notes say so where whoever read it saw that. No check compares a content with its source. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already exists), add-field (a field the record definition lacks) or drop (not ours to hold). An item with no holder lacks a field or a record type; where it lacks a type, its note names the candidate.",
+ "note": "What each of Assets' activities, and each process with no activity under it, must produce, and whether a record that its element says it writes can hold it. Each row names in source the published form, template or standard it follows. Some contents are not in it, or only in part; the notes say so where whoever read it saw that. No check compares a content with its source. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means none of those records can hold it. fix is what would close it: other-record (a record type that already exists), add-field (a field the record definition lacks) or drop (not ours to hold). An item with no holder lacks a field or a record type; where it lacks a type, its note names the candidate.",
  "function": "assets",
  "baseline": {
   "items": 543,
-  "held": 246,
-  "partly": 79,
-  "absent": 218,
+  "held": 260,
+  "partly": 74,
+  "absent": 209,
   "noHolder": 44,
   "uncovered": 0
  },
@@ -19,13 +19,15 @@
    "alternative": "Business need section of a space request, for one move",
    "basis": "sourced",
    "source": "https://www.hull.gov.uk/downloads/file/4575/corporate-property-strategy",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "The business goals the property has to serve",
      "state": "absent",
      "fix": "other-record",
-     "note": "goal.statement holds each goal; the activity reads it and writes no record, so nothing it writes repeats it.",
+     "note": "goal.statement holds each goal; the activity reads it and does not write it.",
      "fields": [],
      "holder": "goal"
     },
@@ -87,13 +89,15 @@
    "alternative": "Outside factors section of the property strategy (PESTLE)",
    "basis": "sourced",
    "source": "https://www.wandsworth.gov.uk/media/8006/wandsworth_elps_final_report.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "The area and kind of space looked at",
      "state": "absent",
      "fix": "other-record",
-     "note": "market-study.question says what the study set out to answer, which is where the area and kind of space are stated; the activity writes no record.",
+     "note": "market-study.question says what the study set out to answer, which is where the area and kind of space are stated; the activity does not write it.",
      "fields": [],
      "holder": "market-study"
     },
@@ -1141,15 +1145,20 @@
    "alternative": "Five-year capital improvement program",
    "basis": "sourced",
    "source": "https://www.erving-ma.gov/DocumentCenter/View/2049/FY2023-Capital-Request-Form-PDF",
-   "writes": [],
+   "writes": [
+    "maintenance-plan"
+   ],
    "contents": [
     {
      "item": "What is to be bought or built, what it costs and when it is needed",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "maintenance-plan.capital_lines[] already holds the planned purchases with item, cost and need_by, and this activity does not write that record. Part of this is not in the source of this row (when it is needed): our own addition.",
-     "fields": [],
-     "holder": "maintenance-plan"
+     "state": "held",
+     "fix": null,
+     "note": "maintenance-plan holds it in capital_lines[].item, capital_lines[].cost, capital_lines[].need_by, and this activity writes that record. Part of this is not in the source of this row (when it is needed): our own addition.",
+     "fields": [
+      "maintenance-plan.capital_lines[].item",
+      "maintenance-plan.capital_lines[].cost",
+      "maintenance-plan.capital_lines[].need_by"
+     ]
     },
     {
      "item": "Where the cost estimate comes from",
@@ -1161,19 +1170,21 @@
     },
     {
      "item": "Why it is needed, tied to a goal",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "maintenance-plan.capital_lines[].goal names the live goal the line serves. Part of this is not in the source of this row (the tie to a goal): from APQC's definition of the activity.",
-     "fields": [],
-     "holder": "maintenance-plan"
+     "state": "held",
+     "fix": null,
+     "note": "maintenance-plan holds it in capital_lines[].goal, and this activity writes that record. Part of this is not in the source of this row (the tie to a goal): from APQC's definition of the activity.",
+     "fields": [
+      "maintenance-plan.capital_lines[].goal"
+     ]
     },
     {
      "item": "Whether it is new or replaces something the business already has",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "maintenance-plan.capital_lines[].replaces names the register item it takes the place of, and an empty one means it is new",
-     "fields": [],
-     "holder": "maintenance-plan"
+     "state": "held",
+     "fix": null,
+     "note": "maintenance-plan holds it in capital_lines[].replaces, and this activity writes that record.",
+     "fields": [
+      "maintenance-plan.capital_lines[].replaces"
+     ]
     },
     {
      "item": "Its place in the order when the money does not cover every request",
@@ -1185,11 +1196,12 @@
     },
     {
      "item": "How each one will be paid for",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "maintenance-plan.capital_lines[].funding holds cash, finance, lease, used, rent or defer",
-     "fields": [],
-     "holder": "maintenance-plan"
+     "state": "held",
+     "fix": null,
+     "note": "maintenance-plan holds it in capital_lines[].funding, and this activity writes that record.",
+     "fields": [
+      "maintenance-plan.capital_lines[].funding"
+     ]
     },
     {
      "item": "What it will add to or take off the running costs each year",
@@ -1279,7 +1291,7 @@
      "item": "Why spending has left the budget, and what is being done about it",
      "state": "absent",
      "fix": "add-field",
-     "note": "project.cost_to_date shows the gap, and project.issues[] holds each problem and how it was settled without tying it to an amount. Part of this is not in the source of this row (what is being done about it): our own addition. The drafted variance-explanation holds it in cause, action; candidate: variance-explanation",
+     "note": "project.cost_to_date shows the gap, and project.issues[] holds each problem and how it was settled without tying it to an amount. Part of this is not in the source of this row (what is being done about it): our own addition. variance-explanation holds it in cause, action; candidate: variance-explanation",
      "fields": [],
      "holder": null
     }
@@ -1293,7 +1305,10 @@
    "alternative": "Financing decision memo comparing the ways to pay",
    "basis": "sourced",
    "source": "https://cdn.www.sba.gov/app/uploads/2023/01/23214117/Form%201244%20-%20ALP%20Express_extension%2011.29.2022_508%20%281%29.pdf?download=1",
-   "writes": [],
+   "writes": [
+    "decision-record",
+    "request"
+   ],
    "contents": [
     {
      "item": "What the money will be spent on: land, building work, equipment, fees and contingency",
@@ -1362,7 +1377,8 @@
    "basis": "sourced",
    "source": "https://dtf.vic.gov.au/sites/default/files/2024-10/Procurement-Investment-Lifecycle-and-High-Value-High-Risk-Guidelines.pdf",
    "writes": [
-    "construction-plan"
+    "construction-plan",
+    "decision-record"
    ],
    "contents": [
     {
@@ -1397,11 +1413,13 @@
     },
     {
      "item": "The ways of contracting it that were considered, such as one builder for design and build or separate trades",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "decision-record.candidates[] holds each option with why and evidence",
-     "fields": [],
-     "holder": "decision-record"
+     "state": "held",
+     "fix": null,
+     "note": "decision-record holds it in candidates[].label, candidates[].why, and this activity writes that record.",
+     "fields": [
+      "decision-record.candidates[].label",
+      "decision-record.candidates[].why"
+     ]
     },
     {
      "item": "What the options are judged by, and how much each point weighs",
@@ -1413,14 +1431,15 @@
     },
     {
      "item": "The way chosen, and why",
-     "state": "partly",
-     "fix": "other-record",
-     "note": "construction-plan.builders[].contract_form holds how each builder is contracted, and way_of_building how the work is done and why that way. Why that kind of contract was chosen has no field; decision-record.reasons[].claim holds it, and this activity does not write it.",
+     "state": "held",
+     "fix": null,
+     "note": "decision-record holds it in answer, reasons[].claim, and this activity writes that record. The construction plan names part of it too.",
      "fields": [
       "construction-plan.way_of_building",
-      "construction-plan.builders[].contract_form"
-     ],
-     "holder": "decision-record"
+      "construction-plan.builders[].contract_form",
+      "decision-record.answer",
+      "decision-record.reasons[].claim"
+     ]
     },
     {
      "item": "The budget and the key dates",
@@ -2045,7 +2064,7 @@
      "item": "Any accident on site",
      "state": "absent",
      "fix": "add-field",
-     "note": "site-diary.found[] holds what was unsafe and stops[] why work was stopped, and neither has a field for a person hurt. incident.kind has only service, security, privacy, delivery and other, so an injury can be filed and its severity cannot. The drafted ehs-event holds it in kind, severity, happened_on; candidate: ehs-event",
+     "note": "site-diary.found[] holds what was unsafe and stops[] why work was stopped, and neither has a field for a person hurt. incident.kind has only service, security, privacy, delivery and other, so an injury can be filed and its severity cannot. ehs-event holds it in kind, harm[].level and happened_on; candidate: ehs-event",
      "fields": [],
      "holder": null
     },
@@ -2588,7 +2607,7 @@
      "item": "Each accident, near miss or hazard reported",
      "state": "absent",
      "fix": "add-field",
-     "note": "access-grant.returned.method can say a key was lost and nothing more; the owed act report-hazard has incident as its nearest record, which cannot say how badly a person was hurt. Not on the sheet that was read; injury reporting is a legal duty in itself. The drafted ehs-event holds it in kind, severity, what_happened; candidate: ehs-event. Part of this is not in the source of this row (accidents and near misses, and hazards reported while the work goes on): our own addition.",
+     "note": "access-grant.returned.method can say a key was lost and nothing more; the owed act report-hazard has incident as its nearest record, which cannot say how badly a person was hurt. Not on the sheet that was read; injury reporting is a legal duty in itself. ehs-event holds it in kind, harm[].level and what_happened; candidate: ehs-event. Part of this is not in the source of this row (accidents and near misses, and hazards reported while the work goes on): our own addition.",
      "fields": [],
      "holder": null
     }
@@ -2791,13 +2810,15 @@
    "alternative": "Facility condition assessment report",
    "basis": "sourced",
    "source": "https://dgs.dc.gov/sites/default/files/dc/sites/dgs/publication/attachments/Attachment%20J.4%20-%20Facility%20Condition%20Assessment%20.pdf",
-   "writes": [],
+   "writes": [
+    "maintenance-plan"
+   ],
    "contents": [
     {
      "item": "Each asset looked at and when it came into use",
      "state": "absent",
      "fix": "other-record",
-     "note": "fixed-asset.acquired holds the date and id, name, serial and location say which item it is; the activity writes no record",
+     "note": "fixed-asset.acquired holds the date and id, name, serial and location say which item it is; the activity does not write it",
      "fields": [],
      "holder": "fixed-asset"
     },
@@ -2851,11 +2872,12 @@
     },
     {
      "item": "What the forecast takes for granted, such as hours of use, price rises and how far ahead it looks",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "maintenance-plan.assumptions holds it, and this activity does not write the maintenance-plan record. Part of this is not in the source of this row (hours of use as an assumption): our own addition.",
-     "fields": [],
-     "holder": "maintenance-plan"
+     "state": "held",
+     "fix": null,
+     "note": "maintenance-plan holds it in assumptions, and this activity writes that record. Part of this is not in the source of this row (hours of use as an assumption): our own addition.",
+     "fields": [
+      "maintenance-plan.assumptions"
+     ]
     }
    ]
   },
@@ -3835,13 +3857,15 @@
    "alternative": "Supplier performance check against the service contract",
    "basis": "sourced",
    "source": "https://wmata.com/about/records/public_docs/upload/Vital_Signs_June_2011.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "What is measured and why it is watched",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; metric.information_need holds the question a reading answers",
+     "note": "metric.information_need holds the question a reading answers; the activity does not write it",
      "fields": [],
      "holder": "metric"
     },
@@ -3889,7 +3913,7 @@
      "item": "What will be done about a miss, by whom and by when",
      "state": "absent",
      "fix": "other-record",
-     "note": "corrective-action.steps[] holds the step, its owner and its date; nothing raises one from a missed maintenance target today. Part of this is not in the source of this row (a finish date for most of the actions): our own addition.",
+     "note": "corrective-action.steps[] holds the step, its owner and its date; the activity asks for one with a request and does not write it. Part of this is not in the source of this row (a finish date for most of the actions): our own addition.",
      "fields": [],
      "holder": "corrective-action"
     }
@@ -4416,13 +4440,16 @@
    "alternative": "Repair or replace worksheet for one item",
    "basis": "sourced",
    "source": "https://www.sjshire.wa.gov.au/council-meetings/ordinary-council-meeting/ordinary-council-meeting-9-december-2024/600/documents/1051-attachment-1-purchase-of-new-tractor-for-darling-downs-residents-association-business-case.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record",
+    "request"
+   ],
    "contents": [
     {
      "item": "Which item it is and what is wrong with it",
      "state": "absent",
      "fix": "other-record",
-     "note": "the activity writes no record; work-order.asset names the item, failure.mode how it fails and failure.cause why",
+     "note": "work-order.asset names the item, failure.mode how it fails and failure.cause why",
      "fields": [],
      "holder": "work-order"
     },
@@ -4436,11 +4463,12 @@
     },
     {
      "item": "The choices compared, with doing nothing as one of them",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "the activity writes no record; decision-record.candidates[] holds one entry per choice, such as keep, repair, replace or do without",
-     "fields": [],
-     "holder": "decision-record"
+     "state": "held",
+     "fix": null,
+     "note": "decision-record holds it in candidates[].label, and this activity writes that record.",
+     "fields": [
+      "decision-record.candidates[].label"
+     ]
     },
     {
      "item": "What each choice costs over the same years: to start, to run and to dispose of",
@@ -4460,25 +4488,29 @@
     },
     {
      "item": "What each choice would gain or put at risk beside money",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "the activity writes no record; candidates[].why holds the case for each choice, and a risk worth tracking becomes its own risk record",
-     "fields": [],
-     "holder": "decision-record"
+     "state": "held",
+     "fix": null,
+     "note": "decision-record holds it in candidates[].why, and this activity writes that record.",
+     "fields": [
+      "decision-record.candidates[].why"
+     ]
     },
     {
      "item": "The choice recommended, the reason and who approved it",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "the activity writes no record; decision-record.answer holds the choice, reasons[].claim why, and provenance.approved_by the person.",
-     "fields": [],
-     "holder": "decision-record"
+     "state": "held",
+     "fix": null,
+     "note": "decision-record holds it in answer, reasons[].claim, decided_by, and this activity writes that record. Part of this is not in the source of this row (the person who approved it): our own addition.",
+     "fields": [
+      "decision-record.answer",
+      "decision-record.reasons[].claim",
+      "decision-record.decided_by"
+     ]
     },
     {
      "item": "How the replacement is paid for and when it is needed",
      "state": "absent",
      "fix": "other-record",
-     "note": "the activity writes no record; maintenance-plan.capital_lines[] holds funding, need_by, cost and the item it replaces.",
+     "note": "maintenance-plan.capital_lines[] holds funding, need_by, cost and the item it replaces. Part of this is not in the source of this row (the date it is needed by): our own addition.",
      "fields": [],
      "holder": "maintenance-plan"
     }
@@ -5095,7 +5127,9 @@
    "alternative": "Hazardous waste report to the environmental regulator",
    "basis": "sourced",
    "source": "https://bcad.org/wp-content/uploads/2026/02/50-144_BPP_Rendition_Of_Taxable_251217.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "The account number the authority knows the business by",
@@ -5369,7 +5403,9 @@
    "alternative": "Site inspection checklist, for a site with one simple duty left on it",
    "basis": "sourced",
    "source": "https://extapps.dec.ny.gov/data/DecDocs/754012/Report.HW.754012.2014-01-22.PRR%20Certification.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "What must be watched, how often, and under which rule",
@@ -5624,13 +5660,15 @@
    "alternative": "A regulatory requirements section of the written hazard communication program",
    "basis": "sourced",
    "source": "https://www.epd.gov.hk/epd/misc/env_management_sme/eng/pdf/E_E/LR-01.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "Each law, rule or code that applies, by title and citation",
      "state": "absent",
      "fix": "other-record",
-     "note": "obligation.basis holds the law, rule or contract clause cited, and title names it; the activity itself writes nothing that exists yet, only the owed register-obligation request. Part of this is not in the source of this row (the citation of each law, rule or code): our own addition.",
+     "note": "obligation.basis holds the law, rule or contract clause cited, and title names it; the activity asks for that record with a request. Part of this is not in the source of this row (the citation of each law, rule or code): our own addition.",
      "fields": [],
      "holder": "obligation"
     },
@@ -5638,7 +5676,7 @@
      "item": "What each one demands, in plain words",
      "state": "absent",
      "fix": "add-field",
-     "note": "obligation.title names the duty and basis cites it, but no field says what the rule demands; a standing duty such as labelling every container has no due date to say it either. The drafted obligation-assessment holds it in asks; candidate: obligation-assessment",
+     "note": "obligation.title names the duty and basis cites it, but no field says what the rule demands; a standing duty such as labelling every container has no due date to say it either. obligation-assessment holds it in asks; candidate: obligation-assessment",
      "fields": [],
      "holder": null
     },
@@ -5646,7 +5684,7 @@
      "item": "What each one applies to: which material or activity, and whether it binds the business or its contractor",
      "state": "absent",
      "fix": "add-field",
-     "note": "obligation has no scope field: authority is who imposes it and owner is who files, signs or pays, so a rule cannot be traced to the hazardous substance it covers. The drafted obligation-assessment holds it in touches[].kind, touches[].hazardous_substance; candidate: obligation-assessment",
+     "note": "obligation has no scope field: authority is who imposes it and owner is who files, signs or pays, so a rule cannot be traced to the hazardous substance it covers. obligation-assessment holds it in touches[].kind and touches[].record; candidate: obligation-assessment",
      "fields": [],
      "holder": null
     },
@@ -5670,7 +5708,7 @@
      "item": "When each entry was last checked against the published rule",
      "state": "absent",
      "fix": "add-field",
-     "note": "obligation.last_met is when the duty was done and due_date when it is next owed; neither says when the rule itself was last checked for changes, which the companion procedure asks for every three months. Not in the source of this row: our own addition. The drafted obligation-assessment holds it in assessed_on; candidate: obligation-assessment",
+     "note": "obligation.last_met is when the duty was done and due_date when it is next owed; neither says when the rule itself was last checked for changes, which the companion procedure asks for every three months. Not in the source of this row: our own addition. obligation-assessment holds it in assessed_on; candidate: obligation-assessment",
      "fields": [],
      "holder": null
     },
@@ -5782,13 +5820,15 @@
    "alternative": "Hazardous material audit pack: the records an outside inspector asks for, in one place",
    "basis": "sourced",
    "source": "https://apps.ecology.wa.gov/publications/documents/ecy070384.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "The site audited and its waste generator status",
      "state": "absent",
      "fix": "other-record",
-     "note": "the activity writes no record that exists; audit.scope says what is in and what is out in a sentence, which is where the site and its status go",
+     "note": "the activity does not write it; audit.scope says what is in and what is out in a sentence, which is where the site and its status go",
      "fields": [],
      "holder": "audit"
     },
@@ -5836,7 +5876,7 @@
      "item": "The records that were read as proof",
      "state": "absent",
      "fix": "add-field",
-     "note": "audit.report is where the finished report sits and findings lists faults; no field of audit or audit-finding lists what was read, and the owed audit-pack is a document kind, not a record. Not in the source of this row: our own addition. The drafted obligation-assessment holds it in met.evidence[].what; candidate: obligation-assessment",
+     "note": "audit.report is where the finished report sits and findings lists faults; no field of audit or audit-finding lists what was read, and the owed audit-pack is a document kind, not a record. Not in the source of this row: our own addition. obligation-assessment has no field for it either",
      "fields": [],
      "holder": null
     }
@@ -5851,7 +5891,8 @@
    "basis": "sourced",
    "source": "https://portal.ct.gov/-/media/deep/waste_management_and_disposal/hazardous_waste/hazardwasteinspectionlogpdf.pdf",
    "writes": [
-    "waste-stream"
+    "waste-stream",
+    "work-order"
    ],
    "contents": [
     {
@@ -5898,36 +5939,37 @@
     },
     {
      "item": "What the check of the containers found, and what was put right",
-     "state": "partly",
-     "fix": "other-record",
-     "note": "waste-stream.calls[] holds only a check that showed a container must go, and why. Any other fault, and what was put right, are in work-order.performed.result, and this activity does not write it.",
+     "state": "held",
+     "fix": null,
+     "note": "work-order holds it in performed.result, once the check this activity opens was made. The waste stream names part of it too.",
      "fields": [
       "waste-stream.calls[].container",
-      "waste-stream.calls[].why"
-     ],
-     "holder": "work-order"
+      "waste-stream.calls[].why",
+      "work-order.performed.result"
+     ]
     },
     {
      "item": "Who made the check, and on what day",
-     "state": "partly",
-     "fix": "other-record",
-     "note": "waste-stream.watch.person names who looks at the waste, and calls[] who said that a container must go and on what day. The day of a check that found nothing is in work-order.performed.finished, and this activity does not write it.",
+     "state": "held",
+     "fix": null,
+     "note": "work-order holds it in performed.by, performed.finished, once the check this activity opens was made. The waste stream names part of it too.",
      "fields": [
       "waste-stream.watch.person",
       "waste-stream.calls[].said_by",
-      "waste-stream.calls[].said_on"
-     ],
-     "holder": "work-order"
+      "waste-stream.calls[].said_on",
+      "work-order.performed.by",
+      "work-order.performed.finished"
+     ]
     },
     {
      "item": "When the next check is due",
-     "state": "partly",
-     "fix": "other-record",
-     "note": "waste-stream.watch.every holds the time between two looks, and not the date of the next one. work-order.performed.next_due holds that date, and this activity does not write it. Part of this is not in the source of this row (the date the next check is due): our own addition.",
+     "state": "held",
+     "fix": null,
+     "note": "work-order holds it in performed.next_due, once the check this activity opens was made. The waste stream names part of it too. Part of this is not in the source of this row (the date the next check is due): our own addition.",
      "fields": [
-      "waste-stream.watch.every"
-     ],
-     "holder": "work-order"
+      "waste-stream.watch.every",
+      "work-order.performed.next_due"
+     ]
     }
    ]
   },
@@ -5940,7 +5982,8 @@
    "basis": "sourced",
    "source": "https://portal.ct.gov/-/media/deep/waste_management_and_disposal/hazardous_waste/hazardouswastedeterminationsummarysheetpdf.pdf",
    "writes": [
-    "waste-stream"
+    "waste-stream",
+    "decision-record"
    ],
    "contents": [
     {
@@ -6005,16 +6048,17 @@
     },
     {
      "item": "The disposal route and processing chosen, and what else was open",
-     "state": "partly",
-     "fix": "other-record",
-     "note": "waste-stream.ways[] holds each way it may lawfully go and what must be done to it first, and decision names the decision that chose one. The choice and its reasons are in decision-record.answer and reasons[], and this activity does not write it. Not in the source of this row: the disposal route is from APQC's definition of the activity, and what else was open is our own addition.",
+     "state": "held",
+     "fix": null,
+     "note": "decision-record holds it in answer, candidates[].label, and this activity writes that record. The waste stream names part of it too. Not in the source of this row: the disposal route is from APQC's definition of the activity, and what else was open is our own addition.",
      "fields": [
       "waste-stream.ways[].way",
       "waste-stream.ways[].needs_first",
       "waste-stream.ways[].route",
-      "waste-stream.decision"
-     ],
-     "holder": "decision-record"
+      "waste-stream.decision",
+      "decision-record.answer",
+      "decision-record.candidates[].label"
+     ]
     },
     {
      "item": "Who decided, and when",

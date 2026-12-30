@@ -548,6 +548,339 @@
         "appeal": "The connection reports that a refused {id} is being looked at again.",
         "end": "The connection reports that {id} is over in the outside system of record."
       }
+    },
+    "relationship": {
+      "start": "proposed",
+      "absorbing": [
+        "dropped",
+        "ended"
+      ],
+      "rows": [
+        {
+          "event": "accept",
+          "from": "proposed",
+          "to": "prospect",
+          "who": "person"
+        },
+        {
+          "event": "drop",
+          "from": "proposed",
+          "to": "dropped",
+          "who": "person"
+        },
+        {
+          "event": "contact",
+          "from": "prospect",
+          "to": "contacted",
+          "who": "person"
+        },
+        {
+          "event": "engage",
+          "from": "contacted",
+          "to": "engaged",
+          "who": "system",
+          "system": "naive:evidence"
+        },
+        {
+          "event": "decline",
+          "from": "contacted",
+          "to": "declined",
+          "who": "system",
+          "system": "naive:evidence"
+        },
+        {
+          "event": "decline",
+          "from": "engaged",
+          "to": "declined",
+          "who": "system",
+          "system": "naive:evidence"
+        },
+        {
+          "event": "lapse",
+          "from": "contacted",
+          "to": "lapsed",
+          "who": "system",
+          "system": "clock"
+        },
+        {
+          "event": "lapse",
+          "from": "engaged",
+          "to": "lapsed",
+          "who": "system",
+          "system": "clock"
+        },
+        {
+          "event": "re-engage",
+          "from": "declined",
+          "to": "contacted",
+          "who": "person"
+        },
+        {
+          "event": "re-engage",
+          "from": "lapsed",
+          "to": "contacted",
+          "who": "person"
+        },
+        {
+          "event": "commit",
+          "from": "engaged",
+          "to": "committed",
+          "who": "person"
+        },
+        {
+          "event": "end",
+          "from": "committed",
+          "to": "ended",
+          "who": "person"
+        }
+      ],
+      "stages": {
+        "proposed": "proposed",
+        "dropped": "gone",
+        "prospect": "open",
+        "contacted": "open",
+        "engaged": "open",
+        "declined": "open",
+        "lapsed": "open",
+        "committed": "done",
+        "ended": "gone"
+      },
+      "why": {
+        "accept": "Only a person takes {id} on as someone to reach.",
+        "drop": "Only a person drops {id}.",
+        "contact": "Only a person reaches out to {id}, because it speaks for the business.",
+        "engage": "{id} is engaged when the evidence records the next step the two sides agreed.",
+        "decline": "{id} is declined when the evidence records that they said no.",
+        "lapse": "{id} lapses when it is quiet past its follow-up time; the clock reports it, and never after a commitment.",
+        "re-engage": "Only a person reaches out to {id} again.",
+        "commit": "Only a person commits the business to {id}.",
+        "end": "Only a person ends {id}."
+      }
+    },
+    "improvement": {
+      "start": "proposed",
+      "absorbing": [
+        "kept",
+        "reverted"
+      ],
+      "rows": [
+        {
+          "event": "apply",
+          "from": "proposed",
+          "to": "applied",
+          "who": "person"
+        },
+        {
+          "event": "measure",
+          "from": "applied",
+          "to": "measured",
+          "who": "code-or-person"
+        },
+        {
+          "event": "measure",
+          "from": "measured",
+          "to": "measured",
+          "who": "code-or-person"
+        },
+        {
+          "event": "keep",
+          "from": "measured",
+          "to": "kept",
+          "who": "person"
+        },
+        {
+          "event": "revert",
+          "from": "applied",
+          "to": "reverted",
+          "who": "code-or-person"
+        },
+        {
+          "event": "revert",
+          "from": "measured",
+          "to": "reverted",
+          "who": "code-or-person"
+        }
+      ],
+      "stages": {
+        "proposed": "proposed",
+        "applied": "open",
+        "measured": "open",
+        "kept": "done",
+        "reverted": "gone"
+      },
+      "why": {
+        "apply": "Only a person puts {id} into the way the work is done.",
+        "measure": "Naive's code or a person marks {id} measured, once the days to compare have passed. An agent's try waits for a person.",
+        "keep": "Only a person decides that {id} is kept.",
+        "revert": "Naive's code or a person marks {id} put back, because it made a figure worse or twice moved nothing. An agent's try waits for a person."
+      }
+    },
+    "system": {
+      "start": "draft",
+      "absorbing": [
+        "retired"
+      ],
+      "rows": [
+        {
+          "event": "agree",
+          "from": "draft",
+          "to": "planned",
+          "who": "person"
+        },
+        {
+          "event": "turn-down",
+          "from": "draft",
+          "to": "turned-down",
+          "who": "person"
+        },
+        {
+          "event": "revise",
+          "from": "turned-down",
+          "to": "draft",
+          "who": "code-or-person"
+        },
+        {
+          "event": "revise",
+          "from": "planned",
+          "to": "draft",
+          "who": "code-or-person"
+        },
+        {
+          "event": "start",
+          "from": "planned",
+          "to": "starting",
+          "who": "code-or-person"
+        },
+        {
+          "event": "go-live",
+          "from": "starting",
+          "to": "live",
+          "who": "person"
+        },
+        {
+          "event": "hold",
+          "from": "starting",
+          "to": "held",
+          "who": "code-or-person"
+        },
+        {
+          "event": "hold",
+          "from": "live",
+          "to": "held",
+          "who": "code-or-person"
+        },
+        {
+          "event": "restart",
+          "from": "held",
+          "to": "starting",
+          "who": "code-or-person"
+        },
+        {
+          "event": "retire",
+          "from": "planned",
+          "to": "retired",
+          "who": "person"
+        },
+        {
+          "event": "retire",
+          "from": "draft",
+          "to": "retired",
+          "who": "person"
+        },
+        {
+          "event": "retire",
+          "from": "turned-down",
+          "to": "retired",
+          "who": "person"
+        },
+        {
+          "event": "retire",
+          "from": "starting",
+          "to": "retired",
+          "who": "person"
+        },
+        {
+          "event": "retire",
+          "from": "live",
+          "to": "retired",
+          "who": "person"
+        },
+        {
+          "event": "retire",
+          "from": "held",
+          "to": "retired",
+          "who": "person"
+        }
+      ],
+      "stages": {
+        "draft": "proposed",
+        "turned-down": "proposed",
+        "planned": "open",
+        "starting": "open",
+        "live": "done",
+        "held": "open",
+        "retired": "gone"
+      },
+      "why": {
+        "agree": "Only a person agrees the plan for {id}, because they answer for its parts and what it can carry.",
+        "turn-down": "Only a person turns the plan for {id} down, and says why.",
+        "revise": "Naive's code or a person opens {id} for change again before it is started up: its plan was turned down, or what it must deliver changed. A person then agrees it anew.",
+        "start": "Only code or a person starts {id} up, and an agent's try waits for a person: its parts are checked and it is tried on a test case.",
+        "go-live": "Only a person puts {id} live, because customers rely on it from then on.",
+        "hold": "Only code or a person holds {id} when a part fails, so nothing more is run on it. An agent's try waits for a person.",
+        "restart": "Only code or a person starts {id} up again once the failing part is put right. It is checked and tried again before a person puts it live.",
+        "retire": "Only a person retires {id}, because retiring takes it out of use for good."
+      }
+    },
+    "service-run": {
+      "start": "due",
+      "absorbing": [
+        "done",
+        "missed"
+      ],
+      "rows": [
+        {
+          "event": "finish",
+          "from": "due",
+          "to": "done",
+          "who": "code-or-person"
+        },
+        {
+          "event": "miss",
+          "from": "due",
+          "to": "missed",
+          "who": "code-or-person"
+        },
+        {
+          "event": "interrupt",
+          "from": "due",
+          "to": "interrupted",
+          "who": "code-or-person"
+        },
+        {
+          "event": "finish",
+          "from": "interrupted",
+          "to": "done",
+          "who": "code-or-person"
+        },
+        {
+          "event": "miss",
+          "from": "interrupted",
+          "to": "missed",
+          "who": "code-or-person"
+        }
+      ],
+      "stages": {
+        "due": "open",
+        "interrupted": "open",
+        "done": "done",
+        "missed": "gone"
+      },
+      "why": {
+        "finish": "Only code or a person records that {id} was delivered, from what its performer reports. An agent's try waits for a person.",
+        "miss": "Only code or a person records that {id} was not delivered. The cause is written on it, and an agent's try waits for a person.",
+        "interrupt": "Only code or a person records that {id} was stopped part way. An agent's try waits for a person."
+      }
     }
   }
 }

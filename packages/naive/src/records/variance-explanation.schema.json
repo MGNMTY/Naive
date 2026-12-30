@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "variance-explanation.schema.json",
+  "title": "Variance explanation",
+  "description": "Why one figure is off the budget, the forecast or a planned cost: which figure and period, what caused it in the words of whoever answers for it, and whether the work or the plan changes because of it. How far off it is, is worked out from the records it compares. At <business>/finance/variance-explanations/<id>.json (COSO Internal Control 2013 (performance reviews); GAO Cost Estimating and Assessment Guide (GAO-20-195G) variance analysis).",
+  "type": "object",
+  "required": [
+    "id",
+    "figure",
+    "against",
+    "period",
+    "cause"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "in-review",
+        "approved",
+        "superseded",
+        "retired"
+      ],
+      "description": "Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "figure": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Which figure differs"
+    },
+    "ledger_account": {
+      "type": "string",
+      "description": "The ledger account id the figure sits on"
+    },
+    "against": {
+      "enum": [
+        "budget",
+        "forecast",
+        "planned-cost"
+      ],
+      "description": "What it is compared with"
+    },
+    "forecast": {
+      "type": "string",
+      "description": "The forecast id, when it is compared with one"
+    },
+    "period": {
+      "type": "string",
+      "pattern": "^[0-9]{4}(-[0-9]{2})?$",
+      "description": "The period, as a year or a year and month"
+    },
+    "cause_kind": {
+      "enum": [
+        "price",
+        "amount-used",
+        "volume",
+        "timing",
+        "mistake",
+        "one-off",
+        "plan-was-wrong"
+      ],
+      "description": "What kind of cause it is"
+    },
+    "cause": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What caused it, in the words of whoever answers for it"
+    },
+    "explained_by": {
+      "type": "string",
+      "description": "The people id of whoever answers for it",
+      "x-person-act": true
+    },
+    "explained_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it was explained"
+    },
+    "answer": {
+      "enum": [
+        "nothing",
+        "the-work",
+        "the-plan"
+      ],
+      "description": "What changes because of it"
+    },
+    "action": {
+      "type": "string",
+      "description": "What is done"
+    },
+    "action_by": {
+      "type": "string",
+      "description": "The people id of whoever does it"
+    },
+    "action_due": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it is done by"
+    },
+    "decision": {
+      "type": "string",
+      "description": "The decision id, when the plan is changed"
+    },
+    "supersedes": {
+      "type": "string",
+      "description": "The variance explanation id this one replaces"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Variance explanation follows the document lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "in-review": {
+          "stage": "open"
+        },
+        "approved": {
+          "stage": "done"
+        },
+        "superseded": {
+          "stage": "gone",
+          "absorbing": true
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "submit": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person puts {id} forward for a person to look at."
+        },
+        "revise": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person takes {id} back to rework it."
+        },
+        "approve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person approves {id}, because approving is the business standing behind it."
+        },
+        "supersede": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person replaces an approved {id} with a newer one."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id}, because retiring takes it out of force."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "submit",
+          "to": "in-review"
+        },
+        {
+          "from": "in-review",
+          "on": "revise",
+          "to": "draft"
+        },
+        {
+          "from": "in-review",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "approved",
+          "on": "supersede",
+          "to": "superseded"
+        },
+        {
+          "from": "approved",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "draft",
+          "on": "retire",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

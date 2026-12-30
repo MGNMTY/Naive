@@ -1,6 +1,6 @@
 import { BUSINESS } from "../../../../core/element-id.ts";
 import { E10_1_4, E10_4_11, E10_4_4, E10_4_7 } from "../../../assets/handles.ts";
-import { E13_10, E13_10_1_5, E13_2_1, E13_9_3 } from "../../handles.ts";
+import { E13_10, E13_2_1, E13_9_3 } from "../../handles.ts";
 import { E3_3_7 } from "../../../marketing-and-sales/handles.ts";
 import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivations.ts";
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
@@ -8,7 +8,7 @@ import { CapabilityTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E2_1_2, E2_3_1, E2_3_3 } from "../../../products/handles.ts";
 import { E11_2_2 } from "../../../risk-and-compliance/handles.ts";
-import { CapabilitiesAgent, DisclosureObligationsRequest, LongTermStrategy, SustainabilityGoalsRequest, SustainabilityPolicyDecision, SustainabilityProjectRequest } from "../../../shared/owed.ts";
+import { CapabilitiesAgent, DisclosureObligationsRequest, LongTermStrategy, SustainabilityPolicyDecision } from "../../../shared/owed.ts";
 import { E4_1_1, E4_2_1, E4_2_3, E4_3_2 } from "../../../supply-chain/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
@@ -17,17 +17,23 @@ import { MetricReading } from "../../../../records/types/metric-reading.record.t
 import { Metric } from "../../../../records/types/metric.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
+import { Process } from "../../../../records/types/process.record.ts";
+import { ProjectStakeholderRegister } from "../../../../records/types/project-stakeholder-register.record.ts";
+import { ProjectStep } from "../../../../records/types/project-step.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
+import { MaterialTopic } from "../../../../records/types/material-topic.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
+import { Project } from "../../../../records/types/project.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const SustainabilityStrategyAccepted = owed("sustainability-strategy-accepted", "trigger", "an event with no module yet", "Strategy's sustainability strategy is accepted");
 const DisclosureDutyArisen = owed("disclosure-duty-arisen", "trigger", "an event with no module yet", "a disclosure duty arises");
 
 // APQC PCF 8.0, element 21589, name: "Develop sustainability capability"
 // APQC PCF 8.0, element 21589, definition: "Developing sustainability (ESG) capabilities for the organization. Understand and communicate legal, regulatory, and social/environmental requirements. Establish policies, objectives, guidelines and approaches for ESG efforts and reporting."
 // Ours, printed from the slots below, name: "Develop the capability for meeting sustainability duties and goals"
-// Ours, printed from the slots below, definition: "Develop the capability for meeting sustainability duties and goals, so that the business can do what meeting sustainability duties and goals asks of it when it is needed. What it lets the business do is stated by the sustainability policy decision. How well it can do it today is stated by the metric reading record. How well it needs to is stated by the obligation record and the goal record. It rests on a sustainability project request that activity 13.10.1.5 raises and the metric record. What the shortfall costs is stated by nothing, because nobody has put a price on falling short of these duties and goals. Who answers for it is stated by the sustainability policy decision. It starts when Strategy's sustainability strategy is accepted or a disclosure duty arises. It reads the long term strategy, obligation, supplier, relationship and money summary records. It is held to the decision rights and publication policy records. The capabilities agent performs it. It writes the metric record. It records the sustainability policy decision. It raises a sustainability goals request, a disclosure obligations request and a sustainability project request."
+// Ours, printed from the slots below, definition: "Develop the capability for meeting sustainability duties and goals, so that the business can do what meeting sustainability duties and goals asks of it when it is needed. What it lets the business do is stated by the sustainability policy decision. How well it can do it today is stated by the metric reading record. How well it needs to is stated by the obligation record and the goal record. It rests on the project record and the metric record. What the shortfall costs is stated by nothing, because nobody has put a price on falling short of these duties and goals. Who answers for it is stated by the sustainability policy decision. It starts when Strategy's sustainability strategy is accepted or a disclosure duty arises. It reads the long term strategy, goal, obligation, supplier, relationship and money summary records. It is held to the decision rights and publication policy records. The capabilities agent performs it. It writes the request, project, metric, project step, material topic, process, metric reading and project stakeholder register records. It records the sustainability policy decision. It raises a disclosure obligations request."
 export const e13_10_1: Element = {
   id: "13.10.1", level: 3, parent: E13_10,
   pcf_id: 21589,
@@ -36,20 +42,26 @@ export const e13_10_1: Element = {
     does: proposed({ decision: SustainabilityPolicyDecision }, TEMPLATE_DRAFT),
     level: proposed({ record: MetricReading }, TEMPLATE_DRAFT),
     needed: proposed([{ record: Obligation }, { record: Goal }], TEMPLATE_DRAFT),
-    rests_on: proposed([{ request: SustainabilityProjectRequest, raised_by: E13_10_1_5 }, { record: Metric }], TEMPLATE_DRAFT),
+    rests_on: proposed([{ record: Project }, { record: Metric }], TEMPLATE_DRAFT),
     shortfall: proposed({ none: "nobody has put a price on falling short of these duties and goals" }, TEMPLATE_DRAFT),
     owner: proposed({ decision: SustainabilityPolicyDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: SustainabilityPolicyDecision, type: "stored", place: "inside" },
-    { record: SustainabilityGoalsRequest, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
     { record: DisclosureObligationsRequest, type: "stored", place: "inside" },
-    { record: SustainabilityProjectRequest, type: "stored", place: "inside" },
+    { record: Project, type: "stored", place: "inside" },
     { record: Metric, type: "stored", place: "inside" },
+    { record: ProjectStep, type: "stored", place: "inside" },
+    { record: MaterialTopic, type: "stored", place: "inside" },
+    { record: Process, type: "stored", place: "inside" },
+    { record: MetricReading, type: "stored", place: "inside" },
+    { record: ProjectStakeholderRegister, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: LongTermStrategy, place: "inside" },
+    { record: Goal, place: "inside" },
     { record: Obligation, place: "inside" },
     { record: Supplier, place: "inside" },
     { record: Relationship, place: "inside" },

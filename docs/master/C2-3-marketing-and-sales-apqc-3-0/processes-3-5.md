@@ -54,7 +54,7 @@ Definition: Keeps each customer's relationship and account: which customers are 
 | Trigger | an opportunity is won, an order is accepted, or a key account plan's review falls due |
 | End state | each customer has one relationship (role customer) and one customer account, and every key account a current plan |
 | Primary output | customer-account |
-| Outputs | customer-account (Stored); relationship (Stored); decision-record (Stored); interaction (Stored); customer-merge (Stored); contract (Stored) |
+| Outputs | customer-account (Stored); relationship (Stored); decision-record (Stored); interaction (Stored); customer-merge (Stored); contract (Stored); ranking (Stored) |
 | Inputs | opportunity (own); sales-order (own); relationship (venture); support-case (boundary); service-engagement (boundary); customer-measures (computed) |
 | Controls | decision class irreversible-data-change (a merge); commit and end are a person's acts (C3) |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
@@ -90,7 +90,7 @@ Definition: Answers a buyer's request for a price: understands what they need, s
 | Trigger | a request for a proposal or quote arrives, or a qualified opportunity asks for a price |
 | End state | a quote issued and answered (accepted, declined or expired), with the outcome on the opportunity |
 | Primary output | quote |
-| Outputs | quote (Stored); opportunity (Stored); contract (Stored); decision-record (Stored); meeting (Stored); proposal (Compiled); request: offer, requirement or staffing (Request); customer-account (Stored) |
+| Outputs | quote (Stored); opportunity (Stored); contract (Stored); customer-requirement (Stored); service-solution (Stored); decision-record (Stored); meeting (Stored); proposal (Compiled); request: offer, requirement or staffing (Request); customer-account (Stored) |
 | Inputs | opportunity (own); price-list (function); product (boundary); product-capability (boundary); service-offer (boundary); competitor (boundary); team-plan (boundary); risk (boundary); obligation (boundary); goal (boundary); decision-rights (boundary); money-summary (computed); profitability (computed) |
 | Controls | decision classes legal-or-terms and public-commitment; the quote's validity timer moves it to expired |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |

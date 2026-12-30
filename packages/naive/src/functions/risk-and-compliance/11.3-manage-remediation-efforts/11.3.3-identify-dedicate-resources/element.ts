@@ -15,9 +15,11 @@ import { E1_3_5 } from "../../../strategy/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
 import { CorrectiveAction } from "../../../../records/types/corrective-action.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 
 const FundRemediationRequest = owed("fund-remediation", "request", "a request kind with no module yet", "fund remediation");
 const StaffRemediationRequest = owed("staff-remediation", "request", "a request kind with no module yet", "staff remediation");
@@ -27,7 +29,7 @@ const CorrectiveActionAccepted = owed("corrective-action-accepted", "trigger", "
 // APQC PCF 8.0, element 11203, name: "Identify/dedicate resources"
 // APQC PCF 8.0, element 11203, definition: "Identifying and dedicating the resources for managing remediation efforts. Discern the resources needed for remediation efforts. Dispense with resources in a sound and well-reasoned manner."
 // Ours, printed from the slots below, name: "Set aside the resources for putting harm right"
-// Ours, printed from the slots below, definition: "Set aside the resources for putting harm right, so that the work of putting harm right is not stopped or slowed for want of something it needs. What is needed, and how much, is stated by the remediation resources decision. What is there is stated by the budget record, the money summary record and the people record. When it is needed is stated by the corrective action record. Where it comes from is stated by a request to fund remediation that process 11.3.3 raises and a staff remediation request that process 11.3.3 raises. What it costs is stated by the remediation resources decision. What happens when there is not enough is stated by nothing, because no record says what gives way when a repair cannot be funded or staffed. It starts when a corrective action is accepted. It reads the corrective action, budget, money summary and people records. It is held to the decision rights and budget ceiling records. The risk and compliance agent performs it. It records the remediation resources decision. It raises a request to fund remediation and a staff remediation request."
+// Ours, printed from the slots below, definition: "Set aside the resources for putting harm right, so that the work of putting harm right is not stopped or slowed for want of something it needs. What is needed, and how much, is stated by the remediation resources decision. What is there is stated by the budget record, the money summary record and the people record. When it is needed is stated by the corrective action record. Where it comes from is stated by a request to fund remediation that process 11.3.3 raises and a staff remediation request that process 11.3.3 raises. What it costs is stated by the remediation resources decision. What happens when there is not enough is stated by nothing, because no record says what gives way when a repair cannot be funded or staffed. It starts when a corrective action is accepted. It reads the corrective action, budget, money summary and people records. It is held to the decision rights and budget ceiling records. The risk and compliance agent performs it. It writes the decision record and request records. It records the remediation resources decision. It raises a request to fund remediation and a staff remediation request."
 export const e11_3_3: Element = {
   id: "11.3.3", level: 3, parent: E11_3,
   pcf_id: 11203,
@@ -44,6 +46,8 @@ export const e11_3_3: Element = {
     { record: RemediationResourcesDecision, type: "stored", place: "inside" },
     { record: FundRemediationRequest, type: "stored", place: "inside" },
     { record: StaffRemediationRequest, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([

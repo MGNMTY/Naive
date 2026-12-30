@@ -3,7 +3,6 @@
 
 import { e4_4_5 } from "./element.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 
 export const program = process(e4_4_5, {
   title: "Deliver last mile delivery services",
@@ -50,5 +49,4 @@ export const program = process(e4_4_5, {
     }),
   },
   triggers: [{ kind: "request" }],
-  writes: [DecisionRecord],
 });

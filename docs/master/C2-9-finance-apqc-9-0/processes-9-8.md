@@ -14,19 +14,19 @@ Definition: Sets up the controls that keep the books and money right: who is res
 
 | Activity | What it adds |
 |---|---|
-| 9.8.1.1 Establish board of directors and audit committee | a request to the venture to establish the board and audit committee (a person's act) |
+| 9.8.1.1 Establish board of directors and audit committee | requests for a board of directors, or for a missing seat on it, and for an audit committee (a person's act) |
 | 9.8.1.2 Define and communicate code of ethics | the code of ethics, as a policy citing the values |
 | 9.8.1.3 Assign roles and responsibility for internal controls | controls with their owners |
-| 9.8.1.4 Define business process objectives and risks | requests to Capabilities (process) and Risk and compliance (risk) for process objectives and risks |
-| 9.8.1.5 Define entity/unit risk tolerances | a request to Risk and compliance for the risk tolerances |
+| 9.8.1.4 Define business process objectives and risks | requests to Capabilities for a figure that shows whether each process does its work, and to Risk and compliance for each risk in it |
+| 9.8.1.5 Define entity/unit risk tolerances | a request to Risk and compliance to write the limits on risk proposed for each part of the business into the risk policy |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | intake, or the venture phase or decision rights change |
 | End state | controls registered with owners, and the board and risk requests raised |
 | Primary output | control |
-| Outputs | control (Stored); policy (Stored); request: board (Request); request: process risks (Request) |
-| Inputs | board (venture); process (boundary); risk (boundary); values (boundary); people (boundary); obligation (boundary) |
+| Outputs | control (Stored); policy (Stored); request (Stored, for the board, the audit committee, process figures, risks and risk limits) |
+| Inputs | board (venture); process (boundary); risk (boundary); values (boundary); people (boundary); obligation (boundary); org-unit (boundary); control (own); metric (boundary); policy (own); request (own) |
 | Controls | decision rights; delegation |
 | Mechanisms | finance agent (generate, judge); founder (decide, approve, sign) |
 | Measures | controls without an owner (should be 0) |
@@ -63,18 +63,18 @@ Definition: Reports on the controls to each audience and asks the functions that
 
 | Activity | What it adds |
 |---|---|
-| 9.8.3.1 Report to external auditors | the controls report for external auditors |
-| 9.8.3.2 Report to regulators, share-/debt-holders, securities exchanges, etc. | the report for regulators and share or debt holders, with requests to Risk and compliance and External relationships |
-| 9.8.3.3 Report to third parties | the report for other third parties |
-| 9.8.3.4 Report to internal management | the report for internal management |
+| 9.8.3.1 Report to external auditors | a request to send the signed letter on the controls to the outside auditor |
+| 9.8.3.2 Report to regulators, share-/debt-holders, securities exchanges, etc. | a request to file or send the report on the controls that each duty asks for |
+| 9.8.3.3 Report to third parties | a request to send the report on the controls to the customers, suppliers or partners who rely on a service |
+| 9.8.3.4 Report to internal management | how the controls stand, for the managers and the board, computed on every read |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | a period closes, or an auditor or regulator asks |
 | End state | a report compiled per audience and a delivery requested |
 | Primary output | controls report |
-| Outputs | controls report (Compiled); request: deliver report (Request) |
-| Inputs | control (boundary); control-test (boundary); control-effectiveness (computed); board (venture); relationship (boundary) |
+| Outputs | controls report (Compiled); request (Stored, to send or file the report) |
+| Inputs | control (boundary); control-test (boundary); board (venture); audit (boundary); audit-finding (boundary); corrective-action (boundary); obligation (boundary); service (boundary); request (own) |
 | Controls | publication policy |
 | Mechanisms | code (store, compute, compile, sync); finance agent (generate, judge); founder (decide, approve, sign) |
 | Measures | audiences with a current report |

@@ -1,10 +1,12 @@
 // What 3.5.3.3 "Review RFP/RFQ request" writes. It starts the one question of whether to bid, and 3.5.3.5 adds the
 // choices and puts it to a person.
 import { create } from "../../../../../engine/program/acts.ts";
+import { CustomerRequirement } from "../../../../../records/types/customer-requirement.record.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
 import { ProductCapability } from "../../../../../records/types/product-capability.record.ts";
 import { Risk } from "../../../../../records/types/risk.record.ts";
+import { ServiceSolution } from "../../../../../records/types/service-solution.record.ts";
 import { E3_5_3_3 } from "../../../handles.ts";
 import { input, rec, writes, type Specification } from "../../../what-an-activity-writes.ts";
 
@@ -74,9 +76,9 @@ export const specification: Specification = {
     fields: ["reasons", "due"], until: "a person has answered the question",
     after: { field: "proposed", says: "The answer stands. If what it rested on has changed, the id of the choice that fits now, one of the two 3.5.3.5 added, waits here, and a person approves it or not. What changed is read on the records the reasons cite." },
   })],
-  stillNeeds: [
-    { type: "customer-requirement", says: "Every requirement in the request, one record for each, with the request it stands in and its number there (source.document, source.number) and the sale (opportunity)." },
-    { type: "service-solution", says: "For each requirement, whether we meet it fully, partly or not (meets[].requirement, meets[].met)." },
+  toBeBuilt: [
+    { record: CustomerRequirement, says: "Every requirement in the request, one record for each, with the request it stands in and its number there (source.document, source.number) and the sale (opportunity)." },
+    { record: ServiceSolution, says: "For each requirement, whether we meet it fully, partly or not (meets[].requirement, meets[].met)." },
   ],
   closes: ["Where our answer is strong and where it is weak overall"],
   example: {

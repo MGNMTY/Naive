@@ -7,13 +7,14 @@ import { ItAgent, PortfolioAdjustmentDecision, ResourcesRequest } from "../../..
 import { Budget } from "../../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Project } from "../../../../../records/types/project.record.ts";
+import { Ranking } from "../../../../../records/types/ranking.record.ts";
 import { SpendRegister } from "../../../../../records/types/spend-register.record.ts";
 import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
 
 // APQC PCF 8.0, element 20665, name: "Align IT resources to strategic priorities"
 // APQC PCF 8.0, element 20665, definition: "Aligning physical IT resources like software, IT infrastructure, networks, and non- physical resources like technology expertise, to strategic objectives ranked by their importance in achieving the strategic goals."
 // Ours, printed from the slots below, name: "Ask for the resources for the IT projects that come first"
-// Ours, printed from the slots below, definition: "Ask for the resources for the IT projects that come first, so that the work of the IT projects that come first is not stopped or slowed for want of something it needs. What is needed, and how much, is stated by a resources request that activity 8.2.2.5 raises. What is there is stated by the budget record and the team plan record. When it is needed is stated by the project record. Where it comes from is stated by a resources request that activity 8.2.2.5 raises. What it costs is stated by the project record and the spend register record. What happens when there is not enough is stated by the portfolio adjustment decision. It starts when the project record is written. It reads the project, budget and spend register records. It is held to the decision rights record. The IT agent performs it. It raises a resources request."
+// Ours, printed from the slots below, definition: "Ask for the resources for the IT projects that come first, so that the work of the IT projects that come first is not stopped or slowed for want of something it needs. What is needed, and how much, is stated by a resources request that activity 8.2.2.5 raises. What is there is stated by the budget record and the team plan record. When it is needed is stated by the project record. Where it comes from is stated by a resources request that activity 8.2.2.5 raises. What it costs is stated by the project record and the spend register record. What happens when there is not enough is stated by the portfolio adjustment decision. It starts when the project record is written. It reads the project, budget and spend register records. It is held to the decision rights record. The IT agent performs it. It writes the ranking record. It raises a resources request."
 export const e8_2_2_5: Element = {
   id: "8.2.2.5", level: 4, parent: E8_2_2,
   pcf_id: 20665,
@@ -26,7 +27,10 @@ export const e8_2_2_5: Element = {
     cost: proposed([{ record: Project }, { record: SpendRegister }], TEMPLATE_DRAFT),
     short: proposed({ decision: PortfolioAdjustmentDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ResourcesRequest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [
+    { record: ResourcesRequest, type: "stored", place: "inside" },
+    { record: Ranking, type: "stored", place: "inside" },
+  ],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Project, place: "inside" },

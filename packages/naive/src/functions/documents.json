@@ -2210,6 +2210,8 @@
           "id": "funding-request",
           "title": "Funding request",
           "from": "investor-relations/raises/*.json",
+          "everyone": true,
+          "because": "An investor or partner who reads the plan is told what the business is raising, how much and what for, and the table names no investor.",
           "as": "table",
           "columns": [
             {
@@ -4843,6 +4845,28 @@
           "optional": true
         },
         {
+          "id": "limits",
+          "title": "The limits on each offer",
+          "from": "service-delivery/offers/*.json",
+          "as": "table",
+          "items": "constraints",
+          "columns": [
+            {
+              "title": "Offer",
+              "field": "^name"
+            },
+            {
+              "title": "Kind",
+              "field": "kind"
+            },
+            {
+              "title": "Limit",
+              "field": "limit"
+            }
+          ],
+          "optional": true
+        },
+        {
           "id": "service-levels",
           "title": "Service levels",
           "from": "support/policy.json",
@@ -5109,6 +5133,154 @@
           "optional": true
         },
         {
+          "id": "people",
+          "title": "Who does what",
+          "from": "service-delivery/engagements/*.json",
+          "as": "table",
+          "items": "assignments",
+          "columns": [
+            {
+              "title": "Engagement",
+              "field": "^title"
+            },
+            {
+              "title": "Place",
+              "field": "role"
+            },
+            {
+              "title": "Answers for",
+              "field": "does"
+            },
+            {
+              "title": "Filled by",
+              "field": "holder.id"
+            },
+            {
+              "title": "From",
+              "field": "starts"
+            },
+            {
+              "title": "Hours a week",
+              "field": "hours_per_week"
+            }
+          ],
+          "optional": true
+        },
+        {
+          "id": "readiness",
+          "title": "What must be ready first",
+          "from": "service-delivery/engagements/*.json",
+          "as": "table",
+          "items": "readiness",
+          "columns": [
+            {
+              "title": "Engagement",
+              "field": "^title"
+            },
+            {
+              "title": "What",
+              "field": "what"
+            },
+            {
+              "title": "Whose side",
+              "field": "by"
+            },
+            {
+              "title": "Due",
+              "field": "due"
+            },
+            {
+              "title": "Ready on",
+              "field": "ready_on"
+            },
+            {
+              "title": "Checked by",
+              "field": "checked_by"
+            }
+          ],
+          "optional": true
+        },
+        {
+          "id": "client-rules",
+          "title": "How we deal with our clients",
+          "from": "service-delivery/engagements/*.json",
+          "field": "engagement_rules",
+          "as": "list",
+          "optional": true
+        },
+        {
+          "id": "promises",
+          "title": "What we promised",
+          "from": "business/service-levels/*.json",
+          "as": "table",
+          "items": "targets",
+          "columns": [
+            {
+              "title": "Service level",
+              "field": "^name"
+            },
+            {
+              "title": "What is measured",
+              "field": "measures"
+            },
+            {
+              "title": "Promise in words",
+              "field": "target"
+            },
+            {
+              "title": "Promise in figures",
+              "field": "threshold.comparison"
+            },
+            {
+              "title": "Figure",
+              "field": "threshold.value"
+            },
+            {
+              "title": "Unit",
+              "field": "threshold.unit"
+            },
+            {
+              "title": "Over",
+              "field": "window"
+            },
+            {
+              "title": "If missed",
+              "field": "remedy.kind"
+            }
+          ],
+          "optional": true
+        },
+        {
+          "id": "open-items",
+          "title": "What is still open",
+          "from": "service-delivery/engagements/*.json",
+          "as": "table",
+          "items": "open_items",
+          "columns": [
+            {
+              "title": "Engagement",
+              "field": "^title"
+            },
+            {
+              "title": "Item",
+              "field": "item"
+            },
+            {
+              "title": "Owner",
+              "field": "owner"
+            },
+            {
+              "title": "Due",
+              "field": "due"
+            },
+            {
+              "title": "Done on",
+              "field": "done_on"
+            }
+          ],
+          "optional": true
+        },
+        {
           "id": "safety",
           "title": "When something goes wrong",
           "write": "What a team member does when a client reports pain, an injury or a health change, and who they tell."
@@ -5241,6 +5413,28 @@
           "from": "service-delivery/offers/*.json",
           "field": "prerequisites",
           "as": "list",
+          "optional": true
+        },
+        {
+          "id": "limits",
+          "title": "The limits on the services",
+          "from": "service-delivery/offers/*.json",
+          "as": "table",
+          "items": "constraints",
+          "columns": [
+            {
+              "title": "Service",
+              "field": "^name"
+            },
+            {
+              "title": "Kind",
+              "field": "kind"
+            },
+            {
+              "title": "Limit",
+              "field": "limit"
+            }
+          ],
           "optional": true
         },
         {
@@ -5881,12 +6075,12 @@
         {
           "id": "who",
           "title": "Who can be a partner",
-          "hole": "Which kinds of organization or person may join as referral partners, which no record type holds, and which organizations have joined. The partner record holds those, but a section reads every partner record and cannot pick the referral partners, and this document goes outside the business."
+          "hole": "Which kinds of organization or person may join as referral partners, which no record type holds, and which organizations have joined. The partner record holds those, and a section can pick the referral partners, but this document goes outside the business and the list would show each partner who the others are."
         },
         {
           "id": "terms",
           "title": "Referral fee and payment",
-          "hole": "The referral fee, when it is earned and how it is paid. A contract's charges hold it, but a section reads every contract and cannot pick the referral agreements, and this document goes outside the business."
+          "hole": "The referral fee, when it is earned and how it is paid. A contract's charges hold it, and a section can pick the referral agreements, but this document goes outside the business and the list would show each partner the others' terms."
         },
         {
           "id": "offers",
@@ -5927,6 +6121,12 @@
           "id": "referrals",
           "title": "Referrals so far",
           "from": "sales/opportunities/*.json",
+          "where": [
+            {
+              "field": "referring_partner",
+              "subject": true
+            }
+          ],
           "as": "table",
           "columns": [
             {
@@ -8791,6 +8991,8 @@
           "id": "recipients",
           "title": "Who else handles it",
           "from": "supply-chain/suppliers/*.json",
+          "everyone": true,
+          "because": "A privacy policy names who else handles people's data, so everyone who reads it may see each supplier and what it provides.",
           "as": "table",
           "columns": [
             {

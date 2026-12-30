@@ -254,7 +254,9 @@
 //                                                   what one action sets off over the shipped programs and an empty
 //                                                   store: the programs it starts and why, loops, record types two
 //                                                   of them write, and the documents moved; then the most runs in any
-//                                                   store against the cap, and writers with no order (EE-484)
+//                                                   store against the cap, and writers with no order (EE-484);
+//                                                   for a write, what the elements that read it say about a new
+//                                                   version (EE-620)
 //   naive loop [plan] [--at <iso>] [--json]         what the loop would do with each due workflow under the venture's
 //                                                   loop modes; writes nothing (EE-183)
 //   naive loop tick [--max <n>] [--json]            ask, skip and start once: an ask files a decision, a start runs the

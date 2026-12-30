@@ -4,9 +4,9 @@
  "function": "supply-chain",
  "baseline": {
   "items": 890,
-  "held": 317,
+  "held": 322,
   "partly": 50,
-  "absent": 523,
+  "absent": 518,
   "noHolder": 9,
   "uncovered": 0
  },
@@ -778,15 +778,22 @@
    "alternative": "Forecast data and assumptions table, one row per product",
    "basis": "sourced",
    "source": "https://sc4ccm.jsi.com/wp-content/uploads/2016/07/Quantification-of-HealthCommodities.pdf",
-   "writes": [],
+   "writes": [
+    "forecast"
+   ],
    "contents": [
     {
      "item": "The products covered, the span of time and the length of each period",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "forecast.period_start, period_end, granularity and lines[].product hold all three; this activity only asks Finance for a forecast and writes no record",
-     "fields": [],
-     "holder": "forecast"
+     "state": "held",
+     "fix": null,
+     "note": "forecast.lines[].product, period_start, period_end and granularity hold all three",
+     "fields": [
+      "forecast.lines[].product",
+      "forecast.period_start",
+      "forecast.period_end",
+      "forecast.granularity"
+     ],
+     "holder": null
     },
     {
      "item": "Past demand for each product in each period",
@@ -814,19 +821,25 @@
     },
     {
      "item": "What is expected to push demand up or down",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "forecast.assumptions[] is defined as what has to hold for the figures to hold, one sentence each",
-     "fields": [],
-     "holder": "forecast"
+     "state": "held",
+     "fix": null,
+     "note": "forecast.assumptions[] holds it, one sentence for each thing that has to hold",
+     "fields": [
+      "forecast.assumptions[]"
+     ],
+     "holder": null
     },
     {
      "item": "The expected quantity of each product in each period",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "forecast.lines[].quantity with lines[].product and lines[].period holds it when kind is demand",
-     "fields": [],
-     "holder": "forecast"
+     "state": "held",
+     "fix": null,
+     "note": "forecast.lines[].quantity holds it for one product and period",
+     "fields": [
+      "forecast.lines[].quantity",
+      "forecast.lines[].product",
+      "forecast.lines[].period"
+     ],
+     "holder": null
     },
     {
      "item": "How far each figure could be out, as a low and a high",
@@ -860,7 +873,7 @@
      "item": "When they were asked and what they said, in their own words",
      "state": "absent",
      "fix": "other-record",
-     "note": "interaction.customer, happened_at and outcome hold the exchange; this activity writes no record that exists",
+     "note": "interaction.customer, happened_at and outcome hold the exchange",
      "fields": [],
      "holder": "interaction"
     },
@@ -1034,7 +1047,9 @@
    "alternative": "Forecast against actual report, one page per period",
    "basis": "standard",
    "source": "OASIS UBL 2.3, Forecast Revision",
-   "writes": [],
+   "writes": [
+    "forecast"
+   ],
    "contents": [
     {
      "item": "Which forecast is being changed and when it was issued",
@@ -1070,19 +1085,24 @@
     },
     {
      "item": "The new quantity for each product and period changed",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "forecast.lines[].quantity on the new forecast holds it",
-     "fields": [],
-     "holder": "forecast"
+     "fields": [
+      "forecast.lines[].quantity"
+     ],
+     "holder": null
     },
     {
      "item": "Whether the change is proposed, agreed or refused, and who answers for it",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "forecast.status runs from draft to approved and forecast.owner names who answers for the figures",
-     "fields": [],
-     "holder": "forecast"
+     "fields": [
+      "forecast.status",
+      "forecast.owner"
+     ],
+     "holder": null
     }
    ]
   },
@@ -2126,7 +2146,7 @@
      "item": "Goods that must be kept apart or locked away",
      "state": "absent",
      "fix": "other-record",
-     "note": "hazardous-substance.storage states what the safety sheet requires for storage and incompatible materials, and this activity writes no record",
+     "note": "hazardous-substance.storage states what the safety sheet requires for storage and incompatible materials",
      "fields": [],
      "holder": "hazardous-substance"
     },
@@ -5969,7 +5989,7 @@
      "item": "Each piece of equipment and where it stands",
      "state": "absent",
      "fix": "other-record",
-     "note": "fixed-asset.name, category and location hold it; this activity writes nothing stored",
+     "note": "fixed-asset.name, category and location hold it",
      "fields": [],
      "holder": "fixed-asset"
     },
@@ -6037,7 +6057,7 @@
      "item": "The machine that failed and where it stands",
      "state": "absent",
      "fix": "other-record",
-     "note": "work-order.asset names the register item, whose fixed-asset.location gives the place; this activity writes nothing stored",
+     "note": "work-order.asset names the register item, whose fixed-asset.location gives the place",
      "fields": [],
      "holder": "work-order"
     },
@@ -6373,7 +6393,7 @@
      "item": "The machine, the fault found and who found it",
      "state": "absent",
      "fix": "other-record",
-     "note": "work-order.asset, failure.mode and requested_by hold the three; this activity writes nothing stored. Our own addition: who found the fault.",
+     "note": "work-order.asset, failure.mode and requested_by hold the three. Our own addition: who found the fault.",
      "fields": [],
      "holder": "work-order"
     },
@@ -6531,7 +6551,7 @@
      "item": "Each process parameter watched, at which step",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric.entity names the process and metric.attribute what is measured on it; this activity writes nothing stored. Our own addition: the step each parameter is watched at.",
+     "note": "metric.entity names the process and metric.attribute what is measured on it. Our own addition: the step each parameter is watched at.",
      "fields": [],
      "holder": "metric"
     },
@@ -7710,7 +7730,7 @@
      "item": "The measures chosen for time, completeness, condition and cost",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric.name and metric.attribute hold what is measured; the activity asks for metrics by a request that is not built",
+     "note": "metric.name and metric.attribute hold what is measured; the activity asks for the metrics by a request",
      "fields": [],
      "holder": "metric"
     },

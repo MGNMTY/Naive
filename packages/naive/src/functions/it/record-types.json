@@ -139,7 +139,7 @@
     {
       "id": "service-request",
       "title": "Service request",
-      "description": "One request from someone inside the business for something the IT side provides: access to a system, a device, a piece of software, an answer or a small standard change. A person approves it, and it is fulfilled or cancelled.",
+      "description": "One request from someone inside the business for something another part of it provides: access to a system, a device, a piece of software, an answer or a small standard change from IT, or a hazard put right, training, leave or cover. A person approves it, and it is fulfilled or cancelled.",
       "folder": "it/service-requests",
       "data": "transactional",
       "lifecycle": "request",
@@ -147,13 +147,14 @@
       "required": ["title", "kind", "description"],
       "properties": {
         "title": { "type": "string", "minLength": 1 },
-        "kind": { "enum": ["access", "equipment", "software", "information", "standard-change", "other"], "description": "What is being asked for" },
-        "description": { "type": "string", "minLength": 1, "description": "What is wanted and why" },
+        "kind": { "enum": ["access", "equipment", "software", "information", "standard-change", "hazard", "training", "leave", "cover", "other"], "description": "What is being asked for" },
+        "description": { "type": "string", "minLength": 1, "description": "What is wanted and why. A request about leave or cover says what is needed and from which day to which, and never why a person is away" },
         "requested_by": { "type": "string", "description": "The person id in people/people.json who asked, or the role that asked" },
         "requested_at": { "type": "string", "format": "date-time" },
         "service": { "type": "string", "description": "The service id the request is against" },
         "connection": { "type": "string", "description": "The connection id of the system access is asked for in" },
         "role": { "type": "string", "description": "The role the access or equipment is for, when it is asked for a role rather than a person" },
+        "entitled_by": { "type": "string", "minLength": 1, "description": "The obligation or policy that gives the person a right to it, when one does. A request about leave names neither the person's reason nor the rule: the leave of absence holds the right" },
         "needed_by": { "type": "string", "format": "date" },
         "priority": { "enum": ["low", "normal", "high"] },
         "cost": {
@@ -574,7 +575,7 @@
       "required": [ "name", "leave", "off_limits", "starts", "ends", "tester" ],
       "properties": {
         "name": { "type": "string", "minLength": 1, "description": "What the test is called" },
-        "leave": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": [ "system", "given_by", "on", "written_in" ], "properties": { "system": { "type": "string", "description": "One system that may be attacked" }, "given_by": { "type": "string", "minLength": 1, "description": "The person id or party id of whoever owns that system and gave leave, a host or a supplier included" }, "on": { "type": "string", "format": "date", "description": "The day they gave it" }, "written_in": { "type": "string", "minLength": 1, "description": "Where the leave is written: a contract, an artifact or the owner's published terms, as a record route or a web address" } } } },
+        "leave": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": [ "system", "given_by", "on", "written_in" ], "properties": { "system": { "type": "string", "description": "One system that may be attacked" }, "given_by": { "type": "string", "minLength": 1, "description": "The person id or party id of whoever owns that system and gave leave, a host or a supplier included", "x-person-act": true }, "on": { "type": "string", "format": "date", "description": "The day they gave it" }, "written_in": { "type": "string", "minLength": 1, "description": "Where the leave is written: a contract, an artifact or the owner's published terms, as a record route or a web address" } } } },
         "off_limits": { "type": "array", "items": { "type": "string" }, "description": "The systems, data and kinds of attack that are not allowed, one each. An empty list says that nothing was ruled out" },
         "starts": { "type": "string", "format": "date", "description": "The first day of the attack" },
         "ends": { "type": "string", "format": "date", "description": "The last day of the attack" },
@@ -643,7 +644,7 @@
         "data": { "type": "string", "minLength": 1, "description": "Which data is used, and how real people's details are kept out of it" },
         "checks": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": [ "task", "expected" ], "properties": { "task": { "type": "string", "minLength": 1, "description": "One real task that is tried, or one thing that is looked at" }, "expected": { "type": "string", "minLength": 1, "description": "What must be seen for it to pass, written before it is tried" }, "seen": { "type": "string", "minLength": 1, "description": "What was seen" }, "outcome": { "enum": [ "passed", "failed", "not-run" ], "description": "How it went. It is left out until the test is over, and not run means that it was planned and left undone" } } } },
         "result": { "enum": [ "passed", "failed" ], "description": "The answer for the whole test. A person may let it pass with a failed check, and both stay to be seen" },
-        "confirmed_by": { "type": "string", "minLength": 1, "description": "The person id of whoever stands behind the answer" },
+        "confirmed_by": { "type": "string", "minLength": 1, "description": "The person id of whoever stands behind the answer", "x-person-act": true },
         "confirmed_on": { "type": "string", "format": "date", "description": "The day they gave it" },
         "supersedes": { "type": "string", "description": "The earlier test of the same thing that this one replaces" }
       },
@@ -676,7 +677,7 @@
         "proofs": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": [ "kind" ], "properties": { "kind": { "enum": [ "password", "passkey", "security-key", "smart-card", "app-code", "text-code", "service-key" ], "description": "How the holder proves who they are, one entry for each way, by kind and never by value" } } } },
         "last_used": { "type": "string", "format": "date", "description": "The last day anybody signed in with it, as the directory showed when its list was last read" },
         "locked": { "type": "object", "additionalProperties": false, "required": [ "on", "why" ], "properties": { "on": { "type": "string", "format": "date", "description": "The day it was locked. The whole entry is taken out when it is opened again" }, "why": { "type": "string", "minLength": 1, "description": "Why it was locked" } } },
-        "reviewed": { "type": "object", "additionalProperties": false, "required": [ "answer", "by", "on" ], "properties": { "answer": { "enum": [ "keep", "change", "remove" ], "description": "The last answer to whether the account is still needed as it is" }, "by": { "type": "string", "minLength": 1, "description": "The person id of whoever gave that answer" }, "on": { "type": "string", "format": "date", "description": "The day they gave it" }, "audit": { "type": "string", "description": "The round in which it was asked" } } },
+        "reviewed": { "type": "object", "additionalProperties": false, "required": [ "answer", "by", "on" ], "properties": { "answer": { "enum": [ "keep", "change", "remove" ], "description": "The last answer to whether the account is still needed as it is" }, "by": { "type": "string", "minLength": 1, "description": "The person id of whoever gave that answer", "x-person-act": true }, "on": { "type": "string", "format": "date", "description": "The day they gave it" }, "audit": { "type": "string", "description": "The round in which it was asked" } } },
         "ends": { "type": "string", "format": "date", "description": "The day it must close, set in advance for an outside helper or somebody who is leaving. It stops working by itself that day" },
         "closed_on": { "type": "string", "format": "date", "description": "The day it did close, with every way in it still had" }
       },

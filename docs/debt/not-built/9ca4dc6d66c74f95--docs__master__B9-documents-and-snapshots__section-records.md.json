@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B9-documents-and-snapshots/section-records.md",
+  "anchor": "9ca4dc6d66c74f95",
+  "owner": "F-master",
+  "text": "| 2 | open | A record written again about another party while a render runs is not read, because selecting and reading is one statement ([the model](models/subject/README.md), `SubjectTwoStatements.cfg`). A bound field that reaches the party through a relationship record is two questions in one transaction, and a relationship record that changes between them is not noticed. That part is not built. After delivery the copy is stale by the rule every copy follows ([the component](models/component/README.md)). |"
+}

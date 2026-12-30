@@ -4,13 +4,11 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { DecisionTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { Founder, ResponsibleExecutiveDecision } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Delegation } from "../../../../../records/types/delegation.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 12870, name: "Appoint responsible executives"
 // APQC PCF 8.0, element 12870, definition: "Assigning executive level resources to manage, grow, and drive relationships with government bodies."

@@ -36,7 +36,8 @@
     "assessed_by": {
       "type": "string",
       "minLength": 1,
-      "description": "The person id of whoever judged it, because a judgement nobody owns is no fact"
+      "description": "The person id of whoever judged it, because a judgement nobody owns is no fact",
+      "x-person-act": true
     },
     "influence": {
       "enum": [

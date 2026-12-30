@@ -35,6 +35,7 @@
     },
     "loop_mode": { "enum": ["manual", "ask", "auto"], "description": "The loop mode for the workflows it covers while it is open. A mode set in naive.config.json for a workflow by name still wins" },
     "set_by": {
+      "x-person-act": true,
       "type": "object",
       "required": ["person", "at"],
       "additionalProperties": false,
@@ -58,6 +59,7 @@
           "threshold": { "type": "number", "description": "The number the measure must reach. The observed value is the one a person recorded in that goal's result.measures (EE-210), and nothing else counts. judged_by measure only" },
           "direction": { "enum": ["at-least", "at-most"], "default": "at-least", "description": "Whether the observed value must be at least or at most the threshold" },
           "confirmed_by": {
+            "x-person-act": true,
             "type": "object",
             "required": ["person", "at"],
             "additionalProperties": false,
@@ -73,6 +75,7 @@
       }
     },
     "closed_by": {
+      "x-person-act": true,
       "type": "object",
       "required": ["person", "at"],
       "additionalProperties": false,

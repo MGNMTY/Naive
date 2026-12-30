@@ -17,6 +17,7 @@ import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { PolicyException } from "../../../../records/types/policy-exception.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 
 const FunctionControlSetDocument = owed("function-control-set", "document-kind", "a document kind with no module yet", "function control set");
@@ -29,7 +30,7 @@ const PolicyExceptionChanged = owed("policy-exception-changed", "trigger", "an e
 // APQC PCF 8.0, element 16471, name: "Share knowledge of specific risks across other parts of the organization"
 // APQC PCF 8.0, element 16471, definition: "Sharing information about risks and resilience strategies of business operations across the organization so that prospective risks can be avoided."
 // Ours, printed from the slots below, name: "Share the communication about the one set of risks and controls each function must follow"
-// Ours, printed from the slots below, definition: "Share the communication about the one set of risks and controls each function must follow, so that the people the one set of risks and controls each function must follow matters to know what they need to know, in time to use it. Whom it is for is stated by the function control set record. What it says is stated by the function control set record. In whose name it is sent is stated by nothing, because code compiles the set and names no sender. Where and when it reaches them is stated by a request to adopt control set that process 11.4.5 raises. What it changed is seen from a request to adopt control set that process 11.4.5 raises. It goes out only once approved by the publication policy record. It starts when a policy changes, a control changes, an obligation changes, a risk changes, a legal hold changes, a policy exception changes or a continuity plan changes. It reads the policy, control, obligation, risk, legal hold, policy exception, continuity plan and publication policy records. It is held to the publication policy record. The risk and compliance agent performs it. It raises a request to adopt control set. It compiles function control set."
+// Ours, printed from the slots below, definition: "Share the communication about the one set of risks and controls each function must follow, so that the people the one set of risks and controls each function must follow matters to know what they need to know, in time to use it. Whom it is for is stated by the function control set record. What it says is stated by the function control set record. In whose name it is sent is stated by nothing, because code compiles the set and names no sender. Where and when it reaches them is stated by a request to adopt control set that process 11.4.5 raises. What it changed is seen from a request to adopt control set that process 11.4.5 raises. It goes out only once approved by the publication policy record. It starts when a policy changes, a control changes, an obligation changes, a risk changes, a legal hold changes, a policy exception changes or a continuity plan changes. It reads the policy, control, obligation, risk, legal hold, policy exception, continuity plan and publication policy records. It is held to the publication policy record. The risk and compliance agent performs it. It writes the request record. It raises a request to adopt control set. It compiles function control set."
 export const e11_4_5: Element = {
   id: "11.4.5", level: 3, parent: E11_4,
   pcf_id: 16471,
@@ -45,6 +46,7 @@ export const e11_4_5: Element = {
   outputs: proposed([
     { record: FunctionControlSetDocument, type: "compiled", place: "inside" },
     { record: AdoptControlSetRequest, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["compiled","stored"], VIEW_DRAFT),
   inputs: proposed([

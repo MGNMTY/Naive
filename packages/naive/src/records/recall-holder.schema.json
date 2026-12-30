@@ -1,0 +1,356 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "recall-holder.schema.json",
+  "title": "Recall holder",
+  "description": "One holder of units under a recall, such as a buyer, a shop or a wholesaler: how many they have, each time they were told, what they answered, what was done with their units and how that was checked. At <business>/support/recall-holders/<id>.json (21 CFR part 7 (recall effectiveness checks); ISO 10393:2013 consumer product recall, coverage unproven).",
+  "type": "object",
+  "required": [
+    "id",
+    "recall",
+    "holder",
+    "units"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "open",
+        "in-progress",
+        "resolved",
+        "closed",
+        "withdrawn"
+      ],
+      "description": "Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows"
+    },
+    "recall": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The recall"
+    },
+    "holder": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "buyer",
+            "shop",
+            "wholesaler",
+            "carrier",
+            "other"
+          ],
+          "description": "What they are"
+        },
+        "customer": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Their customer record, when they are one"
+        },
+        "organization": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Their name, when they are an organization and no customer. A person is never named here"
+        }
+      },
+      "description": "Who has the units"
+    },
+    "units": {
+      "type": "object",
+      "required": [
+        "count"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many they have"
+        },
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Serial or batch numbers"
+        }
+      },
+      "description": "Which units and how many"
+    },
+    "told": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "on",
+          "by"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day"
+          },
+          "by": {
+            "enum": [
+              "email",
+              "phone",
+              "post",
+              "visit",
+              "notice"
+            ],
+            "description": "The way"
+          },
+          "reached": {
+            "type": "boolean",
+            "description": "It was seen to arrive"
+          }
+        },
+        "description": "One time"
+      },
+      "description": "Each time they were told"
+    },
+    "answer": {
+      "type": "object",
+      "required": [
+        "what",
+        "on"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "what": {
+          "enum": [
+            "will-return",
+            "will-destroy",
+            "has-sold-on",
+            "has-none",
+            "refuses",
+            "other"
+          ],
+          "description": "Their answer"
+        },
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day"
+        },
+        "words": {
+          "type": "string",
+          "minLength": 1,
+          "description": "In their words"
+        }
+      },
+      "description": "What they answered"
+    },
+    "done": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "what",
+          "count",
+          "on"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "enum": [
+              "returned",
+              "destroyed",
+              "repaired",
+              "replaced",
+              "refunded"
+            ],
+            "description": "What was done"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "How many units"
+          },
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day"
+          },
+          "shown_by": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What proves it"
+          }
+        },
+        "description": "One time"
+      },
+      "description": "What was done with their units"
+    },
+    "checked": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "how",
+          "by",
+          "on",
+          "verdict"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "how": {
+            "type": "string",
+            "minLength": 1,
+            "description": "How it was checked, such as a call, a visit or a photo"
+          },
+          "by": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Who checked",
+            "x-person-act": true
+          },
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day"
+          },
+          "units_left": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many units they still had"
+          },
+          "verdict": {
+            "enum": [
+              "effective",
+              "ineffective",
+              "out-of-business"
+            ],
+            "description": "What the check found"
+          }
+        },
+        "description": "One check"
+      },
+      "description": "Each check that the notice worked"
+    },
+    "tell_again_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day they are to be told again"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Recall holder follows the case lifecycle",
+      "default": "open",
+      "states": {
+        "open": {
+          "stage": "open"
+        },
+        "in-progress": {
+          "stage": "open"
+        },
+        "resolved": {
+          "stage": "done"
+        },
+        "closed": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "withdrawn": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as open"
+        },
+        "start": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person takes {id} on."
+        },
+        "resolve": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person marks {id} resolved once the work is done."
+        },
+        "reopen": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person reopens {id} when the resolution did not hold."
+        },
+        "close": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person closes {id}, confirming the resolution."
+        },
+        "withdraw": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person withdraws {id}."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "open"
+        },
+        {
+          "from": "open",
+          "on": "start",
+          "to": "in-progress"
+        },
+        {
+          "from": "in-progress",
+          "on": "resolve",
+          "to": "resolved"
+        },
+        {
+          "from": "resolved",
+          "on": "reopen",
+          "to": "in-progress"
+        },
+        {
+          "from": "resolved",
+          "on": "close",
+          "to": "closed"
+        },
+        {
+          "from": "open",
+          "on": "withdraw",
+          "to": "withdrawn"
+        },
+        {
+          "from": "in-progress",
+          "on": "withdraw",
+          "to": "withdrawn"
+        }
+      ]
+    }
+  ]
+}

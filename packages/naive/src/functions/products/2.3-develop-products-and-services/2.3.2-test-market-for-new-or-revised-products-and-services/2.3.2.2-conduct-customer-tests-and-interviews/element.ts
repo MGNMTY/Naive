@@ -6,14 +6,13 @@ import { E2_3_2 } from "../../../handles.ts";
 import { ContinueChangeOrStopDecision, PreRegistrationBeforeResultsControl, ProductsAgent, RecordMarketTestRequest, StakeholderProfile } from "../../../../shared/owed.ts";
 import { owed } from "../../../../../records/record-type.ts";
 import { ProductCapability } from "../../../../../records/types/product-capability.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { ValidationFeedback } from "../../../../../records/types/validation-feedback.record.ts";
 import { ValidationInterview } from "../../../../../records/types/validation-interview.record.ts";
 import { ValidationPlan } from "../../../../../records/types/validation-plan.record.ts";
 import { ValidationProblem } from "../../../../../records/types/validation-problem.record.ts";
 
 const ProductMarketFit = owed("product-market-fit", "record-type", "the function views name it; its schema is not built");
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
-
 // APQC PCF 8.0, element 10094, name: "Conduct customer tests and interviews"
 // APQC PCF 8.0, element 10094, definition: "Conducting both qualitative and quantitative studies to determine the fit between the newly developed products/services and the customers. Conduct external tests of the new product/service, and then refine them to maximize the customer uptake. Gather feedback from prospective customers and targeted populations by conducting surveys, focus groups, interviews, and detailed studies. Enlist professional services such as public relations or market research organizations."
 // Ours, printed from the slots below, name: "Gather the feedback on a new product that customers try out"

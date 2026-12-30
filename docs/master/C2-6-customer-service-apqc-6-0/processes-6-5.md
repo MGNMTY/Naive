@@ -20,11 +20,11 @@ Definition: Measures how satisfied customers are with how their questions, probl
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
-| Trigger | a case closes, the review window rolls (today's weekly-contact-review), or a cluster crosses the line |
+| Trigger | a case closes, the review window rolls, or a cluster crosses the line |
 | End state | satisfaction computed, every frequent cluster with one open or closed decision this round, every decided choice routed |
 | Primary output | handling-satisfaction |
-| Outputs | survey (Stored); survey-response (Stored); handling-satisfaction (Computed); question-cluster (Computed); decision: answer cluster (Decision); request: answer cluster (Request) |
-| Inputs | support-case (function); survey-response (function); support-policy (function); help-article (function); product (boundary); relationship (boundary) |
+| Outputs | survey (Stored); survey-response (Stored); handling-satisfaction (Computed); question-cluster (Computed); decision: answer cluster (Decision); request: answer cluster (Request); metric-reading (Stored); decision-record (Stored); request (Stored) |
+| Inputs | support-case (function); survey-response (function); support-policy (function); knowledge-article (boundary); product (boundary); relationship (boundary); metric (boundary); decision-record (function) |
 | Controls | the frequent line in the support policy (a person sets it); one decision per cluster per round (QuestionCluster.tla); publication policy for public output |
 | Mechanisms | code (store, compute, compile); customer service agent (generate, judge); a person: founder or support lead (decide, person store) |
 | Measures | satisfaction with handling; clusters answered; article reuse |
@@ -47,8 +47,8 @@ Definition: Measures how satisfied customers are with how their complaints were 
 | Trigger | a complaint closes, or the review window rolls |
 | End state | satisfaction computed and every frequent complaint cluster with a decision |
 | Primary output | complaint-satisfaction |
-| Outputs | survey (Stored); survey-response (Stored); complaint-satisfaction (Computed); question-cluster (Computed); decision: answer cluster (Decision) |
-| Inputs | support-case (function); survey-response (function); support-policy (function); complaint-analysis (computed) |
+| Outputs | survey (Stored); survey-response (Stored); consent (Stored); complaint-satisfaction (Computed); question-cluster (Computed); decision: answer cluster (Decision); metric-reading (Stored); decision-record (Stored) |
+| Inputs | support-case (function); survey-response (function); support-policy (function); complaint-analysis (computed); metric (boundary) |
 | Controls | the frequent line in the support policy; one decision per cluster per round |
 | Mechanisms | code (store, compute, compile); customer service agent (generate, judge); a person: founder or support lead (decide, person store) |
 | Measures | satisfaction with complaint handling; retained complainants |
@@ -73,8 +73,8 @@ Definition: Measures how satisfied customers are with the products and services 
 | Trigger | a sale passes the survey delay, or the review window rolls |
 | End state | satisfaction computed and a request raised for each finding |
 | Primary output | product-satisfaction |
-| Outputs | survey (Stored); survey-response (Stored); product-satisfaction (Computed); request: product feedback (Request) |
-| Inputs | survey-response (function); support-case (function); product (boundary); bug (boundary); relationship (boundary) |
+| Outputs | survey (Stored); survey-response (Stored); product-satisfaction (Computed); request: product feedback (Request); metric-reading (Stored); request (Stored) |
+| Inputs | survey-response (function); support-case (function); product (boundary); bug (boundary); relationship (boundary); metric (boundary) |
 | Controls | consent for surveys; publication policy for quoted reviews |
 | Mechanisms | code (store, compute, compile); customer service agent (generate, judge); a person: founder or support lead (decide, person store) |
 | Measures | satisfaction with products; findings acted on |
@@ -99,8 +99,8 @@ Definition: Evaluates warranties: how satisfied customers are with claims, what 
 | Trigger | a period ends, or a claim fails a fraud rule |
 | End state | metrics computed, report compiled, decisions taken on proposed changes |
 | Primary output | warranty-performance |
-| Outputs | survey (Stored); survey-response (Stored); warranty-performance (Computed); warranty report (Compiled); decision: warranty change (Decision); support-case (Stored) |
-| Inputs | support-case (function); survey-response (function); product (boundary); supplier (boundary) |
+| Outputs | survey (Stored); survey-response (Stored); warranty-performance (Computed); warranty report (Compiled); decision: warranty change (Decision); support-case (Stored); metric-reading (Stored); decision-record (Stored) |
+| Inputs | support-case (function); survey-response (function); product (boundary); supplier (boundary); decision-record (function); sales-order (boundary); metric (boundary) |
 | Controls | decision rights |
 | Mechanisms | code (store, compute, compile); customer service agent (generate, judge); a person: founder or support lead (decide, person store) |
 | Measures | warranty claims rate; warranty cost forecast accuracy |
@@ -117,8 +117,8 @@ Definition: Reviews how each recall performed, to improve the next one. (drafted
 | Trigger | a recall closes |
 | End state | recall performance computed |
 | Primary output | recall-performance |
-| Outputs | recall-performance (Computed) |
-| Inputs | recall (function); recall-effectiveness (computed); support-case (function) |
+| Outputs | recall-performance (Computed); metric-reading (Stored); request (Stored) |
+| Inputs | recall (function); recall-effectiveness (computed); support-case (function); metric (boundary) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile); customer service agent (generate, judge) |
 | Measures | recalls reviewed |

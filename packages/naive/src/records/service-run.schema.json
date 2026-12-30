@@ -1,0 +1,327 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "service-run.schema.json",
+  "title": "Service run",
+  "description": "One delivery of a service that is delivered again and again, such as a visit, a session or a job: when it is due, for which customer, on which service system, who did it, what stopped it, and why it fell short when it did. Work delivered once, with its own deliverables, is a service engagement. At <business>/service-delivery/service-runs/<id>.json (ISO/IEC 20000-1:2018 service level management; ISO 8601-1:2019 dates and times).",
+  "type": "object",
+  "required": [
+    "id",
+    "offer",
+    "system",
+    "customer",
+    "due"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "due",
+        "done",
+        "missed",
+        "interrupted"
+      ],
+      "description": "Where it stands in the service-run lifecycle; it starts due and moves only along that lifecycle's rows"
+    },
+    "offer": {
+      "type": "string",
+      "description": "The service offer id it delivers"
+    },
+    "system": {
+      "type": "string",
+      "description": "The service system id it runs on"
+    },
+    "customer": {
+      "type": "string",
+      "description": "The customer id it is for"
+    },
+    "sales_order": {
+      "type": "string",
+      "description": "The sales order id it was sold under"
+    },
+    "due": {
+      "type": "string",
+      "description": "When it should start",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "due_end": {
+      "type": "string",
+      "description": "When it should be over",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "moved": {
+      "type": "array",
+      "description": "Each time it was given another time before it began",
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "on",
+          "asked_by"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "When it was due before",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$"
+          },
+          "on": {
+            "type": "string",
+            "description": "The day it was moved",
+            "format": "date"
+          },
+          "asked_by": {
+            "enum": [
+              "customer",
+              "business",
+              "supplier"
+            ],
+            "description": "Who asked for the move"
+          },
+          "why": {
+            "type": "string",
+            "description": "Why it was moved"
+          }
+        }
+      }
+    },
+    "place": {
+      "type": "string",
+      "description": "Where it is delivered, when that is not the customer's usual place"
+    },
+    "performers": {
+      "type": "array",
+      "description": "Who did it, by their id in people/people.json",
+      "items": {
+        "type": "string"
+      }
+    },
+    "supplier": {
+      "type": "string",
+      "description": "The supplier id, when someone outside did it"
+    },
+    "started_at": {
+      "type": "string",
+      "description": "When it really began",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "ended_at": {
+      "type": "string",
+      "description": "When it was really over",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "interruptions": {
+      "type": "array",
+      "description": "Each time it was stopped part way",
+      "items": {
+        "type": "object",
+        "required": [
+          "at",
+          "what"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "type": "string",
+            "description": "When it stopped",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$"
+          },
+          "until": {
+            "type": "string",
+            "description": "When it went on, if it did",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$"
+          },
+          "what": {
+            "type": "string",
+            "description": "What stopped it",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "shortfall": {
+      "type": "object",
+      "description": "How it fell short of what was promised, written when it was missed, stopped or below a service level",
+      "required": [
+        "what",
+        "caused_by"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "what": {
+          "type": "string",
+          "description": "What the customer did not get",
+          "minLength": 1
+        },
+        "caused_by": {
+          "enum": [
+            "business",
+            "customer",
+            "supplier",
+            "other"
+          ],
+          "description": "Who the cause lies with. A customer who was not there is not owed a remedy"
+        },
+        "cause": {
+          "type": "string",
+          "description": "Why it happened, as far as it is known"
+        },
+        "service_level": {
+          "type": "string",
+          "description": "The service level id it fell short of"
+        },
+        "target": {
+          "type": "string",
+          "description": "The id of the target inside that service level"
+        }
+      }
+    },
+    "evidence": {
+      "type": "string",
+      "description": "What shows it was delivered, or the evidence record id"
+    },
+    "note": {
+      "type": "string",
+      "description": "Anything the next performer should know, with nothing private about the customer"
+    },
+    "steps_done": {
+      "type": "array",
+      "description": "The steps of the service's own procedure that were carried out on this run",
+      "items": {
+        "type": "object",
+        "required": [
+          "step",
+          "done"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "step": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The step, by its id in the process the offer follows, or in plain words"
+          },
+          "done": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why it was left out or done another way"
+          }
+        }
+      }
+    },
+    "confirmed_by": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "description": "The party id of who said, for the customer, that they received it",
+      "x-person-act": true
+    },
+    "confirmed_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day they said so"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Service run follows the service-run lifecycle",
+      "default": "due",
+      "states": {
+        "due": {
+          "stage": "open"
+        },
+        "done": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "missed": {
+          "stage": "gone",
+          "absorbing": true
+        },
+        "interrupted": {
+          "stage": "open"
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as due"
+        },
+        "finish": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Only code or a person records that {id} was delivered, from what its performer reports. An agent's try waits for a person."
+        },
+        "miss": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Only code or a person records that {id} was not delivered. The cause is written on it, and an agent's try waits for a person."
+        },
+        "interrupt": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Only code or a person records that {id} was stopped part way. An agent's try waits for a person."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "due"
+        },
+        {
+          "from": "due",
+          "on": "finish",
+          "to": "done"
+        },
+        {
+          "from": "due",
+          "on": "miss",
+          "to": "missed"
+        },
+        {
+          "from": "due",
+          "on": "interrupt",
+          "to": "interrupted"
+        },
+        {
+          "from": "interrupted",
+          "on": "finish",
+          "to": "done"
+        },
+        {
+          "from": "interrupted",
+          "on": "miss",
+          "to": "missed"
+        }
+      ]
+    }
+  ]
+}

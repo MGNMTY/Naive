@@ -10,7 +10,7 @@
 
 import { homedir } from "node:os";
 import { basename, join } from "node:path";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { Effect } from "effect";
 import { CannotRun, type IoError, type NotFound } from "../../effect-base/src/errors.ts";
 import { Files, NodeFs } from "../../effect-base/src/fs.ts";
@@ -46,9 +46,9 @@ export function moduleFor(files: readonly string[], cfg: string): string | undef
 const cannot = (message: string) => (e: IoError | NotFound) => new CannotRun({ message: `${message}: ${e.message}`, cause: e });
 const sha256 = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 
-/** Where one run writes the jar while it downloads: a file of its own beside the jar, so the rename stays on one disk. Pure. */
-export function partFor(jar: string, pid: number): string {
-  return `${jar}.${pid}.part`;
+/** Where one download writes the jar: a file of its own, because one run may start two at once, beside the jar, so the rename stays on one disk. Pure. */
+export function partFor(jar: string, by: number | string): string {
+  return `${jar}.${by}.part`;
 }
 
 /**
@@ -63,7 +63,7 @@ export const tlaJar = Effect.fn("tla.jar")(function* () {
   const jar = given ?? join(cache, `tla2tools-${TLA2TOOLS_PIN.version}.jar`);
   if (given === undefined && !(yield* fs.exists(jar))) {
     yield* fs.makeDirectory(cache).pipe(Effect.mapError(cannot("cannot make the TLC cache")));
-    const part = partFor(jar, process.pid);
+    const part = partFor(jar, randomUUID());
     const r = yield* runProcess({ feature: "tla", command: "curl", args: ["-fsSL", "--retry", "3", "-o", part, TLA2TOOLS_PIN.url] });
     if (r.status !== 0) return yield* new CannotRun({ message: `tla: cannot download ${TLA2TOOLS_PIN.url}: ${r.stderr.trim()}` });
     yield* fs.rename(part, jar).pipe(Effect.mapError(cannot("cannot keep the downloaded jar")));

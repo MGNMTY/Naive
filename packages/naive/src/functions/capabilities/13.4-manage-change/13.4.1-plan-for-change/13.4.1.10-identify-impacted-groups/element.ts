@@ -6,6 +6,7 @@ import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../m
 import { CapabilitiesAgent, ChangePlan } from "../../../../shared/owed.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { OrgUnit } from "../../../../../records/types/org-unit.record.ts";
+import { OrganizationalChange } from "../../../../../records/types/organizational-change.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
 import { Process } from "../../../../../records/types/process.record.ts";
 import { ProjectStakeholderRegister } from "../../../../../records/types/project-stakeholder-register.record.ts";
@@ -14,7 +15,7 @@ import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
 // APQC PCF 8.0, element 20143, name: "Identify impacted groups"
 // APQC PCF 8.0, element 20143, definition: "Recognizing the impact of threats to critical assets. Determine what groups are impacted by this impact."
 // Ours, printed from the slots below, name: "Make the classification of people whose work a change touches"
-// Ours, printed from the slots below, definition: "Make the classification of people whose work a change touches, so that two people put the same people whose work a change touches in the same group. The groups are stated by the project stakeholder register record. Which group is part of which is stated by the org unit record and the team plan record. What puts a thing in a group is stated by the change plan record and the process record. Who relies on it is stated by the change plan record. It is changed only by the decision rights record. It starts when the change plan record is written. It reads the change plan, project stakeholder register, process, people and team plan records. It is held to the decision rights record. The capabilities agent performs it. It writes the project stakeholder register record."
+// Ours, printed from the slots below, definition: "Make the classification of people whose work a change touches, so that two people put the same people whose work a change touches in the same group. The groups are stated by the project stakeholder register record. Which group is part of which is stated by the org unit record and the team plan record. What puts a thing in a group is stated by the change plan record and the process record. Who relies on it is stated by the change plan record. It is changed only by the decision rights record. It starts when the organizational change record is written or the process record is written. It reads the organizational change, change plan, project stakeholder register, process, people and team plan records. It is held to the decision rights record. The capabilities agent performs it. It writes the project stakeholder register record."
 export const e13_4_1_10: Element = {
   id: "13.4.1.10", level: 4, parent: E13_4_1,
   pcf_id: 20143,
@@ -29,6 +30,7 @@ export const e13_4_1_10: Element = {
   outputs: proposed([{ record: ProjectStakeholderRegister, type: "stored", place: "inside" }], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
+    { record: OrganizationalChange, place: "inside" },
     { record: ChangePlan, place: "inside" },
     { record: ProjectStakeholderRegister, place: "inside" },
     { record: Process, place: "inside" },

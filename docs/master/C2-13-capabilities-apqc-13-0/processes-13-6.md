@@ -28,7 +28,7 @@ Definition: Decides what content the business keeps and how: objectives, governa
 | Trigger | intake, or content intelligence shows a gap |
 | End state | the content strategy decided |
 | Primary output | decision: content strategy |
-| Outputs | decision: content strategy (Decision); content-intelligence (Computed); request: content funding (Request); request: content IT needs (Request); measure (Stored, its own definition) |
+| Outputs | employee-communication (Stored); organizational-change (Stored); project (Stored); process (Stored); knowledge-article (Stored); project-stakeholder-register (Stored); decision: content strategy (Decision); content-intelligence (Computed); measure (Stored, its own definition); measure-reading (Stored); decision-record (Stored); request (Stored: content funding, content IT needs) |
 | Inputs | knowledge-article (own); publications (own); support-case (boundary) |
 | Controls | publication policy; decision rights |
 | Mechanisms | capabilities agent (generate, judge); code (store, compute, compile); founder (decide, person store) |
@@ -52,7 +52,7 @@ Definition: Keeps the business's taxonomy: the terms its content is classified b
 | Trigger | a new term appears in content, or the content strategy changes |
 | End state | the terms resolved by the term engine and the standard decided |
 | Primary output | glossary |
-| Outputs | glossary (Stored); decision: naming and tagging standard (Decision) |
+| Outputs | glossary (Stored); content-group (Stored); decision: naming and tagging standard (Decision); request (Stored) |
 | Inputs | glossary (own); knowledge-article (own); marketing-brand (boundary) |
 | Controls | the EE-095 term engine and the ontology (canonical nouns); EE-014: an established term before a coined one |
 | Mechanisms | capabilities agent (generate, judge); code (store, compute, compile); founder (decide, person store) |
@@ -75,7 +75,7 @@ Definition: Decides where each kind of content is kept as its system of record, 
 | Trigger | a new kind of content, a new obligation, or a new system is connected |
 | End state | the person's decisions on system of record, access and retention |
 | Primary output | decision: content systems of record |
-| Outputs | decision: content systems of record (Decision); decision: access and retention (Decision) |
+| Outputs | decision: content systems of record (Decision); decision: access and retention (Decision); request (Stored) |
 | Inputs | knowledge-sources (own); connection (boundary); obligation (boundary) |
 | Controls | the system-of-record choice is a person's (A3); the box lives only on the Naive platform |
 | Mechanisms | capabilities agent (generate, judge); founder (decide, person store) |
@@ -102,7 +102,7 @@ Definition: Runs the places content lives: records where each kind is kept, who 
 | Trigger | a systems-of-record decision, or the audit cadence |
 | End state | knowledge-sources matches the decisions and every non-compliance has a request |
 | Primary output | knowledge-sources |
-| Outputs | knowledge-sources (Stored); content-audit (Computed); request: fix non-compliance (Request) |
+| Outputs | knowledge-sources (Stored); content-review (Stored); knowledge-article (Stored); content-audit (Computed); request (Stored: fix non-compliance) |
 | Inputs | knowledge-sources (own); connection (boundary); obligation (boundary) |
 | Controls | the decisions of 13.6.3 |
 | Mechanisms | code (store, compute, compile); capabilities agent (generate, judge) |
@@ -131,7 +131,7 @@ Definition: Writes and keeps the business's knowledge articles: reusable answers
 | Trigger | a request for an article (13.2.3, 13.3.4, 13.4.4, 13.5.2), or a question repeats |
 | End state | the article drafted with issue, cause, resolution, audience and review date |
 | Primary output | knowledge-article |
-| Outputs | knowledge-article (Stored) |
+| Outputs | knowledge-article (Stored); content-review (Stored) |
 | Inputs | knowledge-article (own); glossary (own); support-case (boundary); project (venture); postmortem (function); product (boundary); marketing-brand (boundary); raw-source (need) |
 | Controls | the naming and tagging standard (13.6.2) |
 | Mechanisms | capabilities agent (generate, judge); code (store, compute, compile); founder (decide, person store) |
@@ -155,7 +155,7 @@ Definition: Gets each article approved and delivered to the audience it was writ
 | Trigger | an article is drafted |
 | End state | the article approved, published to its audience and stored |
 | Primary output | knowledge-article |
-| Outputs | knowledge-article (Stored); publications (Stored) |
+| Outputs | knowledge-article (Stored); publications (Stored); content-review (Stored) |
 | Inputs | knowledge-article (own); knowledge-sources (own) |
 | Controls | publication policy; access and retention (13.6.3) |
 | Mechanisms | code (store, compute, compile); founder (decide, person store) |
@@ -179,7 +179,7 @@ Definition: Keeps delivered content right over time: evaluates it, archives it w
 | Trigger | an article's review date, or retention ends |
 | End state | each article reviewed, archived or deleted |
 | Primary output | knowledge-article |
-| Outputs | knowledge-article (Stored); publications (Stored); decision: delete content (Decision) |
+| Outputs | knowledge-article (Stored); publications (Stored); content-review (Stored); decision: delete content (Decision) |
 | Inputs | knowledge-article (own); publications (own); obligation (boundary) |
 | Controls | access and retention (13.6.3) |
 | Mechanisms | code (store, compute, compile); capabilities agent (generate, judge); founder (decide, person store) |

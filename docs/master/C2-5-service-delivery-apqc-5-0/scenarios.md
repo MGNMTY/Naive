@@ -6,7 +6,7 @@ How the kinds with a lifecycle of their own move, and what happens when two peop
 
 ## The moves
 
-An offer and an engagement have lifecycles of their own. So does each change of scope and each deliverable inside an engagement: they sit in its record, and each is a node by its own id. `!` marks what Naive's own code may do; everything else is a person's, and an agent's attempt waits as a draft.
+An offer and an engagement have lifecycles of their own. So does each change of scope and each deliverable inside an engagement: they sit in its record, and each is a node by its own id. `!` marks what Naive's own code may do; everything else is a person's, and an agent's attempt waits as a draft. A service system and a service run have lifecycles of their own too ([runtime scenarios](runtime-scenarios.md)). Code may also create, revise, start, hold and restart a system, and create, finish, miss and interrupt a run.
 
 ```mermaid
 stateDiagram-v2
@@ -96,9 +96,9 @@ sequenceDiagram
 
 1. A request reaches an owner inside 5.0 while the switch is off. The door refuses it at once with the reason switched off. The request, a node of the inputs and requests view: absent to refused. It is not a need.
 2. Code computes that the function is needed: a sales order names a service offer. No model answers this. Code raises a decision card. The card: absent to open. The switch: off.
-3. A person signs the switch. The switch: off to on (person). This is Torian's decision of 2026-12-21 ([Decisions](README.md#decisions)): code proposes, a person switches on.
+3. A person signs the switch. The switch: off to on (person). This is Torian's decision of 2026-12-21 ([Decisions](contract.md#decisions)): code proposes, a person switches on.
 4. The intake run starts and opens the first runs of 5.1.2 for offers and 5.4.1 for engagements. (drafted, person confirms)
-5. Failure, an agent switches the function on: the door refuses it and the switch stays off. This is the same shape as the bug path of [Scenario 1](README.md#scenario-1-a-model-drafts-a-service-level-a-person-moves-it), a state only a person may reach, reached by an agent.
+5. Failure, an agent switches the function on: the door refuses it and the switch stays off. This is the same shape as the bug path of [Scenario 1](runtime-scenarios.md#scenario-1-a-model-drafts-a-service-level-a-person-moves-it), a state only a person may reach, reached by an agent.
 6. Failure, no person answers: the card stays open, the switch stays off, and every request to the function keeps failing with its reason. Nothing runs. (drafted, person confirms)
 7. Switched off later by a person: every element of 5.0 is off with a reason, its records stay readable, and open engagements keep their state. (drafted, person confirms)
 8. End: the function is on, a person switched it, and the act is on the timeline.

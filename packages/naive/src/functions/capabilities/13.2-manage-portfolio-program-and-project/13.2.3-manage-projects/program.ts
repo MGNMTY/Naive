@@ -1,11 +1,17 @@
-// capabilities 13.2.3 "Manage projects". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
-// Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
+// capabilities 13.2.3 "Manage projects". packages/naive/importers/generate-programs.ts wrote its skeleton from the element
+// tree (B15, EE-340); its guards, checks, tasks and prompts are written here by pull request.
+//
+// 13.2.3.2 and 13.2.3.5 do what ./writes.ts says of them, in ./13.2.3.2.ts and ./13.2.3.5.ts. The other four are not written yet.
 
 import { e13_2_3 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { Handoff } from "../../../../records/types/handoff.record.ts";
-import { Process } from "../../../../records/types/process.record.ts";
+import { activity, changed, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { Metric } from "../../../../records/types/metric.record.ts";
+import { Project } from "../../../../records/types/project.record.ts";
+import { prompts as wayOfWorkingPrompts, wayOfWorking } from "./13.2.3.2.ts";
+import { prompts as reviewPrompts, review } from "./13.2.3.5.ts";
+
+/** The prompts this program sends, each beside the tasks that send it (B15 rule 8). */
+export const prompts = { ...wayOfWorkingPrompts, ...reviewPrompts } as const;
 
 export const program = process(e13_2_3, {
   title: "Manage projects",
@@ -23,12 +29,7 @@ export const program = process(e13_2_3, {
         "13.2.3.1.6": task.hole("Prioritize and select projects for the portfolio", "not written yet"),
       },
     }),
-    "13.2.3.2": activity({
-      title: "Identify appropriate project management methodologies",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "13.2.3.2": wayOfWorking,
     "13.2.3.3": activity({
       title: "Develop project plans",
       entry: unwritten,
@@ -57,12 +58,7 @@ export const program = process(e13_2_3, {
         "13.2.3.4.7": task.hole("Adjust project plan as needed", "not written yet"),
       },
     }),
-    "13.2.3.5": activity({
-      title: "Review and report project performance",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "13.2.3.5": review,
     "13.2.3.6": activity({
       title: "Close projects",
       entry: unwritten,
@@ -70,6 +66,5 @@ export const program = process(e13_2_3, {
       tasks: {},
     }),
   },
-  triggers: [{ kind: "request" }],
-  writes: [Process, DecisionRecord, Handoff],
+  triggers: [{ kind: "request" }, changed(Project, ["ends", "budget"]), changed(Metric, ["target", "bands"])],
 });

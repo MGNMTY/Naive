@@ -150,7 +150,7 @@
           "items": {
             "type": "object", "required": ["said_by", "text"], "additionalProperties": false,
             "properties": {
-              "said_by": { "type": "string", "description": "The person id, or the party id of someone outside" },
+              "said_by": { "type": "string", "description": "The person id, or the party id of someone outside", "x-person-act": true },
               "text": { "type": "string", "minLength": 1 },
               "role": { "type": "string", "description": "The position that makes them worth quoting, as printed" }
             }
@@ -221,8 +221,8 @@
             "properties": {
               "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
               "text": { "type": "string", "minLength": 1 },
-              "moved_by": { "type": "string" },
-              "seconded_by": { "type": "string" },
+              "moved_by": { "type": "string", "x-person-act": true },
+              "seconded_by": { "type": "string", "x-person-act": true },
               "result": { "enum": ["carried", "failed", "withdrawn", "tabled"] },
               "votes": {
                 "type": "object", "additionalProperties": false,
@@ -388,7 +388,7 @@
             "additionalProperties": false,
             "properties": {
               "side": { "enum": ["us", "them"], "description": "The side they signed for" },
-              "person": { "type": "string", "description": "A person id, or the party id of someone outside" },
+              "person": { "type": "string", "description": "A person id, or the party id of someone outside", "x-person-act": true },
               "position": { "type": "string", "description": "The position they signed in" },
               "signed_on": { "type": "string", "format": "date", "description": "The day they signed" }
             }
@@ -696,135 +696,6 @@
       "why": "From the first customer, supplier or hire, a business is bound by terms it signed, and a contract nobody can read again is a promise nobody will keep"
     },
     {
-      "id": "legal-matter",
-      "title": "Legal matter",
-      "description": "One matter the business opens with outside counsel or carries itself: a dispute, a piece of litigation, a counselling question or a registration. It opens when the business writes the problem down, before a lawyer sees it: the facts, the question and the dates that must not be missed. It then holds who is acting, what is at stake, what it is budgeted at and how it ended. Fees are spend register lines that name this matter.",
-      "folder": "relationships/matters",
-      "data": "transactional",
-      "lifecycle": "case",
-      "standard": "LEDES 1998B matter fields; UTBMS practice areas",
-      "required": ["name", "matter_type"],
-      "properties": {
-        "name": { "type": "string", "minLength": 1 },
-        "matter_type": {
-          "enum": ["litigation", "dispute", "counselling", "transaction", "regulatory", "employment", "ip-prosecution", "bankruptcy"],
-          "description": "The practice area it falls under, which decides the task codes counsel bills against"
-        },
-        "counsel": { "type": "string", "description": "The party id of the law firm acting, where one is engaged" },
-        "client_matter_id": { "type": "string", "description": "The matter id counsel bills under, so an invoice line can be matched to it" },
-        "counterparty": { "type": "string", "description": "The party id of the other side, where there is one" },
-        "forum": { "type": "string", "description": "The court, tribunal, agency or registry it sits before" },
-        "opened_on": { "type": "string", "format": "date" },
-        "closed_on": { "type": "string", "format": "date" },
-        "exposure": {
-          "type": "object", "required": ["value", "currency"], "additionalProperties": false,
-          "description": "What is at stake if it goes the wrong way",
-          "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
-        },
-        "budget": {
-          "type": "object", "required": ["value", "currency"], "additionalProperties": false,
-          "description": "The fee cap or budget a person approved",
-          "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
-        },
-        "risk": { "type": "string", "description": "The risk id it was opened against, where the register holds one" },
-        "hold": { "type": "string", "description": "Which records must be kept and from what date while the matter is open" },
-        "privileged": { "type": "boolean", "description": "Whether what it holds came from counsel, in which case it stays out of anything public" },
-        "outcome": { "type": "string", "description": "How it ended, and whether that matched what counsel predicted" },
-        "case_number": { "type": "string", "description": "The number the court or agency gave it, which is not counsel's own billing number" },
-        "summary": { "type": "string", "description": "What the matter is about, in a sentence or two" },
-        "contract": { "type": "string", "description": "The contract id of the engagement letter counsel acts under" },
-        "expected_close": { "type": "string", "format": "date", "description": "When the work is expected to end" },
-        "offers": {
-          "type": "array",
-          "description": "What each side has demanded or offered to end it",
-          "items": {
-            "type": "object",
-            "required": ["by", "made_on"],
-            "additionalProperties": false,
-            "properties": {
-              "by": { "enum": ["us", "them"], "description": "Who made it" },
-              "amount": {
-                "type": "object",
-                "required": ["value", "currency"],
-                "additionalProperties": false,
-                "description": "The sum asked or offered",
-                "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
-              },
-              "terms": { "type": "string", "description": "What else it asks for" },
-              "made_on": { "type": "string", "format": "date", "description": "The day it was made" },
-              "lapses_on": { "type": "string", "format": "date", "description": "The day it lapses" },
-              "answer": { "enum": ["open", "accepted", "refused", "lapsed", "withdrawn"], "description": "What came of it" }
-            }
-          }
-        },
-        "facts": {
-          "type": "array",
-          "description": "What happened, as the business knows it, one fact per line",
-          "items": {
-            "type": "object",
-            "required": ["fact"],
-            "additionalProperties": false,
-            "properties": {
-              "fact": { "type": "string", "minLength": 1, "description": "The fact" },
-              "evidence": { "type": "array", "description": "The routes of the records that show it", "items": { "type": "string", "minLength": 1 } }
-            }
-          }
-        },
-        "question": { "type": "string", "minLength": 1, "description": "The legal question the business needs answered" },
-        "turns_on": { "type": "array", "description": "The laws, duties and contracts it turns on, by route where the business holds a record", "items": { "type": "string", "minLength": 1 } },
-        "could_lose": { "type": "string", "description": "What the business could lose. The sum, where there is one, is in exposure" },
-        "could_win": { "type": "string", "description": "What the business could win" },
-        "dates": {
-          "type": "array",
-          "description": "The dates that must not be missed",
-          "items": {
-            "type": "object",
-            "required": ["on", "what"],
-            "additionalProperties": false,
-            "properties": {
-              "on": { "type": "string", "format": "date", "description": "The day" },
-              "what": { "type": "string", "minLength": 1, "description": "What is due" },
-              "from": { "type": "string", "description": "The route of the notice or contract that sets it" }
-            }
-          }
-        },
-        "tasks": {
-          "type": "array",
-          "description": "The pieces of work it breaks into. A piece given to a lawyer is asked for here, and what they did is counsel's own record",
-          "items": {
-            "type": "object",
-            "required": ["id", "what", "done_by"],
-            "additionalProperties": false,
-            "properties": {
-              "id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "A short name for the task, unique in the matter" },
-              "what": { "type": "string", "minLength": 1, "description": "What must be done" },
-              "done_by": { "enum": ["business", "outside-counsel"], "description": "Who does it" },
-              "person": { "type": "string", "description": "The person id, for a task the business does itself" },
-              "knowledge": { "type": "string", "description": "What a lawyer has to know, for a task given to one" },
-              "due": { "type": "string", "format": "date", "description": "The day it has to be done by" },
-              "cost": {
-                "type": "object",
-                "required": ["value", "currency"],
-                "additionalProperties": false,
-                "description": "What it may cost",
-                "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
-              }
-            }
-          }
-        }
-      },
-      "refs": [
-        { "field": "counsel", "to": "party" },
-        { "field": "tasks[].person", "to": "people" },
-        { "field": "counterparty", "to": "party" },
-        { "field": "risk", "to": "risk" },
-        { "field": "contract", "to": "contract" }
-      ],
-      "decision_class": "legal-or-terms",
-      "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.2, "scale": 0.4, "platform": 0.5 },
-      "why": "A dispute or a matter with counsel runs on dates, documents and fees, and a business that keeps them in email pays twice for the same work"
-    },
-    {
       "id": "ip-asset",
       "title": "Intellectual property asset",
       "description": "One piece of intellectual property the business holds or claims: a patent, a trademark, a design, a copyright work, a trade secret or a domain name. It says where it is registered, who holds it on paper, who made it, what it protects and when the next renewal falls due.",
@@ -923,7 +794,8 @@
         "assessed_by": {
           "type": "string",
           "minLength": 1,
-          "description": "The person id of whoever judged it, because a judgement nobody owns is no fact"
+          "description": "The person id of whoever judged it, because a judgement nobody owns is no fact",
+          "x-person-act": true
         },
         "influence": {
           "enum": [
@@ -1191,7 +1063,8 @@
             "set_by": {
               "type": "string",
               "minLength": 1,
-              "description": "The person id of whoever set it, because only a person does"
+              "description": "The person id of whoever set it, because only a person does",
+              "x-person-act": true
             }
           }
         },
@@ -1211,7 +1084,8 @@
             "set_by": {
               "type": "string",
               "minLength": 1,
-              "description": "The person id of whoever set the limit"
+              "description": "The person id of whoever set the limit",
+              "x-person-act": true
             }
           }
         }
@@ -1305,7 +1179,8 @@
         "answered_by": {
           "type": "string",
           "minLength": 1,
-          "description": "The person id of whoever said it was enough, who is never the one who declared it"
+          "description": "The person id of whoever said it was enough, who is never the one who declared it",
+          "x-person-act": true
         }
       },
       "refs": [],

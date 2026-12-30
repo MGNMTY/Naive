@@ -11,8 +11,11 @@ import { owed } from "../../../../records/record-type.ts";
 import { Bug } from "../../../../records/types/bug.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
+import { PerformanceAssessment } from "../../../../records/types/performance-assessment.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
+import { QualityCharacteristic } from "../../../../records/types/quality-characteristic.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 
 const QualitySampleDue = owed("quality-sample-due", "trigger", "a schedule with no module yet", "a sample in the sampling plan falls due");
@@ -20,7 +23,7 @@ const QualitySampleDue = owed("quality-sample-due", "trigger", "a schedule with 
 // APQC PCF 8.0, element 17482, name: "Evaluate performance to requirements"
 // APQC PCF 8.0, element 17482, definition: "Analyzing if the performance of the quality plan has achieved the estimated and desired requirements. Conduct tests against the quality plan. Assess the results of these tests."
 // Ours, printed from the slots below, name: "Make the assessment of the quality of a product or a process"
-// Ours, printed from the slots below, definition: "Make the assessment of the quality of a product or a process, so that whether the quality of a product or a process is good enough is known from evidence, and something is done about it. What is looked at is stated by the product record and the process record. It is held against the quality plan record. The evidence is stated by the metric reading record, the bug record and the support case record. What was found is stated by quality evaluation, which task 13.3.2.1.1 computes. Who judges is stated by the decision rights record. What is done about it is stated by the disposition of a test result decision. It starts when a sample in the sampling plan falls due or a release is deployed. It reads the quality plan, metric reading, bug and support case records. It is held to the quality plan record. The capabilities agent performs it. It records the disposition of a test result decision. It computes quality evaluation."
+// Ours, printed from the slots below, definition: "Make the assessment of the quality of a product or a process, so that whether the quality of a product or a process is good enough is known from evidence, and something is done about it. What is looked at is stated by the product record and the process record. It is held against the quality plan record. The evidence is stated by the metric reading record, the bug record and the support case record. What was found is stated by quality evaluation, which task 13.3.2.1.1 computes. Who judges is stated by the decision rights record. What is done about it is stated by the disposition of a test result decision. It starts when a sample in the sampling plan falls due or a release is deployed. It reads the quality characteristic, quality plan, metric reading, bug and support case records. It is held to the quality characteristic and quality plan records. The capabilities agent performs it. It writes the performance assessment, metric reading and request records. It records the disposition of a test result decision. It computes quality evaluation."
 export const e13_3_2: Element = {
   id: "13.3.2", level: 3, parent: E13_3,
   pcf_id: 17482,
@@ -36,15 +39,19 @@ export const e13_3_2: Element = {
   outputs: proposed([
     { record: QualityEvaluation, type: "computed", place: "inside", by: QualityEvaluationComputation },
     { record: DispositionDecision, type: "stored", place: "inside" },
+    { record: PerformanceAssessment, type: "stored", place: "inside" },
+    { record: MetricReading, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
-  output_types: proposed(["computed","stored"], VIEW_DRAFT),
+  output_types: proposed(["stored", "computed"], VIEW_DRAFT),
   inputs: proposed([
+    { record: QualityCharacteristic, place: "inside" },
     { record: QualityPlan, place: "inside" },
     { record: MetricReading, place: "inside" },
     { record: Bug, place: "inside" },
     { record: SupportCase, place: "inside" },
   ], VIEW_DRAFT),
-  controls: proposed([{ ref: QualityPlan, source: E13 }], VIEW_DRAFT),
+  controls: proposed([{ ref: QualityCharacteristic, source: E13 }, { ref: QualityPlan, source: E13 }], VIEW_DRAFT),
   mechanism: proposed({ role: CapabilitiesAgent, place: "inside" }, VIEW_DRAFT),
   trigger: proposed([
     { kind: "schedule", ref: QualitySampleDue },

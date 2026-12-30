@@ -13,15 +13,17 @@ import { DecisionRights } from "../../../../records/types/decision-rights.record
 import { Delegation } from "../../../../records/types/delegation.record.ts";
 import { JournalEntry } from "../../../../records/types/journal-entry.record.ts";
 import { MoneyAccount } from "../../../../records/types/money-account.record.ts";
+import { PayDeduction } from "../../../../records/types/pay-deduction.record.ts";
 import { PayRun } from "../../../../records/types/pay-run.record.ts";
 import { Payment } from "../../../../records/types/payment.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
 import { TaxRegistration } from "../../../../records/types/tax-registration.record.ts";
+import { WithholdingStatement } from "../../../../records/types/withholding-statement.record.ts";
 
 // APQC PCF 8.0, element 10754, name: "Manage pay"
 // APQC PCF 8.0, element 10754, definition: "Managing the total payments made in employees payroll, including bonuses and compensation."
 // Ours, printed from the slots below, name: "Pay the compensation for work done in each pay period"
-// Ours, printed from the slots below, definition: "Pay the compensation for work done in each pay period, so that people are paid fairly and on time for work done in each pay period, in a way the business can afford. Who receives it is stated by the pay run record and the people record. What is given, and how much, is stated by the pay run record. What earns it is stated by the time entry record. The rule that sets it is stated by the employment contract record and the compensation plan record. When it is given is stated by the pay run record. It is approved only by the decision rights record and the delegation record. It starts when a pay period ends. It reads the time entry, people, tax registration, money account and connection records. It is held to the decision rights and delegation records. The finance agent performs it. It writes the pay run, payment and journal entry records."
+// Ours, printed from the slots below, definition: "Pay the compensation for work done in each pay period, so that people are paid fairly and on time for work done in each pay period, in a way the business can afford. Who receives it is stated by the pay run record and the people record. What is given, and how much, is stated by the pay run record. What earns it is stated by the time entry record. The rule that sets it is stated by the employment contract record and the compensation plan record. When it is given is stated by the pay run record. It is approved only by the decision rights record and the delegation record. It starts when a pay period ends. It reads the time entry, people, tax registration, money account and connection records. It is held to the decision rights and delegation records. The finance agent performs it. It writes the pay run, payment, journal entry, pay deduction and withholding statement records."
 export const e9_5_2: Element = {
   id: "9.5.2", level: 3, parent: E9_5,
   pcf_id: 10754,
@@ -38,6 +40,8 @@ export const e9_5_2: Element = {
     { record: PayRun, type: "stored", place: "inside" },
     { record: Payment, type: "stored", place: "inside" },
     { record: JournalEntry, type: "stored", place: "inside" },
+    { record: PayDeduction, type: "stored", place: "inside" },
+    { record: WithholdingStatement, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([

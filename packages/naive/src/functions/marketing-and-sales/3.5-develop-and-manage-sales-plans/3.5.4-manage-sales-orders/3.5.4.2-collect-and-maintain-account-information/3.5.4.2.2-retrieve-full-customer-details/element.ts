@@ -4,13 +4,11 @@ import { type Element, derived, objectOf, proposed } from "../../../../../metamo
 import { InformationTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
 import { AccessAndRetentionDecision, MarketingAndSalesAgent } from "../../../../../shared/owed.ts";
-import { owed } from "../../../../../../records/record-type.ts";
 import { CustomerAccount } from "../../../../../../records/types/customer-account.record.ts";
 import { Party } from "../../../../../../records/types/party.record.ts";
+import { Relationship } from "../../../../../../records/types/relationship.record.ts";
 import { SalesOrder } from "../../../../../../records/types/sales-order.record.ts";
 import { SupportCase } from "../../../../../../records/types/support-case.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10202, name: "Retrieve full customer details"
 // APQC PCF 8.0, element 10202, definition: "Obtaining detailed information about customers."

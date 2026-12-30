@@ -3,6 +3,7 @@
 import { create } from "../../../../../engine/program/acts.ts";
 import { CustomerAccount } from "../../../../../records/types/customer-account.record.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
+import { Ranking } from "../../../../../records/types/ranking.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
 import { CustomerMeasures } from "../../../../shared/owed.ts";
 import { E3_5_2_1 } from "../../../handles.ts";
@@ -45,9 +46,7 @@ export const specification: Specification = {
     candidates: { by: "worker", from: ["sales-order.customer", "sales-order.lines[].description"], says: "Two or three choices, each naming its customers and the reason in one line. Code sends back a name that stands in no order, but for a name of one word that opens a sentence." },
     reasons: { by: "worker", from: ["sales-order.customer", "sales-order.lines[].description"], says: "What the orders show about each customer, with the orders it rests on and no worked out total." },
   }, { fields: ["candidates", "reasons"], until: "a person has answered it", after: { field: "proposed", says: "An answer a person gave stays as it is. The id of the option that fits now waits here until a person takes it or leaves it. An option that is new is first added to the candidates, and none is taken off." } })],
-  stillNeeds: [
-    { type: "ranking", says: "The score of each customer on each criterion, with what it rests on. Capabilities owns that type, so this activity would ask for it and read it." },
-  ],
+  toBeBuilt: [{ record: Ranking, says: "The score of each customer on each criterion, with what it rests on." }],
   closes: [],
   example: {
     business: [rec(SalesOrder, bakery), rec(SalesOrder, cafe), rec(SalesOrder, shopSale)],

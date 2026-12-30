@@ -10,7 +10,7 @@
 //   recordTypesOf(from, types)       the venture record types in the data model that `from` reads
 //   kindRecordTypes(catalog, types)  the record types each document kind's sections read, by kind id
 //   passagePath(kind)                where a document's own passages live
-//   gathered(path)                   whether a file a `*` found is one of the records, not a summary beside them
+//   gathered(path)                   whether a file a `*` found is one of the records, not a file beside them
 //
 // A section's `from` is a logical path relative to the business folder, with `*` standing for one file name inside a
 // folder (`offers/*.json`), which is the data model's own glob. A written section and a hole read no record of the
@@ -42,10 +42,11 @@ const byString = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 export const passagePath = (kindId: string): string => `documents/${kindId}.md`;
 
 /**
- * Whether a record a `from` gathers with `*` is one of the records and not a summary beside them: a `*` never matches
- * a file whose name starts with `_` (money/_summary.json sits beside the accounts and is not one of them). Pure.
+ * Whether a record a `from` gathers with `*` is one of the records and not a file beside them: a `*` never matches a
+ * file whose name starts with `_` (money/_summary.json sits beside the accounts and is not one of them), nor a
+ * record's `.visibility.json`, which says who may see the record and is not one. Pure.
  */
-export const gathered = (path: string): boolean => !/(^|\/)_[^/]*$/.test(path);
+export const gathered = (path: string): boolean => !/(^|\/)_[^/]*$/.test(path) && !path.endsWith(".visibility.json");
 
 /** What one section reads: the logical path, whether it gathers several records, and whether it is the passages. */
 export type Source = {

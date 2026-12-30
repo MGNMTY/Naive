@@ -1,0 +1,776 @@
+{
+ "version": "1.0.0",
+ "note": "What was read in the document that each row of document-contents.json with the basis sourced cites: its address, the day it was opened, and headings or field labels found there, word for word. No passage of a source is copied here. Checked by packages/naive/src/checks/check-document-sources.ts.",
+ "function": "service-delivery",
+ "entries": [
+  {
+   "activity": "5.1.1.1",
+   "url": "https://uwaterloo.ca/ist-project-management-office/sites/default/files/uploads/documents/service_management_plan_2.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Definition of the Service",
+    "Roles and Responsibilities",
+    "Governance",
+    "Change Requests",
+    "Service Support Model",
+    "Key Performance Indicators",
+    "Service Reviews",
+    "Revision History",
+    "Change Reviewed/ Approved by"
+   ]
+  },
+  {
+   "activity": "5.1.1.2",
+   "url": "https://www.nss.nhs.scot/media/2638/foi-000108-appendix-2-standard-kpis.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Management Information & Key Performance Indicators",
+    "Key Performance Indicator",
+    "Specification",
+    "Target Actual RAG",
+    "Complaints Resolution",
+    "KPI reporting"
+   ]
+  },
+  {
+   "activity": "5.1.1.3",
+   "url": "https://hifis.net/doc/process-framework/0_Corresponding-files/HIFIS-Cloud-SP_Review-Checklist_v6.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Review type",
+    "Reason for review",
+    "Reviewer(s)",
+    "Service maturity",
+    "Recommendations for service provider(s)",
+    "Service Catalogue",
+    "Retired services",
+    "Exclusion criteria",
+    "Final results"
+   ]
+  },
+  {
+   "activity": "5.1.1.4",
+   "url": "https://uwaterloo.ca/ist-project-management-office/methodologies/project-management/closure/satisfaction-survey-questions",
+   "opened": "2026-12-28",
+   "headings": [
+    "Project information",
+    "Project process satisfaction",
+    "Project product satisfaction",
+    "Project outcome satisfaction",
+    "General comments",
+    "name of project",
+    "What went well?"
+   ]
+  },
+  {
+   "activity": "5.1.2.1",
+   "url": "https://www.faa.gov/sites/faa.gov/files/2022-06/SETIS_QASP_template.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Performance Standards",
+    "Method of Surveillance",
+    "Performance Requirements Summary Matrix",
+    "Performance Area",
+    "Acceptable Quality Level",
+    "Evaluation Method",
+    "Incentives (Positive and/or Negative)"
+   ]
+  },
+  {
+   "activity": "5.1.2.2",
+   "url": "https://www.siouxlookout.ca/sites/29/files/2026-06/2026-HR-04%20Hours%20of%20Work%20and%20Rest%20Periods%20%281%29.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Purpose",
+    "Scope",
+    "Hours of Work",
+    "Overtime",
+    "Flex Work and Work-from-Home Arrangements",
+    "Meal Periods",
+    "Rest Breaks",
+    "Records",
+    "Review and Updates",
+    "Approved by"
+   ]
+  },
+  {
+   "activity": "5.1.2.3",
+   "url": "https://www.mymanatee.org/media/docs/default-source/government-relations-department-documents/grants-division/compliance---certifications/manatee-county-cdbg-dr-capacity-assessment-and-staffing-analysis-07-29-25.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Current Capacity",
+    "Capacity Gaps",
+    "Capacity Needs and Gaps",
+    "Estimated Staffing Need (FTE)",
+    "Current Staffing (FTE)",
+    "Identified Gap (FTE)",
+    "Staffing Options",
+    "Contractor Support",
+    "Timeline and Method of Addressing Capacity Gaps"
+   ]
+  },
+  {
+   "activity": "5.1.2.4",
+   "url": "https://assets.applytosupply.digitalmarketplace.service.gov.uk/g-cloud-15/documents/716749/231000431749303-service-definition-document-2026-01-29-1403.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Service scope",
+    "Service constraints",
+    "System requirements",
+    "Support details",
+    "Service levels and availability",
+    "Onboarding",
+    "Availability and resilience",
+    "Termination terms"
+   ]
+  },
+  {
+   "activity": "5.1.2.5",
+   "url": "https://www.epa.gov/sites/default/files/2015-06/documents/g6-final.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Scope and Applicability",
+    "Summary of Method",
+    "Personnel Qualifications/Responsibilities",
+    "Equipment and Supplies",
+    "Procedure",
+    "Quality Control and Quality Assurance Section",
+    "Checklists",
+    "SOP Review and Approval"
+   ]
+  },
+  {
+   "activity": "5.1.2.6",
+   "url": "https://abdn.ac.uk/media/site/gro/documents/TMP-QA-30_V5_-_SOP_review_form.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "SOP Number",
+    "Review Date",
+    "Is this SOP still fit for purpose and current?",
+    "Change request(s)",
+    "Updates required",
+    "Change accepted",
+    "Approvals",
+    "Training needs assessment"
+   ]
+  },
+  {
+   "activity": "5.1.2.7",
+   "url": "https://dbp.cornell.edu/wp-content/uploads/2024/07/ProgramTemplate_July2024.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Current location, if any",
+    "Offices/Personnel Category",
+    "Notes & Adjacency Requirements",
+    "Private / Shared / Workstation",
+    "# People per Space if not Private",
+    "Room Type Description",
+    "Other Specialty Spaces"
+   ]
+  },
+  {
+   "activity": "5.2.1.1",
+   "url": "https://salesenablementcollective.com/content/files/2024/09/Pipeline-Tracker---Example-sheet.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Organization name",
+    "Prospect name",
+    "Deal size",
+    "Deal probability",
+    "Pipeline stage",
+    "Estimated close",
+    "Action points"
+   ]
+  },
+  {
+   "activity": "5.2.1.2",
+   "url": "https://ncifrederick.cancer.gov/programs/itg/media/documents/eplc_capacity_planning_template.doc",
+   "opened": "2026-12-28",
+   "headings": [
+    "Assumptions/Constraints",
+    "Analysis of Capacity",
+    "Capacity Type",
+    "Current Capacity Analysis",
+    "Planned/Expected Growth and Recommendations",
+    "Findings Summary",
+    "% Increase Needed"
+   ]
+  },
+  {
+   "activity": "5.2.1.3",
+   "url": "https://www.meetjamie.ai/templates/discovery-session",
+   "opened": "2026-12-29",
+   "headings": [
+    "Client Context",
+    "Current State",
+    "Pain Points and Challenges",
+    "Desired Outcomes and Success Criteria",
+    "Stakeholder Map",
+    "Next Steps"
+   ]
+  },
+  {
+   "activity": "5.2.1.4",
+   "url": "https://docs.oracle.com/cd/E18727_01/doc.121/e10533/T506362T506366.htm",
+   "opened": "2026-12-28",
+   "headings": [
+    "Marketing Forecast",
+    "Sales Baseline",
+    "Sales Override",
+    "Sales Forecast",
+    "Consensus Forecast",
+    "Budget Value",
+    "Diff: Consensus Fcst Value - Budget Value"
+   ]
+  },
+  {
+   "activity": "5.2.1.5",
+   "url": "https://www.calhr.ca.gov/wp-content/uploads/sites/361/2026/05/2026-CalHR-Workforce-Plan-Template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Workforce Overview",
+    "Competencies",
+    "Workforce Gap Analysis",
+    "Employee Development Gaps and Risks",
+    "Workforce Planning Strategies",
+    "Action Plan",
+    "Timeline for implementation"
+   ]
+  },
+  {
+   "activity": "5.2.1.7",
+   "url": "https://rga.lis.virginia.gov/Published/1997/HD5/PDF",
+   "opened": "2026-12-28",
+   "headings": [
+    "DMAS Approach to Forecasting Medicaid Expenditures",
+    "Process for Choosing Final Forecast for Medicaid Budget",
+    "Comparison of Budget Bill Projections to Actual Expenditures",
+    "Assessment of Forecast Models",
+    "Assessment of Forecasting Process"
+   ]
+  },
+  {
+   "activity": "5.2.1.8",
+   "url": "https://www.gov.uk/government/publications/forecast-evaluation-report-june-2026/forecast-evaluation-report-june-2026",
+   "opened": "2026-12-28",
+   "headings": [
+    "Evaluating forecasts for 2024-25",
+    "Conditioning assumptions",
+    "One-year ahead",
+    "Outturn",
+    "Forecast",
+    "Difference (percentage point)",
+    "Refining our forecasts"
+   ]
+  },
+  {
+   "activity": "5.2.2.1",
+   "url": "https://esco.ec.europa.eu/system/files/2021-07/00266efc-e358-4fa8-b8e3-877d99059efcESCO_Skills_Hierarchy_-_MAI_20190524.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Overview of skills and knowledge hierarchy",
+    "Definition",
+    "Examples",
+    "Exclusions/scope notes",
+    "Level of detail and number of layers"
+   ]
+  },
+  {
+   "activity": "5.2.2.2",
+   "url": "https://federalist-4be496a3-cca3-4187-b4d4-c3d573ae3139.sites.pages.cloud.gov/preview/gsa/ussm/ECASOGP-12279/assets/files/M3-Playbook-Resource-Management-Plan-Template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Job Title/ Position Description",
+    "Personnel Name (if known)",
+    "Major Responsibilities",
+    "Required Experience/ Skills",
+    "Federal/ Contractor Personnel?",
+    "Number of Resources & Commitment Required",
+    "Resource/Skills Gaps & Target Dates to Fill Gaps"
+   ]
+  },
+  {
+   "activity": "5.2.2.3",
+   "url": "https://doa.alaska.gov/dop/fileadmin/StatewidePlanning/pdf/WorkforcePlanningStepIIIClosetheGap.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Gap Analysis Assessment",
+    "Demand Forecast for",
+    "Increase or decrease from projected workload",
+    "Projected Internal Supply for",
+    "Gap to Close",
+    "Rationale",
+    "Action Steps",
+    "Completion Date"
+   ]
+  },
+  {
+   "activity": "5.2.2.4",
+   "url": "https://research.unt.edu/files/sow-template2026.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Project Title",
+    "Objectives/Purpose",
+    "A list of detailed work requirements",
+    "Performance, quality, and timeliness requirements",
+    "Deliverables / Outcomes",
+    "Reporting requirements /schedule"
+   ]
+  },
+  {
+   "activity": "5.2.2.5",
+   "url": "https://www.ready.gov/sites/default/files/2020-03/business-continuity-resource-worksheet.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Business Continuity Resource Requirements",
+    "Resource Category",
+    "Normal Quantity",
+    "Quantity Needed Following Disaster",
+    "Vital records, data, information",
+    "Third party services"
+   ]
+  },
+  {
+   "activity": "5.2.2.6",
+   "url": "https://www.elpasotexas.gov/assets/Documents/CoEP/Internal-Audit/Audit-Reports/2026/Preparation-of-the-Audit-Plan-25-26.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Base Work Hours per Auditor",
+    "Standard Time Deductions",
+    "Holidays",
+    "Training & CPE",
+    "Calculation of Available Audit Hours per Staff Member",
+    "Audit Engagement Time Estimates",
+    "Scheduling",
+    "Who gets the assignment?"
+   ]
+  },
+  {
+   "activity": "5.2.3.1",
+   "url": "https://www.cms.gov/Research-Statistics-Data-and-Systems/CMS-Information-Technology/TLC/Downloads/Training-Plan.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Training Needs",
+    "Personnel to be Trained",
+    "Current Skill Level",
+    "Required Competencies",
+    "Training Needed",
+    "Methods & Tools",
+    "Training Development Schedule",
+    "Training Evaluation"
+   ]
+  },
+  {
+   "activity": "5.2.3.2",
+   "url": "https://attcnetwork.org/wp-content/uploads/2020/06/MI-for-Support-Staff-Facilitator-Guide-5.1.20.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Learning Objectives",
+    "Materials and Equipment",
+    "Class Preparation Checklist",
+    "Expected Time",
+    "Participant worksheet: Practice Developing Reflective Statements",
+    "Instructor prep: Thinking Reflectively",
+    "Debriefing"
+   ]
+  },
+  {
+   "activity": "5.2.3.3",
+   "url": "https://gta.georgia.gov/document/publication/training-plan-template/download",
+   "opened": "2026-12-28",
+   "headings": [
+    "Requirement & Prerequisites",
+    "Training Schedule",
+    "Course Name",
+    "Instructor",
+    "Location",
+    "Date/Time",
+    "Duration"
+   ]
+  },
+  {
+   "activity": "5.2.3.4",
+   "url": "https://www.utoledo.edu/depts/hr/training-and-organizational-development/docs/main-campus-new-employee-training-pathway.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Employee Name",
+    "Position Title",
+    "Training objective or skill",
+    "Status of completion",
+    "Method of Training",
+    "Date Completed",
+    "Employee Verification"
+   ]
+  },
+  {
+   "activity": "5.2.3.5",
+   "url": "https://www.uwinnipeg.ca/safety/docs/training-record-template.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Topic",
+    "Instructor/Facilitator",
+    "Competency Tests Completed",
+    "Employee/Student Signature",
+    "Date Training Completed"
+   ]
+  },
+  {
+   "activity": "5.2.3.6",
+   "url": "https://www.oregon.gov/oha/PH/LABORATORYSERVICES/CLINICALLABORATORYREGULATION/Documents/competency.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Employee Name",
+    "Type of Process",
+    "Performance/Comments",
+    "Assessment of problem-solving skills",
+    "Evaluation of Competency",
+    "Corrective action",
+    "Follow-up/verification report",
+    "Reviewed by"
+   ]
+  },
+  {
+   "activity": "5.2.3.7",
+   "url": "https://www.opm.gov/policy-data-oversight/training-and-development/reference-materials/training_evaluation.pdf",
+   "opened": "2026-12-29",
+   "headings": [
+    "Refine Expectations to Define Results",
+    "Determine Critical Behaviors",
+    "Measure at Levels 1 and 2",
+    "Measure at Levels 3 and 4",
+    "Report Data and Information",
+    "Resolutions to Common Challenges"
+   ]
+  },
+  {
+   "activity": "5.3.1",
+   "url": "https://thcvs.org.uk/wp-content/uploads/2023/05/Service-Delivery-Plan.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Services Offered",
+    "Service Delivery Model",
+    "Resources Required",
+    "Performance Indicators and Evaluation",
+    "Risk Management",
+    "Timeline"
+   ]
+  },
+  {
+   "activity": "5.3.2",
+   "url": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Executing_Templates_with_Instructions/Operational_Readiness_Assessment_ORA_Template_with_Instructions.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Production Environment Readiness",
+    "Business Implementation Readiness",
+    "Operations and procedures ready",
+    "Continuity and Contingency Plans and procedures in place",
+    "Significant Issues Resolved",
+    "Go Projections/ Recommendations",
+    "Users ready to use new functionality"
+   ]
+  },
+  {
+   "activity": "5.3.3",
+   "url": "https://edocs.dhs.state.mn.us/lfserver/Public/DHS-4691-ENG",
+   "opened": "2026-12-28",
+   "headings": [
+    "Dates of Service",
+    "Activities",
+    "Shared services location",
+    "Time in",
+    "Time out",
+    "Recipient/Responsible Party Signature",
+    "PCA Name (First, MI, Last)"
+   ]
+  },
+  {
+   "activity": "5.3.4",
+   "url": "https://canadabuys.canada.ca/documents/pub/att/2017/09/11/5f6aa907c1db43027c1653cc559a6df8/appendix_b_to_annex_a_-_service_level_descriptions_-_final.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Service Levels and Definitions",
+    "Measurement",
+    "Monthly Reporting",
+    "Problem Escalation for Service Level Failures",
+    "Service Level Credits",
+    "Service Credit Calculations"
+   ]
+  },
+  {
+   "activity": "5.4.1.1",
+   "url": "https://doa.mt.gov/SPSD/_docs/Post-Award-Conference-Agenda-SAMPLE.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Post-Award Conference Agenda",
+    "Scope",
+    "Terms",
+    "Requirements",
+    "Payment",
+    "Authority",
+    "Potential Problems"
+   ]
+  },
+  {
+   "activity": "5.4.1.2",
+   "url": "https://docs.google.com/document/d/1yjBDhkM-PndCeFf69OgpWjZL4pf0NGGD/export?format=pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Business Importance",
+    "Out Of Scope",
+    "Assumptions",
+    "Functional Requirements",
+    "Originator",
+    "Delivered By",
+    "Test ID",
+    "Document Approval"
+   ]
+  },
+  {
+   "activity": "5.4.1.3",
+   "url": "https://vita.fr.virginia.gov/media/vitavirginiagov/it-governance/pm-templates/doc/CPGA-ChangeControlRequest.doc",
+   "opened": "2026-12-28",
+   "headings": [
+    "Proposed Change Description",
+    "Justification for Proposed Change",
+    "Impact of not Implementing Proposed Change",
+    "Impact on Project Budget",
+    "Impact on Project Schedule",
+    "Impact on other Project Resources",
+    "Planned Completion Date",
+    "Business Sponsor Approval"
+   ]
+  },
+  {
+   "activity": "5.4.1.4",
+   "url": "https://www.nsw.gov.au/sites/default/files/2020-11/Benefit%20Profile_TEMPLATE.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Benefit name",
+    "Objective/organisational goal",
+    "Benefit dependencies",
+    "Benefit owner",
+    "Data source",
+    "Baseline value",
+    "Target value",
+    "End date"
+   ]
+  },
+  {
+   "activity": "5.4.1.5",
+   "url": "https://procurementjourney.scot/route-3/contract-and-supplier-management/contract-starts",
+   "opened": "2026-12-28",
+   "headings": [
+    "Core Pre-Contract Activities",
+    "Contract Handover from Procurement",
+    "Readiness checks and acceptance testing",
+    "Data and system access requirements",
+    "Go-Live approval and sign-off",
+    "Establishing Governance"
+   ]
+  },
+  {
+   "activity": "5.4.1.6",
+   "url": "https://federalist-4be496a3-cca3-4187-b4d4-c3d573ae3139.sites.pages.cloud.gov/preview/gsa/ussm/ECASOGP-12279/assets/files/M3-Playbook-Resource-Management-Plan-Template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Job Title/ Position Description",
+    "Personnel Name (if known)",
+    "Major Responsibilities",
+    "Required Experience/ Skills",
+    "Federal/ Contractor Personnel?",
+    "Number of Resources & Commitment Required",
+    "Resource/Skills Gaps & Target Dates to Fill Gaps"
+   ]
+  },
+  {
+   "activity": "5.4.1.7",
+   "url": "https://www.procurement.govt.nz/assets/procurement-property/documents/templates/contract-management-plan-template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Key Contract Deliverables",
+    "Standard / quality",
+    "Due date",
+    "Payment structure",
+    "Communications",
+    "Monitoring and reporting",
+    "Risk register",
+    "Approval of the contract management plan"
+   ]
+  },
+  {
+   "activity": "5.4.2.1",
+   "url": "https://cs.ucf.edu/courses/eel5881/ConOpsTemplate.html",
+   "opened": "2026-12-28",
+   "headings": [
+    "The Current System",
+    "Needs",
+    "Users and Modes of Operation",
+    "Must Have",
+    "Would Like to Have",
+    "Expected Improvements"
+   ]
+  },
+  {
+   "activity": "5.4.2.2",
+   "url": "https://www.cms.gov/research-statistics-data-and-systems/cms-information-technology/tlc/downloads/system-design-document.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "General Overview",
+    "Assumptions",
+    "Constraints",
+    "Architectural Strategies",
+    "System Architecture",
+    "Business Requirements",
+    "Operational Scenarios",
+    "External Interfaces"
+   ]
+  },
+  {
+   "activity": "5.4.2.3",
+   "url": "https://www-ssrl.slac.stanford.edu/lcls/Reviews/LUSI/2009_CXI_FIDR_June03/Backup_docs/PDR_Reports/TR39100316_LUSI_DCO_IntensityPositionMonitorPDR_Report.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "The date of the review",
+    "Reviewers/Lab",
+    "Attachments",
+    "Purpose/Goal of the Review",
+    "Introduction and outcome summary of the review",
+    "Findings/Action Items",
+    "Response to Findings/Action Items"
+   ]
+  },
+  {
+   "activity": "5.4.2.4",
+   "url": "https://doit.maryland.gov/MITDP-Oversight/Documents/Change%20Request%20Form.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Description of Change",
+    "Reason for Change",
+    "Requested By",
+    "Impact on Deliverables",
+    "Impact of Not Responding to Change",
+    "Cost Evaluation",
+    "Risk Evaluation",
+    "Impact on Deadline"
+   ]
+  },
+  {
+   "activity": "5.4.2.5",
+   "url": "https://media.ark.org/ardot/Form_LPA-022_Change_Order.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Change Order No.",
+    "Description of Change(s)",
+    "Justification / Reason for Change(s)",
+    "Changes to Contract Price",
+    "Changes to Contract Time",
+    "Approvals"
+   ]
+  },
+  {
+   "activity": "5.4.2.7",
+   "url": "https://www.cms.gov/research-statistics-data-and-systems/cms-information-technology/tlc/downloads/implementation-plan.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "System/Situation Description",
+    "Site Identification",
+    "Site Requirements",
+    "Implementation Schedule",
+    "Site Implementation Details",
+    "Site Implementation Verification",
+    "Site Rollback Plan",
+    "Training of Implementation Staff"
+   ]
+  },
+  {
+   "activity": "5.4.3.1",
+   "url": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Closing_Templates_with_Instructions/Project_Closeout_Report_Template_with_Instructions.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Were all project objectives met?",
+    "Project Start Date",
+    "Project End Date",
+    "Planned Cost",
+    "Actual Cost",
+    "Open Issues",
+    "Assigned Owner",
+    "Management Effectiveness",
+    "Lessons Learned"
+   ]
+  },
+  {
+   "activity": "5.4.3.2",
+   "url": "https://esd.ny.gov/sites/default/files/rfp/Appendix-I-12F-LienWaiver-ContractorFinal.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Contractor's Affidavit, Final Waiver of Claims and Liens, and Release of Rights",
+    "ESD Project No.",
+    "Project Name",
+    "Address or Project"
+   ]
+  },
+  {
+   "activity": "5.4.3.3",
+   "url": "https://doit.maryland.gov/contracts/Statewide-Contracts/cats-plus/Documents/CATS+DPAFSample.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Title of deliverable",
+    "TORFP Reference Number",
+    "Is accepted as delivered",
+    "Reason(s) for rejecting deliverable",
+    "TO Manager Signature"
+   ]
+  },
+  {
+   "activity": "5.4.3.4",
+   "url": "https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20221,%20demobilization%20check-out%20(v3).pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Planned Release Date/Time",
+    "Resource or Personnel Released",
+    "Order Request Number",
+    "Time Unit",
+    "Actual Release Date/Time",
+    "Reassignment Information"
+   ]
+  },
+  {
+   "activity": "5.4.3.5",
+   "url": "https://www.energy.gov/sites/default/files/2026-04/AP%204.308%20Contract%20Closeout%20Checklist.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "All financial matters have been resolved",
+    "Final invoice processed for payment",
+    "Subcontracts are settled by the prime contractor",
+    "Contract completion statement and checklist",
+    "Records retention & disposition completed"
+   ]
+  },
+  {
+   "activity": "5.4.3.6",
+   "url": "https://www.wbdg.org/FFC/ARMYCOE/RESOURCES/Template_AAR_Project_Success_Setback.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "AAR Participants",
+    "Objective of the setback or success event",
+    "Identify best practices",
+    "Identify lessons learned",
+    "Actionable Recommendations",
+    "Action description"
+   ]
+  },
+  {
+   "activity": "5.4.3.7",
+   "url": "https://www.archives.gov/records-mgmt/scheduling/inventory-form-series.html",
+   "opened": "2026-12-28",
+   "headings": [
+    "Series Location",
+    "Series Title",
+    "Inclusive Dates",
+    "Series Description",
+    "Restrictions on Access and Use",
+    "Disposition Authority"
+   ]
+  }
+ ]
+}

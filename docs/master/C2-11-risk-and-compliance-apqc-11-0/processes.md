@@ -74,7 +74,7 @@ APQC note (verbatim): "Managing steps to confirm enduring compliance to industry
 
 ### 11.3 Manage remediation efforts (APQC 11185)
 
-Definition: Puts things right after harm: plans the correction, takes expert advice, commits resources, handles the legal side, finds the cause, and changes the rules so it does not happen again. Owns the remediation efforts records, including legal matters and holds. (drafted, person confirms)
+Definition: Puts things right after harm: plans the correction, takes expert advice, commits resources, handles the legal side, finds the cause, and changes the rules so it does not happen again. Owns the remediation efforts records and the holds, and opens legal matters, which belong to the business (EE-602). (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -97,7 +97,7 @@ Definition: Keeps the business able to carry on its priority activities through 
 | 11.4.2 Perform continuous business operations planning | the runbook and the dependencies of each priority activity |
 | 11.4.3 Test continuous business operations | exercises of the plans |
 | 11.4.4 Maintain continuous business operations | plans kept current, and the computed continuity coverage |
-| 11.4.5 Share knowledge of specific risks across other parts of the organization | the compiled control set handed to each function |
+| 11.4.5 Share knowledge of specific risks across other parts of the organization | the compiled control set handed to each function, and a request to pass on what a finished repair taught |
 
 APQC note (verbatim): "Including the processes required to rapidly adapt and respond to any internal or external opportunity, demand, disruption, or threat. Develop a more dynamic, strategic, and integrated approach to managing compliance obligations."
 

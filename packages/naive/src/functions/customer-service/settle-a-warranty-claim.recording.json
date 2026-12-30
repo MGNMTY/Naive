@@ -1,0 +1,247 @@
+{
+  "use": "settle-a-warranty-claim",
+  "who": "a founder whose customer has a broken kettle",
+  "wants": "A warranty claim goes from the customer's message to its last check, and nothing about it is made up",
+  "commit": "e7241c7a00ed52ef545f117ae7041baf3cb5d9c9",
+  "changed": true,
+  "at": "2026-12-29T14:49:42.239Z",
+  "steps": [
+    {
+      "step": "Type",
+      "says": "I start my business",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "node packages/naive/src/interfaces/cli/naive.ts new magnanimity --yes --skip-install",
+      "exit": 0,
+      "saw": "Creating a new software startup in <folder>/magnanimity, with Founder as its founder, wearing every hat.\n\n\nSuccess! Created magnanimity at <folder>/magnanimity\nWorkspace: Naive workspace at <folder> (naive-workspace.json), clock in UTC\nGit: initialized, with a first commit\nLegal documents: none connected yet. Point Naive at them later with --source legal=google-drive:<folder> (or docusign, local-folder), and draft the founder agreement with the founding-agreement kit.\n\nInside that directory, you can run:\n\n  npm run dev\n    Opens the board at http://127.0.0.1:4331 and checks each record as you save it.\n\n  npm run check\n    Runs every check that applies to the venture.\n\n  npm run build\n    Checks every package and writes a release.\n\nWe suggest that you begin by typing:\n\n  cd magnanimity\n  npm run dev",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I write down what the customer sent",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "sh -c 'printf %s \"$1\" > record.json; shift; exec \"$@\"' sh '{\"id\":\"kettle\",\"opened\":\"2026-11-20T09:00:00Z\",\"channel\":\"email\",\"kind\":\"problem\",\"customer\":\"test-customer\",\"product\":\"test-kettle\",\"summary\":\"TEST The lid does not close.\",\"reason\":\"warranty\",\"status\":\"open\"}' env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts support/cases/kettle write --input ../record.json --as person",
+      "exit": 0,
+      "saw": "{\n  \"written\": \"support/cases/kettle.json\",\n  \"draft\": false,\n  \"gate\": null,\n  \"provenance\": \"c24545f4ca532f3bc58edd4c4e3f6460383f5308af1d5b7747323682c8f123a6\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"support-case\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"support\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": [\n      {\n        \"record\": \"support-case\",\n        \"from\": \"layer off\",\n        \"to\": \"held\"\n      }\n    ]\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I start the claim, and Naive asks what the customer said went wrong",
+      "at": [
+        "harness",
+        "work-catalogue",
+        "rules"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 6.3.2",
+      "exit": 5,
+      "saw": "Question bhvhb. Process warranty claims (6.3.2). Asked on 29 December 2026.\n\n  What did the customer say went wrong? Say yes once you know, and give in failed_on the day the fault was found, and in asks_for what they want: repair, replacement, refund or credit. Give what else you know: in failed_part the part that failed, in proof what they sent, and in registration the unit when several are registered. Leave out what you do not know. Say no if you have not heard from them yet, and you are asked again.\n  Typed at the terminal, failed_part is {\"name\":\"the part\",\"number\":\"its part number\"} and proof is {\"sent\":[\"photo.jpg\"]}.\n\n  Warranty claim claim-kettle\n    Customer test-customer claims on test-kettle: TEST The lid does not close. They have registered no such unit.\n\n  With a yes you may fill in:\n    failed_on (needed)\n    asks_for (needed): one of repair, replacement, refund, credit\n    failed_part\n    proof\n    registration\n\n  naive process yes bhvhb --by <you> --set failed_on=\"...\" --set asks_for=\"...\"\n  naive process no bhvhb --by <you>",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I say when it broke, what they want and which part failed",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes bhvhb --by Founder --set failed_on=2026-11-18 --set asks_for=repair --set 'failed_part={\"name\":\"TEST hinge\"}'",
+      "exit": 5,
+      "saw": "Your yes is recorded, Founder.\n\nQuestion vb37v. Process warranty claims (6.3.2). Asked on 29 December 2026.\n\n  Does a warranty cover this? Look at what the warranty says and at the dates, then say yes and give in cover what you found: covered is yes, no or unsure, term is the words of the warranty it rests on, and why is your reason. Leave out term only when no words of a warranty speak of it. This is what you found, and the claim is decided later. Say no if nobody has looked yet, and you are asked again.\n  Typed at the terminal, cover is {\"covered\":\"yes\",\"term\":\"Parts are covered for two years\",\"why\":\"It failed after seven months\"}.\n\n  Warranty claim claim-kettle\n    Customer test-customer claims on test-kettle: TEST The lid does not close. The part that failed is TEST hinge, and the fault was found on 2026-11-18. No record says when it was bought, so ask for proof. They sent no proof.\n\n  With a yes you may fill in:\n    cover (needed)\n\n  naive process yes vb37v --by <you> --set cover=\"...\"\n  naive process no vb37v --by <you>",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I say that the warranty covers it, and why",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes vb37v --by Founder --set 'cover={\"covered\":\"yes\",\"term\":\"TEST two years on parts\",\"why\":\"TEST It failed in the first year\"}'",
+      "exit": 5,
+      "saw": "Your yes is recorded, Founder.\n\nQuestion trcbp. Process warranty claims (6.3.2). Asked on 29 December 2026.\n\n  What did the examination find? Say yes once somebody has looked into it, and give in investigation what they found: found is what is wrong and what caused it, by is who looked, and shown_by names what shows it, such as a report or a photo. You may leave out by and shown_by when you do not know them. Say no if nobody has looked yet, and you are asked again.\n  Typed at the terminal, investigation is {\"by\":\"who-looked\",\"found\":\"The weld broke under normal use\",\"shown_by\":[\"report.pdf\"]}.\n\n  Warranty claim claim-kettle\n    Customer test-customer claims on test-kettle: TEST The lid does not close. The part that failed is TEST hinge, and the fault was found on 2026-11-18. A warranty covers it: TEST It failed in the first year.\n\n  With a yes you may fill in:\n    investigation (needed)\n\n  naive process yes trcbp --by <you> --set investigation=\"...\"\n  naive process no trcbp --by <you>",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I say what I found when I looked at it",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes trcbp --by Founder --set 'investigation={\"by\":\"founder\",\"found\":\"TEST The hinge was cast badly\"}'",
+      "exit": 5,
+      "saw": "Your yes is recorded, Founder.\n\nQuestion np5cr. Process warranty claims (6.3.2). Asked on 29 December 2026.\n\n  Who answers for this fault? Say yes once you know, and give in responsible who it is: who is business, supplier, carrier or customer, and why is your reason. When it is a supplier, supplier is the id of one of the suppliers shown here. Say no if it is not clear yet, and you are asked again.\n  Typed at the terminal, responsible is {\"who\":\"supplier\",\"supplier\":\"supplier-id\",\"why\":\"The part was faulty when it arrived\"}.\n\n  Warranty claim claim-kettle\n    Customer test-customer claims on test-kettle: TEST The lid does not close. The part that failed is TEST hinge, and the fault was found on 2026-11-18. The examination found: TEST The hinge was cast badly. The business has no supplier on record.\n\n  With a yes you may fill in:\n    responsible (needed)\n\n  naive process yes np5cr --by <you> --set responsible=\"...\"\n  naive process no np5cr --by <you>",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I name somebody Naive cannot place, and it says who it can be",
+      "at": [
+        "rules"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes np5cr --by Founder --set 'responsible={\"who\":\"us\",\"why\":\"TEST We chose the hinge\"}'",
+      "exit": 2,
+      "saw": "Not answered: responsible cannot be {\"who\":\"us\",\"why\":\"TEST We chose the hinge\"}: \"us\" is not one of [\"business\",\"supplier\",\"carrier\",\"customer\"]",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I say that the business answers for it",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes np5cr --by Founder --set 'responsible={\"who\":\"business\",\"why\":\"TEST We chose the hinge\"}'",
+      "exit": 5,
+      "saw": "Your yes is recorded, Founder.\n\nQuestion ycd3p. Process warranty claims (6.3.2). Asked on 29 December 2026.\n\n  How much may the work on this claim cost? Say yes to agree to a sum, and give in approved_up_to the most it may cost. Give in remedy what the customer gets, when you know: what is repair, replacement, refund or credit, and meanwhile is what they get until it is done, such as a loan unit. Leave out remedy if it is not settled. Say no if you do not agree to a sum yet, and you are asked again.\n  Typed at the terminal, approved_up_to is {\"amount\":40,\"currency\":\"USD\"} and remedy is {\"what\":\"repair\",\"meanwhile\":\"a loan unit\"}.\n\n  Warranty claim claim-kettle\n    Customer test-customer claims on test-kettle: TEST The lid does not close. They ask for a repair. The part that failed is TEST hinge, and the fault was found on 2026-11-18. The examination found: TEST The hinge was cast badly. The business answers for it: TEST We chose the hinge.\n\n  With a yes you may fill in:\n    approved_up_to (needed)\n    remedy\n\n  naive process yes ycd3p --by <you> --set approved_up_to=\"...\"\n  naive process no ycd3p --by <you>",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I agree to 40 dollars, and Naive holds the decision back until the case says why the kettle failed",
+      "at": [
+        "harness",
+        "rules"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes ycd3p --by Founder --set 'approved_up_to={\"amount\":40,\"currency\":\"USD\"}' --set 'remedy={\"what\":\"repair\"}'",
+      "exit": 4,
+      "saw": "Your yes is recorded, Founder.\nProcess warranty claims (6.3.2) did what it can do for now.\n  Done: \"Receive warranty claim\": no claim is left to ask about here.\n  Done: \"Validate warranty claim\": no claim is left to ask about here.\n  Done: \"Investigate warranty issues\": no claim is left to ask about here.\n  Done: \"Determine responsible party\": no claim is left to ask about here.\n  Done: \"Manage pre-authorizations\": no claim is left to ask about here.\n  It needs this first: a claim under a warranty says why the product failed.\n  Held back: Approve or reject warranty claim.\n  It needs this first: the answer to a claim has gone out.\n  Held back: Notify originator of approve/reject decision.\n  It needs this first: an approved claim names an amount.\n  Held back: Authorize payment.\n  It needs this first: somebody decided it, which claim-kettle does not have yet.\n  Held back: Close claim.\n  It needs this first: it says what was done, which claim-kettle does not have yet.\n  Held back: Reconcile warranty transaction disposition.",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I write the cause on the case",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "sh -c 'printf %s \"$1\" > record.json; shift; exec \"$@\"' sh '{\"id\":\"kettle\",\"opened\":\"2026-11-20T09:00:00Z\",\"channel\":\"email\",\"kind\":\"problem\",\"customer\":\"test-customer\",\"product\":\"test-kettle\",\"summary\":\"TEST The lid does not close.\",\"reason\":\"warranty\",\"status\":\"open\",\"root_cause\":\"TEST The hinge was cast badly\"}' env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts support/cases/kettle write --input ../record.json --as person",
+      "exit": 0,
+      "saw": "{\n  \"written\": \"support/cases/kettle.json\",\n  \"draft\": false,\n  \"gate\": null,\n  \"provenance\": \"6ba8c208f2e354fa779efe4c14a5d94a39550fc8411ef6e4c7c6df814aa0ec90\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"support-case\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"support\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": []\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I go on, and Naive leaves the decision on the claim to me",
+      "at": [
+        "harness",
+        "decisions"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 6.3.2",
+      "exit": 4,
+      "saw": "Process warranty claims (6.3.2) did what it can do for now.\n  Done: \"Receive warranty claim\": no claim is left to ask about here.\n  Done: \"Validate warranty claim\": no claim is left to ask about here.\n  Done: \"Investigate warranty issues\": no claim is left to ask about here.\n  Done: \"Determine responsible party\": no claim is left to ask about here.\n  Done: \"Manage pre-authorizations\": no claim is left to ask about here.\n  Done: \"Approve or reject warranty claim\": warranty-claim-kettle stands.\n  It needs this first: the answer to a claim has gone out.\n  Held back: Notify originator of approve/reject decision.\n  It needs this first: an approved claim names an amount.\n  Held back: Authorize payment.\n  It needs this first: somebody decided it, which claim-kettle does not have yet.\n  Held back: Close claim.\n  It needs this first: it says what was done, which claim-kettle does not have yet.\n  Held back: Reconcile warranty transaction disposition.",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I approve the claim",
+      "at": [
+        "decisions"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts decide warranty-claim-kettle --by Founder --answer approve --confirm warranty-claim-kettle",
+      "exit": 0,
+      "saw": "{\n  \"decided\": \"warranty-claim-kettle\",\n  \"wording\": \"own\",\n  \"phase\": \"discovery\",\n  \"provenance\": \"fadf86be9a5040de67376e170b312d0289b3170224a781bab2282c6c1d4b49f7\",\n  \"unlocks\": [],\n  \"reasons\": 2,\n  \"cites\": [\n    \"support/cases/kettle.json\"\n  ]\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I write down that I told the customer",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "sh -c 'printf %s \"$1\" > record.json; shift; exec \"$@\"' sh '{\"id\":\"letter-kettle\",\"kind\":\"document\",\"title\":\"TEST answer\",\"built_from\":[{\"record\":\"decisions/warranty-claim-kettle.decision.json\"},{\"record\":\"support/cases/kettle.json\"}],\"built_at\":\"2026-12-01T10:00:00Z\",\"published\":true}' env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts interface/artifact/letter-kettle write --input ../record.json --as person",
+      "exit": 0,
+      "saw": "{\n  \"written\": \"artifacts/letter-kettle.json\",\n  \"draft\": false,\n  \"gate\": null,\n  \"provenance\": \"ee88ba2492c8acddb6069efd3d17ad19d12f1d9b11e9346f39062d88c0e84a11\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"artifact\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": null\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": [\n      {\n        \"record\": \"artifact\",\n        \"from\": \"layer off\",\n        \"to\": \"held\"\n      }\n    ]\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I go on, and Naive asks whether it was settled",
+      "at": [
+        "harness",
+        "work-catalogue"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 6.3.2",
+      "exit": 5,
+      "saw": "Question yrzqq. Process warranty claims (6.3.2). Asked on 29 December 2026.\n\n  Was this claim settled with the customer? Say yes once it was, and give in done what was done and on what day: what is repaired, replaced, refunded or credited. Give in cost what the parts and the labour cost, when you know it. Money paid to the customer is not part of the cost. Say no if it is not done yet, and you are asked again.\n  Typed at the terminal, done is {\"what\":\"repaired\",\"on\":\"2026-12-01\"} and cost is {\"amount\":35,\"currency\":\"USD\"}.\n\n  Warranty claim claim-kettle\n    Customer test-customer claims on test-kettle: TEST The lid does not close. The claim was approved. The customer is to get a repair. The work may cost up to 40 USD.\n\n  With a yes you may fill in:\n    done (needed)\n    cost\n\n  naive process yes yrzqq --by <you> --set done=\"...\"\n  naive process no yrzqq --by <you>",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I say that I repaired it, and what it cost",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes yrzqq --by Founder --set 'done={\"what\":\"repaired\",\"on\":\"2026-12-01\"}' --set 'cost={\"amount\":35,\"currency\":\"USD\"}'",
+      "exit": 0,
+      "saw": "Your yes is recorded, Founder.\nDone: Process warranty claims (6.3.2).\n  It wrote:\n  - interaction warranty-answer-kettle-1 (customers/interactions/warranty-answer-kettle-1)\n  - warranty claim claim-kettle (support/warranty-claims/claim-kettle)",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I look: the claim is still open, because no bill is on record to hold it against",
+      "at": [
+        "records"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts support/warranty-claims/claim-kettle read --as person",
+      "exit": 0,
+      "saw": "{\n  \"id\": \"claim-kettle\",\n  \"status\": \"open\",\n  \"case\": \"kettle\",\n  \"failed_on\": \"2026-11-18\",\n  \"asks_for\": \"repair\",\n  \"failed_part\": {\n    \"name\": \"TEST hinge\"\n  },\n  \"cover\": {\n    \"covered\": \"yes\",\n    \"term\": \"TEST two years on parts\",\n    \"why\": \"TEST It failed in the first year\"\n  },\n  \"investigation\": {\n    \"by\": \"founder\",\n    \"found\": \"TEST The hinge was cast badly\"\n  },\n  \"responsible\": {\n    \"who\": \"business\",\n    \"why\": \"TEST We chose the hinge\"\n  },\n  \"approved_up_to\": {\n    \"amount\": 40,\n    \"currency\": \"USD\"\n  },\n  \"remedy\": {\n    \"what\": \"repair\"\n  },\n  \"decision\": \"warranty-claim-kettle\",\n  \"done\": {\n    \"what\": \"repaired\",\n    \"on\": \"2026-12-01\"\n  },\n  \"cost\": {\n    \"amount\": 35,\n    \"currency\": \"USD\"\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I record what the hinge cost",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "sh -c 'printf %s \"$1\" > record.json; shift; exec \"$@\"' sh '{\"id\":\"test-hinge\",\"vendor\":\"TEST parts shop\",\"purpose\":\"TEST a hinge\",\"amount\":35,\"currency\":\"USD\",\"cadence\":\"one-time\",\"account\":\"test-account\",\"function\":\"customer-service\",\"status\":\"active\"}' env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts finance/spend/test-hinge write --input ../record.json --as person",
+      "exit": 0,
+      "saw": "{\n  \"written\": \"finance/spend/test-hinge.json\",\n  \"draft\": false,\n  \"gate\": \"spend-register-upkeep\",\n  \"provenance\": \"488bbb7156afdfbb7d8b8206c17cfe11559e891cf0e768801175211667c54503\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"spend-register\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"finance\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": [\n      {\n        \"record\": \"spend-register\",\n        \"from\": \"layer off\",\n        \"to\": \"held\"\n      }\n    ]\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I go on, and Naive asks whether the claim matches its records",
+      "at": [
+        "harness",
+        "work-catalogue"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 6.3.2",
+      "exit": 5,
+      "saw": "Question rppnk. Process warranty claims (6.3.2). Asked on 29 December 2026.\n\n  Does this claim match its records? Compare what was done and what it cost with what was agreed and with your bills. Say yes with nothing else when all of it matches, and the claim is finished. When something does not match, say yes and give in checked what differs, who follows it up in by, and the day in on. The claim then stays open. Say no if nobody has looked yet, and you are asked again.\n  Typed at the terminal, checked is {\"on\":\"2026-12-01\",\"by\":\"who-follows-up\",\"differs\":\"The bill for the part is missing\"}.\n\n  Warranty claim claim-kettle\n    Customer test-customer claims on test-kettle: TEST The lid does not close. It was approved. It was repaired on 2026-12-01. The work cost 35 USD. It was allowed to cost up to 40 USD.\n\n  With a yes you may fill in:\n    checked\n\n  naive process yes rppnk --by <you>\n  naive process no rppnk --by <you>",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I say that it does",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes rppnk --by Founder",
+      "exit": 0,
+      "saw": "Your yes is recorded, Founder.\nDone: Process warranty claims (6.3.2).\n  It wrote:\n  - warranty claim claim-kettle (support/warranty-claims/claim-kettle)",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I look again: the claim is finished",
+      "at": [
+        "records"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts support/warranty-claims/claim-kettle read --as person",
+      "exit": 0,
+      "saw": "{\n  \"id\": \"claim-kettle\",\n  \"status\": \"resolved\",\n  \"case\": \"kettle\",\n  \"failed_on\": \"2026-11-18\",\n  \"asks_for\": \"repair\",\n  \"failed_part\": {\n    \"name\": \"TEST hinge\"\n  },\n  \"cover\": {\n    \"covered\": \"yes\",\n    \"term\": \"TEST two years on parts\",\n    \"why\": \"TEST It failed in the first year\"\n  },\n  \"investigation\": {\n    \"by\": \"founder\",\n    \"found\": \"TEST The hinge was cast badly\"\n  },\n  \"responsible\": {\n    \"who\": \"business\",\n    \"why\": \"TEST We chose the hinge\"\n  },\n  \"approved_up_to\": {\n    \"amount\": 40,\n    \"currency\": \"USD\"\n  },\n  \"remedy\": {\n    \"what\": \"repair\"\n  },\n  \"decision\": \"warranty-claim-kettle\",\n  \"done\": {\n    \"what\": \"repaired\",\n    \"on\": \"2026-12-01\"\n  },\n  \"cost\": {\n    \"amount\": 35,\n    \"currency\": \"USD\"\n  },\n  \"checked\": {\n    \"on\": \"2026-12-29\",\n    \"by\": \"Founder\"\n  }\n}",
+      "missing": []
+    }
+  ]
+}

@@ -9,5 +9,10 @@
   "views": [
     "C2.6"
   ],
+  "builds": [
+    "customer-service-activities",
+    "customer-service-asked-activities",
+    "customer-service-record-types"
+  ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
 }

@@ -15,8 +15,8 @@ import { Party } from "../../../../records/types/party.record.ts";
 import { PressRelease } from "../../../../records/types/press-release.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const OutletFound = owed("outlet-found", "trigger", "an event with no module yet", "a media outlet is found");
 const JournalistFound = owed("journalist-found", "trigger", "an event with no module yet", "a journalist is found");
 const OutletQuestionAsked = owed("outlet-question-asked", "trigger", "a request with no module yet", "a media outlet asks a question");

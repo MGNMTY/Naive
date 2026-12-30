@@ -1,0 +1,348 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "damage-study.schema.json",
+  "title": "Damage study",
+  "description": "This harm was done here, and the evidence shows these causes. It is one inquiry that opens and closes. At <business>/legal/damage-studies/<id>.json (IEC 62740:2015, root cause analysis; APQC PCF 8.0 element 11205).",
+  "type": "object",
+  "required": [
+    "id",
+    "started_from",
+    "damage",
+    "investigated_by",
+    "began_on"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "open",
+        "in-progress",
+        "resolved",
+        "closed",
+        "withdrawn"
+      ],
+      "description": "Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows"
+    },
+    "started_from": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The incident, postmortem, support case or audit finding that showed the harm, as a record route"
+    },
+    "investigated_by": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "description": "Who did the study, by people record id or by the name of the firm",
+      "x-person-act": true
+    },
+    "began_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day they began"
+    },
+    "ordered_by": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Who asked for the study",
+      "x-person-act": true
+    },
+    "privileged": {
+      "type": "boolean",
+      "description": "True when counsel asked for it, so it goes into nothing public"
+    },
+    "damage": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Each thing harmed, where it is and how far the harm has spread",
+      "items": {
+        "type": "object",
+        "required": [
+          "what"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The land, building, thing or group of people harmed. A person is never named"
+          },
+          "where": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where it is"
+          },
+          "how_badly": {
+            "type": "string",
+            "minLength": 1,
+            "description": "How bad it is, measured where it can be"
+          },
+          "spread": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What got into the place and how far it has gone, when something did"
+          }
+        }
+      }
+    },
+    "country": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$",
+      "description": "The country it happened in"
+    },
+    "country_facts": {
+      "type": "array",
+      "description": "What about the country bears on the cause",
+      "items": {
+        "type": "object",
+        "required": [
+          "fact",
+          "source"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "fact": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What bears on the cause there: its weather, its laws or its ways"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where that is written"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "description": "Everything the study rests on, each with a name the causes point at",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "what"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Its name inside this study"
+          },
+          "kind": {
+            "enum": [
+              "sample",
+              "record",
+              "account"
+            ],
+            "description": "A sample taken, a paper or data, or what a person said"
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What it shows"
+          },
+          "where": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where it is kept: a record route, a lab report or a place"
+          },
+          "taken_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was taken or heard"
+          }
+        }
+      }
+    },
+    "causes": {
+      "type": "array",
+      "description": "What the evidence shows did it. Empty while nothing is shown yet",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "what",
+          "evidence"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "environmental",
+              "physical",
+              "social"
+            ],
+            "description": "What kind of cause it is"
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What did it, named as a condition and never as a person"
+          },
+          "since": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Since when, as closely as the evidence shows"
+          },
+          "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "description": "What shows it. A cause nothing shows is a guess and is not listed"
+          }
+        }
+      }
+    },
+    "ruled_out": {
+      "type": "array",
+      "description": "Causes looked at and set aside",
+      "items": {
+        "type": "object",
+        "required": [
+          "what",
+          "why"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A cause looked at and set aside"
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What shows it was not this"
+          }
+        }
+      }
+    },
+    "corrective_action": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The plan that treats the cause"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Damage study follows the case lifecycle",
+      "default": "open",
+      "states": {
+        "open": {
+          "stage": "open"
+        },
+        "in-progress": {
+          "stage": "open"
+        },
+        "resolved": {
+          "stage": "done"
+        },
+        "closed": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "withdrawn": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as open"
+        },
+        "start": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person takes {id} on."
+        },
+        "resolve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person marks {id} resolved once the work is done."
+        },
+        "reopen": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person reopens {id} when the resolution did not hold."
+        },
+        "close": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person closes {id}, confirming the resolution."
+        },
+        "withdraw": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person withdraws {id}."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "open"
+        },
+        {
+          "from": "open",
+          "on": "start",
+          "to": "in-progress"
+        },
+        {
+          "from": "in-progress",
+          "on": "resolve",
+          "to": "resolved"
+        },
+        {
+          "from": "resolved",
+          "on": "reopen",
+          "to": "in-progress"
+        },
+        {
+          "from": "resolved",
+          "on": "close",
+          "to": "closed"
+        },
+        {
+          "from": "open",
+          "on": "withdraw",
+          "to": "withdrawn"
+        },
+        {
+          "from": "in-progress",
+          "on": "withdraw",
+          "to": "withdrawn"
+        }
+      ]
+    }
+  ]
+}

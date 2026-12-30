@@ -138,7 +138,8 @@
     "confirmed_by": {
       "type": "string",
       "minLength": 1,
-      "description": "The person id of whoever stands behind the answer"
+      "description": "The person id of whoever stands behind the answer",
+      "x-person-act": true
     },
     "confirmed_on": {
       "type": "string",

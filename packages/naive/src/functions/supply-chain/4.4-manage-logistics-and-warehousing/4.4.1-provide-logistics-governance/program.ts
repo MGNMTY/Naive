@@ -2,9 +2,14 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e4_4_1 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { Supplier } from "../../../../records/types/supplier.record.ts";
+import { create } from "../../../../engine/program/acts.ts";
+import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { communicateOutsourcingNeedsRule } from "./4.4.1.3-communicate-outsourcing-needs/communicate-outsourcing-needs.ts";
+import { defineKeyPerformanceMeasuresRule } from "./4.4.1.6-define-key-performance-measures/define-key-performance-measures.ts";
+import { raises } from "../../raise.ts";
+import { Metric } from "../../../../records/types/metric.record.ts";
+import { ProcurementPlan } from "../../../../records/types/procurement-plan.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 
 export const program = process(e4_4_1, {
   title: "Provide logistics governance",
@@ -23,9 +28,7 @@ export const program = process(e4_4_1, {
     }),
     "4.4.1.3": activity({
       title: "Communicate outsourcing needs",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
+      ...raises("4.4.1.3", "Ask for a supplier for each requirement nobody has been given", create(Request, "id", { ids: ["wants-supplier--procurement-plan--"] }), [ProcurementPlan], communicateOutsourcingNeedsRule),
     }),
     "4.4.1.4": activity({
       title: "Develop and maintain delivery service policy",
@@ -41,9 +44,7 @@ export const program = process(e4_4_1, {
     }),
     "4.4.1.6": activity({
       title: "Define key performance measures",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
+      ...raises("4.4.1.6", "Ask for each logistics measure the business does not have", create(Request, "id", { ids: ["wants-metric--metric--delivered-on-time", "wants-metric--metric--delivered-in-full", "wants-metric--metric--transport-cost-per-unit"] }), [ProcurementPlan, Metric], defineKeyPerformanceMeasuresRule),
     }),
     "4.4.1.7": activity({
       title: "Define reverse logistics strategy",
@@ -53,5 +54,4 @@ export const program = process(e4_4_1, {
     }),
   },
   triggers: [{ kind: "request" }],
-  writes: [DecisionRecord, Supplier],
 });

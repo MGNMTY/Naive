@@ -6,7 +6,7 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { TransactionTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { EInvoicingRequest, FinanceAgent, Payables, PayablesComputation } from "../../../shared/owed.ts";
+import { FinanceAgent, Payables, PayablesComputation } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
@@ -19,6 +19,9 @@ import { PurchaseOrder } from "../../../../records/types/purchase-order.record.t
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
 import { TaxRegistration } from "../../../../records/types/tax-registration.record.ts";
+import { Interaction } from "../../../../records/types/interaction.record.ts";
+import { Shipment } from "../../../../records/types/shipment.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 
 const BillArrived = owed("bill-arrived", "trigger", "an event with no module yet", "a bill arrives");
 const BillDue = owed("bill-due", "trigger", "a schedule with no module yet", "a bill falls due");
@@ -26,7 +29,7 @@ const BillDue = owed("bill-due", "trigger", "a schedule with no module yet", "a 
 // APQC PCF 8.0, element 10756, name: "Process accounts payable (AP)"
 // APQC PCF 8.0, element 10756, definition: "Processing payments of operating expenses and other supplier charges. This includes the development of policies and procedures around processing of accounts payable and all operations. This process is often supported by key technology enablers."
 // Ours, printed from the slots below, name: "Settle each transaction for the bills suppliers send"
-// Ours, printed from the slots below, definition: "Settle each transaction for the bills suppliers send, so that the money for the bills suppliers send moves once, to the right party, for a reason anyone can check. Who pays, and who is paid, is stated by the invoice record. How much is stated by the invoice record. What entitles it is stated by the purchase order record and the invoice record. When it is due, and when it moved, is stated by the invoice record and the payment record. It is approved only by the decision rights record and the delegation record. Where it is booked is stated by the journal entry record. It starts when a bill arrives or a bill falls due. It reads the supplier, purchase order, invoice, money account, spend register, tax registration and connection records. It is held to the decision rights and delegation records. The finance agent performs it. It writes the payment, invoice and journal entry records. It raises a request to connect a supplier's e-invoicing. It computes payables."
+// Ours, printed from the slots below, definition: "Settle each transaction for the bills suppliers send, so that the money for the bills suppliers send moves once, to the right party, for a reason anyone can check. Who pays, and who is paid, is stated by the invoice record. How much is stated by the invoice record. What entitles it is stated by the purchase order record and the invoice record. When it is due, and when it moved, is stated by the invoice record and the payment record. It is approved only by the decision rights record and the delegation record. Where it is booked is stated by the journal entry record. It starts when a bill arrives or a bill falls due. It reads the supplier, purchase order, invoice, money account, spend register, tax registration, connection, payment, shipment and interaction records. It is held to the decision rights and delegation records. The finance agent performs it. It writes the payment, invoice, journal entry and request records. It computes payables."
 export const e9_6_1: Element = {
   id: "9.6.1", level: 3, parent: E9_6,
   pcf_id: 10756,
@@ -44,7 +47,7 @@ export const e9_6_1: Element = {
     { record: Invoice, type: "stored", place: "inside" },
     { record: JournalEntry, type: "stored", place: "inside" },
     { record: Payables, type: "computed", place: "inside", by: PayablesComputation },
-    { record: EInvoicingRequest, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
@@ -55,6 +58,9 @@ export const e9_6_1: Element = {
     { record: SpendRegister, place: "inside" },
     { record: TaxRegistration, place: "inside" },
     { record: Connection, place: "inside" },
+    { record: Payment, place: "inside" },
+    { record: Shipment, place: "inside" },
+    { record: Interaction, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: DecisionRights, source: BUSINESS },

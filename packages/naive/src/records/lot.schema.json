@@ -133,7 +133,8 @@
           },
           "issued_by": {
             "type": "string",
-            "description": "The person who took it"
+            "description": "The person who took it",
+            "x-person-act": true
           }
         }
       }

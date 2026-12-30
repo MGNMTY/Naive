@@ -7,7 +7,7 @@
   "held": 364,
   "partly": 77,
   "absent": 1385,
-  "noHolder": 229,
+  "noHolder": 222,
   "uncovered": 0
  },
  "rows": [
@@ -56,10 +56,10 @@
     {
      "item": "How IT and each group keep in touch, and which messages each group really reads",
      "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model holds it; drafted employee-communication would, in its channels with the groups that read each one, because channel is a way of reaching customers and org-unit names a head and no way of talking. Not in the source of this row: our own addition.",
+     "fix": "other-record",
+     "note": "employee-communication.channels[].way says how each group is reached and channels[].read_by[] names the groups that read or hear each one; channel is a way of reaching customers, and org-unit names a head and no way of talking. It plans what the business tells a group and not how a group answers. Not in the source of this row: our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "employee-communication"
     },
     {
      "item": "Where each group works and the devices it works from",
@@ -143,10 +143,10 @@
     {
      "item": "A dated rating of how well each group's work is served by its people, steps, information and tools",
      "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model holds it; drafted performance-assessment would, in its judgement and gap with the day it was judged, because process.measures counts runs and says nothing about how well the people, steps and tools serve the work. Not in the source of this row: our own addition.",
+     "fix": "other-record",
+     "note": "performance-assessment.judgement says how well a group's work is served, assessed_on gives the day, and summary says where it falls short. It has no field apart for people, steps, information and tools, so summary has to name them. Not in the source of this row: our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "performance-assessment"
     },
     {
      "item": "What the business loses where a group cannot do its work",
@@ -813,26 +813,26 @@
     {
      "item": "Which service is promoted to which group",
      "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model holds it; drafted employee-communication would, in its serves.services and messages[].groups, because service.users says who a service is for and not whom it is being promoted to. Part of this is not in the source of this row (which service goes to which group): our own addition.",
+     "fix": "other-record",
+     "note": "employee-communication.serves.services[] names the services a plan is for and messages[].groups[] the groups each message goes to; service.users says who a service is for and not whom it is being promoted to. Part of this is not in the source of this row (which service goes to which group): our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "employee-communication"
     },
     {
      "item": "The ways of reaching each group, such as a chat channel, an email or a short session",
      "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model holds it; drafted employee-communication would, in its channels, because channel aims at a market segment for sales and support, and connection is the tool and not the use of it.",
+     "fix": "other-record",
+     "note": "employee-communication.channels[].name and channels[].way hold each way of reaching a group; channel aims at a market segment for sales and support, and connection is the tool and not the use of it.",
      "fields": [],
-     "holder": null
+     "holder": "employee-communication"
     },
     {
      "item": "The date each message goes out and what sets it off",
      "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model holds it; drafted employee-communication would, in its messages[].send_on and messages[].moment, because campaign runs offers to buyers and publication-policy is about what goes outside. Part of this is not in the source of this row (what sets each message off): our own addition.",
+     "fix": "other-record",
+     "note": "employee-communication.messages[].send_on holds the date, and messages[].moment says only whether a message falls before, during or after the launch it is about, so what else sets it off goes in messages[].reason; campaign runs offers to buyers, and publication-policy is about what goes outside. Part of this is not in the source of this row (what sets each message off): our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "employee-communication"
     },
     {
      "item": "Who writes the messages and whether a person approves them first",
@@ -1114,26 +1114,26 @@
     {
      "item": "The tests each is scored on and how much each test counts",
      "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model holds it; drafted ranking would, in its criteria with a weight each, because decision-record keeps options and reasons but no scale.",
+     "fix": "other-record",
+     "note": "prioritization-model.criteria[] holds each test with its weight, and a ranking names the model it was scored against; decision-record keeps options and reasons but no scale.",
      "fields": [],
-     "holder": null
+     "holder": "prioritization-model"
     },
     {
      "item": "The score each opportunity got on each test",
      "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model holds it; drafted ranking would, in its items[].scores, because product-capability.rice has four fixed tests and only fits a product's features.",
+     "fix": "other-record",
+     "note": "ranking.items[].scores[] holds the score each opportunity got on each criterion; product-capability.rice has four fixed tests and only fits a product's features.",
      "fields": [],
-     "holder": null
+     "holder": "ranking"
     },
     {
      "item": "A rough cost and effort for each",
      "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model holds it; drafted ranking would, in its items[].cost and items[].work_days, because nothing is planned yet and so the sum is no line of a budget. Not in the source of this row: our own addition.",
+     "fix": "other-record",
+     "note": "ranking.items[].cost and items[].work_days hold a rough figure for each; nothing is planned yet, so the sum is no line of a budget. Not in the source of this row: our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "ranking"
     },
     {
      "item": "What could go wrong with each",
@@ -1185,18 +1185,18 @@
     {
      "item": "The tests the designs are compared on",
      "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model holds it; drafted ranking would, in its criteria, here technical ones such as fit, effort to run and ease of leaving, because decision-record holds the designs on the table and nothing to measure them by.",
+     "fix": "other-record",
+     "note": "prioritization-model.criteria[].definition says what each test means, here technical ones such as fit, effort to run and ease of leaving; decision-record holds the designs on the table and nothing to measure them by.",
      "fields": [],
-     "holder": null
+     "holder": "prioritization-model"
     },
     {
      "item": "How well each design does on those tests, where it does badly, and why",
      "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model holds it; drafted ranking would, in its items[].scores with the why of each, because decision-record.candidates[].why argues only in favour of a design.",
+     "fix": "other-record",
+     "note": "ranking.items[].scores[] holds the score of each design on each test, with scores[].why for the reason; decision-record.candidates[].why argues only in favour of a design.",
      "fields": [],
-     "holder": null
+     "holder": "ranking"
     },
     {
      "item": "The parts of the recommended design and how they connect",
@@ -1261,18 +1261,18 @@
     {
      "item": "The tests of need, effect and economy the outcomes are ranked on",
      "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model holds it; drafted ranking would, in its criteria, here how much the business needs the outcome, how well it would work and what it takes to get, because goal and metric say where to go and never which first. Part of this is not in the source of this row (need as a test of rank): from APQC's definition of the activity.",
+     "fix": "other-record",
+     "note": "prioritization-model.criteria[].definition says what each test means, here how much the business needs the outcome, how well it would work and what it takes to get; goal and metric say where to go and never which first. Part of this is not in the source of this row (need as a test of rank): from APQC's definition of the activity.",
      "fields": [],
-     "holder": null
+     "holder": "prioritization-model"
     },
     {
      "item": "How each outcome scored and the order that gives",
      "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model holds it; drafted ranking would, in its items[].scores, from which the order is worked out when read, because requirement.weight ranks requirements and goal has no rank at all. Part of this is not in the source of this row (the score of each outcome): our own addition.",
+     "fix": "other-record",
+     "note": "ranking.items[].scores[] holds how each outcome scored, and the order is worked out from it on every read; requirement.weight ranks requirements and goal has no rank at all. Part of this is not in the source of this row (the score of each outcome): our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "ranking"
     },
     {
      "item": "Why the order came out this way",
@@ -1663,10 +1663,10 @@
     {
      "item": "How far the last forecast was out, and what was changed in the way it is made",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted variance-explanation would, in its cause and action; the gap itself is computed from forecast.lines[].quantity and the usage readings, and a superseded forecast says nothing of why it was out. Not in the source of this row: from APQC's definition of the activity.",
+     "fix": "other-record",
+     "note": "variance-explanation holds why it was out in cause and what is done in action; the gap itself is computed from forecast.lines[].quantity and the usage readings, and a superseded forecast says nothing of why it was out. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
-     "holder": null
+     "holder": "variance-explanation"
     },
     {
      "item": "What the business will do when demand passes a limit: pay for more, cap use or change service",
@@ -2049,10 +2049,10 @@
     {
      "item": "Where it ranks against the other improvements waiting",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted ranking would, in its items with their scores and days of work; change-request.risk_level says what could go wrong and not what should come first. Not in the source of this row: our own addition.",
+     "fix": "other-record",
+     "note": "ranking.items[] holds each improvement with its scores and work_days, and the order is worked out from them; change-request.risk_level says what could go wrong and not what should come first. Not in the source of this row: our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "ranking"
     },
     {
      "item": "Who carries it through",
@@ -2557,10 +2557,10 @@
     {
      "item": "The order the breaches will be worked in",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted ranking would, in its items scored on harm and repetition; audit-finding.due gives a date but two breaches can share one. Part of this is not in the source of this row (the order in which the breaches will be worked): from APQC's definition of the activity.",
+     "fix": "other-record",
+     "note": "ranking.items[] holds each breach with its scores, and the order is worked out from them; audit-finding.due gives a date but two breaches can share one. Part of this is not in the source of this row (the order in which the breaches will be worked): from APQC's definition of the activity.",
      "fields": [],
-     "holder": null
+     "holder": "ranking"
     },
     {
      "item": "The incidents and faults behind each miss",
@@ -3195,10 +3195,10 @@
     {
      "item": "Each thing that counts as value, put as a question that can be asked of any IT project",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted ranking would, in its criteria[].name, the point every item on one list is judged on; a metric answers a question about something measured and not about something proposed",
+     "fix": "other-record",
+     "note": "prioritization-model.criteria[].definition holds each question and ranks says that the model is for projects; a metric answers a question about something measured and not about something proposed.",
      "fields": [],
-     "holder": null
+     "holder": "prioritization-model"
     },
     {
      "item": "What earns no points, some points and full points on each question",
@@ -3211,18 +3211,18 @@
     {
      "item": "How heavily each question counts in the total",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted ranking would, in its criteria[].weight, how much a question counts beside the others; the bands of a metric judge one reading alone",
+     "fix": "other-record",
+     "note": "prioritization-model.criteria[].weight says how much a question counts beside the others; the bands of a metric judge one reading alone.",
      "fields": [],
-     "holder": null
+     "holder": "prioritization-model"
     },
     {
      "item": "The business goal that makes each question worth asking",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted ranking would, in its criteria[].goal, so a question whose goal has been dropped can be found; metric.goal does this only for a figure the business measures. Part of this is not in the source of this row (which goal stands behind each question): our own addition.",
+     "fix": "other-record",
+     "note": "prioritization-model.criteria[].goal names the goal behind each question, so a question whose goal has been dropped can be found; metric.goal does this only for a figure the business measures. Part of this is not in the source of this row (which goal stands behind each question): our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "prioritization-model"
     },
     {
      "item": "Work that goes ahead whatever it scores, because the law or keeping the lights on demands it",
@@ -3243,10 +3243,10 @@
     {
      "item": "The result of trying the questions on finished projects to see whether they pick the ones that paid off",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted ranking would, in its changed, which says what was altered from the earlier list and what was tried or heard that led to it; decision-record keeps the choice and not the trial of a scoring scheme. Not in the source of this row: our own addition.",
+     "fix": "other-record",
+     "note": "A ranking of finished projects against the same model keeps the score each would have got, in ranking.items[].scores[]. No field holds whether the ones that scored high paid off: that goes in items[].why, in words. Not in the source of this row: our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "ranking"
     },
     {
      "item": "Why these questions were chosen and others left out",
@@ -3407,10 +3407,10 @@
     {
      "item": "The marks the project earned on each value question",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted ranking would, in its items[].scores, one score for each question with the reason; metric-reading is a figure that was measured and not a mark somebody gave",
+     "fix": "other-record",
+     "note": "ranking.items[].scores[] holds one score for each value question, with scores[].why for the reason; metric-reading is a figure that was measured and not a mark somebody gave.",
      "fields": [],
-     "holder": null
+     "holder": "ranking"
     },
     {
      "item": "The other ways of getting the same result, doing nothing among them, and why this one was preferred",
@@ -3451,20 +3451,20 @@
     {
      "item": "The place of each project in the queue, first to last",
      "state": "partly",
-     "fix": "add-field",
-     "note": "portfolio only groups the projects, and no record type in the model puts them in order; drafted ranking would, in its items, where the place is worked out from the scores and moved keeps the place a person gave instead. Part of this is not in the source of this row (a place first to last; it only sorts into priority groups): our own addition.",
+     "fix": "other-record",
+     "note": "portfolio only groups the projects. ranking.items[] holds the projects of one list, their place is worked out from the scores on every read, and items[].moved.place keeps the place a person gave instead. Part of this is not in the source of this row (a place first to last; it only sorts into priority groups): our own addition.",
      "fields": [
       "project.portfolio"
      ],
-     "holder": null
+     "holder": "ranking"
     },
     {
      "item": "The total score that earned each project its place",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds the scores a total is added up from; drafted ranking would, in its items[].scores and the weights beside them, so the total is worked out when read and never stored. Not in the source of this row: our own addition.",
+     "fix": "other-record",
+     "note": "The total is worked out on every read, from ranking.items[].scores[] and the weights of the prioritization model that ranking.model names, and is never stored. Not in the source of this row: our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "ranking"
     },
     {
      "item": "Which projects cannot start until another one is finished",
@@ -3515,10 +3515,10 @@
     {
      "item": "The strategic work in order of importance, so that people and systems go to the top of it first",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds an order across pieces of work; drafted ranking would, in its items, and its means says how far down the list the money and the working days reach. Part of this is not in the source of this row (the order of importance): from APQC's definition of the activity.",
+     "fix": "other-record",
+     "note": "ranking.items[] holds the pieces of work, their order is worked out from the scores, and ranking.means says what money and working days are at hand, from which code works out how far down the list they reach. Part of this is not in the source of this row (the order of importance): from APQC's definition of the activity.",
      "fields": [],
-     "holder": null
+     "holder": "ranking"
     },
     {
      "item": "The roles and hours each piece of work will call for",
@@ -4798,10 +4798,10 @@
     {
      "item": "Why a line went over or under and what is done about it",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted variance-explanation would, in its cause, answer and action, one for each line that left the plan; budget.lines[].note explains the plan and not the difference.",
+     "fix": "other-record",
+     "note": "variance-explanation holds it in cause, answer and action, one for each line that left the plan; budget.lines[].note explains the plan and not the difference.",
      "fields": [],
-     "holder": null
+     "holder": "variance-explanation"
     },
     {
      "item": "What IT earned or saved, set beside its plan",
@@ -4955,10 +4955,10 @@
     {
      "item": "Which work goes first when there is not enough to go round",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds an order of work; drafted ranking would, in its items with their scores, and a person can move one with a reason; project.portfolio only groups projects so that they can be ranked. Not in the source of this row: our own addition.",
+     "fix": "other-record",
+     "note": "ranking.items[] holds each piece of work with its scores, and items[].moved.why the reason when a person put one elsewhere; project.portfolio only groups projects so that they can be ranked. Not in the source of this row: our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "ranking"
     },
     {
      "item": "Why hands or money were moved from one piece of work to another",
@@ -5068,10 +5068,10 @@
     {
      "item": "Whether each project is on course, at risk or off course, with the reason",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted performance-assessment would, in its judgement, gap and causes, with the project as its subject; project.status tells only its place in the lifecycle. Part of this is not in the source of this row (an on course, at risk or off course mark with its reason for each project): our own addition.",
+     "fix": "other-record",
+     "note": "performance-assessment.record names the project, judgement says how it stands and causes[] gives the reasons. It has no word of its own for at risk, so summary has to say that; project.status tells only its place in the lifecycle. Part of this is not in the source of this row (an on course, at risk or off course mark with its reason for each project): our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "performance-assessment"
     },
     {
      "item": "Money spent on each project beside what was allowed",
@@ -5164,10 +5164,10 @@
     {
      "item": "How each option did on the same tests of fit, cost and safety",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted ranking would, in its items[].scores with the reason for each; decision-record.candidates[].why is free text in favour of one option and cannot be compared.",
+     "fix": "other-record",
+     "note": "ranking.items[].scores[] holds how each option did on the same tests, with scores[].why for the reason; decision-record.candidates[].why is free text in favour of one option and cannot be compared.",
      "fields": [],
-     "holder": null
+     "holder": "ranking"
     },
     {
      "item": "Which tool was taken and why",
@@ -5226,18 +5226,18 @@
     {
      "item": "The value tests agreed beforehand, with the weight of each",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds a test with a weight; drafted ranking would, in its criteria, settled on a day before anything is scored; policy.rules are lines to keep and carry no weight. Part of this is not in the source of this row (the weight of each test): our own addition.",
+     "fix": "other-record",
+     "note": "prioritization-model.criteria[] holds each test with its weight, and set_on the day they were settled, before anything is scored; policy.rules are lines to keep and carry no weight. Part of this is not in the source of this row (the weight of each test): our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "prioritization-model"
     },
     {
      "item": "The mark each project earned on each test and what proves it",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted ranking would, in its items[].scores, each with its reason and the routes of the records that prove it; a metric-reading is a measured figure and not a mark.",
+     "fix": "other-record",
+     "note": "ranking.items[].scores[] holds each mark, with scores[].why for the reason and scores[].evidence[] for what it rests on; a metric-reading is a measured figure and not a mark.",
      "fields": [],
-     "holder": null
+     "holder": "ranking"
     },
     {
      "item": "The results that were promised at the start, to mark against",
@@ -5350,10 +5350,10 @@
     {
      "item": "How the projects stand against each other once valued",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted ranking would, in its items, with worth and payback time as criteria read from the figures above; project.portfolio names the group and not the order. Part of this is not in the source of this row (projects set against each other; it compares the options for one): our own addition.",
+     "fix": "other-record",
+     "note": "ranking.items[] holds the projects with their scores, where worth and payback time can be criteria of the model, and the order is worked out from them; project.portfolio names the group and not the order. Part of this is not in the source of this row (projects set against each other; it compares the options for one): our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "ranking"
     }
    ]
   },
@@ -5531,10 +5531,10 @@
     {
      "item": "The tests every idea is marked on, with the weight of each",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted ranking would, in its criteria with the weight and the lowest and highest score of each; policy.limits holds the pass line but no scale to reach it by. Part of this is not in the source of this row (the weight of each test): our own addition.",
+     "fix": "other-record",
+     "note": "prioritization-model.criteria[] holds each test with its weight and, in criteria[].scale, the lowest and highest score it can get; policy.limits holds the pass line but no scale to reach it by. Part of this is not in the source of this row (the weight of each test): our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "prioritization-model"
     },
     {
      "item": "The mark below which an idea is turned down whatever its other merits",
@@ -5615,10 +5615,10 @@
     {
      "item": "The rules and laws that push it on or hold it back",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds a rule that does not bind the business yet, since obligation lists the duties it has; drafted obligation-assessment would, in its asks, reach and touches, one for each rule.",
+     "fix": "other-record",
+     "note": "obligation lists the duties the business has; obligation-assessment holds a rule that does not bind it yet, in its asks, reach and touches, one for each rule.",
      "fields": [],
-     "holder": null
+     "holder": "obligation-assessment"
     },
     {
      "item": "What it could change for this business, for good and for ill",
@@ -6027,10 +6027,10 @@
     {
      "item": "The order in which they are funded",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds an order of funding; drafted ranking would, in its items, and its means shows how far down the list a year's money reaches; portfolio on project is a group and no more. Part of this is not in the source of this row (a ranking of the projects that ask for money in the same year): our own addition.",
+     "fix": "other-record",
+     "note": "ranking.items[] holds the projects, their order is worked out from the scores, and ranking.means.money is the money at hand, from which code works out how far down the list it reaches; portfolio on project is a group and no more. Part of this is not in the source of this row (a ranking of the projects that ask for money in the same year): our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "ranking"
     },
     {
      "item": "What waits without money, and what would bring it forward",
@@ -6071,10 +6071,10 @@
     {
      "item": "Which systems and which data each requirement covers",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted obligation-assessment would, in its touches and reach: each system a rule touches by its id, and each kind of data in words. An obligation holds the duty, its date and its proof, and names nothing it covers. Part of this is not in the source of this row (which systems): our own addition.",
+     "fix": "other-record",
+     "note": "obligation-assessment holds it, in its touches: each system a rule touches as a record, and each kind of data in words. An obligation holds the duty, its date and its proof, and names nothing it covers. Part of this is not in the source of this row (which systems): our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "obligation-assessment"
     },
     {
      "item": "Requirements that nothing in the business yet meets",
@@ -6111,10 +6111,10 @@
     {
      "item": "When each source is next read for a change in the rule",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted rule-watch would, in its how_often and last_read, one watch for each subject of law. obligation.due_date is when the duty falls due, and a law can change between two due dates.",
+     "fix": "other-record",
+     "note": "rule-watch holds it, in its how_often and last_read, one watch for each subject of law. obligation.due_date is when the duty falls due, and a law can change between two due dates.",
      "fields": [],
-     "holder": null
+     "holder": "rule-watch"
     }
    ]
   },
@@ -6866,18 +6866,18 @@
     {
      "item": "The place each risk ends at, and the reason when size alone did not put it there",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted ranking would, in its items: code works the order out, and a place is stored only where a person moved one, with the reason. A risk entry knows nothing of the others beside it.",
+     "fix": "other-record",
+     "note": "The order is worked out from ranking.items[].scores[], and items[].moved keeps a place only where a person moved a risk, with the reason. A risk entry knows nothing of the others beside it.",
      "fields": [],
-     "holder": null
+     "holder": "ranking"
     },
     {
      "item": "What counts besides size, such as a promise to a customer or a legal date",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted ranking would, in its criteria, each with its weight and settled before anything is scored. decision-record.requirements ties the decision to a requirement and weighs nothing.",
+     "fix": "other-record",
+     "note": "prioritization-model.criteria[] holds what counts besides size, each with its weight and settled before anything is scored; decision-record.requirements ties the decision to a requirement and weighs nothing.",
      "fields": [],
-     "holder": null
+     "holder": "prioritization-model"
     },
     {
      "item": "The services each risk threatens",
@@ -6990,18 +6990,18 @@
     {
      "item": "What the business does that brings each duty into play, such as holding customer data",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted obligation-assessment would, in its reach: whether the rule holds the business and the reason, such as where it sells or whose data it keeps. obligation.status can say not-applicable and never why. Not in the source of this row: our own addition.",
+     "fix": "other-record",
+     "note": "obligation-assessment holds it, in its reach: whether the rule holds the business and the reason, such as where it sells or whose data it keeps. obligation.status can say not-applicable and never why. Not in the source of this row: our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "obligation-assessment"
     },
     {
      "item": "The worst a breach could bring, such as a fine or an order to stop",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted obligation-assessment would, in its breach: what would follow and the largest penalty the rule names. obligation.fee is the price of meeting the duty, and obligation.cure only sorts a miss into three kinds. Part of this is not in the source of this row (the worst outcome named, such as a fine or stop order): our own addition.",
+     "fix": "other-record",
+     "note": "obligation-assessment holds it, in its largest_penalty: the largest sum the rule names, and what else it allows. obligation.fee is the price of meeting the duty, and obligation.cure only sorts a miss into three kinds. Part of this is not in the source of this row (the worst outcome named, such as a fine or stop order): our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "obligation-assessment"
     },
     {
      "item": "How likely a breach is, given how the business works today",
@@ -7945,10 +7945,10 @@
     {
      "item": "Which data, systems and people each requirement reaches, and any size limit that lets the business off",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted obligation-assessment would, in its touches for the data, systems and people, and in its reach for why a size limit lets the business off. An obligation carries only the verdict not-applicable.",
+     "fix": "other-record",
+     "note": "obligation-assessment holds it, in its touches for the data, systems and people, and in its reach for why a size limit lets the business off. An obligation carries only the verdict not-applicable.",
      "fields": [],
-     "holder": null
+     "holder": "obligation-assessment"
     },
     {
      "item": "What confidential data the business holds, sorted by how secret it is",
@@ -7985,10 +7985,10 @@
     {
      "item": "When each requirement is next read for a change in the law or the contract",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted rule-watch would, in its how_often and read_early_when. The day a duty falls due is another matter, and contract.terms[].due is when a term is tested, not when it is read again. Not in the source of this row: our own addition.",
+     "fix": "other-record",
+     "note": "rule-watch holds it, in its how_often and last_read. The day a duty falls due is another matter, and contract.terms[].due is when a term is tested, not when it is read again. Not in the source of this row: our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "rule-watch"
     }
    ]
   },
@@ -10675,10 +10675,10 @@
     {
      "item": "Which data does the most harm when it is wrong",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model ranks kinds of data by the harm of an error, since configuration-item.criticality is about a system being down; drafted ranking would, in its criteria and items, one item for each kind of record.",
+     "fix": "other-record",
+     "note": "ranking.items[] can hold one item for each kind of record, scored on the harm an error does; configuration-item.criticality is about a system being down.",
      "fields": [],
-     "holder": null
+     "holder": "ranking"
     },
     {
      "item": "The agreed words and logic the data is checked against",
@@ -10982,10 +10982,10 @@
     {
      "item": "The criteria the options are judged on and how much each counts",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted ranking would, in its criteria, each with a weight a person sets before anything is scored, because decision-record keeps options and reasons and no weights.",
+     "fix": "other-record",
+     "note": "prioritization-model.criteria[] holds each criterion with its weight, and set_by who set the weights; decision-record keeps options and reasons and no weights.",
      "fields": [],
-     "holder": null
+     "holder": "prioritization-model"
     },
     {
      "item": "What speaks for and against each option",
@@ -13445,10 +13445,10 @@
     {
      "item": "Which message goes to whom, over which channel and on what day",
      "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model plans messages to the business's own people: interaction records an exchange with an outsider that has happened, and publication-policy says who may publish; drafted employee-communication would, in the groups, channel and send_on of its messages. Part of this is not in the source of this row (which group of people each message goes to): our own addition.",
+     "fix": "other-record",
+     "note": "employee-communication.messages[] holds the groups, the channel and send_on of each message planned; interaction records an exchange with an outsider that has happened, and publication-policy says who may publish. Part of this is not in the source of this row (which group of people each message goes to): our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "employee-communication"
     }
    ]
   },
@@ -15577,10 +15577,10 @@
     {
      "item": "What the options are scored on and how much each point counts",
      "state": "absent",
-     "fix": "add-field",
-     "note": "decision-record lists reasons and cannot weigh them, and no record type in the model holds a scale; drafted ranking would, in its criteria, each with a weight a person sets before anything is scored.",
+     "fix": "other-record",
+     "note": "prioritization-model.criteria[] holds each point with its weight, and set_by who set the weights; decision-record lists reasons and cannot weigh them.",
      "fields": [],
-     "holder": null
+     "holder": "prioritization-model"
     },
     {
      "item": "The full cost of each option over the years it would run",
@@ -15864,10 +15864,10 @@
     {
      "item": "The tests the ways are judged by, and how much each test counts",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted ranking would, in its criteria with a weight on each, because decision-record keeps the reasons for a choice and not the yardstick.",
+     "fix": "other-record",
+     "note": "prioritization-model.criteria[] holds each test with its weight; decision-record keeps the reasons for a choice and not the yardstick.",
      "fields": [],
-     "holder": null
+     "holder": "prioritization-model"
     },
     {
      "item": "The full yearly cost of each way, with the founder time it takes",
@@ -15995,10 +15995,10 @@
     {
      "item": "The wishes that earn a tool points, and how much each counts",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted ranking would, in its criteria with their weights and scales, because requirement.weight grades a need of the business and gives no scale to mark a tool on.",
+     "fix": "other-record",
+     "note": "prioritization-model.criteria[] holds each wish with its weight and its scale; requirement.weight grades a need of the business and gives no scale to mark a tool on.",
      "fields": [],
-     "holder": null
+     "holder": "prioritization-model"
     },
     {
      "item": "The tools compared, with the shared inbox in use today as one of them",
@@ -16012,10 +16012,10 @@
     {
      "item": "How each tool scored on every test, including a trial with real requests",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted ranking would, in its items[].scores, each with the reason and the records it rests on, because a candidate on decision-record has a why and evidence but no marks. Part of this is not in the source of this row (A trial with real requests): our own addition.",
+     "fix": "other-record",
+     "note": "ranking.items[].scores[] holds how each tool scored on every test, with scores[].why for the reason and scores[].evidence[] for what it rests on, such as a trial; a candidate on decision-record has a why and evidence but no marks. Part of this is not in the source of this row (A trial with real requests): our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "ranking"
     },
     {
      "item": "What each tool costs per seat at the number of helpers expected",
@@ -17425,10 +17425,10 @@
     {
      "item": "Which service goes first when not all of the work fits",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model puts services in order, since only configuration-item is graded, by its criticality, and that is about one component; drafted ranking would, in its items and criteria, one item for each service. Part of this is not in the source of this row (the order between services): our own addition.",
+     "fix": "other-record",
+     "note": "ranking.items[] can hold one item for each service, with its scores, and the order is worked out from them; only configuration-item is graded, by its criticality, and that is about one component. Part of this is not in the source of this row (the order between services): our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "ranking"
     },
     {
      "item": "What was moved, delayed, automated or bought to fit the work in, and why",

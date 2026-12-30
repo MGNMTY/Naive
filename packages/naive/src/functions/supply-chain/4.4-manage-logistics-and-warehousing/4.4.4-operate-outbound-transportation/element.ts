@@ -13,11 +13,11 @@ import { Invoice } from "../../../../records/types/invoice.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
 import { ProcurementPlan } from "../../../../records/types/procurement-plan.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 import { Shipment } from "../../../../records/types/shipment.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const ShipmentPacked = owed("shipment-packed", "trigger", "an event with no module yet", "a shipment is packed");
 const CarrierInvoiceArrived = owed("carrier-invoice-arrived", "trigger", "an event with no module yet", "a carrier invoice arrives");
 

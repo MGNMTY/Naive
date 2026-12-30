@@ -13,20 +13,20 @@ A file the table names for a process group ([EE-641](../../decisions/EE-641.json
 | Record type | Data | Writers | Lowest common ancestor | Owner | Home (B7) |
 |---|---|---|---|---|---|
 | support-policy | master | 6.1.1, 6.1.2, 6.1.3, 6.1.4, 6.1.5, 6.1.6 | 6.1 | 6.1 | customer-service-strategy.json, section |
-| support-case | transactional | 6.2.1.4, 6.2.2.1, 6.2.2.2, 6.2.2.3, 6.2.2.4, 6.2.2.5, 6.2.3.1, 6.2.3.2, 6.2.3.3, 6.2.3.4, 6.3.2.1, 6.3.2.2, 6.3.2.3, 6.3.2.4, 6.3.2.5, 6.3.2.9, 6.3.2.10, 6.3.4.1, 6.3.4.3, 6.5.4.5 | 6.0 | 6.0 | one file per instance under customer-service/ |
+| support-case | transactional | 6.2.2.1, 6.2.2.2, 6.2.2.3, 6.2.2.4, 6.2.2.5, 6.2.3.1, 6.2.3.2, 6.2.3.3, 6.2.3.4, 6.3.2.1, 6.3.2.2, 6.3.2.3, 6.3.2.4, 6.3.2.5, 6.3.2.9, 6.3.2.10, 6.3.4.1, 6.3.4.3, 6.5.4.5 | 6.0 | 6.0 | one file per instance under customer-service/ |
 | return-authorisation | transactional | 6.2.4.1, 6.2.4.2 | 6.2.4 | 6.2 (lifted) | one file per instance under customer-service/contacts/ |
 | recall | transactional | 6.4.1, 6.4.2, 6.4.3, 6.4.5, 6.4.6 | 6.4 | 6.4 | one file per instance under customer-service/recalls/ |
 | survey | transactional | 6.3.4.4.3, 6.5.1.1, 6.5.2.1, 6.5.3.1, 6.5.3.2, 6.5.3.3, 6.5.4.1 | 6.0 | 6.0 | one file per instance under customer-service/ |
 | survey-response | transactional | 6.3.4.4.3, 6.5.1.1, 6.5.2.1, 6.5.3.1, 6.5.3.2, 6.5.3.3, 6.5.4.1 | 6.0 | 6.0 | one file per instance under customer-service/ |
 | knowledge-article, the ones for customers or the public | master | 6.2.2.4, 6.2.3.4, beside Capabilities' own writers | not used | 13.6, by EE-611 and not by T8 | Capabilities' |
-| product-registration (not built) | master | 6.3.1 | 6.3.1 | 6.3 (lifted) | set with its schema |
-| warranty-claim (not built) | transactional | 6.3.2.1, 6.3.2.2, 6.3.2.3, 6.3.2.4, 6.3.2.5, 6.3.2.9, 6.3.2.10 | 6.3.2 | 6.3 (lifted) | set with its schema |
-| contact-review, the quality score (not built) | transactional | 6.2.1.4 | 6.2.1.4 | 6.2 (lifted) | set with its schema |
-| supplier-recovery-claim (not built) | transactional | 6.3.3.1, 6.3.3.2 | 6.3.3 | 6.3 (lifted) | set with its schema |
-| recall-holder (not built) | transactional | 6.4.5 | 6.4.5 | 6.4 (lifted) | set with its schema |
-| returned-item (not built) | transactional | 6.2.4.1, 6.2.4.2, 6.3.2.3 | 6.0 | 6.0 | set with its schema |
+| product-registration | master | 6.3.1 | 6.3.1 | 6.3 (lifted) | one file per instance under support/ |
+| warranty-claim | transactional | 6.3.2.1, 6.3.2.2, 6.3.2.3, 6.3.2.4, 6.3.2.5, 6.3.2.9, 6.3.2.10 | 6.3.2 | 6.3 (lifted) | one file per instance under support/ |
+| contact-review, the quality score | transactional | 6.2.1.4 | 6.2.1.4 | 6.2 (lifted) | one file per instance under support/ |
+| supplier-recovery-claim | transactional | 6.3.3.1, 6.3.3.2 | 6.3.3 | 6.3 (lifted) | one file per instance under support/ |
+| recall-holder | transactional | 6.4.5 | 6.4.5 | 6.4 (lifted) | one file per instance under support/ |
+| returned-item | transactional | 6.2.4.1, 6.2.4.2, 6.3.2.3 | 6.0 | 6.0 | one file per instance under support/ |
 
-The six rows marked not built are the records agreed on 2026-12-26 (EE-615). The process tables and the contract table of section 13 follow the code, so they do not show them yet. Those tables also still say `help-article`, which means a knowledge-article marked for customers or the public (EE-611).
+The last six rows are the records agreed on 2026-12-26 (EE-615), and they are built. Where this page still says `help-article`, it means a knowledge-article marked for customers or the public (EE-611).
 
 Four types land at 6.0 because their writers span process groups: support-case (6.2, 6.3 and 6.5.4.5), survey and survey-response (6.3.4.4.3 and 6.5), and returned-item (6.2.4 and 6.3.2.3). All four are transactional, so each is one file per instance in a folder named after the type. T8 does not place the help article, because EE-611 keeps every knowledge article with Capabilities. The evolve loop decides and 6.2.2.4 writes.
 
@@ -117,7 +117,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 | Id | Record type | Raised by | Owner guess | Proposal | Status |
 |---|---|---|---|---|---|
 | N1 | help-article | 6.2.2.4 and 6.2.3.4 output; read by 6.2.2, 6.2.3, 6.5.1 | 6.2 (writers 6.2.2.4, 6.2.3.4) | new record type, the KCS shape of knowledge-article (issue, environment, cause, resolution) with audience customer or public, on the shared document lifecycle; a record of its own; the element 6.2.2.4 is APQC, so no membership test | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); replaced 2026-12-26 by EE-611: no new record type, the answer is a knowledge-article, which Capabilities owns |
-| N2 | product-registration | 6.3.1 output; read by 6.3.2, 6.4.3 | 6.3 (writer 6.3.1) | new record type, used only when a business sells registrable units (E5); until then 6.3.1 does not run | dormant until 2026-12-26; accepted then as a record of its own (EE-615); design only, code not built |
+| N2 | product-registration | 6.3.1 output; read by 6.3.2, 6.4.3 | 6.3 (writer 6.3.1) | new record type; in a business that registers no units 6.3.1 finds nothing and asks nobody (E5) | dormant until 2026-12-26; accepted then as a record of its own (EE-615) and built |
 | N3 | support-case, support-policy, return-authorisation fields | 6.1, 6.2, 6.3, 6.5 | the type's owner | widen existing types: support-case kind service, cluster, fraud finding (a warranty claim and a quality score are records of their own, EE-615); support-policy sections requirements, experience, integrations, warranty terms, frequent line, targets per segment; return disposition, on each returned item (EE-615) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 
 ## 8. Reads deleted (rule of 15:12Z: delete first, own what survives)
@@ -159,7 +159,7 @@ The light fold had one To re-derive item (1). Items 2 to 8 settle the placements
 | 1. Route the choice | The person's decision on a frequent cluster is a Decision output of 6.5.1.2 (or 6.5.2.3). 6.5.1.3 routes it: a bug or capability becomes a B8 request to Products (2.0), a blog post a B8 request to Marketing and sales (3.0) (RO19). This function writes the help article itself, so the decision starts a 6.2.2.4 run and no request is raised. No handoff remains. APQC's wording of 6.5.1.3 stays verbatim. |
 | 2. Help article placement and the KCS loops | A help article is a knowledge-article marked for customers or the public (EE-611). 6.2.2.4 and 6.2.3.4 write it (the solve loop captures it while answering), a person approves it before a customer sees it, and Capabilities (13.0) owns the record type. The evolve loop is 6.5.1.2 and 6.5.2.3. Each round of a cluster needs its own article (QuestionCluster.tla fix). |
 | 3. Survey split by audience (E3) | survey and survey-response keep the customer audience only. Their writers are 6.3.4.4.3 and six 6.5 activities, so T8 gives owner 6.0 (transactional, one file per instance). Employee surveys (7.5.5, 7.7.9, 7.8.2) go to Human capital as their own types; market research stays Strategy's 1.1.2. |
-| 4. Service level split by service (E2) | The support service's targets per segment and channel are the targets section of support-policy, written by 6.1.5. service-level stays Service delivery's for delivered services. |
+| 4. Service level split by service (E2) | The support service's targets per segment and channel are the targets section of support-policy, written by 6.1.5. service-level holds the promises about delivered services. The business owns it, because IT writes it too. |
 | 5. Customer requests from channels (C5) | The door appends the activity and opens the request node (venture-owned, RQ to the venture since the door is not built). 6.2.2.1 or 6.2.3.1 opens a case linked to it. The request is answered only by our reply in its own conversation; the reply is a Compiled message kind and the door logs the delivery. |
 | 6. Warranty and service cases | A warranty claim is a record of its own beside the support case it came in as (EE-615), and support-case gains a kind service for 6.3.4. The case's writers span 6.2, 6.3 and 6.5.4.5, so T8 gives owner 6.0 (transactional). |
 | 7. Regulatory reports (6.2.5, 6.4.4, 6.4.6) | This function compiles the report; Risk and compliance (11.0) owns filing and files it (RO9). |
@@ -214,6 +214,55 @@ KCS rules carried over (moved from C5, confirmed 04:32Z): frequency is derived p
 
 Failure path (from `QuestionClusterBugStaleAnswer.cfg`): if the old round's approved article could mark the cluster answered while the new decision was open, the next crossing would raise a second decision. The done conditions of 6.5.1 refuse that: answered needs this round's article and a closed decision.
 
+### Runtime view: a frequent question gets a help article (6.2.2, 6.5.1)
+
+Trigger: a third customer this window asks how to export their data, and the share and floor cross the line the support policy sets. Where: the hosted working copy. Nodes: `request:R3`, `support-case:C3`, the cluster `Q` (computed on read), `decision:D`, `knowledge-article:H`. The cluster's states are the ones [QuestionCluster.tla](../C5-channels-activities-conversations-identity-and-con/models/channel-kinds/QuestionCluster.tla) checks. Not one step of this scenario is in code. (drafted, person confirms)
+
+```mermaid
+sequenceDiagram
+  box Outside
+    participant Cu as Customer
+    participant P as Person
+  end
+  box Hosted
+    participant D as Door
+    participant R as 6.2.2.1 to 6.2.2.2
+    participant M as 6.5.1.2
+    participant A as 6.2.2.4
+  end
+  Cu->>D: question on a support channel
+  Note over D: request R3: absent to open
+  D->>R: activity and request node
+  R->>D: support case with its cluster field
+  Note over D: support-case C3: absent to new, cluster Q
+  M->>D: file the decision for this round (code, once)
+  Note over D: decision D: absent to open; cluster Q: frequent to raised
+  P->>D: decide: help article (a signed act)
+  Note over D: decision D: open to decided
+  A->>D: draft this round's article
+  Note over D: knowledge-article H: draft, then in-review
+  P->>D: approve under the publication policy
+  Note over D: knowledge-article H: approved; cluster Q: raised to answered
+  A->>D: reply to each open request, citing H
+  Note over D: request R3: open to answered
+  alt an agent decides D itself
+    M->>D: decide (agent)
+    D-->>M: held: only a person decides
+  end
+```
+
+1. The customer's message arrives on a support channel. The door appends the activity and opens the request. Node `request:R3`: absent to open.
+2. 6.2.2.1 opens a case linked to the request, and 6.2.2.2 asks the judge whether it matches one of the nearest clusters, which code short-lists. The answer is stored as one field on the case. Node `support-case:C3`: absent to new, cluster field Q.
+3. 6.5.1.2 computes Q's share in the window and its count against the floor (code). Cluster Q: below to frequent.
+4. Code files one decision for this round, with the candidates help article, bug or capability, and blog post. Node `decision:D`: absent to open. Cluster Q: frequent to raised.
+5. A person decides on a help article. Node `decision:D`: open to decided. No request is raised, because this function writes the help article itself.
+6. 6.2.2.4 drafts this round's article from the cases. Node `knowledge-article:H`: absent to draft, then draft to in-review, for a person. A person approves it under the publication policy. Node `knowledge-article:H`: in-review to approved. Cluster Q: raised to answered, because its decision is closed and this round's article is approved.
+7. 6.2.2.4 replies to each open request of the cluster, citing H; the door logs each delivery. Node `request:R3`: open to answered. Each citation counts as a reuse.
+8. Failure: an agent fires the decision itself. The door holds it, and `decision:D` stays open. QuestionClusterBugAgentDecides.cfg is the bug path, and QuestionCluster.cfg holds PersonDecides.
+9. Failure: the article does not stop the question, and Q crosses the line again. Cluster Q: answered to frequent, then raised with a new decision whose candidates include revising H. The old approved H cannot mark the new round answered: QuestionClusterBugStaleAnswer.cfg is that bug, and QuestionCluster.cfg holds OneOpenDecision and AnsweredWithApprovedArticle.
+10. No person decides: D stays open, Q stays raised and the cluster's requests stay open on the timeline, where the weekly contact review shows them.
+11. End: the cluster is answered and every request in it has a reply that cites the article.
+
 ## 13. Generated contract table
 
 | Process | Trigger | Primary output | Outputs | Inputs | Owner of primary output |
@@ -224,26 +273,26 @@ Failure path (from `QuestionClusterBugStaleAnswer.cfg`): if the old round's appr
 | 6.1.4 | the experience is accepted, an obligation changes, or a warranty decision from 6.5.4 asks for a change | support-policy | support-policy | support-policy, obligation, support-case, warranty-performance | 6.1 |
 | 6.1.5 | a segment is added, the channels change, or a period's results miss the targets | support-policy | support-policy | support-policy, segment, support-case | 6.1 |
 | 6.1.6 | the policy is first accepted, or a function changes what it needs from support | support-policy | support-policy, request: agree integration | support-policy, connection, product | 6.1 |
-| 6.2.1 | a period starts, or the forecast moves past capacity | contact-forecast | contact-forecast, workforce-utilization, support-case, request: staff schedule | support-case, support-policy, team-plan, product | computed |
-| 6.2.2 | a customer request node opens on a Customer service channel (C5), or a cluster's article is approved and its open requests wait | support-case | support-case, help-article, reply, request: route to owner, request: file bug, request: open opportunity | request, activity, support-policy, product, bug, help-article, knowledge-article, question-cluster, relationship | 6.0 |
-| 6.2.3 | a request node the judge classes as a complaint, or a case reclassed as one | support-case | support-case, decision: redress, reply, help-article, complaint-analysis, request: pay redress, request: file bug | request, activity, support-policy, product, bug, obligation, risk, help-article, relationship | 6.0 |
-| 6.2.4 | a customer asks to return goods (a case of kind request) | return-authorisation | return-authorisation, decision: refund, request: refund payment, request: receive stock | support-case, support-policy, sales-order, product, relationship | 6.2 |
-| 6.2.5 | a case or recall meets an obligation to report | incident report | incident report, request: file report, request: notify stakeholders | support-case, recall, obligation, risk, product | compiled |
-| 6.3.1 | a registrable unit is sold, or a customer registers one | product-registration | product-registration, customer-account | product, sales-order, relationship | 6.3 |
-| 6.3.2 | a warranty claim arrives on a support channel | support-case | support-case, decision: approve or reject claim, decision: authorize payment, reply, request: pay claim, request: field service and part, request: corrective action | support-policy, product, sales-order, product-registration, supplier, obligation, bug, payment, relationship | 6.0 |
-| 6.3.3 | a claim's investigation names a supplier as responsible | request: recover cost | decision: pursue recovery, request: recover cost | support-case, supplier, purchase-order, recall | B6 or B8 node |
-| 6.3.4 | a customer asks for service on a product | support-case | support-case, service schedule, service-quality, survey, survey-response, request: service resources | support-policy, product, service-offer, service-engagement, team-plan, relationship | 6.0 |
+| 6.2.1 | a period starts, or the forecast moves past capacity | contact-forecast | contact-forecast, workforce-utilization, request: staff schedule, contact-review, forecast, request, metric-reading | support-case, support-policy, team-plan, product, timesheet, metric, interaction, contact-review | computed |
+| 6.2.2 | a customer request node opens on a Customer service channel (C5), or a cluster's article is approved and its open requests wait | support-case | support-case, reply, request: route to owner, request: file bug, request: open opportunity, knowledge-article, request | request, activity, support-policy, product, bug, knowledge-article, question-cluster, relationship | 6.0 |
+| 6.2.3 | a request node the judge classes as a complaint, or a case reclassed as one | support-case | support-case, decision: redress, reply, complaint-analysis, request: pay redress, request: file bug, knowledge-article, metric-reading | request, activity, support-policy, product, bug, obligation, risk, knowledge-article, relationship, metric | 6.0 |
+| 6.2.4 | a customer asks to return goods (a case of kind request) | return-authorisation | return-authorisation, decision: refund, request: refund payment, request: receive stock, returned-item | support-case, support-policy, sales-order, product, relationship | 6.2 |
+| 6.2.5 | a case or recall meets an obligation to report | incident report | incident report, request: file report, request: notify stakeholders, request | support-case, recall, obligation, risk, product | compiled |
+| 6.3.1 | a registrable unit is sold, or a customer registers one | product-registration | product-registration, customer-account | product, sales-order, relationship, support-case | 6.3 |
+| 6.3.2 | a warranty claim arrives on a support channel | support-case | support-case, decision: approve or reject claim, decision: authorize payment, reply, request: pay claim, request: field service and part, request: corrective action, warranty-claim, returned-item, decision-record, interaction, request | support-policy, product, sales-order, product-registration, supplier, obligation, bug, payment, relationship, artifact, return-authorisation | 6.0 |
+| 6.3.3 | a claim's investigation names a supplier as responsible | request: recover cost | decision: pursue recovery, request: recover cost, supplier-recovery-claim, decision-record, request | support-case, supplier, purchase-order, recall, warranty-claim, product-registration | B6 or B8 node |
+| 6.3.4 | a customer asks for service on a product | support-case | support-case, service schedule, service-quality, survey, survey-response, request: service resources, request | support-policy, product, service-offer, service-engagement, team-plan, relationship | 6.0 |
 | 6.4.1 | cases, bugs or a regulator show a hazard in units customers hold | recall | decision: start recall, recall, request: stop distribution | support-case, product, bug, risk, obligation, sales-order | 6.4 |
 | 6.4.2 | a recall is opened, or new evidence on its hazard arrives | recall | recall, request: record risk | recall, product, bug, risk, support-case | 6.4 |
 | 6.4.3 | the hazard is assessed | recall notice | recall notice, recall, request: press release | recall, product-registration, sales-order, marketing-brand, relationship | compiled |
-| 6.4.4 | an obligation names a report and its date | recall report | recall report, request: file report | recall, obligation, risk | compiled |
-| 6.4.5 | a period passes while a recall is open | recall-effectiveness | recall-effectiveness, recall | recall, support-case, return-authorisation | computed |
+| 6.4.4 | an obligation names a report and its date | recall report | recall report, request: file report, request | recall, obligation, risk | compiled |
+| 6.4.5 | a period passes while a recall is open | recall-effectiveness | recall-effectiveness, recall, recall-holder | recall, support-case, return-authorisation, sales-order, recall-holder | computed |
 | 6.4.6 | effectiveness reaches the line the start decision set, or the regulator closes it | decision: end recall | decision: end recall, recall, recall notice, request: file report, request: press release | recall, recall-effectiveness, obligation | B6 or B8 node |
-| 6.5.1 | a case closes, the review window rolls (today's weekly-contact-review), or a cluster crosses the line | handling-satisfaction | survey, survey-response, handling-satisfaction, question-cluster, decision: answer cluster, request: answer cluster | support-case, survey-response, support-policy, help-article, product, relationship | computed |
-| 6.5.2 | a complaint closes, or the review window rolls | complaint-satisfaction | survey, survey-response, complaint-satisfaction, question-cluster, decision: answer cluster | support-case, survey-response, support-policy, complaint-analysis | computed |
-| 6.5.3 | a sale passes the survey delay, or the review window rolls | product-satisfaction | survey, survey-response, product-satisfaction, request: product feedback | survey-response, support-case, product, bug, relationship | computed |
-| 6.5.4 | a period ends, or a claim fails a fraud rule | warranty-performance | survey, survey-response, warranty-performance, warranty report, decision: warranty change, support-case | support-case, survey-response, product, supplier | computed |
-| 6.5.5 | a recall closes | recall-performance | recall-performance | recall, recall-effectiveness, support-case | computed |
+| 6.5.1 | a case closes, the review window rolls, or a cluster crosses the line | handling-satisfaction | survey, survey-response, handling-satisfaction, question-cluster, decision: answer cluster, request: answer cluster, metric-reading, decision-record, request | support-case, survey-response, support-policy, knowledge-article, product, relationship, metric, decision-record | computed |
+| 6.5.2 | a complaint closes, or the review window rolls | complaint-satisfaction | survey, survey-response, complaint-satisfaction, question-cluster, decision: answer cluster, metric-reading, decision-record | support-case, survey-response, support-policy, complaint-analysis, metric | computed |
+| 6.5.3 | a sale passes the survey delay, or the review window rolls | product-satisfaction | survey, survey-response, product-satisfaction, request: product feedback, metric-reading, request | survey-response, support-case, product, bug, relationship, metric | computed |
+| 6.5.4 | a period ends, or a claim fails a fraud rule | warranty-performance | survey, survey-response, warranty-performance, warranty report, decision: warranty change, support-case, metric-reading, decision-record | support-case, survey-response, product, supplier, decision-record, sales-order, metric | computed |
+| 6.5.5 | a recall closes | recall-performance | recall-performance, metric-reading, request | recall, recall-effectiveness, support-case, metric | computed |
 
 ## Findings for other views (not changed here)
 

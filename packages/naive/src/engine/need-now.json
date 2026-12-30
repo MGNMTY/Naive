@@ -2989,6 +2989,296 @@
       },
       "why": "Work in another place brings another country's permits, taxes and work law with it, and a person who moves without knowing what they come back to may not come back"
     },
+    "product-registration": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.3,
+        "scale": 0.6,
+        "platform": 0.7
+      },
+      "why": "A business that does not know who has its product cannot warn them when it is unsafe"
+    },
+    "contact-review": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.6,
+        "platform": 0.7
+      },
+      "why": "Without reading some exchanges again, the business learns how it treats customers only from those who complain"
+    },
+    "warranty-claim": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.6,
+        "platform": 0.6
+      },
+      "why": "A customer whose product failed must get the answer the warranty promised, for the reason it gives"
+    },
+    "supplier-recovery-claim": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.6,
+        "platform": 0.6
+      },
+      "why": "A fault a supplier caused should not be paid for by the business"
+    },
+    "recall-holder": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.5,
+        "platform": 0.6
+      },
+      "why": "A recall is finished only when every holder has been reached and their units are accounted for"
+    },
+    "returned-item": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.3,
+        "scale": 0.5,
+        "platform": 0.6
+      },
+      "why": "Goods that come back must be kept from good stock, judged and sent somewhere before one is lost, sold as new by mistake or hurts someone"
+    },
+    "analysis-result": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.2,
+        "beachhead": 0.3,
+        "scale": 0.5,
+        "platform": 0.6
+      },
+      "why": "A figure with no method, range or check behind it cannot be told from a lucky one"
+    },
+    "content-group": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.2,
+        "scale": 0.5,
+        "platform": 0.6
+      },
+      "why": "Content is found again only when everyone sorts it into the same groups"
+    },
+    "content-review": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.3,
+        "scale": 0.6,
+        "platform": 0.7
+      },
+      "why": "A person can only stand behind content when what was checked, and against what, is on record"
+    },
+    "data-set": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.2,
+        "beachhead": 0.3,
+        "scale": 0.5,
+        "platform": 0.6
+      },
+      "why": "Nobody can trust or repeat an answer without knowing which data it came from and what was done to it"
+    },
+    "ehs-event": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.4,
+        "scale": 0.7,
+        "platform": 0.7
+      },
+      "why": "The law can give hours, not weeks, to report a serious injury, and a near miss nobody wrote down can be the next injury"
+    },
+    "emergency-plan": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.4,
+        "scale": 0.6,
+        "platform": 0.7
+      },
+      "why": "In an emergency nobody has time to work out who is in charge, which way is out or whether everyone got there"
+    },
+    "environmental-aspect": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.4,
+        "platform": 0.6
+      },
+      "why": "A business can lower its harm to the environment only once it knows which few of the things it does cause most of it"
+    },
+    "organizational-change": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.3,
+        "scale": 0.5,
+        "platform": 0.6
+      },
+      "why": "A project can end on time while people go on working the old way, so the change itself is on record until the new way holds"
+    },
+    "performance-assessment": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.3,
+        "scale": 0.6,
+        "platform": 0.7
+      },
+      "why": "A figure says that something fell, and only a judgement with its cause on record says what to do about it"
+    },
+    "process-improvement": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.2,
+        "beachhead": 0.5,
+        "scale": 0.8,
+        "platform": 0.9
+      },
+      "why": "A change that nobody checks may have made the work worse, so each one names what it was meant to better and what showed that it did"
+    },
+    "project-step": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.3,
+        "beachhead": 0.5,
+        "scale": 0.6,
+        "platform": 0.7
+      },
+      "why": "Once more than one person works on a project, each needs to see what is theirs, by when, and what they are waiting for"
+    },
+    "quality-characteristic": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.5,
+        "scale": 0.7,
+        "platform": 0.8
+      },
+      "why": "Good enough has to be written down before the work is checked, or every check is somebody's opinion on the day"
+    },
+    "credit-review": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.5,
+        "platform": 0.6
+      },
+      "why": "A customer or a bank that was sound last year may not be now, and the limit does not lower itself"
+    },
+    "payment-application": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.5,
+        "scale": 0.7,
+        "platform": 0.7
+      },
+      "why": "One payment for three invoices, a little short, is where the list of who owes what starts to go wrong"
+    },
+    "account-reconciliation": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.6,
+        "scale": 0.8,
+        "platform": 0.8
+      },
+      "why": "Books that are never held against the bank drift from it, and the first sign is a payment that fails"
+    },
+    "payee-account-check": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.5,
+        "scale": 0.7,
+        "platform": 0.8
+      },
+      "why": "The most common way a small business loses a large sum is one email that changes a supplier's bank account"
+    },
+    "variance-explanation": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.4,
+        "scale": 0.6,
+        "platform": 0.7
+      },
+      "why": "A budget that is missed without a reason teaches nothing, and the next one is missed the same way"
+    },
+    "pay-deduction": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.4,
+        "scale": 0.6,
+        "platform": 0.7
+      },
+      "why": "Nothing may be taken from a person's pay without something that allows it, and the business must show what that was"
+    },
+    "withholding-statement": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.4,
+        "scale": 0.6,
+        "platform": 0.7
+      },
+      "why": "The first person on payroll must hand one in before the first pay, and the business must show which one a pay run followed"
+    },
+    "group-company": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.3,
+        "platform": 0.6
+      },
+      "why": "The second legal entity makes one set of accounts out of two, and somebody has to say which count and from when"
+    },
+    "hedge-designation": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0,
+        "scale": 0.2,
+        "platform": 0.4
+      },
+      "why": "A hedge that is not written down on the day it is made is counted as a bet, in the books and in tax"
+    },
+    "market-rate": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0,
+        "scale": 0.3,
+        "platform": 0.4
+      },
+      "why": "What a loan costs or a hedge is worth can only be shown again if the rate it was judged on that day was kept"
+    },
+    "origin-certificate": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.2,
+        "platform": 0.3
+      },
+      "why": "A lower tariff claimed without a signed certificate is paid back later with a penalty"
+    },
     "warranty-claim-code": {
       "base": {
         "discovery": 0,
@@ -3028,6 +3318,56 @@
         "platform": 0.7
       },
       "why": "A gap says that an initiative is behind and never why, and the why is lost unless the person who knows it writes it down at the time"
+    },
+    "consent": {
+      "base": {
+        "discovery": 0.2,
+        "validation": 0.4,
+        "beachhead": 0.7,
+        "scale": 0.9,
+        "platform": 0.9
+      },
+      "why": "From the first waiting list or selling email, a business may write only to those who may be written to, and has to show who said yes, to what and when, and stop when they say stop"
+    },
+    "people-program": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.05,
+        "beachhead": 0.2,
+        "scale": 0.5,
+        "platform": 0.8
+      },
+      "why": "Once the business hires, how people are found, welcomed, picked and thanked has to be the same for everyone and has to be seen to work; before that there is nobody to run a program for"
+    },
+    "employee-communication": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.4,
+        "platform": 0.6
+      },
+      "why": "While a few people share a room everyone hears the news; once there are groups that do not meet, someone has to plan who is told what, when and by whom, or some hear it late or not at all"
+    },
+    "relationship": {
+      "base": {
+        "discovery": 0.5,
+        "validation": 0.7,
+        "beachhead": 0.8,
+        "scale": 0.8,
+        "platform": 0.8
+      },
+      "why": "From the first person it talks to, a business has to know whom it has and whom it could have in each role, who looks after them and what happens next, or people go quiet and nobody notices"
+    },
+    "ranking": {
+      "base": {
+        "discovery": 0.1,
+        "validation": 0.2,
+        "beachhead": 0.4,
+        "scale": 0.7,
+        "platform": 0.8
+      },
+      "why": "When there are more openings, projects, risks or jobs than money and people, putting them on one list by one stated rule is how the business says what it does first and what it leaves"
     },
     "customer-merge": {
       "base": {
@@ -3278,6 +3618,106 @@
         "platform": 0.4
       },
       "why": "Building work that starts on one unchecked figure runs out of money half way, when stopping costs almost as much as going on"
+    },
+    "insurance-review": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.4,
+        "platform": 0.6
+      },
+      "why": "Cover nobody has read is a guess, and the loss it leaves out is found on the day it happens"
+    },
+    "damage-study": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.2,
+        "platform": 0.4
+      },
+      "why": "A repair that starts before the cause is known fixes the wrong thing, and the evidence for the cause goes first"
+    },
+    "risk-activity-review": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.4,
+        "platform": 0.6
+      },
+      "why": "What is done about a risk goes on costing money until somebody looks back and says whether it is worth it"
+    },
+    "obligation-assessment": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.4,
+        "scale": 0.6,
+        "platform": 0.7
+      },
+      "why": "A rule judged not to apply is judged again from nothing each year when nobody wrote down why"
+    },
+    "rule-watch": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.4,
+        "platform": 0.6
+      },
+      "why": "A new rule reaches a business through a source somebody reads, and a source nobody has read for a year looks the same as no news"
+    },
+    "legal-opinion": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.3,
+        "scale": 0.5,
+        "platform": 0.6
+      },
+      "why": "Advice remembered without the question and the facts it rested on gets used for a case it never answered"
+    },
+    "service-system": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.5,
+        "scale": 0.8,
+        "platform": 0.8
+      },
+      "why": "A sold service fails on the part nobody owned, so the parts are listed and tried before the first paying customer depends on them"
+    },
+    "service-run": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.5,
+        "scale": 0.9,
+        "platform": 0.8
+      },
+      "why": "Without a record of each visit or session, a missed one is only known when the customer complains, and no service level can be worked out"
+    },
+    "customer-requirement": {
+      "base": {
+        "discovery": 0.1,
+        "validation": 0.3,
+        "beachhead": 0.6,
+        "scale": 0.7,
+        "platform": 0.7
+      },
+      "why": "Before a business promises one customer something made for them, both sides must mean the same thing by it and know how it will be judged"
+    },
+    "service-solution": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.2,
+        "beachhead": 0.5,
+        "scale": 0.6,
+        "platform": 0.7
+      },
+      "why": "When each customer gets something worked out for them, the people who price, build and check it need one agreed account of what it is and what it takes"
     }
   }
 }

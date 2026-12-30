@@ -119,9 +119,9 @@
   "records": [
     {
       "type": "material-topic",
-      "route": "<business>/strategy/material-topics/<id>.json",
-      "writer": "1.2.2.8",
-      "owner": "1.2",
+      "route": "<business>/business/material-topics/<id>.json",
+      "writer": "0",
+      "owner": "0",
       "version": 1,
       "migration_from": null
     }

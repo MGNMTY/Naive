@@ -1,4 +1,4 @@
-import { E13_4_1, E13_8, E13_8_1, E13_8_2 } from "../../handles.ts";
+import { E13_4_1, E13_8, E13_8_2 } from "../../handles.ts";
 import { E9_1_2, E9_4_1 } from "../../../finance/handles.ts";
 import { E8_2_2 } from "../../../it/handles.ts";
 import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivations.ts";
@@ -6,11 +6,12 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { ProjectTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E5_1_2, E5_2_2, E5_3_1 } from "../../../service-delivery/handles.ts";
-import { AnalyticsProjectRequest, CapabilitiesAgent, ModelAcceptedDecision } from "../../../shared/owed.ts";
+import { CapabilitiesAgent, ModelAcceptedDecision } from "../../../shared/owed.ts";
 import { E1_2_2, E1_3_1, E1_3_4 } from "../../../strategy/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { Project } from "../../../../records/types/project.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { VentureDataModel } from "../../../../records/types/venture-data-model.record.ts";
 
 const ProjectScopeRequest = owed("project-scope", "request", "a request kind with no module yet", "project scope");
@@ -19,22 +20,25 @@ const AnalyticsProjectAccepted = owed("analytics-project-accepted", "trigger", "
 // APQC PCF 8.0, element 21460, name: "Scope analytics project"
 // APQC PCF 8.0, element 21460, definition: "Determining the size and scale of the project based upon the collected information and analytics."
 // Ours, printed from the slots below, name: "Scope the project for answering one question with data"
-// Ours, printed from the slots below, definition: "Scope the project for answering one question with data, so that answering one question with data is finished once, on time, for what was agreed. What it makes is stated by an analytics project request that process 13.8.1 raises. What is in it and out of it is stated by a project scope request that process 13.8.2 raises. When it starts and ends is stated by the project record. The money and hours it may use are stated by the project record. Who works on it is stated by the project record. What could stop it is stated by nothing, because the project has no field for what could stop it. The result is accepted only by the model accepted decision. It starts when the analytics project is accepted. It reads the project, connection and venture data model records. The capabilities agent performs it. It raises a project scope request."
+// Ours, printed from the slots below, definition: "Scope the project for answering one question with data, so that answering one question with data is finished once, on time, for what was agreed. What it makes is stated by the project record. What is in it and out of it is stated by the request record that process 13.8.2 writes. When it starts and ends is stated by the project record. The money and hours it may use are stated by the project record. Who works on it is stated by the project record. What could stop it is stated by the request record that process 13.8.2 writes. The result is accepted only by the model accepted decision. It starts when the analytics project is accepted. It reads the project, connection and venture data model records. The capabilities agent performs it. It writes the project and request records."
 export const e13_8_2: Element = {
   id: "13.8.2", level: 3, parent: E13_8,
   pcf_id: 21460,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.79, ["stable"]), content: proposed("scope", NAME_PARSE, null, ["grounded"]) },
   object: proposed(objectOf(ProjectTemplate, { of: Project, words: "answering one question with data" }, {
-    result: proposed({ request: AnalyticsProjectRequest, raised_by: E13_8_1 }, TEMPLATE_DRAFT),
-    scope: proposed({ request: ProjectScopeRequest, raised_by: E13_8_2 }, TEMPLATE_DRAFT),
+    result: proposed({ record: Project }, TEMPLATE_DRAFT),
+    scope: proposed({ record: Request, writer: E13_8_2 }, TEMPLATE_DRAFT),
     dates: proposed({ record: Project }, TEMPLATE_DRAFT),
     cost: proposed({ record: Project }, TEMPLATE_DRAFT),
     people: proposed({ record: Project }, TEMPLATE_DRAFT),
-    risks: proposed({ none: "the project has no field for what could stop it" }, TEMPLATE_DRAFT),
+    risks: proposed({ record: Request, writer: E13_8_2 }, TEMPLATE_DRAFT),
     accepted_by: proposed({ decision: ModelAcceptedDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ProjectScopeRequest, type: "stored", place: "inside" }], VIEW_DRAFT),
-  output_types: proposed(["stored"], VIEW_DRAFT),
+  outputs: [
+    { record: Project, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+  ],
+  output_types: ["stored"],
   inputs: proposed([
     { record: Project, place: "inside" },
     { record: Connection, place: "inside" },

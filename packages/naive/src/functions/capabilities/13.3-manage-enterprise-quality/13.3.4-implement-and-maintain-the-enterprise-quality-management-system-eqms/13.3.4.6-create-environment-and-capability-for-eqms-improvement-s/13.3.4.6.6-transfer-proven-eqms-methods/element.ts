@@ -3,14 +3,15 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../../metamodel/element.ts";
 import { KnowledgeTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
-import { CapabilitiesAgent, EqmsAssessment, EqmsAssessmentComputation, QualitySupportRequest } from "../../../../../shared/owed.ts";
+import { CapabilitiesAgent, EqmsAssessmentComputation, QualitySupportRequest } from "../../../../../shared/owed.ts";
 import { KnowledgeArticle } from "../../../../../../records/types/knowledge-article.record.ts";
+import { PerformanceAssessment } from "../../../../../../records/types/performance-assessment.record.ts";
 import { Postmortem } from "../../../../../../records/types/postmortem.record.ts";
 
 // APQC PCF 8.0, element 17510, name: "Transfer proven EQMS methods"
 // APQC PCF 8.0, element 17510, definition: "Recording and transferring the best practices and proven methods associated with enterprise quality management systems (EQMS) that can be leveraged in improving the organization's framework. Record proven methodologies and approaches with the objective of communicating them for upgrading, refining, and enhancing the organization's systems."
 // Ours, printed from the slots below, name: "Pass on the knowledge about ways to raise quality that have been proven"
-// Ours, printed from the slots below, definition: "Pass on the knowledge about ways to raise quality that have been proven, so that what was learned about ways to raise quality that have been proven is used by those who were not there. What was learned is stated by the postmortem record and a quality support request that task 13.3.4.6.6 raises. That it is so is shown by eqms assessment, which activity 13.3.4.5 computes. When it applies is stated by the knowledge article record. Who knows it is stated by the knowledge article record. Others find it through the knowledge article record. When it stops being true is stated by the knowledge article record. It starts when the quality plan record is written or the eqms assessment record is written. It reads the postmortem and eqms assessment records. It is held to the decision rights record. The capabilities agent performs it. It raises a quality support request."
+// Ours, printed from the slots below, definition: "Pass on the knowledge about ways to raise quality that have been proven, so that what was learned about ways to raise quality that have been proven is used by those who were not there. What was learned is stated by the postmortem record and a quality support request that task 13.3.4.6.6 raises. That it is so is shown by eqms assessment, which activity 13.3.4.5 computes. When it applies is stated by the knowledge article record. Who knows it is stated by the knowledge article record. Others find it through the knowledge article record. When it stops being true is stated by the knowledge article record. It starts when the metric reading record is written or the performance assessment record is written. It reads the postmortem and performance assessment records. It is held to the decision rights record. The capabilities agent performs it. It raises a quality support request."
 export const e13_3_4_6_6: Element = {
   id: "13.3.4.6.6", level: 5, parent: E13_3_4_6,
   pcf_id: 17510,
@@ -27,7 +28,7 @@ export const e13_3_4_6_6: Element = {
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Postmortem, place: "inside" },
-    { record: EqmsAssessment, place: "inside" },
+    { record: PerformanceAssessment, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: CapabilitiesAgent, place: "inside" }, CONTRACT_CHOICE),

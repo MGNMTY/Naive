@@ -1,0 +1,480 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "relationship.schema.json",
+  "title": "Relationship",
+  "description": "One party in one role to the business: a customer, a lender, a candidate, a regulator, a journalist or a partner. The party record names them once; this says what they are to the business, why them, who looks after them, who speaks for them, how they were found and what each side gains. How well it is aligned is worked out from its evidence and stored nowhere. At <business>/business/relationships/<id>.json (The relationships view (one relationship for each party in each role); ISO 44001:2017; ISO 9001:2015 clause 4.2; 29 CFR 1602.14; ISO 30405:2023).",
+  "type": "object",
+  "required": [
+    "id",
+    "party",
+    "role"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "prospect",
+        "dropped",
+        "contacted",
+        "engaged",
+        "declined",
+        "lapsed",
+        "committed",
+        "ended"
+      ],
+      "description": "Where it stands in the relationship lifecycle; it starts proposed and moves only along that lifecycle's rows"
+    },
+    "party": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The person or organization it is with, by party record id. Contact details are kept elsewhere"
+    },
+    "role": {
+      "enum": [
+        "cofounder",
+        "employee",
+        "advisor",
+        "customer",
+        "investor",
+        "lender",
+        "board-member",
+        "partner",
+        "supplier",
+        "government-body",
+        "association",
+        "union",
+        "journalist",
+        "community"
+      ],
+      "description": "What they are, or could become, to the business; one party in two roles has two relationships"
+    },
+    "why_them": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why this party and not another"
+    },
+    "owner": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Who in the business looks after it, by people record id"
+    },
+    "owner_since": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the person who looks after it took it on"
+    },
+    "owner_duties": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "What that person has to do for it, one line for each duty"
+    },
+    "standing_wanted": {
+      "enum": [
+        "weak",
+        "sound",
+        "strong"
+      ],
+      "description": "How strong the relationship needs to be. How it stands now is a dated judgement in a record of its own"
+    },
+    "member": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Who holds the membership, the business itself or one named person, when the relationship is with an association"
+    },
+    "review_due": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it is next looked at again"
+    },
+    "government_level": {
+      "enum": [
+        "local",
+        "regional",
+        "national",
+        "international"
+      ],
+      "description": "The level of government the body works at, when it is a government body"
+    },
+    "speaks_for_them": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "person"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "person": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The person, by party record id"
+          },
+          "part": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What they answer for or decide there"
+          },
+          "checked_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was last checked that they still speak for the other side"
+          }
+        }
+      },
+      "description": "Who speaks for the other side"
+    },
+    "reach": {
+      "type": "object",
+      "required": [],
+      "additionalProperties": false,
+      "properties": {
+        "medium": {
+          "enum": [
+            "print",
+            "broadcast",
+            "online",
+            "podcast",
+            "newsletter",
+            "social",
+            "other"
+          ],
+          "description": "The kind of outlet"
+        },
+        "area": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The place or subject it covers"
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Who reads, hears or watches it"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many people that is"
+        },
+        "read_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day the size was read"
+        }
+      },
+      "description": "Whom a journalist or outlet reaches"
+    },
+    "found": {
+      "type": "object",
+      "required": [
+        "way"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "way": {
+          "enum": [
+            "they-came",
+            "referral",
+            "introduction",
+            "event",
+            "search",
+            "public-list",
+            "agency",
+            "other"
+          ],
+          "description": "How they were found"
+        },
+        "where": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The place, list, event or agency"
+        },
+        "referred_by": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The employee who put them forward, by people record id"
+        },
+        "introduced_by": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The relationship id that made the introduction"
+        }
+      },
+      "description": "Where the business came across them"
+    },
+    "gains": {
+      "type": "object",
+      "required": [],
+      "additionalProperties": false,
+      "properties": {
+        "us": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the business needs or hopes to get"
+        },
+        "them": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What they need or would gain"
+        }
+      },
+      "description": "What each side would get from it"
+    },
+    "keep_until": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the record is deleted, set by the law or rule that says how long it is kept"
+    },
+    "candidate": {
+      "type": "object",
+      "required": [],
+      "additionalProperties": false,
+      "properties": {
+        "requisition": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The job requisition id they are considered for"
+        },
+        "applied_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they applied"
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "description": "What they can do, by skill id, so they can be found again"
+        },
+        "wants": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What they would want from a job"
+        },
+        "worked_here_before": {
+          "type": "boolean",
+          "description": "True when they worked for the business before"
+        },
+        "choice": {
+          "enum": [
+            "chosen",
+            "in-reserve",
+            "refused",
+            "withdrew"
+          ],
+          "description": "What was decided on them for this job"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why, in terms of the job"
+        },
+        "told_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they were told"
+        },
+        "ask_again_for": {
+          "type": "string",
+          "minLength": 1,
+          "description": "For which later work they could be asked"
+        }
+      },
+      "description": "For someone who could work for the business: where they stand for a job"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Relationship follows the relationship lifecycle",
+      "default": "proposed",
+      "states": {
+        "proposed": {
+          "stage": "proposed"
+        },
+        "prospect": {
+          "stage": "open"
+        },
+        "dropped": {
+          "stage": "gone",
+          "absorbing": true
+        },
+        "contacted": {
+          "stage": "open"
+        },
+        "engaged": {
+          "stage": "open"
+        },
+        "declined": {
+          "stage": "open"
+        },
+        "lapsed": {
+          "stage": "open"
+        },
+        "committed": {
+          "stage": "done"
+        },
+        "ended": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as proposed"
+        },
+        "accept": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person takes {id} on as someone to reach."
+        },
+        "drop": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person drops {id}."
+        },
+        "contact": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person reaches out to {id}, because it speaks for the business."
+        },
+        "engage": {
+          "class": "observation",
+          "by": {
+            "system": "naive:evidence"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "why": "{id} is engaged when the evidence records the next step the two sides agreed."
+        },
+        "decline": {
+          "class": "observation",
+          "by": {
+            "system": "naive:evidence"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "why": "{id} is declined when the evidence records that they said no."
+        },
+        "lapse": {
+          "class": "observation",
+          "by": {
+            "system": "clock"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "why": "{id} lapses when it is quiet past its follow-up time; the clock reports it, and never after a commitment."
+        },
+        "re-engage": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person reaches out to {id} again."
+        },
+        "commit": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person commits the business to {id}."
+        },
+        "end": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person ends {id}."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "proposed"
+        },
+        {
+          "from": "proposed",
+          "on": "accept",
+          "to": "prospect"
+        },
+        {
+          "from": "proposed",
+          "on": "drop",
+          "to": "dropped"
+        },
+        {
+          "from": "prospect",
+          "on": "contact",
+          "to": "contacted"
+        },
+        {
+          "from": "contacted",
+          "on": "engage",
+          "to": "engaged"
+        },
+        {
+          "from": "contacted",
+          "on": "decline",
+          "to": "declined"
+        },
+        {
+          "from": "engaged",
+          "on": "decline",
+          "to": "declined"
+        },
+        {
+          "from": "contacted",
+          "on": "lapse",
+          "to": "lapsed"
+        },
+        {
+          "from": "engaged",
+          "on": "lapse",
+          "to": "lapsed"
+        },
+        {
+          "from": "declined",
+          "on": "re-engage",
+          "to": "contacted"
+        },
+        {
+          "from": "lapsed",
+          "on": "re-engage",
+          "to": "contacted"
+        },
+        {
+          "from": "engaged",
+          "on": "commit",
+          "to": "committed"
+        },
+        {
+          "from": "committed",
+          "on": "end",
+          "to": "ended"
+        }
+      ]
+    }
+  ]
+}

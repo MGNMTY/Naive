@@ -1,0 +1,307 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "data-set.schema.json",
+  "title": "Data set",
+  "description": "One set of data gathered or prepared to answer a question: what it covers, how it was gathered, the sets it was made from, each step taken on it, how large it is and where the file is. It never holds the data itself, nor anything about one person. At <business>/capabilities/data-sets/<id>.json (W3C DCAT 3 (dataset); W3C PROV-O (derivation)).",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "covers"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "retired"
+      ],
+      "description": "Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What the set is called"
+    },
+    "covers": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Which people, cases or things it describes"
+    },
+    "period": {
+      "type": "object",
+      "required": [],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "type": "string",
+          "format": "date",
+          "description": "The first day it describes"
+        },
+        "to": {
+          "type": "string",
+          "format": "date",
+          "description": "The last day it describes"
+        }
+      },
+      "description": "The time it describes"
+    },
+    "about_people": {
+      "type": "object",
+      "required": [
+        "identified"
+      ],
+      "additionalProperties": false,
+      "description": "Whether it can be traced to single people. Left out while nobody can tell, and it is then handled as if it can",
+      "properties": {
+        "identified": {
+          "type": "boolean",
+          "description": "Whether somebody could work out who a row is about"
+        },
+        "allowed_by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What those people agreed to, or the law that allows this use, naming nobody"
+        }
+      }
+    },
+    "wanted": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How many rows were wanted"
+    },
+    "rows": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How many rows it holds"
+    },
+    "columns": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How many variables each row has"
+    },
+    "gathered": {
+      "type": "object",
+      "required": [
+        "how"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+/[a-z0-9-]+$",
+            "description": "One of them, as type/id"
+          },
+          "description": "The records it was read from, such as connection/<id> or survey/<id>"
+        },
+        "how": {
+          "type": "string",
+          "minLength": 1,
+          "description": "How it was gathered"
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The person or role who gathered it"
+        },
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it was gathered"
+        }
+      },
+      "description": "How it was gathered, when it was not made from other sets"
+    },
+    "made_from": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "set"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "set": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The other set"
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The version of that record that was read"
+          }
+        }
+      },
+      "description": "The sets it was made from"
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "did"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "did": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What was done"
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why it was done"
+          },
+          "rows_dropped": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many rows it took out"
+          }
+        }
+      },
+      "description": "Each step taken to join, clean or reshape it, in order"
+    },
+    "odd_values": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "treated"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "missing",
+              "doubtful",
+              "unusual"
+            ],
+            "description": "Which sort of value"
+          },
+          "marked": {
+            "type": "string",
+            "minLength": 1,
+            "description": "How one is marked in the set"
+          },
+          "treated": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What was done with it"
+          }
+        }
+      },
+      "description": "How values that are not as they should be are handled"
+    },
+    "file": {
+      "type": "object",
+      "required": [
+        "at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where the file is"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "The hash that fixes exactly which file it is"
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where the code is that made it"
+        }
+      },
+      "description": "The finished file"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Data set follows the register lifecycle",
+      "default": "proposed",
+      "states": {
+        "proposed": {
+          "stage": "proposed"
+        },
+        "active": {
+          "stage": "done"
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as proposed"
+        },
+        "activate": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person puts {id} in force."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        },
+        "retire-proposed": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "proposed"
+        },
+        {
+          "from": "proposed",
+          "on": "activate",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "proposed",
+          "on": "retire-proposed",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

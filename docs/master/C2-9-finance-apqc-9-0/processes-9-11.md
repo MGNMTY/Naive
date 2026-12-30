@@ -52,9 +52,9 @@ Definition: Decides the tariff classification of each product that crosses a bor
 |---|---|
 | Trigger | a product is first shipped across a border |
 | End state | each traded product classified |
-| Primary output | decision: tariff classification |
-| Outputs | decision: tariff classification (Decision); request: record classification (Request) |
-| Inputs | product (boundary); supplier (boundary); purchase-order (boundary) |
+| Primary output | decision-record |
+| Outputs | decision-record (Stored, which customs code goods go under in a place); request (Stored, to put a settled code on the product) |
+| Inputs | inventory-item (boundary); product (boundary); bill-of-materials (boundary); authority-notice (boundary); shipment (boundary); decision-record (own) |
 | Controls | none |
 | Mechanisms | finance agent (generate, judge); founder (decide, approve, sign) |
 | Measures | products traded without a classification |
@@ -143,7 +143,7 @@ Definition: Claims the trade preferences the goods qualify for, on the declarati
 | Trigger | goods qualify under a trade agreement |
 | End state | each qualifying declaration claims its preference |
 | Primary output | customs-declaration |
-| Outputs | customs-declaration (Stored) |
+| Outputs | customs-declaration (Stored); origin-certificate (Stored) |
 | Inputs | product (boundary); supplier (boundary); obligation (boundary) |
 | Controls | legal-or-terms decision class |
 | Mechanisms | finance agent (generate, judge); founder (decide, approve, sign) |

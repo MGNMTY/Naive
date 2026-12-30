@@ -1,0 +1,425 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "warranty-claim.schema.json",
+  "title": "Warranty claim",
+  "description": "One claim a customer makes under a warranty, beside the support case it came in as: which part failed and when, the proof, whether a warranty covers it and under which term, who is responsible, what was approved, and what was done. At <business>/support/warranty-claims/<id>.json (15 U.S.C. 2301 and following (Magnuson-Moss Warranty Act), coverage unproven).",
+  "type": "object",
+  "required": [
+    "id",
+    "case"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "open",
+        "in-progress",
+        "resolved",
+        "closed",
+        "withdrawn"
+      ],
+      "description": "Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows"
+    },
+    "case": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The support case it came in as, which holds the customer, the product, the order, what they said, the cause and the close"
+    },
+    "registration": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The unit, when it was registered"
+    },
+    "failed_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the fault was found"
+    },
+    "failed_part": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What it is"
+        },
+        "number": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Its part number"
+        }
+      },
+      "description": "The part that failed"
+    },
+    "proof": {
+      "type": "object",
+      "required": [],
+      "additionalProperties": false,
+      "properties": {
+        "asked": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "What was asked for"
+        },
+        "sent": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "What came, as file names or record ids"
+        }
+      },
+      "description": "The proof asked for and sent"
+    },
+    "asks_for": {
+      "enum": [
+        "repair",
+        "replacement",
+        "refund",
+        "credit"
+      ],
+      "description": "What the customer asks for"
+    },
+    "cover": {
+      "type": "object",
+      "required": [
+        "covered",
+        "why"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "covered": {
+          "enum": [
+            "yes",
+            "no",
+            "unsure"
+          ],
+          "description": "The finding"
+        },
+        "term": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The term it rests on, in its own words"
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The reason"
+        }
+      },
+      "description": "Whether a warranty covers it. This is a finding, and the decision is a person's"
+    },
+    "investigation": {
+      "type": "object",
+      "required": [],
+      "additionalProperties": false,
+      "properties": {
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Who looks into it"
+        },
+        "due": {
+          "type": "string",
+          "format": "date",
+          "description": "By when"
+        },
+        "found": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the examination found"
+        },
+        "shown_by": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "What shows it, as record ids or file names"
+        }
+      },
+      "description": "Who looks into it and what they found"
+    },
+    "responsible": {
+      "type": "object",
+      "required": [
+        "who",
+        "why"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "who": {
+          "enum": [
+            "business",
+            "supplier",
+            "carrier",
+            "customer"
+          ],
+          "description": "The one who does"
+        },
+        "supplier": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Which supplier, when it is one"
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The reason"
+        }
+      },
+      "description": "Who answers for the fault"
+    },
+    "approved_up_to": {
+      "type": "object",
+      "required": [
+        "amount",
+        "currency"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The sum"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "description": "ISO 4217 code"
+        }
+      },
+      "description": "The most the work may cost, approved before it starts"
+    },
+    "decision": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The decision that approved or rejected it"
+    },
+    "remedy": {
+      "type": "object",
+      "required": [
+        "what"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "what": {
+          "enum": [
+            "repair",
+            "replacement",
+            "refund",
+            "credit"
+          ],
+          "description": "The remedy"
+        },
+        "meanwhile": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What they are owed until it is done, such as a loan unit"
+        }
+      },
+      "description": "What the customer is given"
+    },
+    "done": {
+      "type": "object",
+      "required": [
+        "what",
+        "on"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "what": {
+          "enum": [
+            "repaired",
+            "replaced",
+            "refunded",
+            "credited",
+            "refused"
+          ],
+          "description": "What was done"
+        },
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day"
+        }
+      },
+      "description": "What was done in the end"
+    },
+    "cost": {
+      "type": "object",
+      "required": [
+        "amount",
+        "currency"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The sum"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "description": "ISO 4217 code"
+        }
+      },
+      "description": "What the parts and labour cost. Money paid to the customer is on the payment"
+    },
+    "payment": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The payment that settled it, when money was paid"
+    },
+    "checked": {
+      "type": "object",
+      "required": [
+        "on",
+        "by"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day"
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Who checked, and follows up what does not match",
+          "x-person-act": true
+        },
+        "differs": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What does not match, and why"
+        }
+      },
+      "description": "The check of the claim against its records before it closes"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Warranty claim follows the case lifecycle",
+      "default": "open",
+      "states": {
+        "open": {
+          "stage": "open"
+        },
+        "in-progress": {
+          "stage": "open"
+        },
+        "resolved": {
+          "stage": "done"
+        },
+        "closed": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "withdrawn": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as open"
+        },
+        "start": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person takes {id} on."
+        },
+        "resolve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person marks {id} resolved once the work is done."
+        },
+        "reopen": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person reopens {id} when the resolution did not hold."
+        },
+        "close": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person closes {id}, confirming the resolution."
+        },
+        "withdraw": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person withdraws {id}."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "open"
+        },
+        {
+          "from": "open",
+          "on": "start",
+          "to": "in-progress"
+        },
+        {
+          "from": "in-progress",
+          "on": "resolve",
+          "to": "resolved"
+        },
+        {
+          "from": "resolved",
+          "on": "reopen",
+          "to": "in-progress"
+        },
+        {
+          "from": "resolved",
+          "on": "close",
+          "to": "closed"
+        },
+        {
+          "from": "open",
+          "on": "withdraw",
+          "to": "withdrawn"
+        },
+        {
+          "from": "in-progress",
+          "on": "withdraw",
+          "to": "withdrawn"
+        }
+      ]
+    }
+  ]
+}

@@ -3,7 +3,8 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { FeedbackTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { BrandPerformanceComputation, ConsentControl, Founder } from "../../../../shared/owed.ts";
+import { BrandPerformanceComputation, Founder } from "../../../../shared/owed.ts";
+import { Consent } from "../../../../../records/types/consent.record.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
 import { PublicationPolicy } from "../../../../../records/types/publication-policy.record.ts";
 
@@ -27,7 +28,7 @@ export const e3_3_6_1: Element = {
   inputs: proposed([{ record: Interaction, place: "inside" }], CONTRACT_CHOICE),
   controls: proposed([
     { ref: PublicationPolicy, source: E3_3_6 },
-    { ref: ConsentControl, source: E3_3_6 },
+    { ref: Consent, source: E3_3_6 },
   ], CONTRACT_CHOICE),
   mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),
   trigger: derived(opensOnWhatItReads),

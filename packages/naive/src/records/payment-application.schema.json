@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "payment-application.schema.json",
+  "title": "Payment application",
+  "description": "How one sum that came in was laid against bills: who sent it and for what, each bill it settles and how much, why it is short or over, and what is done with money that fits no bill. It is appended once. Laying the money out again is a second record that names the first. At <business>/finance/payment-applications/<id>.json (ISO 20022 camt.054 and remittance advice (remt.001); 12 Del. C. 1133 unclaimed property; COSO Internal Control 2013).",
+  "type": "object",
+  "required": [
+    "id",
+    "payment",
+    "applied_on"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "payment": {
+      "type": "string",
+      "description": "The payment id of the money that came in"
+    },
+    "payer": {
+      "type": "string",
+      "description": "The party id of whoever sent it"
+    },
+    "said_for": {
+      "type": "string",
+      "description": "What the sender said it was for"
+    },
+    "announced": {
+      "type": "object",
+      "required": [
+        "value",
+        "currency"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      },
+      "description": "The sum the sender announced"
+    },
+    "applied": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "invoice",
+          "amount"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "invoice": {
+            "type": "string",
+            "description": "The invoice id"
+          },
+          "amount": {
+            "type": "object",
+            "required": [
+              "value",
+              "currency"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            },
+            "description": "How much of the money goes to it"
+          }
+        }
+      },
+      "description": "Each bill it settles"
+    },
+    "order_rule": {
+      "type": "string",
+      "description": "In what order bills are settled when the money does not cover them all"
+    },
+    "difference": {
+      "type": "object",
+      "required": [
+        "why"
+      ],
+      "additionalProperties": false,
+      "description": "Why the sum that came is short or over; by how much is worked out from the payment and the bills",
+      "properties": {
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why, as far as is known"
+        }
+      }
+    },
+    "abroad": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "For money from another country",
+      "properties": {
+        "moved_by": {
+          "type": "string",
+          "description": "The party id of the bank or agent that moved it"
+        },
+        "exchange_rate": {
+          "type": "string",
+          "description": "The exchange rate id used"
+        },
+        "kept_back": {
+          "type": "object",
+          "required": [
+            "value",
+            "currency"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          },
+          "description": "The fees they kept back"
+        }
+      }
+    },
+    "unplaced": {
+      "type": "object",
+      "required": [
+        "done"
+      ],
+      "additionalProperties": false,
+      "description": "What is done with money that fits no bill; how much there is, is worked out",
+      "properties": {
+        "done": {
+          "enum": [
+            "held",
+            "returned",
+            "credited-to-customer",
+            "reported-as-unclaimed"
+          ],
+          "description": "What is done with it"
+        },
+        "held_until": {
+          "type": "string",
+          "format": "date",
+          "description": "The day until which it is held"
+        }
+      }
+    },
+    "applied_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it was laid out"
+    },
+    "applied_by": {
+      "type": "string",
+      "description": "The people id of whoever did it",
+      "x-person-act": true
+    },
+    "replaces": {
+      "type": "string",
+      "description": "The payment application id this one replaces, when the money was laid out again"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  }
+}

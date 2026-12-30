@@ -386,11 +386,11 @@ function dueOne(p: DueProgram, t: TriggerFact, lane: Lane, now: string, active: 
 
 type StateTrigger = Extract<TriggerFact, { readonly kind: "record-state" }>;
 /** Whether a write is one the trigger listens for. A write whose content was not kept counts, because it cannot be told. Pure. */
-const starts = (e: Written, t: StateTrigger): boolean => Object.entries(t.where ?? {}).every(([f, any]) => e.holds === undefined || any.includes(String(e.holds[f]))) && (t.fields === undefined
+const starts = (e: Written, t: StateTrigger): boolean => (t.ids === undefined || t.ids.some((id) => e.route.slice(t.type.length + 1).startsWith(id))) && Object.entries(t.where ?? {}).every(([f, any]) => e.holds === undefined || any.includes(String(e.holds[f]))) && (t.fields === undefined
   ? e.reached === undefined || e.reached.includes(t.state)
   : e.changed === undefined ? e.reached === undefined || !e.reached.includes("created") : t.fields.some((f) => e.changed!.includes(f)));
 const listensFor = (t: StateTrigger): string => {
-  const which = `a record of it${Object.entries(t.where ?? {}).map(([f, any]) => ` whose ${f} is ${any.join(" or ")}`).join("")}`;
+  const which = `a record of it${t.ids ? ` whose id begins with ${t.ids.join(" or ")}` : ""}${Object.entries(t.where ?? {}).map(([f, any]) => `${t.ids ? " and" : ""} whose ${f} is ${any.join(" or ")}`).join("")}`;
   return t.fields === undefined ? `${which} is ${t.state}` : `${t.fields.join(" or ")} of ${which} changes`;
 };
 

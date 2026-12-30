@@ -54,7 +54,7 @@ Definition: Finds every duty authorities place on the business, watches for new 
 | 11.2.2.4 Assess current compliance position and identify weaknesses or shortfalls therein | the computed compliance position, and a finding for each weakness |
 | 11.2.2.5 Implement missing or stronger regulatory compliance controls and policies | its own missing or stronger controls and policies; a request to the function whose policy or control falls short; a request to IT when a connection must tighten |
 | 11.2.2.6 Monitor and test regulatory compliance position and existing controls | control tests, their findings, and the computed list of obligations due (today's weekly-compliance-check) |
-| 11.2.2.7 Compile and communicate compliance scorecard(s) | the computed compliance scorecard |
+| 11.2.2.7 Compile and communicate compliance scorecard(s) | two metric readings, of the duties met and of the controls that work |
 | 11.2.2.8 Compile and communicate internal and regulatory compliance reports | filings a person signs and files, the compiled compliance calendar, and a request to Finance to pay fees |
 | 11.2.2.9 Maintain relationships with regulators as appropriate | authority notices, and a request to External Relationships for the regulator relationship |
 
@@ -63,7 +63,7 @@ Definition: Finds every duty authorities place on the business, watches for new 
 | Trigger | intake, the weekly compliance check, a new lease, grant, permit or tax registration, or a notice arrives |
 | End state | every duty that applies is an obligation with an owner and a due date, each due one is met or raised, and every filing has a receipt |
 | Primary output | obligation |
-| Outputs | obligation (Stored, control); control (Stored, control, its own only); policy (Stored, control, its own only); control-test (Stored); audit-finding (Stored); filing (Stored); authority-notice (Stored); compliance-position (Computed); obligations-due (Computed); compliance-scorecard (Computed); compliance-calendar document (Compiled); request: tighten connection (Request); request: pay fee (Request); request: regulator relationship (Request); request: reflect an obligation in a policy (Request) |
+| Outputs | obligation (Stored, control); obligation-assessment (Stored); rule-watch (Stored); control (Stored, control, its own only); policy (Stored, control, its own only); control-test (Stored); audit-finding (Stored); filing (Stored); authority-notice (Stored); compliance-position (Computed); obligations-due (Computed); compliance-scorecard (Computed); compliance-calendar document (Compiled); request: tighten connection (Request); request: pay fee (Request); request: regulator relationship (Request); request: reflect an obligation in a policy (Request); metric-reading (Stored) |
 | Inputs | ownership (boundary); lease (boundary); permit (boundary); tax-registration (boundary); legal-matter (function); policy (venture); control (venture); constraint-register (computed); publication-policy (venture); relationship (boundary) |
 | Controls | publication policy (what may go to an authority); decision rights (only a person files, signs, pays or answers an authority) |
 | Mechanisms | risk and compliance agent (generate, judge); code (store, compute, compile, check); founder (decide, sign, file, pay, answer an authority) |

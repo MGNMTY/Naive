@@ -4,12 +4,10 @@ import { type Element, derived, objectOf, proposed } from "../../../../../metamo
 import { FeedbackTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
 import { CustomerServiceAgent, ServiceQualityComputation } from "../../../../../shared/owed.ts";
-import { owed } from "../../../../../../records/record-type.ts";
+import { Relationship } from "../../../../../../records/types/relationship.record.ts";
 import { SupportCase } from "../../../../../../records/types/support-case.record.ts";
 import { SurveyResponse } from "../../../../../../records/types/survey-response.record.ts";
 import { Survey } from "../../../../../../records/types/survey.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10336, name: "Solicit customer feedback on services delivered"
 // APQC PCF 8.0, element 10336, definition: "Obtaining and procuring customer reviews or feedback on the services delivered. Design a customer feedback form, or communicate with the customer through the phone or online."

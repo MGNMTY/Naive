@@ -2,8 +2,12 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e4_2_1 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { establishMaterialsManagementContingencyPlansRule } from "./4.2.1.3-establish-materials-management-contingency-plans/establish-materials-management-contingency-plans.ts";
+import { create } from "../../../../engine/program/acts.ts";
+import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { raises } from "../../raise.ts";
+import { InventoryItem } from "../../../../records/types/inventory-item.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
 
 export const program = process(e4_2_1, {
@@ -23,9 +27,7 @@ export const program = process(e4_2_1, {
     }),
     "4.2.1.3": activity({
       title: "Establish materials management contingency plans",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
+      ...raises("4.2.1.3", "Ask for a continuity plan for each supplier the business would be stuck without", create(Request, "id", { ids: ["wants-continuity-plan--supplier--"] }), [Supplier, InventoryItem], establishMaterialsManagementContingencyPlansRule),
     }),
     "4.2.1.4": activity({
       title: "Match needs to supply capabilities",
@@ -53,5 +55,4 @@ export const program = process(e4_2_1, {
     }),
   },
   triggers: [{ kind: "request" }],
-  writes: [DecisionRecord, Supplier],
 });

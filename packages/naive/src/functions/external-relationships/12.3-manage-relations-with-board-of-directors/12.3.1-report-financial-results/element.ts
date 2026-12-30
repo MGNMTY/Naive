@@ -17,9 +17,9 @@ import { Goal } from "../../../../records/types/goal.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 import { Ownership } from "../../../../records/types/ownership.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 
 const FinancialResultsReportDocument = owed("financial-results-report", "document-kind", "a document kind with no module yet", "financial results report");
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const ThePeriodsStatementsRequest = owed("the-periods-statements", "request", "a request kind with no module yet", "period's statements");
 const PeriodStatementsClosed = owed("period-statements-closed", "trigger", "an event with no module yet", "Finance closes a period's statements");
 const FinancialResultsReleaseDue = owed("financial-results-release-due", "trigger", "a schedule with no module yet", "a release of the financial results falls due");

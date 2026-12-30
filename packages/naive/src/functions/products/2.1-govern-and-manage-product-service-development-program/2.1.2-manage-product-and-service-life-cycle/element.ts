@@ -15,13 +15,13 @@ import { ProductCapability } from "../../../../records/types/product-capability.
 import { Product } from "../../../../records/types/product.record.ts";
 import { Project } from "../../../../records/types/project.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { SoftwareRelease } from "../../../../records/types/software-release.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 import { ValidationFeedback } from "../../../../records/types/validation-feedback.record.ts";
 import { VersionScope } from "../../../../records/types/version-scope.record.ts";
 
 const ProductMarketFit = owed("product-market-fit", "record-type", "the function views name it; its schema is not built");
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const VersionPlanned = owed("version-planned", "trigger", "an event with no module yet", "a version is planned");
 const ProductReviewDue = owed("product-review-due", "trigger", "a schedule with no module yet", "a product's review date falls due");
 

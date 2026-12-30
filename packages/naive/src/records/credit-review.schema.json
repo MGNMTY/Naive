@@ -1,0 +1,307 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "credit-review.schema.json",
+  "title": "Credit review",
+  "description": "One look at the credit of one customer, bank or other party: each outside report read, what changed and which change could be fraud, and the limit and terms advised. A person decides the limit, and the next look has a date. What they owe and how they paid is worked out from the bills and payments. At <business>/finance/credit-reviews/<id>.json (12 CFR 1002.9 (Regulation B) notices of action taken; ISO 31000:2018 risk monitoring and review; 15 U.S.C. 1681i disputed report accuracy).",
+  "type": "object",
+  "required": [
+    "id",
+    "party",
+    "reviewed_on",
+    "next_review"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "in-review",
+        "approved",
+        "superseded",
+        "retired"
+      ],
+      "description": "Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "party": {
+      "type": "string",
+      "description": "The party id whose credit is judged"
+    },
+    "role": {
+      "enum": [
+        "customer",
+        "bank",
+        "hedge-counterparty",
+        "supplier",
+        "other"
+      ],
+      "description": "What they are to the business"
+    },
+    "period_start": {
+      "type": "string",
+      "format": "date",
+      "description": "The first day of the time looked at"
+    },
+    "period_end": {
+      "type": "string",
+      "format": "date",
+      "description": "The last day of the time looked at"
+    },
+    "reviewed_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it was done"
+    },
+    "reviewed_by": {
+      "type": "string",
+      "description": "The people id of whoever did it",
+      "x-person-act": true
+    },
+    "reports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source",
+          "as_of"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Who made it"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it states"
+          },
+          "says": {
+            "type": "string",
+            "description": "What it says about what they can pay"
+          },
+          "accurate": {
+            "type": "boolean",
+            "description": "Whether it was found right"
+          },
+          "mistake": {
+            "type": "string",
+            "description": "What was wrong in it, and how that was corrected"
+          }
+        }
+      },
+      "description": "Each outside report or own accounts read"
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "change"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "change": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What changed"
+          },
+          "could_be_fraud": {
+            "type": "boolean",
+            "description": "Whether it could be fraud"
+          },
+          "fraud_case": {
+            "type": "string",
+            "description": "The fraud case id opened for it"
+          }
+        }
+      },
+      "description": "What changed since the last look"
+    },
+    "standing": {
+      "enum": [
+        "sound",
+        "slipping",
+        "unsound"
+      ],
+      "description": "How they stand"
+    },
+    "advised_limit": {
+      "type": "object",
+      "required": [
+        "value",
+        "currency"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      },
+      "description": "The limit advised"
+    },
+    "advised_terms": {
+      "type": "string",
+      "description": "The terms advised"
+    },
+    "advised_step": {
+      "enum": [
+        "keep",
+        "raise-limit",
+        "lower-limit",
+        "ask-for-security",
+        "stop-dealing"
+      ],
+      "description": "What should be done"
+    },
+    "why": {
+      "type": "string",
+      "description": "The reason for the step advised"
+    },
+    "decision": {
+      "type": "string",
+      "description": "The decision id that set the limit"
+    },
+    "told_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day a party whose credit was cut was told"
+    },
+    "told_why": {
+      "type": "string",
+      "description": "The reason they were given"
+    },
+    "next_review": {
+      "type": "string",
+      "format": "date",
+      "description": "The day of the next look, at most a year on"
+    },
+    "customer": {
+      "type": "string",
+      "description": "The customer id, when they are a customer"
+    },
+    "supersedes": {
+      "type": "string",
+      "description": "The credit review id this one replaces"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Credit review follows the document lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "in-review": {
+          "stage": "open"
+        },
+        "approved": {
+          "stage": "done"
+        },
+        "superseded": {
+          "stage": "gone",
+          "absorbing": true
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "submit": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person puts {id} forward for a person to look at."
+        },
+        "revise": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person takes {id} back to rework it."
+        },
+        "approve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person approves {id}, because approving is the business standing behind it."
+        },
+        "supersede": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person replaces an approved {id} with a newer one."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id}, because retiring takes it out of force."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "submit",
+          "to": "in-review"
+        },
+        {
+          "from": "in-review",
+          "on": "revise",
+          "to": "draft"
+        },
+        {
+          "from": "in-review",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "approved",
+          "on": "supersede",
+          "to": "superseded"
+        },
+        {
+          "from": "approved",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "draft",
+          "on": "retire",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

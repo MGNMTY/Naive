@@ -72,6 +72,10 @@ export type Facts = {
   readonly texts?: ReadonlyMap<string, string>;
   /** Every search this run made, in order: for which task, what was looked for, where, when and how many pages came back. */
   readonly searched?: readonly Searched[];
+  /** By place, the records that the task named in `after` read in this run, as they stood then. Empty until that task got through its work. Only for a task that names one (./change-after.ts). */
+  readonly workedFrom?: ReadonlyMap<string, readonly Rec[]>;
+  /** The ids of the records that task got no answer about, or that are another run's. Only for a task that names one in `after`. */
+  readonly undone?: ReadonlySet<string>;
   /** The other records of the subject's type, for a task that compares. `records` holds only the subject itself. */
   readonly others?: readonly Rec[];
   /** Which of the process's own records rest on an older version of something that was read for them (./behind.ts). Only for a program that asks for it (`ProgramDef.behind`). */
@@ -94,8 +98,8 @@ export type Behind = {
 /** One search a run made, as a record that names its searches holds it. */
 export type Searched = { readonly task: string; readonly query: string; readonly where: string; readonly on: string; readonly results: number };
 
-/** An entry guard: pure, over facts, with the sentence it stands for, the record types it reads and the activities it needs met. `lacks` says only the part that does not hold yet, for a guard with more than one part. */
-export type Guard = { readonly says: string; readonly lacks?: (_f: Facts) => string; readonly reads: readonly string[]; readonly needs?: readonly string[]; readonly holds: (_f: Facts) => boolean; readonly ownOf?: OwnReads };
+/** An entry guard: pure, over facts, with the sentence it stands for, the record types it reads and the activities it needs met. `lacks` says only the part that does not hold yet, for a guard with more than one part. `rests` says when a closed guard waits for something to happen, and no record lacks a part: then nobody is asked to change a record that is right as it stands. `awake` is a joined guard without its parts that rest, so what the others lack is still asked for, and null while no part rests. */
+export type Guard = { readonly says: string; readonly lacks?: (_f: Facts) => string; readonly reads: readonly string[]; readonly needs?: readonly string[]; readonly holds: (_f: Facts) => boolean; readonly rests?: (_f: Facts) => boolean; readonly awake?: (_f: Facts) => Guard | null; readonly ownOf?: OwnReads };
 /**
  * What an exit check answers. `lowers`, on a passing verdict, says the activity is met on a weaker footing (none found,
  * an optional input missing), which grades the run lower (B16 section 5).
@@ -137,6 +141,11 @@ export const both = (...guards: readonly Guard[]): Guard => ({
   reads: [...new Set(guards.flatMap((g) => g.reads))],
   needs: [...new Set(guards.flatMap((g) => g.needs ?? []))],
   lacks: (f) => guards.filter((g) => !g.holds(f)).map((g) => lackOf(g, f)).join(", and "),
+  rests: (f) => { const left = guards.filter((g) => !g.holds(f)); return left.length > 0 && left.every((g) => g.rests?.(f) === true); },
+  awake: (f) => {
+    const now = guards.flatMap((g) => (!g.holds(f) && g.rests?.(f) === true ? [] : [g.awake?.(f) ?? g]));
+    return now.length === guards.length && now.every((g, i) => g === guards[i]) ? null : both(...now);
+  },
   holds: (f) => guards.every((g) => g.holds(f)),
 });
 
@@ -197,8 +206,8 @@ export const anyOf = (...checks: readonly Check[]): Check => ({
 export const ofOwn = <T extends Guard | Check>(process: string, g: T, first: OwnRecords, ...more: readonly OwnRecords[]): T => {
   const own: T = { ...g, ownOf: { process, places: new Map([first, ...more].map((o) => [placeOf(o.own), o])) } };
   if ("check" in g) return { ...own, check: (f: Facts) => g.check(shownTo(own, f)) };
-  const { lacks } = g;
-  return { ...own, ...(lacks ? { lacks: (f: Facts) => lacks(shownTo(own, f)) } : {}), holds: (f: Facts) => g.holds(shownTo(own, f)) };
+  const { lacks, rests, awake } = g;
+  return { ...own, ...(lacks ? { lacks: (f: Facts) => lacks(shownTo(own, f)) } : {}), ...(rests ? { rests: (f: Facts) => rests(shownTo(own, f)) } : {}), ...(awake ? { awake: (f: Facts) => { const now = awake(shownTo(own, f)); return now && ofOwn(process, now, first, ...more); } } : {}), holds: (f: Facts) => g.holds(shownTo(own, f)) };
 };
 /** The facts a guard or a check is shown: of a type it looks at only its own process's records of, those. Pure. */
 const shownTo = ({ ownOf }: Guard | Check, f: Facts): Facts => ownOf ? { ...f, records: narrowed(ownOf.places, f.records, ownOf.process) } : f;
@@ -326,6 +335,8 @@ export type ComputeTask = Acting & {
   /** The places it reads only its own process's records of (`own` and `ownRaised` in ./acts.ts). */
   readonly ownOf?: ReadonlyMap<string, OwnRecords>;
   readonly compute: (_f: Facts) => readonly Rec[] | Effect.Effect<readonly Rec[], NaiveError>;
+  /** The task of its process whose work it answers for: it writes only once that task got through (./change-after.ts). */
+  readonly after?: string;
 };
 /** The records a task is handed: of a place it reads only its own of, those its process wrote. Pure. */
 export const handedTo = (task: string, t: ComputeTask | GenerateTask, records: ReadonlyMap<string, readonly Rec[]>): ReadonlyMap<string, readonly Rec[]> => !t.ownOf ? records : narrowed(t.ownOf, records, task);
@@ -624,7 +635,7 @@ export type ProgramDef = {
 export type ProgramTrigger =
   | { readonly kind: "request" }
   | { readonly kind: "schedule"; readonly every: Every; readonly during?: "campaign" | "sprint" }
-  | { readonly kind: "record-state"; readonly type: RecordHandle; readonly during?: "campaign" | "sprint"; readonly where?: Holding } & Reaches;
+  | { readonly kind: "record-state"; readonly type: RecordHandle; readonly during?: "campaign" | "sprint"; readonly where?: Holding; readonly ids?: IdStarts } & Reaches;
 /**
  * What a record state trigger listens for: the record reaches a named state, or one of the named fields of a record that
  * exists gets another value while its status stays, such as a safety note on a bug that is open already.
@@ -632,10 +643,12 @@ export type ProgramTrigger =
 export type Reaches = { readonly state: string; readonly fields?: undefined } | { readonly state?: undefined; readonly fields: readonly [string, ...string[]] };
 /** Which records of a type a trigger listens for, by the values a field may hold. One type can serve many processes: a request for a bill is Finance's, and one for a legal duty is not. */
 export type Holding = Readonly<Record<string, readonly [string, ...string[]]>>;
+/** How the ids of the records a trigger listens for begin, as an act says it of the ones it writes (./acts.ts). A process that waits for the answers to its own decisions names them, so another process's decision does not start it. */
+export type IdStarts = readonly [string, ...string[]];
 /** The trigger that starts a program when a record that holds one of these values reaches a state. A name the type does not have is a compile error. */
-export const reaches = <T>(type: TypedHandle<T>, state: string, where: { readonly [K in FieldOf<T>]?: readonly [string, ...string[]] }): ProgramTrigger => ({ kind: "record-state", type, state, where: where as Holding });
-/** The trigger that starts a program when one of these fields of a record that exists gets another value. A name the type does not have is a compile error. */
-export const changed = <T>(type: TypedHandle<T>, fields: readonly [FieldOf<T>, ...FieldOf<T>[]]): ProgramTrigger => ({ kind: "record-state", type, fields });
+export const reaches = <T>(type: TypedHandle<T>, state: string, where: { readonly [K in FieldOf<T>]?: readonly [string, ...string[]] }, ids?: IdStarts): ProgramTrigger => ({ kind: "record-state", type, state, where: where as Holding, ...(ids ? { ids } : {}) });
+/** The trigger that starts a program when one of these fields of a record that exists gets another value: of any record of the type, or only of those `which` names, by how their ids begin or by the values they hold once they have changed. A name the type does not have is a compile error. */
+export const changed = <T>(type: TypedHandle<T>, fields: readonly [FieldOf<T>, ...FieldOf<T>[]], which?: { readonly ids?: IdStarts; readonly where?: { readonly [K in FieldOf<T>]?: readonly [string, ...string[]] } }): ProgramTrigger => ({ kind: "record-state", type, fields, ...(which?.ids ? { ids: which.ids } : {}), ...(which?.where ? { where: which.where as Holding } : {}) });
 /** The moment somebody looks, in milliseconds, and the time zone the business keeps. */
 export type Clock = { readonly at: number; readonly zone: string };
 /**

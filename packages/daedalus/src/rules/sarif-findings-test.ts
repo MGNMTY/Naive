@@ -1,6 +1,7 @@
 // A result for each single finding, with its file and line, in the SARIF log of Daedalus's rule runs (EE-730, EE-734).
 // A rule whose runner hands over its findings one by one is written one result per finding. Every other rule keeps its
-// one result for the whole run, and the list of those rules may only shrink. Clauses are those of SARIF 2.1.0.
+// one result for the whole run, and the list of those rules may only shrink, save for a rule new in a change (EE-784).
+// Clauses are those of SARIF 2.1.0.
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { test } from "node:test";

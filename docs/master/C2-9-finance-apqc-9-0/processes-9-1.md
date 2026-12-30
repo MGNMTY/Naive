@@ -36,15 +36,15 @@ Definition: Allocates money to the goals for the coming periods, forecasts what 
 | 9.1.2.2 Prepare periodic budgets and plans | budget lines per category and month, each citing its source |
 | 9.1.2.3 Operationalize and implement plans to achieve budget | budget lines adjusted as plans are put into practice |
 | 9.1.2.4 Prepare periodic financial forecasts | periodic forecasts (profit and loss, balance sheet, cash) as forecast records |
-| 9.1.2.5 Perform variance analysis against forecasts and budgets | the computed variance of actuals against budget and forecast |
+| 9.1.2.5 Perform variance analysis against forecasts and budgets | the computed variance of actuals against budget and forecast; a variance explanation for each figure that is off |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | intake, a period ends, or the goals change |
 | End state | a budget a person committed to, a current forecast, and the variance computed |
 | Primary output | budget |
-| Outputs | budget (Stored); forecast (Stored); policy (Stored); budget-variance (Computed) |
-| Inputs | goal (boundary); strategic-initiative (boundary); product (boundary); opportunity (boundary); validation-pricing (boundary); people (boundary); journal-entry (function); forecast (function); money-summary (computed) |
+| Outputs | budget (Stored); forecast (Stored); policy (Stored); budget-variance (Computed); variance-explanation (Stored) |
+| Inputs | goal (boundary); strategic-initiative (boundary); product (boundary); opportunity (boundary); validation-pricing (boundary); people (boundary); journal-entry (function); forecast (venture); money-summary (computed) |
 | Controls | budget policy; venture phase |
 | Mechanisms | finance agent (generate, judge); code (store, compute, compile, sync); founder (decide, approve, sign) |
 | Measures | cycle time in days to complete the budget; variance as a share of budget |
@@ -62,7 +62,7 @@ Definition: Works out what products, units and sales cost and earn, and why actu
 | 9.1.3.2 Perform profit center accounting | profit per unit, as part of computed profitability |
 | 9.1.3.3 Perform cost of sales analysis | cost of sales, as part of computed profitability |
 | 9.1.3.4 Perform product costing | cost per product, as part of computed profitability |
-| 9.1.3.5 Perform variance analysis | the computed cost variance |
+| 9.1.3.5 Perform variance analysis | the computed cost variance; a variance explanation for each cost that is off |
 | 9.1.3.6 Report on profitability | the computed profitability view and its compiled report |
 
 | Contract (drafted, person confirms) | Value |
@@ -70,8 +70,8 @@ Definition: Works out what products, units and sales cost and earn, and why actu
 | Trigger | a period closes |
 | End state | profitability and cost variance computed for the period, each cited to journal entries |
 | Primary output | profitability |
-| Outputs | profitability (Computed); cost-variance (Computed); journal-entry (Stored); profitability report (Compiled) |
-| Inputs | journal-entry (function); ledger-account (function); product (boundary); service-offer (boundary); purchase-order (boundary); budget (function); customer-account (boundary) |
+| Outputs | profitability (Computed); cost-variance (Computed); journal-entry (Stored); profitability report (Compiled); variance-explanation (Stored) |
+| Inputs | journal-entry (function); ledger-account (function); product (boundary); service-offer (boundary); purchase-order (boundary); budget (function); customer-account (boundary); org-unit (boundary); metric-reading (venture); invoice (function); bill-of-materials (boundary); production-order (boundary); policy (function); financial-statement (function) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile, sync); finance agent (generate, judge) |
 | Measures | share of cost traced to a product or unit |
@@ -96,7 +96,7 @@ Definition: Finds what drives cost, measures it, and keeps the register of the s
 | End state | every recurring charge has a spend register line, and drivers are measured |
 | Primary output | spend-register |
 | Outputs | spend-register (Stored); ledger-account (Stored); cost-driver-measures (Computed) |
-| Inputs | connection (boundary); fixed-asset (boundary); lease (boundary); invoice (function); payment (function); journal-entry (function); budget (function); spend-register (own) |
+| Inputs | connection (boundary); fixed-asset (boundary); lease (boundary); invoice (function); payment (function); journal-entry (function); budget (function); spend-register (own); metric-reading (venture) |
 | Controls | spend-register-upkeep decision class |
 | Mechanisms | finance agent (generate, judge); code (store, compute, compile, sync); outside rail (bank, card, billing, accounting or payroll sync); founder (decide, approve, sign) |
 | Measures | recurring charges without a register line (should be 0); cost per driver unit |
@@ -113,7 +113,7 @@ Definition: Checks whether products, customers and the business as a whole earn 
 | 9.1.5.1 Assess customer and product profitability | customer and product profitability read from the computed view |
 | 9.1.5.2 Evaluate new products | a computed case for each new product |
 | 9.1.5.3 Perform life cycle costing | life cycle cost per product, in the computed view |
-| 9.1.5.4 Optimize customer and product mix | a request to Products and Marketing and Sales to change the product or customer mix |
+| 9.1.5.4 Optimize customer and product mix | a request to Products to make first what earns the most with the hours there are |
 | 9.1.5.5 Track performance of new-customer and product strategies | tracking of new customer and product strategies against goals |
 | 9.1.5.6 Prepare activity-based performance measures | activity-based measures in the computed view |
 | 9.1.5.7 Manage continuous cost improvement | cuts and downgrades on the spend register (cancel-or-downgrade decisions) |
@@ -123,8 +123,8 @@ Definition: Checks whether products, customers and the business as a whole earn 
 | Trigger | a period closes, or a new product is proposed |
 | End state | financial performance computed, and each cut or mix change decided or requested |
 | Primary output | financial-performance |
-| Outputs | financial-performance (Computed); spend-register (Stored); request: change mix (Request) |
-| Inputs | profitability (computed); cost-driver-measures (computed); opportunity (boundary); product (boundary); validation-pricing (boundary); goal (boundary); service-engagement (boundary); spend-register (own); budget (function); customer-account (boundary) |
+| Outputs | financial-performance (Computed); spend-register (Stored); request (Stored, for a change of the product mix) |
+| Inputs | profitability (computed); cost-driver-measures (computed); opportunity (boundary); product (boundary); validation-pricing (boundary); goal (boundary); service-engagement (boundary); spend-register (own); budget (function); customer-account (boundary); journal-entry (function); invoice (function); ledger-account (function); timesheet (boundary); forecast (venture); project (boundary); bill-of-materials (boundary); shift-schedule (boundary); price-list (boundary) |
 | Controls | cancel-or-downgrade decision class |
 | Mechanisms | code (store, compute, compile, sync); finance agent (generate, judge); founder (decide, approve, sign) |
 | Measures | margin per product; cost removed per period |

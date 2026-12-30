@@ -7,12 +7,13 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { PolicyTemplate, ProcessTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { ApprovalLimitsRequest, FinanceAgent, FinancialSystemsRequest, IntakeFinished, ServiceLevelsRequest } from "../../../shared/owed.ts";
+import { FinanceAgent, IntakeFinished } from "../../../shared/owed.ts";
 import { E4_2_4 } from "../../../supply-chain/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { AuditFinding } from "../../../../records/types/audit-finding.record.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { Constraints } from "../../../../records/types/constraints.record.ts";
+import { Contract } from "../../../../records/types/contract.record.ts";
 import { ControlTest } from "../../../../records/types/control-test.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Delegation } from "../../../../records/types/delegation.record.ts";
@@ -23,6 +24,7 @@ import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { PolicyException } from "../../../../records/types/policy-exception.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 
 const AccountingBasisChanged = owed("accounting-basis-changed", "trigger", "an event with no module yet", "the business changes its accounting basis");
 const BusinessSystemsChanged = owed("business-systems-changed", "trigger", "an event with no module yet", "the business changes its systems");
@@ -31,7 +33,7 @@ const BusinessPeopleChanged = owed("business-people-changed", "trigger", "an eve
 // APQC PCF 8.0, element 10747, name: "Manage financial policies and procedures"
 // APQC PCF 8.0, element 10747, definition: "Creating procedures to perform general accounting and reporting. Follow the rules and regulations made for a particular process in the business. Publish accounting policies."
 // Ours, printed from the slots below, name: "Keep up the policy on keeping the books and approving spending"
-// Ours, printed from the slots below, definition: "Keep up the policy on keeping the books and approving spending, so that every case of keeping the books and approving spending is decided the same way, without asking each time. The rules are stated by the policy record. Whom and what they bind is stated by the policy record. The figures it fixes are stated by the policy record. A departure from a rule is allowed only by the policy exception record. A broken rule is seen from the control test record and the audit finding record. It is approved, and changed, only by the decision rights record. When it is read again is stated by the policy record. Its other object is the process for keeping the books and approving spending, so that keeping the books and approving spending comes out the same way each time, whoever does the work. What starts it is stated by the process record. What it takes in is stated by the constraints record, the obligation record, the connection record and the ledger account record. The steps are stated by the process record. The rules it is held to are stated by the policy record. What comes out is stated by the journal entry record and the delegation record. Whether it goes right is seen from the control test record. Who answers for it is stated by the process record and the element owners record. It starts when the intake of a new business is finished, the business changes its accounting basis, the business changes its systems or the business changes its people. It reads the constraints, obligation, connection and ledger account records. It is held to the decision rights and delegation records. The finance agent performs it. It writes the policy record. It raises an approval limits request, a financial systems request and a service levels request."
+// Ours, printed from the slots below, definition: "Keep up the policy on keeping the books and approving spending, so that every case of keeping the books and approving spending is decided the same way, without asking each time. The rules are stated by the policy record. Whom and what they bind is stated by the policy record. The figures it fixes are stated by the policy record. A departure from a rule is allowed only by the policy exception record. A broken rule is seen from the control test record and the audit finding record. It is approved, and changed, only by the decision rights record. When it is read again is stated by the policy record. Its other object is the process for keeping the books and approving spending, so that keeping the books and approving spending comes out the same way each time, whoever does the work. What starts it is stated by the process record. What it takes in is stated by the constraints record, the obligation record, the connection record and the ledger account record. The steps are stated by the process record. The rules it is held to are stated by the policy record. What comes out is stated by the journal entry record and the delegation record. Whether it goes right is seen from the control test record. Who answers for it is stated by the process record and the element owners record. It starts when the intake of a new business is finished, the business changes its accounting basis, the business changes its systems or the business changes its people. It reads the constraints, obligation, connection, ledger account and contract records. It is held to the decision rights and delegation records. The finance agent performs it. It writes the policy and request records."
 export const e9_3_1: Element = {
   id: "9.3.1", level: 3, parent: E9_3,
   pcf_id: 10747,
@@ -58,9 +60,7 @@ export const e9_3_1: Element = {
   ], TEMPLATE_DRAFT),
   outputs: proposed([
     { record: Policy, type: "stored", place: "inside" },
-    { record: ApprovalLimitsRequest, type: "stored", place: "inside" },
-    { record: FinancialSystemsRequest, type: "stored", place: "inside" },
-    { record: ServiceLevelsRequest, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
@@ -68,6 +68,7 @@ export const e9_3_1: Element = {
     { record: Obligation, place: "inside" },
     { record: Connection, place: "inside" },
     { record: LedgerAccount, place: "inside" },
+    { record: Contract, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: DecisionRights, source: BUSINESS },

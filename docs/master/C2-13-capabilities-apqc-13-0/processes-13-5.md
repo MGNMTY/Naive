@@ -29,7 +29,7 @@ Definition: Decides how the business keeps and reuses what it knows: who governs
 | Trigger | intake, or the KM assessment (13.5.2) shows a gap |
 | End state | the KM strategy decided and its requests raised |
 | Primary output | decision: KM strategy |
-| Outputs | decision: KM strategy (Decision); request: KM funding (Request); request: KM IT needs (Request); request: KM training (Request); measure (Stored, its own definition) |
+| Outputs | employee-communication (Stored); organizational-change (Stored); project (Stored); process (Stored); knowledge-article (Stored); project-stakeholder-register (Stored); decision: KM strategy (Decision); measure (Stored, its own definition); decision-record (Stored); request (Stored: KM funding, KM IT needs, KM training) |
 | Inputs | goal (boundary); strategic-initiative (boundary); knowledge-article (function) |
 | Controls | decision rights |
 | Mechanisms | capabilities agent (generate, judge); founder (decide, person store) |
@@ -44,16 +44,16 @@ Definition: Checks how well knowledge is kept and reused, and where answers are 
 
 | Activity | What it adds |
 |---|---|
-| 13.5.2.1 Assess maturity of existing KM initiatives | KM maturity computed: articles reused, reviews on time |
+| 13.5.2.1 Assess maturity of existing KM initiatives | a performance assessment of KM maturity: articles reused, reviews on time |
 | 13.5.2.2 Evaluate existing KM approaches | existing approaches evaluated through where-used and findability |
 | 13.5.2.3 Identify gaps and needs | gaps: questions asked with no article, as requests to 13.6 |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | the KM review falls due, or support cases repeat a question |
-| End state | the assessment computed and a request raised for every gap |
-| Primary output | km-assessment |
-| Outputs | km-assessment (Computed); request: article gap (Request) |
+| End state | the assessment on record and a request raised for every gap |
+| Primary output | performance-assessment |
+| Outputs | performance-assessment (Stored); project (Stored); benchmark-comparison (Stored); measure-reading (Stored); request (Stored: article gap) |
 | Inputs | knowledge-article (function); support-case (boundary); where-used (computed); glossary (function) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile); capabilities agent (generate, judge) |
@@ -79,8 +79,8 @@ Definition: Designs and puts in place new ways of keeping knowledge, with the pe
 | Trigger | the KM strategy is decided, or the assessment names a gap an approach must close |
 | End state | the approaches decided and the requests to carry them out raised |
 | Primary output | decision: KM approaches |
-| Outputs | decision: KM approaches (Decision); request: KM change (Request); request: KM IT needs (Request); measure (Stored, its own definition) |
-| Inputs | km-assessment (computed); knowledge-article (function); connection (boundary) |
+| Outputs | employee-communication (Stored); process-improvement (Stored); organizational-change (Stored); process (Stored); project (Stored); decision: KM approaches (Decision); measure (Stored, its own definition); decision-record (Stored); request (Stored: KM change, KM IT needs) |
+| Inputs | performance-assessment (function); knowledge-article (function); connection (boundary) |
 | Controls | the KM strategy (13.5.1) |
 | Mechanisms | capabilities agent (generate, judge); founder (decide, person store) |
 | Measures | approaches in use |
@@ -95,16 +95,16 @@ Definition: Keeps the approaches working as the business grows: changes them, ke
 | Activity | What it adds |
 |---|---|
 | 13.5.4.1 Enhance/Modify existing KM approaches | a decision that changes existing approaches |
-| 13.5.4.2 Sustain awareness and engagement | awareness and engagement, asked of Human Capital |
-| 13.5.4.3 Expand KM infrastructure to meet demand | infrastructure growth, asked of IT |
+| 13.5.4.2 Sustain awareness and engagement | awareness and engagement: a changed article, the people to reach and a measure, with a goal and decision rights asked for |
+| 13.5.4.3 Expand KM infrastructure to meet demand | infrastructure growth: a decision and a measure, with a forecast, a budget and an obligation asked for |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | the assessment falls below a line, or use outgrows the infrastructure |
 | End state | the change decided and its requests raised |
 | Primary output | decision: KM approach change |
-| Outputs | decision: KM approach change (Decision); request: KM engagement (Request); request: KM IT needs (Request) |
-| Inputs | km-assessment (computed) |
+| Outputs | employee-communication (Stored); process-improvement (Stored); project-step (Stored); knowledge-article (Stored); project-stakeholder-register (Stored); measure (Stored, its own definition); decision: KM approach change (Decision); decision-record (Stored); request (Stored: KM engagement, KM IT needs) |
+| Inputs | performance-assessment (function) |
 | Controls | the KM strategy (13.5.1) |
 | Mechanisms | capabilities agent (generate, judge); founder (decide, person store) |
 | Measures | article reuse trend |

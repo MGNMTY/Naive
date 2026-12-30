@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "returned-item.schema.json",
+  "title": "Returned item",
+  "description": "One unit that came back, from the day it arrived to where it ended up: which product, its serial number and lot, each look at it and what condition it was in. How many arrived is counted from these records. At <business>/support/returned-items/<id>.json (ISO 9001:2015 clause 8.7 (goods that fall short are marked, kept apart and decided on); schema.org OfferItemCondition; coverage unproven).",
+  "type": "object",
+  "required": [
+    "id",
+    "item"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "open",
+        "in-progress",
+        "resolved",
+        "closed",
+        "withdrawn"
+      ],
+      "description": "Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows"
+    },
+    "item": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The product"
+    },
+    "return": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The return it came back under"
+    },
+    "serial": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The unit's serial number"
+    },
+    "lot": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The lot it came from"
+    },
+    "received_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it arrived"
+    },
+    "checks": {
+      "type": "array",
+      "description": "Each look at the unit",
+      "items": {
+        "type": "object",
+        "required": [
+          "on",
+          "condition"
+        ],
+        "additionalProperties": false,
+        "description": "One look",
+        "properties": {
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day"
+          },
+          "by": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Who looked",
+            "x-person-act": true
+          },
+          "how": {
+            "type": "string",
+            "minLength": 1,
+            "description": "How it was looked at"
+          },
+          "condition": {
+            "enum": [
+              "as-new",
+              "used",
+              "repairable",
+              "beyond-repair"
+            ],
+            "description": "The condition it was in"
+          }
+        }
+      }
+    },
+    "ended": {
+      "type": "object",
+      "required": [
+        "where",
+        "on"
+      ],
+      "additionalProperties": false,
+      "description": "Where the unit ended up",
+      "properties": {
+        "where": {
+          "enum": [
+            "stock",
+            "customer",
+            "supplier",
+            "used-for-parts",
+            "recycled",
+            "scrapped"
+          ],
+          "description": "The place it went"
+        },
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day"
+        }
+      }
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Returned item follows the case lifecycle",
+      "default": "open",
+      "states": {
+        "open": {
+          "stage": "open"
+        },
+        "in-progress": {
+          "stage": "open"
+        },
+        "resolved": {
+          "stage": "done"
+        },
+        "closed": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "withdrawn": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as open"
+        },
+        "start": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person takes {id} on."
+        },
+        "resolve": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person marks {id} resolved once the work is done."
+        },
+        "reopen": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person reopens {id} when the resolution did not hold."
+        },
+        "close": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person closes {id}, confirming the resolution."
+        },
+        "withdraw": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person withdraws {id}."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "open"
+        },
+        {
+          "from": "open",
+          "on": "start",
+          "to": "in-progress"
+        },
+        {
+          "from": "in-progress",
+          "on": "resolve",
+          "to": "resolved"
+        },
+        {
+          "from": "resolved",
+          "on": "reopen",
+          "to": "in-progress"
+        },
+        {
+          "from": "resolved",
+          "on": "close",
+          "to": "closed"
+        },
+        {
+          "from": "open",
+          "on": "withdraw",
+          "to": "withdrawn"
+        },
+        {
+          "from": "in-progress",
+          "on": "withdraw",
+          "to": "withdrawn"
+        }
+      ]
+    }
+  ]
+}

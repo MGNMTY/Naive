@@ -97,7 +97,7 @@ Definition: Keeps the business's information healthy: fresh, fed, used as intend
 | Trigger | a sync cadence passes, or a connection fails |
 | End state | information health computed |
 | Primary output | information-health |
-| Outputs | information-health (Computed); request (Request); connection (Stored); venture-data-model (Stored) |
+| Outputs | ranking (Stored); information-health (Computed); request (Request); connection (Stored); venture-data-model (Stored) |
 | Inputs | knowledge-sources (venture); connection (function); permission (function); configuration-item (function); policy (venture) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile) |

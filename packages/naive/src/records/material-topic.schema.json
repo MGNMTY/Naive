@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "material-topic.schema.json",
   "title": "Material topic",
-  "description": "One environmental, social or governance topic the business judged material: which of the three it is, where in the value chain it sits and how large the business's impact on it is. The money the topic stands to gain or lose is a risk record, not a field here. At <business>/strategy/material-topics/<id>.json (EFRAG IG 1 Materiality assessment implementation guidance, impact materiality).",
+  "description": "One environmental, social or governance topic the business judged material: which of the three it is, where in the value chain it sits and how large the business's impact on it is. The money the topic stands to gain or lose is a risk record, not a field here. At <business>/business/material-topics/<id>.json (EFRAG IG 1 Materiality assessment implementation guidance, impact materiality).",
   "type": "object",
   "required": [
     "id",
@@ -67,6 +67,56 @@
         }
       },
       "description": "The impact the business has on it; left out while the topic is listed and not yet scored"
+    },
+    "effect": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What the business does to people or the environment on this topic, good and bad"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the topic is material, or why it was retired"
+    },
+    "obligations": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The id of the obligation"
+      },
+      "description": "The obligation records that fall under it"
+    },
+    "policies": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The id of the policy"
+      },
+      "description": "The policy records that fall under it"
+    },
+    "processes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The id of the process"
+      },
+      "description": "The process records that fall under it"
+    },
+    "projects": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The id of the project"
+      },
+      "description": "The project records that fall under it"
     },
     "updated": {
       "type": "string",

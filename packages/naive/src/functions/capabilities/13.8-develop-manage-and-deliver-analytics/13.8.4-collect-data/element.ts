@@ -8,31 +8,36 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { InformationTemplate } from "../../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E2_1_4 } from "../../../products/handles.ts";
-import { AnalysisDataSet, AnalysisDataSetComputation, AnalyticsScopeSet, CapabilitiesAgent, ConsentLimitsControl } from "../../../shared/owed.ts";
+import { AnalysisDataSetComputation, AnalyticsScopeSet, CapabilitiesAgent, ConsentLimitsControl } from "../../../shared/owed.ts";
 import { E1_2_7, E1_2_8 } from "../../../strategy/handles.ts";
 import { Bet } from "../../../../records/types/bet.record.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
+import { DataSet } from "../../../../records/types/data-set.record.ts";
 import { Project } from "../../../../records/types/project.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { VentureDataModel } from "../../../../records/types/venture-data-model.record.ts";
 
 // APQC PCF 8.0, element 20961, name: "Collect data"
 // APQC PCF 8.0, element 20961, definition: "Gathering and harvesting structured and unstructured data from disparate sources. Clean and pre-process data. Remove duplicates. Convert to a uniform format to make records comparable."
 // Ours, printed from the slots below, name: "Collect the information about the question being studied"
-// Ours, printed from the slots below, definition: "Collect the information about the question being studied, so that anyone who may see it can rely on what is on record about the question being studied. What it says is stated by analysis data set, which process 13.8.4 computes. Where it comes from is stated by the connection record and the venture data model record. What it is used for is stated by the bet record and the project record. That it is right is shown by nothing, because the data is not checked until it is cleaned. Who may see and change it is stated by the connection record. How long it is kept is stated by nothing, because nothing written says when the collected data is deleted. It starts when the scope of the analytics project is set. It reads the project, connection and venture data model records. It is held to the consent rule record. The capabilities agent performs it. It computes analysis data set."
+// Ours, printed from the slots below, definition: "Collect the information about the question being studied, so that anyone who may see it can rely on what is on record about the question being studied. What it says is stated by analysis data set, which process 13.8.4 computes. Where it comes from is stated by the connection record and the venture data model record. What it is used for is stated by the bet record and the project record. That it is right is shown by nothing, because the data is not checked until it is cleaned. Who may see and change it is stated by the connection record. How long it is kept is stated by the venture data model record. It starts when the scope of the analytics project is set. It reads the project, connection and venture data model records. It is held to the consent rule record. The capabilities agent performs it. It writes the data set and request records."
 export const e13_8_4: Element = {
   id: "13.8.4", level: 3, parent: E13_8,
   pcf_id: 20961,
   verb: { generic: proposed("combine", JEV_GENERIC_VERB, 0.77, ["stable"]), content: proposed("collect", NAME_PARSE, null, ["grounded"]) },
-  object: proposed(objectOf(InformationTemplate, { of: AnalysisDataSet, words: "the question being studied" }, {
+  object: proposed(objectOf(InformationTemplate, { of: DataSet, words: "the question being studied" }, {
     holds: proposed({ computed: AnalysisDataSetComputation, from: E13_8_4 }, TEMPLATE_DRAFT),
     source: proposed([{ record: Connection }, { record: VentureDataModel }], TEMPLATE_DRAFT),
     used_for: proposed([{ record: Bet }, { record: Project }], TEMPLATE_DRAFT),
     correct: proposed({ none: "the data is not checked until it is cleaned" }, TEMPLATE_DRAFT),
     access: proposed({ record: Connection }, TEMPLATE_DRAFT),
-    kept_until: proposed({ none: "nothing written says when the collected data is deleted" }, TEMPLATE_DRAFT),
+    kept_until: proposed({ record: VentureDataModel }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: AnalysisDataSet, type: "computed", place: "inside", by: AnalysisDataSetComputation }], VIEW_DRAFT),
-  output_types: proposed(["computed"], VIEW_DRAFT),
+  outputs: [
+    { record: DataSet, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+  ],
+  output_types: ["stored"],
   inputs: proposed([
     { record: Project, place: "inside" },
     { record: Connection, place: "inside" },

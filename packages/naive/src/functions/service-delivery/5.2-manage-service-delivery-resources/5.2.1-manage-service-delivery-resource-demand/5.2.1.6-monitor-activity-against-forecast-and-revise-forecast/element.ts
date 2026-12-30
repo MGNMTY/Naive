@@ -3,10 +3,11 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { ChangeTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { E5_2_1, E5_2_1_6, E5_2_2_2 } from "../../../handles.ts";
-import { ResourcePlanComputation, ServiceDeliveryAgent, ServiceDemandLinesInTheForecastRequest, ServiceRun } from "../../../../shared/owed.ts";
+import { ResourcePlanComputation, ServiceDeliveryAgent, ServiceDemandLinesInTheForecastRequest } from "../../../../shared/owed.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Forecast } from "../../../../../records/types/forecast.record.ts";
 import { ServiceEngagement } from "../../../../../records/types/service-engagement.record.ts";
+import { ServiceRun } from "../../../../../records/types/service-run.record.ts";
 
 // APQC PCF 8.0, element 20047, name: "Monitor activity against forecast and revise forecast"
 // APQC PCF 8.0, element 20047, definition: "Overseeing all activities necessary to deliver services to customer. Revise forecast to account for any issues that may arise. This could be changes in market trend, resource changes, etc."

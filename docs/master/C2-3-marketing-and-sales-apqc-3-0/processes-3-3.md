@@ -77,7 +77,7 @@ Definition: Sets the prices the business charges within the pricing strategy, pu
 | Trigger | the pricing strategy decision is taken, or pricing performance crosses a line |
 | End state | a price list approved by the founder and in effect |
 | Primary output | price-list |
-| Outputs | price-list (Stored); pricing-performance (Computed); competitive pricing review (Computed); price change notice (Compiled); request: regulatory approval (Request) |
+| Outputs | price-list (Stored); ranking (Stored); pricing-performance (Computed); competitive pricing review (Computed); price change notice (Compiled); request: regulatory approval (Request) |
 | Inputs | product (boundary); service-offer (boundary); validation-pricing (boundary); competitor (boundary); segment (function); campaign (function); sales-forecast (computed); money-summary (computed) |
 | Controls | the pricing strategy decision (3.2.3.4); decision class strategy-or-constitution |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |

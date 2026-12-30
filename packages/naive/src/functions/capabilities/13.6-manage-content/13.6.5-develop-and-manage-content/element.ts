@@ -9,6 +9,7 @@ import { E2_1_3 } from "../../../products/handles.ts";
 import { CapabilitiesAgent, NamingAndTaggingStandardDecision } from "../../../shared/owed.ts";
 import { E4_3_1 } from "../../../supply-chain/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { ContentReview } from "../../../../records/types/content-review.record.ts";
 import { Glossary } from "../../../../records/types/glossary.record.ts";
 import { KnowledgeArticle } from "../../../../records/types/knowledge-article.record.ts";
 import { MarketingBrand } from "../../../../records/types/marketing-brand.record.ts";
@@ -24,7 +25,7 @@ const QuestionRepeated = owed("question-repeated", "trigger", "an event with no 
 // APQC PCF 8.0, element 21670, name: "Develop and manage content"
 // APQC PCF 8.0, element 21670, definition: "Creating, acquiring, refining, and maintaining content to ensure it is accurate, relevant, consistent, and aligned with organizational standards and intended use. This includes leveraging all forms of new and evolving technology such as artificial intelligence (AI). Apply metadata, tags, and semantic relationships to improve findability, compliance, and reuse."
 // Ours, printed from the slots below, name: "Write the knowledge about what customers and staff keep asking"
-// Ours, printed from the slots below, definition: "Write the knowledge about what customers and staff keep asking, so that what was learned about what customers and staff keep asking is used by those who were not there. What was learned is stated by the knowledge article record. That it is so is shown by the support case record, the project record, the postmortem record and the raw source record. When it applies is stated by the knowledge article record. Who knows it is stated by the knowledge article record. Others find it through the knowledge article record. When it stops being true is stated by the knowledge article record. It starts when another process asks for an article: Manage projects, Implement and maintain the enterprise quality management system, Sustain improvement or Assess KM capabilities or a question repeats. It reads the knowledge article, glossary, support case, project, postmortem, product, marketing brand and raw source records. It is held to the naming and tagging standard record. The capabilities agent performs it. It writes the knowledge article record."
+// Ours, printed from the slots below, definition: "Write the knowledge about what customers and staff keep asking, so that what was learned about what customers and staff keep asking is used by those who were not there. What was learned is stated by the knowledge article record. That it is so is shown by the support case record, the project record, the postmortem record and the raw source record. When it applies is stated by the knowledge article record. Who knows it is stated by the knowledge article record. Others find it through the knowledge article record. When it stops being true is stated by the knowledge article record. It starts when another process asks for an article: Manage projects, Implement and maintain the enterprise quality management system, Sustain improvement or Assess KM capabilities or a question repeats. It reads the knowledge article, glossary, support case, project, postmortem, product, marketing brand and raw source records. It is held to the naming and tagging standard record. The capabilities agent performs it. It writes the knowledge article and content review records."
 export const e13_6_5: Element = {
   id: "13.6.5", level: 3, parent: E13_6,
   pcf_id: 21670,
@@ -37,7 +38,7 @@ export const e13_6_5: Element = {
     reached: proposed({ record: KnowledgeArticle }, TEMPLATE_DRAFT),
     stale_when: proposed({ record: KnowledgeArticle }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: KnowledgeArticle, type: "stored", place: "inside" }], VIEW_DRAFT),
+  outputs: proposed([{ record: KnowledgeArticle, type: "stored", place: "inside" }, { record: ContentReview, type: "stored", place: "inside" }], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: KnowledgeArticle, place: "inside" },

@@ -96,7 +96,7 @@ Definition: Decides when outside counsel is needed and engages them, while the m
 
 | Activity | What it adds |
 |---|---|
-| 12.4.5.1 Assess problem and determine work requirements | the problem and the work counsel would do, as evidence on the decision |
+| 12.4.5.1 Assess problem and determine work requirements | the facts, the question and the tasks, written onto the legal matter (EE-602) |
 | 12.4.5.2 Engage/Retain outside counsel if necessary | the decision to engage or retain counsel, and a request to Risk and compliance to open the matter |
 | 12.4.5.3 Receive strategy/budget | a request to Finance for the matter's budget |
 | 12.4.5.4 Receive work product and manage/monitor case and work performed | counsel's work product routed to the matter's owner |
@@ -185,7 +185,7 @@ Definition: Takes each legal question to the owner who can answer it: Risk and c
 | Trigger | a legal question is routed here |
 | End state | a request accepted for each question, and the answer routed back to whoever asked |
 | Primary output | request: legal question |
-| Outputs | request: legal question (Request) |
+| Outputs | request: legal question (Request); legal-opinion (Stored) |
 | Inputs | obligation (boundary); risk (boundary); legal-matter (boundary); policy (boundary) |
 | Controls | none |
 | Mechanisms | external relationships agent (draft, judge); code (store, compute, compile, route, deliver) |
@@ -204,7 +204,7 @@ Definition: Negotiates and documents the agreements with every party outside the
 | End state | each agreement signed by a person and recorded with its terms, or a request for an employee's terms accepted by Human capital |
 | Primary output | stakeholder-agreement |
 | Outputs | stakeholder-agreement (Stored); request: contract for another role (Request) |
-| Inputs | relationship (function); raise (boundary); obligation (boundary); risk (boundary); constraints (boundary) |
+| Inputs | relationship (venture); raise (boundary); obligation (boundary); risk (boundary); constraints (boundary) |
 | Controls | decision-rights (legal terms); signed by a person |
 | Mechanisms | external relationships agent (draft, judge); code (store, compute, compile, route, deliver); founder (decide, approve, send, commit) |
 | Measures | agreements with every term owned; days from term sheet to signature |

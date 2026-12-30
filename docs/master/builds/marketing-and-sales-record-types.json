@@ -32,6 +32,44 @@
       "packages/naive/src/functions/marketing-and-sales/record-types-to-come/on-the-contract.ts",
       "packages/naive/src/functions/marketing-and-sales/record-types-to-come/faults-for-tests.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+    "corrections": [
+      {
+        "file": "packages/naive/src/functions/marketing-and-sales/record-types-to-come-acceptance-test.ts",
+        "at": "97d05f2fe2b66cee24c4faa1fa1a82d506c956bb",
+        "what": "Housekeeping: customer-account.relationship and partner-course.relationships[] leave WAITS_FOR_OTHERS, because the record type relationship exists now. It asks more: once a name is off the list, the same loop demands that the field refers to relationship in the data model. The other three names stay.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/functions/marketing-and-sales/record-types-to-come/index.ts",
+        "at": "8debdc0d0a485c7f4a606f5f1b98a77ad31efc45",
+        "what": "Housekeeping: the line on the field forecast.opportunity said that Finance owns the forecast. It says the business owns it now, because the record type moves to the shared catalog. No field, activity or check changes.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/functions/marketing-and-sales/record-types-to-come-acceptance-test.ts",
+        "at": "c7d7b177650181a9cf51727be2f725e86e45f9ef",
+        "what": "Housekeeping. service-solution.meets leaves the list of fields that wait for their owner, because the field is there now, and the test itself asks for that. It asks for more than before: that the field exists.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/functions/marketing-and-sales/record-types-to-come-acceptance-test.ts",
+        "at": "da46e458f70f8dbc32eb627b0d651f9e9cbdeb7d",
+        "what": "Housekeeping. This commit is where the two corrections above meet: the three fields whose record types exist now are off the list, so the test asks that each refers to its type. The names that still wait stay.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/functions/marketing-and-sales/record-types-to-come-test.ts",
+        "at": "7dec23c68d4313535a99d4528ed210f1de2cdaa3",
+        "what": "The clash is with theorem T8 of the master design, which puts a record type that several functions write at the business: Customer Service's 6.3.2.7 writes interactions too. So the test asks that interaction stands in the business's own catalog, where it asked that Marketing and Sales owns it. The other two types are asked as before, and no case is taken out.",
+        "agreed_by": "EE-678"
+      },
+      {
+        "file": "packages/naive/src/functions/marketing-and-sales/record-types-to-come/index.ts",
+        "at": "7dec23c68d4313535a99d4528ed210f1de2cdaa3",
+        "what": "One sentence. The clash is with theorem T8 of the master design, which puts a record type that several functions write at the business: Customer Service's 6.2.1.1 writes forecasts too. So the note says that the whole business owns the forecast, where it said Finance. No field, activity or type changes.",
+        "agreed_by": "EE-678"
+      }
+    ]
   }
 }

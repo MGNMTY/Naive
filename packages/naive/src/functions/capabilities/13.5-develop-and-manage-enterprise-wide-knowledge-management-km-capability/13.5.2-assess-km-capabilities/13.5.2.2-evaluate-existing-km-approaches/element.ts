@@ -3,15 +3,18 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { AssessmentTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CapabilitiesAgent, KmApproachChangeDecision, KmAssessment, KmAssessmentComputation, KmStrategyDecision } from "../../../../shared/owed.ts";
+import { CapabilitiesAgent, KmApproachChangeDecision, KmAssessmentComputation, KmStrategyDecision } from "../../../../shared/owed.ts";
+import { BenchmarkComparison } from "../../../../../records/types/benchmark-comparison.record.ts";
 import { Glossary } from "../../../../../records/types/glossary.record.ts";
 import { KnowledgeArticle } from "../../../../../records/types/knowledge-article.record.ts";
+import { PerformanceAssessment } from "../../../../../records/types/performance-assessment.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 import { WhereUsed } from "../../../../../records/types/where-used.record.ts";
 
 // APQC PCF 8.0, element 11111, name: "Evaluate existing KM approaches"
 // APQC PCF 8.0, element 11111, definition: "Evaluating existing procedures, policies, and guidelines for knowledge management. Study and examine the organization's approach against industry best practices by benchmarking, competitive analysis, etc."
 // Ours, printed from the slots below, name: "Make the assessment of each rule and method now used to keep knowledge"
-// Ours, printed from the slots below, definition: "Make the assessment of each rule and method now used to keep knowledge, so that whether each rule and method now used to keep knowledge is good enough is known from evidence, and something is done about it. What is looked at is stated by the KM strategy decision. It is held against nothing, because no outside practice to compare with is on record. The evidence is stated by the where used record, the glossary record and the knowledge article record. What was found is stated by km assessment, which activity 13.5.2.2 computes. Who judges is stated by nothing, because code works the result out and nobody is named to judge it. What is done about it is stated by the KM approach change decision. It starts when the KM review falls due or support cases repeat a question. It reads the knowledge article, where used and glossary records. The capabilities agent performs it. It computes km assessment."
+// Ours, printed from the slots below, definition: "Make the assessment of each rule and method now used to keep knowledge, so that whether each rule and method now used to keep knowledge is good enough is known from evidence, and something is done about it. What is looked at is stated by the KM strategy decision. It is held against nothing, because no outside practice to compare with is on record. The evidence is stated by the where used record, the glossary record and the knowledge article record. What was found is stated by km assessment, which activity 13.5.2.2 computes. Who judges is stated by nothing, because code works the result out and nobody is named to judge it. What is done about it is stated by the KM approach change decision. It starts when the KM review falls due or support cases repeat a question. It reads the knowledge article, where used and glossary records. The capabilities agent performs it. It writes the benchmark comparison, performance assessment and request records."
 export const e13_5_2_2: Element = {
   id: "13.5.2.2", level: 4, parent: E13_5_2,
   pcf_id: 11111,
@@ -24,8 +27,12 @@ export const e13_5_2_2: Element = {
     by: proposed({ none: "code works the result out and nobody is named to judge it" }, TEMPLATE_DRAFT),
     next: proposed({ decision: KmApproachChangeDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: KmAssessment, type: "computed", place: "inside", by: KmAssessmentComputation }], CONTRACT_CHOICE),
-  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  outputs: [
+    { record: BenchmarkComparison, type: "stored", place: "inside" },
+    { record: PerformanceAssessment, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+  ],
+  output_types: ["stored"],
   inputs: proposed([
     { record: KnowledgeArticle, place: "inside" },
     { record: WhereUsed, place: "inside" },

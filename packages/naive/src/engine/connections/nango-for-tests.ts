@@ -12,12 +12,12 @@ type Draft = { id: string; threadId: string; raw: string };
 /** A no from Gmail, in the form that nango.ts reads. */
 const upstream = (status: number, reason = "other"): [number, unknown] => [424, { error: { code: "script_http_error", upstream: { status, body: { error: { code: status, errors: [{ reason }] } } } } }];
 const NOT_FOUND = upstream(404);
-/** Nango and one Gmail behind it. `next` is what happens to the next change: it is lost after or before it was made, or answered with a status. */
+/** Nango and one Gmail behind it. `next` is what happens to the next change: it is lost after or before it was made, or answered with a status. `busy` is how many of the next changes are answered with a 429 and `busyReads` how many of the next reads, and `wait` is how many seconds a 429 asks for. */
 export const standIn = () => {
   const s = {
     signIns: [] as { id: string; ref: string; address: string; works: boolean }[], drafts: [] as Draft[], sent: [] as { id: string; threadId: string; raw: string }[], came: [] as Came[],
     asked: [] as { method: string; path: string; headers: Readonly<Record<string, string | undefined>>; body: unknown }[], linkFor: 1800, down: false, signedOut: false,
-    next: null as null | "lost-after" | "lost-before" | "hangs" | number | [number, string], slow: 0, n: 0, moreDrafts: false,
+    next: null as null | "lost-after" | "lost-before" | "hangs" | number | [number, string], slow: 0, busy: 0, busyReads: 0, wait: 60, n: 0, moreDrafts: false,
   };
   const header = (raw: string, name: string) => new RegExp(`^${name}: (.*)$`, "mi").exec(raw)?.[1] ?? "";
   const subjectOf = (raw: string) => [...raw.matchAll(/=\?UTF-8\?B\?(.*?)\?=/g)].map((m) => Buffer.from(m[1]!, "base64").toString()).join("");
@@ -55,6 +55,8 @@ export const standIn = () => {
     if (!c.works) return [424, { error: { code: "script_http_error", payload: { error: { code: "invalid_credentials", message: `no more for ${c.address}` } }, upstream: { status: 424, body: { error: { code: "invalid_credentials" } } } } }];
     if (s.signedOut) return upstream(401);
     const change = name === "create-draft" || name === "send-draft" || name === "delete-draft", next = change ? s.next : null;
+    if (change && s.busy > 0) { s.busy -= 1; return [429, { error: { code: "too_many_requests" } }]; }
+    if (!change && s.busyReads > 0) { s.busyReads -= 1; return [429, { error: { code: "too_many_requests" } }]; }
     if (change) s.next = null;
     if (next === "lost-before") return "lost";
     if (next === "hangs") return "hangs";
@@ -69,7 +71,7 @@ export const standIn = () => {
     if (s.slow) yield* Effect.sleep(s.slow);
     const a = answer(request.method, url, body);
     if (a === "hangs") return yield* Effect.never;
-    return a === "lost" ? HttpClientResponse.fromWeb(request, new Response(new ReadableStream({ start: (c) => { c.error(new Error("the line was cut")); } }))) : HttpClientResponse.fromWeb(request, new Response(JSON.stringify(a[1]), { status: a[0], headers: { "x-nango-invocation-id": "inv-1", ...(a[0] === 429 ? { "retry-after": "7" } : {}) } }));
+    return a === "lost" ? HttpClientResponse.fromWeb(request, new Response(new ReadableStream({ start: (c) => { c.error(new Error("the line was cut")); } }))) : HttpClientResponse.fromWeb(request, new Response(JSON.stringify(a[1]), { status: a[0], headers: { "x-nango-invocation-id": "inv-1", ...(a[0] === 429 ? { "retry-after": String(s.wait) } : {}) } }));
   }));
   /** The person signs in on Nango's page, for the newest link they were given. */
   const signsIn = (address = OWNER) => {

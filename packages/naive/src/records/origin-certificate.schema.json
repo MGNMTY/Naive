@@ -1,0 +1,260 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "origin-certificate.schema.json",
+  "title": "Origin certificate",
+  "description": "One certification that goods come from the country they are said to come from, so that a lower tariff can be claimed: the goods, the trade agreement, the rule of origin they meet, who signed it and the shipments or months it covers. The papers that prove it are named and kept. At <business>/finance/origin-certificates/<id>.json (19 CFR 182.12 USMCA certification of origin; WCO Harmonized System 2022).",
+  "type": "object",
+  "required": [
+    "id",
+    "goods",
+    "agreement",
+    "certifier"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "in-review",
+        "approved",
+        "superseded",
+        "retired"
+      ],
+      "description": "Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "goods": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "description",
+          "hs_code",
+          "origin_country",
+          "rule_met"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the goods are"
+          },
+          "hs_code": {
+            "type": "string",
+            "pattern": "^[0-9]{6,10}$",
+            "description": "Their tariff classification under HS 2022, to six digits or more"
+          },
+          "origin_country": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$",
+            "description": "The ISO 3166-1 country they come from"
+          },
+          "rule_met": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The rule of origin they meet, and how"
+          },
+          "product": {
+            "type": "string",
+            "description": "The product id, when it is one of the business's own"
+          }
+        }
+      },
+      "description": "The goods it covers"
+    },
+    "agreement": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The trade agreement or program it serves"
+    },
+    "certifier": {
+      "type": "string",
+      "description": "The party id of whoever certifies"
+    },
+    "certifier_role": {
+      "enum": [
+        "producer",
+        "exporter",
+        "importer"
+      ],
+      "description": "What the certifier is"
+    },
+    "producer": {
+      "type": "string",
+      "description": "The party id of whoever made the goods"
+    },
+    "signed_by": {
+      "type": "string",
+      "description": "The name and title of whoever signed it",
+      "x-person-act": true
+    },
+    "signed_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it was signed"
+    },
+    "covers": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "What it covers: named shipments, or a span of at most a year",
+      "properties": {
+        "shipments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The shipment ids it covers"
+        },
+        "from": {
+          "type": "string",
+          "format": "date",
+          "description": "The first day of the span"
+        },
+        "to": {
+          "type": "string",
+          "format": "date",
+          "description": "The last day of the span"
+        }
+      }
+    },
+    "declarations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The customs declaration ids that claim it"
+    },
+    "proof": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The path or artifact id of each of the maker's papers that prove it"
+    },
+    "keep_until": {
+      "type": "string",
+      "format": "date",
+      "description": "The day until which the papers are kept"
+    },
+    "supersedes": {
+      "type": "string",
+      "description": "The origin certificate id this one replaces"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Origin certificate follows the document lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "in-review": {
+          "stage": "open"
+        },
+        "approved": {
+          "stage": "done"
+        },
+        "superseded": {
+          "stage": "gone",
+          "absorbing": true
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "submit": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person puts {id} forward for a person to look at."
+        },
+        "revise": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person takes {id} back to rework it."
+        },
+        "approve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person approves {id}, because approving is the business standing behind it."
+        },
+        "supersede": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person replaces an approved {id} with a newer one."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id}, because retiring takes it out of force."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "submit",
+          "to": "in-review"
+        },
+        {
+          "from": "in-review",
+          "on": "revise",
+          "to": "draft"
+        },
+        {
+          "from": "in-review",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "approved",
+          "on": "supersede",
+          "to": "superseded"
+        },
+        {
+          "from": "approved",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "draft",
+          "on": "retire",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}
