@@ -91,7 +91,7 @@
     {
       "paths": "packages/naive/src/interfaces/tests/agent-reach-test.ts",
       "verdict": "keep",
-      "why": "Holds that the three moved types stay in their agents' reach and reach no other agent."
+      "why": "Holds that the two moved types stay in their agents' reach and reach no other agent."
     },
     {
       "paths": "packages/naive/src/store/postgres/**",

@@ -52,7 +52,7 @@ try {
   expect("reachRefusal passes marketing-and-sales-agent on customers/acme", reachRefusal({ role: "marketing-and-sales-agent", route: "customers/acme", table: "customers/[id]" }) === null);
   expect("reachRefusal leaves a lead unchecked", reachRefusal({ role: "finance-lead", route: "customers/acme" }) === null);
 
-  // Three record types several functions write are the business's (Torian, 2026-12-26). The agent of the function that
+  // Two record types several functions write are the business's (Torian, 2026-12-26). The agent of the function that
   // owned each one before may still write it. Another function's agent writes it once a task of its programs has an act
   // on it, and gains nothing by the change of owner alone.
   for (const [type, fn, route] of [["metric-reading", "capabilities", "capabilities/metric-readings"], ["forecast", "finance", "finance/forecasts"]] as const) {
