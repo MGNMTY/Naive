@@ -77,7 +77,7 @@
     "acceptance": [
       "packages/daedalus/src/ports/package-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "e09dd36732327429db31b693261ad6cddb577443",
     "frozen": [
       "packages/daedalus/src/ports/package-test.ts"
     ],
