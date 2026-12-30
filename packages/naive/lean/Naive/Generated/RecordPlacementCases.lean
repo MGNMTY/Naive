@@ -10,6 +10,10 @@ namespace RecordPlacement.Generated
 
 open RecordPlacement
 
+-- A record type with many writers is one long list, and reading it needs more than the default depth of 512.
+-- The limit bounds the work, never what counts as proved.
+set_option maxRecDepth 4096
+
 -- nothing writes it: no owner
 example : owner ([] : List (List String)) = none := by decide
 example : lifted ([] : List (List String)) = none := by decide
