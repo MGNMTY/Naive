@@ -88,7 +88,7 @@ export const a13_5_4_1 = activity({
       refuses: (r, f) => (text(r, "judge_on") > f.today ? null : "the day it is judged has to be still to come"),
     }),
     "13.5.4.1.N5": leaving(task.worker.generate({
-      title: "Write the first steps of the change", act: create(ProjectStep, "id", { ids: [CHANGE] }), reads: [DecisionRecord, Process, ProcessImprovement, Project], prompt: prompts.firstSteps, fills: ["what"],
+      title: "Write the first steps of the change", act: create(ProjectStep, "id", { ids: [CHANGE] }), reads: [DecisionRecord, Process, ProcessImprovement], mayRead: [Project], prompt: prompts.firstSteps, fills: ["what"],
       each: (f) => {
         const c = change(f), p = carries(f);
         if (!c || !p) return [];
@@ -101,7 +101,7 @@ export const a13_5_4_1 = activity({
       },
     }), ["by", "due"]),
     "13.5.4.1.N6": task.person({
-      title: "Say who does each step and by when", act: create(ProjectStep, "id", { ids: [CHANGE] }), reads: [DecisionRecord, Process, ProcessImprovement, Project],
+      title: "Say who does each step and by when", act: create(ProjectStep, "id", { ids: [CHANGE] }), reads: [DecisionRecord, Process, ProcessImprovement], mayRead: [Project],
       only: stillToSay([CHANGE], ["by", "due"]), asks: { id: "whoByWhen", text: "Who does each of these steps, and by what day?" }, fill: ["by", "due"], confirm: {},
     }),
   },

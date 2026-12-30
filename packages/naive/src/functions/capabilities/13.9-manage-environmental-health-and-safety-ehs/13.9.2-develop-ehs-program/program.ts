@@ -194,7 +194,7 @@ export const program = process(e13_9_2, {
           }] : []),
         }),
         "13.9.2.2.N3": request({
-          title: "Ask for the protection that is missing", from: "13.9.2.2", wants: CorrectiveAction, subject: HARM, reads: [Process, HazardousSubstance], prompt: prompts.protectionMissing,
+          title: "Ask for the protection that is missing", from: "13.9.2.2", wants: CorrectiveAction, subject: HARM, reads: [Process], mayRead: [HazardousSubstance], prompt: prompts.protectionMissing,
           due: (f) => (unprotected(f).length ? [{
             inputs: { today: f.today, work: show(work(f), "name", "owner"), substances: show(unprotected(f), "name", "protection", "controls_held") },
             basis: [...basisOf(Process, work(f)), ...basisOf(HazardousSubstance, unprotected(f))],

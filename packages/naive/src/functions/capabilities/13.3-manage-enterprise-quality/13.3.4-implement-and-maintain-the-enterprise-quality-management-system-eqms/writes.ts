@@ -859,7 +859,7 @@ export const writes: Specifications = {
     ],
     left: [
       { contents: [1], why: "A measure can now say what each of its levels looks like, and nobody has agreed those levels for quality. A level read with no agreed scale could not be read again." },
-      { contents: [5], why: "No record type can hold it yet. A reward plan is only a draft, and it would say what is rewarded, who can earn it and what is given." },
+      { contents: [5], why: "The program of rewards belongs in a people-program, and no task of this activity writes one yet." },
     ],
   },
 };

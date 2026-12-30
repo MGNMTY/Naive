@@ -157,7 +157,7 @@ export const writes: Specifications = {
         ],
       },
     ],
-    left: [{ contents: [4], why: "A policy has no field yet for a test with a scale and a weight, so how projects are scored against each other cannot be kept. The answer to the decision says in words what comes first." }],
+    left: [{ contents: [4], why: "A policy has no field for a test with a scale and a weight. How projects are scored against each other belongs in a prioritization-model and a ranking, and this activity writes neither. The answer to the decision says in words what comes first." }],
   },
   "13.2.1.2": {
     leaves: "One decision says how projects are started, watched and stopped, and a short review is written down as a process. The limits on a project are asked for, and so is who may decide what when that is more than one person.",
@@ -305,7 +305,7 @@ export const writes: Specifications = {
         ],
       },
     ],
-    left: [{ contents: [4], why: "A policy has no field yet for a test with a scale and a weight, so the tests a project must pass and the way projects are ranked cannot be kept as such." }],
+    left: [{ contents: [4], why: "A policy has no field for a test with a scale and a weight. The tests a project is scored by belong in a prioritization-model, and this activity writes none." }],
   },
 };
 

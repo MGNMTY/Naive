@@ -270,7 +270,7 @@ export const writes: Specifications = {
         leaves: [{ write: 0, is: { engagement: "inform", needs: "Know the phone line stays open for two months. There is nothing to do." } }],
       },
     ],
-    left: [{ contents: [1, 5, 6, 7], why: "They wait for a record of one message to staff, a type that does not exist yet. No type holds the messages, their dates and channels, who writes and sends each one, or how anyone checks it was understood." }],
+    left: [{ contents: [1, 5, 6, 7], why: "An employee-communication holds the messages, their dates and channels, who writes and says each one, and who checks it. No task of this activity writes one yet." }],
   },
   "13.4.2.5": {
     leaves: "Each team has somebody who agreed to speak for the change, the change record lists them with their hours and what they do, what they hear gets back to the one who can act on it, and what they must learn first is asked for when there is something.",
@@ -481,7 +481,7 @@ export const writes: Specifications = {
         ],
       },
     ],
-    left: [{ contents: [1, 2, 3, 4, 5], why: "They wait for a record of a reward program, a type that does not exist yet. The decision names the way chosen. No type has a place for who can earn a reward, what earns it, what it is worth and when it is given." }],
+    left: [{ contents: [1, 2, 3, 4, 5], why: "The decision names the way chosen. The program itself belongs in a people-program, and no task of this activity writes one yet." }],
   },
   "13.4.2.8": {
     leaves: "For each new or changed role, the role is asked for with the reason for it, and so are its seat, its rights and its skills wherever they are not settled yet.",

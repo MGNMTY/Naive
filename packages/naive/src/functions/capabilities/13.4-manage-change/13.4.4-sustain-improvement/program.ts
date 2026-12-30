@@ -254,7 +254,7 @@ export const program = process(e13_4_4, {
           }),
         }),
         "13.4.4.3.N3": task.worker.generate({
-          title: "Draft the process with the step that let it slip changed", act: create(Process), reads: [MetricReading, Metric, Process, Postmortem], prompt: prompts.changedStep, fills: ["steps", "change_note"],
+          title: "Draft the process with the step that let it slip changed", act: create(Process), reads: [MetricReading, Metric, Process], mayRead: [Postmortem], prompt: prompts.changedStep, fills: ["steps", "change_note"],
           each: (f) => slipped(f).flatMap(({ m, reading, p }) => {
             const look = lookOn(p, f), waiting = all(f, Process).some((r) => r.value["replaces"] === p.id && r.value["status"] === "draft");
             if (!look || !read(look) || waiting) return [];

@@ -76,7 +76,7 @@ export const a13_5_2_3 = activity({
   ], [SupportCase, KnowledgeArticle]),
   tasks: {
     "13.5.2.3.N1": request({
-      title: "Ask for an article on each question nobody can look up", from: "13.5.2.3", wants: KnowledgeArticle, subject: UNANSWERED, reads: [SupportCase], mayRead: [KnowledgeArticle], prompt: prompts.unanswered,
+      title: "Ask for an article on each question nobody can look up", from: "13.5.2.3", wants: KnowledgeArticle, subject: UNANSWERED, reads: [], mayRead: [SupportCase, KnowledgeArticle], prompt: prompts.unanswered,
       due: (f) => [...together(f)].filter(([, cases]) => !cases.some((r) => approved(f).some((a) => covers(a, text(r, "summary"))))).map(([of, cases]) => {
         const gone = all(f, KnowledgeArticle).filter((a) => ["retired", "superseded"].includes(text(a, "status")) && cases.some((r) => covers(a, text(r, "summary"))));
         return {

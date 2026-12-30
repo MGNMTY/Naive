@@ -6,6 +6,12 @@ export const SHARD_SECONDS = {
   "defaultSeconds": 15,
   "cheapSeconds": 105,
   "steps": {
+    "the capabilities activities on processes, projects and quality write on a real Postgres what their specification says": 308,
+    "the capabilities activities on change write on a real Postgres what their specification says": 296,
+    "the capabilities activities on knowledge and benchmarks write on a real Postgres what their specification says": 251,
+    "the capabilities activities on content and health and safety write on a real Postgres what their specification says": 179,
+    "the capabilities activities on data and sustainability write on a real Postgres what their specification says": 117,
+    "the capabilities activities that wrote no record before EE-679 write what their specification says, and open, wait and are met as it says": 280,
     "the build kit's canary: every case of packages/daedalus/corpus reaches its verdict on this checkout, known-good past pull requests pass, known-bad ones and the models' bug configs fail with the finding they name (EE-359)": 510,
     "the branch's own canary: the kit under test runs its own corpus on this checkout, because this change touches packages/daedalus (EE-371)": 510,
     "eslint (npm run lint)": 69.7,
