@@ -51,6 +51,12 @@
         "at": "c7d7b177650181a9cf51727be2f725e86e45f9ef",
         "what": "Housekeeping. service-solution.meets leaves the list of fields that wait for their owner, because the field is there now, and the test itself asks for that. It asks for more than before: that the field exists.",
         "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/functions/marketing-and-sales/record-types-to-come-acceptance-test.ts",
+        "at": "da46e458f70f8dbc32eb627b0d651f9e9cbdeb7d",
+        "what": "Housekeeping. This commit is where the two corrections above meet: the three fields whose record types exist now are off the list, so the test asks that each refers to its type. The names that still wait stay.",
+        "agreed_by": "EE-689"
       }
     ]
   }
