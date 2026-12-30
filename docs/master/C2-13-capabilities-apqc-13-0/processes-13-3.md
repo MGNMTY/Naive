@@ -25,7 +25,7 @@ Definition: Says what quality means for each output that matters, and how the bu
 | Trigger | a process is published, a requirement is accepted in Products, or support cases on one product cross a line |
 | End state | a quality plan accepted for every output in scope |
 | Primary output | quality-plan |
-| Outputs | quality-plan (Stored); quality-characteristic (Stored); process (Stored); decision-record (Stored); measure (Stored, its own definition); request: product requirement (Request) |
+| Outputs | quality-plan (Stored); quality-characteristic (Stored); process (Stored); measure (Stored, its own definition); measure-reading (Stored); decision-record (Stored); request (Stored: product requirement) |
 | Inputs | requirement (boundary); product (boundary); support-case (boundary); bug (boundary); obligation (boundary); process (function) |
 | Controls | values (Strategy 1.2); decision rights |
 | Mechanisms | capabilities agent (generate, judge); code (store, compute, compile); founder (decide, person store) |
@@ -48,7 +48,7 @@ Definition: Checks outputs against the quality plan and decides what to do with 
 | Trigger | the sampling plan's schedule, or a release |
 | End state | each sampled output dispositioned; each non-conformance opens 13.3.3 |
 | Primary output | quality-evaluation |
-| Outputs | performance-assessment (Stored); quality-evaluation (Computed); decision: disposition (Decision) |
+| Outputs | performance-assessment (Stored); quality-evaluation (Computed); decision: disposition (Decision); measure-reading (Stored); request (Stored) |
 | Inputs | quality-characteristic (own); quality-plan (own); measure-reading (function); bug (boundary); support-case (boundary) |
 | Controls | the quality plan |
 | Mechanisms | code (store, compute, compile); capabilities agent (generate, judge); founder (decide, person store) |
@@ -101,7 +101,7 @@ Definition: Keeps the quality system itself: its strategy, scope, targets and po
 | Trigger | the quality plan is first accepted, or the yearly management review |
 | End state | the policy, scope and targets accepted and the assessment on record |
 | Primary output | quality-plan |
-| Outputs | people-program (Stored); quality-plan (Stored); performance-assessment (Stored); process (Stored); decision-record (Stored); project (Stored); measure (Stored, its own definition); project-stakeholder-register (Stored); knowledge-article (Stored); request: quality support (Request) |
+| Outputs | people-program (Stored); quality-plan (Stored); performance-assessment (Stored); process (Stored); project (Stored); measure (Stored, its own definition); project-stakeholder-register (Stored); knowledge-article (Stored); request: quality support (Request); measure-reading (Stored); decision-record (Stored); request (Stored) |
 | Inputs | quality-characteristic (own); quality-plan (own); postmortem (own); measure-reading (function); obligation (boundary); goal (boundary) |
 | Controls | values (Strategy 1.2); decision rights |
 | Mechanisms | capabilities agent (generate, judge); code (store, compute, compile); founder (decide, person store) |

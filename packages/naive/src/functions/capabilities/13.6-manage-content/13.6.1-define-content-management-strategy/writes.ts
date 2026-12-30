@@ -737,7 +737,7 @@ export const writes: Specifications = {
       },
     ],
     left: [
-      { contents: [5], why: "Each message, with who sends it and how, waits for an employee-communication, a record type that is not built. It is shared, so its writer is not settled here." },
+      { contents: [5], why: "Each message, with who sends it and how, belongs in an employee-communication, and no task of this activity writes one yet." },
     ],
   },
   "13.6.1.8": {

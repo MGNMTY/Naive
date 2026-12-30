@@ -261,7 +261,7 @@ export const writes: Specifications = {
         leaves: [{ write: 1, not_written: true }],
       },
     ],
-    left: [{ contents: [4, 5, 6], why: "What each group is told, when and in whose name it goes out, and who prepares it wait for an employee-communication." }],
+    left: [{ contents: [4, 5, 6], why: "What each group is told, when and in whose name it goes out, and who prepares it belong in an employee-communication, and no task of this activity writes one yet." }],
   },
   "13.5.4.3": {
     leaves: "One measure for each part of the knowledge system says when it is nearly full and who acts, and when use has reached the warning, one decision says how to make room, with the growth, cost and duties asked for as it needs them.",

@@ -10,6 +10,7 @@ import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { KnowledgeSources } from "../../../../records/types/knowledge-sources.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 
 const SystemOfRecordChoiceIsAPersonsControl = owed("system-of-record-choice-is-a-persons", "control", "a rule the function views name, with no module yet", "rule that a person chooses the system of record");
 const BoxLivesOnlyOnTheNaivePlatformControl = owed("box-lives-only-on-the-naive-platform", "control", "a rule the function views name, with no module yet", "rule that a box lives only on the Naive platform");
@@ -18,7 +19,7 @@ const ContentKindAdded = owed("content-kind-added", "trigger", "an event with no
 // APQC PCF 8.0, element 21660, name: "Define content systems of record and storage requirements"
 // APQC PCF 8.0, element 21660, definition: "Defining requirements for systems of record and storage locations to ensure content is securely stored, retrievable, retained appropriately, and aligned with governance and compliance needs."
 // Ours, printed from the slots below, name: "Define each requirement of the place where each kind of content is kept"
-// Ours, printed from the slots below, definition: "Define each requirement of the place where each kind of content is kept, so that whoever makes the place where each kind of content is kept, and whoever checks it, mean the same thing by done. What must hold is stated by the content systems of record decision and the access and retention decision. Where it comes from is stated by the obligation record. What must meet it is stated by the knowledge sources record and the connection record. By when it must hold is stated by the obligation record. That it holds is shown by content audit, which activity 13.6.4.3 computes. It is changed or dropped only by the decision rights record. It starts when a new kind of content is added, an obligation is added or a connection is added. It reads the knowledge sources, connection and obligation records. It is held to the rule that a person chooses the system of record and the rule that a box lives only on the Naive platform. The capabilities agent performs it. It records the content systems of record and access and retention decisions."
+// Ours, printed from the slots below, definition: "Define each requirement of the place where each kind of content is kept, so that whoever makes the place where each kind of content is kept, and whoever checks it, mean the same thing by done. What must hold is stated by the content systems of record decision and the access and retention decision. Where it comes from is stated by the obligation record. What must meet it is stated by the knowledge sources record and the connection record. By when it must hold is stated by the obligation record. That it holds is shown by content audit, which activity 13.6.4.3 computes. It is changed or dropped only by the decision rights record. It starts when a new kind of content is added, an obligation is added or a connection is added. It reads the knowledge sources, connection and obligation records. It is held to the rule that a person chooses the system of record and the rule that a box lives only on the Naive platform. The capabilities agent performs it. It writes the request record. It records the content systems of record and access and retention decisions."
 export const e13_6_3: Element = {
   id: "13.6.3", level: 3, parent: E13_6,
   pcf_id: 21660,
@@ -34,6 +35,7 @@ export const e13_6_3: Element = {
   outputs: proposed([
     { record: ContentSystemsOfRecordDecision, type: "stored", place: "inside" },
     { record: AccessAndRetentionDecision, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([

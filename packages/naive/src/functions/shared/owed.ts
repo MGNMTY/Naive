@@ -762,7 +762,6 @@ export const SupportDemandComputation = owed("support-demand", "computation", "a
 export const SupportModelRequest = owed("support-model", "request", "a request kind with no module yet", "support model");
 export const SupportPolicyChanged = owed("support-policy-changed", "trigger", "an event with no module yet", "the support policy changes");
 export const SurveyScoreComputation = owed("survey-score", "computation", "a computation with no module yet");
-export const SustainabilityGoalsRequest = owed("sustainability-goals", "request", "a request kind with no module yet", "sustainability goals");
 export const SustainabilityPolicyDecision = owed("sustainability-policy", "decision", "a decision kind with no module yet", "sustainability policy");
 export const SustainabilityStatementDocument = owed("sustainability-statement", "document-kind", "a document kind with no module yet", "sustainability statement");
 export const SustainedPerformance = owed("sustained-performance", "record-type", "a derived record type with no module yet");

@@ -10,6 +10,7 @@ import { CapabilitiesAgent, PerformanceReportDocument, PerformanceTrendsComputat
 import { E1_3_1, E1_3_7 } from "../../../strategy/handles.ts";
 import { E4_1_1, E4_1_8 } from "../../../supply-chain/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
 import { Metric } from "../../../../records/types/metric.record.ts";
@@ -23,7 +24,7 @@ const MeasureReadingDue = owed("measure-reading-due", "trigger", "a schedule wit
 // APQC PCF 8.0, element 20147, name: "Evaluate performance"
 // APQC PCF 8.0, element 20147, definition: "Assessing process data, measures, and trends in an effort to evaluate process performance and identify possible improvements."
 // Ours, printed from the slots below, name: "Evaluate the performance of each process and goal"
-// Ours, printed from the slots below, definition: "Evaluate the performance of each process and goal, so that where each process and goal falls short is seen while there is still time to act. What was expected is stated by the metric record and the goal record. What happened is stated by the metric reading record. How far apart the two are is performance trends, which activity 13.7.3.5 computes. Why they differ is stated by the performance report record. What is done about it is stated by the request record that activity 13.7.3.8 writes. It starts when a measure's frequency comes due. It reads the metric, goal, money summary and strategic initiative records. The capabilities agent performs it. It writes the metric reading, metric, performance assessment and request records. It compiles performance report."
+// Ours, printed from the slots below, definition: "Evaluate the performance of each process and goal, so that where each process and goal falls short is seen while there is still time to act. What was expected is stated by the metric record and the goal record. What happened is stated by the metric reading record. How far apart the two are is performance trends, which activity 13.7.3.5 computes. Why they differ is stated by the performance report record. What is done about it is stated by the request record that activity 13.7.3.8 writes. It starts when a measure's frequency comes due. It reads the metric, goal, money summary and strategic initiative records. The capabilities agent performs it. It writes the metric reading, metric, performance assessment, request and decision record records. It compiles performance report."
 export const e13_7_3: Element = {
   id: "13.7.3", level: 3, parent: E13_7,
   pcf_id: 20147,
@@ -41,6 +42,7 @@ export const e13_7_3: Element = {
     { record: PerformanceAssessment, type: "stored", place: "inside" },
     { record: PerformanceReportDocument, type: "compiled", place: "inside" },
     { record: Request, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored", "compiled"], VIEW_DRAFT),
   inputs: proposed([

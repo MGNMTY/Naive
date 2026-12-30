@@ -9,10 +9,13 @@ import { E1_3_7 } from "../../../strategy/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
+import { Metric } from "../../../../records/types/metric.record.ts";
 import { OrganizationalChange } from "../../../../records/types/organizational-change.record.ts";
 import { Postmortem } from "../../../../records/types/postmortem.record.ts";
 import { ProcessImprovement } from "../../../../records/types/process-improvement.record.ts";
 import { KnowledgeArticle } from "../../../../records/types/knowledge-article.record.ts";
+import { Process } from "../../../../records/types/process.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 
 const ChangeAdoptionReached = owed("change-adoption-reached", "trigger", "an event with no module yet", "adoption of a change is reached");
 const ChangeReviewDue = owed("change-review-due", "trigger", "a schedule with no module yet", "a review date in the change plan arrives");
@@ -20,7 +23,7 @@ const ChangeReviewDue = owed("change-review-due", "trigger", "a schedule with no
 // APQC PCF 8.0, element 11137, name: "Sustain improvement"
 // APQC PCF 8.0, element 11137, definition: "Sustaining the impact of the change process in order to enact continual process improvement. Monitor the performance of re-engineered business processes. Identify best practices and potential issues. Effectuate remedial steps."
 // Ours, printed from the slots below, name: "Keep up the continuity of a change that has taken hold"
-// Ours, printed from the slots below, definition: "Keep up the continuity of a change that has taken hold, so that a change that has taken hold keeps going, or comes back in time, when something breaks. What must not stop is stated by the change plan record. What could stop it is stated by the postmortem record and the change plan record. How long it may stop is stated by nothing, because no record says how long an improvement may slip before it counts as lost. How it is brought back is stated by the change plan record. It is set in motion only by the decision rights record. That it works is shown by sustained performance, which activity 13.4.4.1 computes. It starts when adoption of a change is reached or a review date in the change plan arrives. It reads the organizational change, change plan, metric reading and postmortem records. The capabilities agent performs it. It writes the change plan, knowledge article and process improvement records. It computes sustained performance."
+// Ours, printed from the slots below, definition: "Keep up the continuity of a change that has taken hold, so that a change that has taken hold keeps going, or comes back in time, when something breaks. What must not stop is stated by the change plan record. What could stop it is stated by the postmortem record and the change plan record. How long it may stop is stated by nothing, because no record says how long an improvement may slip before it counts as lost. How it is brought back is stated by the change plan record. It is set in motion only by the decision rights record. That it works is shown by sustained performance, which activity 13.4.4.1 computes. It starts when adoption of a change is reached or a review date in the change plan arrives. It reads the organizational change, change plan, metric reading and postmortem records. The capabilities agent performs it. It writes the change plan, knowledge article, process improvement, metric, metric reading, request, postmortem and process records. It computes sustained performance."
 export const e13_4_4: Element = {
   id: "13.4.4", level: 3, parent: E13_4,
   pcf_id: 11137,
@@ -38,6 +41,11 @@ export const e13_4_4: Element = {
     { record: SustainedPerformance, type: "computed", place: "inside", by: SustainedPerformanceComputation },
     { record: KnowledgeArticle, type: "stored", place: "inside" },
     { record: ProcessImprovement, type: "stored", place: "inside" },
+    { record: Metric, type: "stored", place: "inside" },
+    { record: MetricReading, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+    { record: Postmortem, type: "stored", place: "inside" },
+    { record: Process, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored", "computed"], VIEW_DRAFT),
   inputs: proposed([

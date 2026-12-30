@@ -15,8 +15,12 @@ import { owed } from "../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Delegation } from "../../../../records/types/delegation.record.ts";
 import { ElementRetirement } from "../../../../records/types/element-retirement.record.ts";
+import { KnowledgeArticle } from "../../../../records/types/knowledge-article.record.ts";
+import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
+import { Metric } from "../../../../records/types/metric.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
 import { Values } from "../../../../records/types/values.record.ts";
 
@@ -26,7 +30,7 @@ const ProcessGovernanceReviewDue = owed("process-governance-review-due", "trigge
 // APQC PCF 8.0, element 16379, name: "Establish and maintain process management governance"
 // APQC PCF 8.0, element 16379, definition: "Defining and managing the organization's approach to governing business process management. Establish and manage tools to support the governance process. Assign ownership for all business processes. Perform activities to administer the governing process."
 // Ours, printed from the slots below, name: "Establish the governance of how the business runs its processes"
-// Ours, printed from the slots below, definition: "Establish the governance of how the business runs its processes, so that decisions about how the business runs its processes are made by the right party, under known rules, and can be checked and changed. The decisions it governs are the governance approach decision, the amendment to the process framework decision and the improvement method decision. Who holds each decision is stated by the decision rights record and the delegation record. Each decision is held to the values record. Whether the rules are kept is seen from process governance review, which activity 13.1.1.4 computes. A broken rule is answered by nothing, because the design names no answer to a process with no owner or a late review. The governance itself changes only by the governance approach decision. It starts when the intake of a new business is finished, a process has no owner or the process governance review falls due. It reads the process, element retirement, people and team plan records. It is held to the decision rights, delegation and values records. The capabilities agent performs it. It writes the process record. It records the governance approach decision. It computes process governance review."
+// Ours, printed from the slots below, definition: "Establish the governance of how the business runs its processes, so that decisions about how the business runs its processes are made by the right party, under known rules, and can be checked and changed. The decisions it governs are the governance approach decision, the amendment to the process framework decision and the improvement method decision. Who holds each decision is stated by the decision rights record and the delegation record. Each decision is held to the values record. Whether the rules are kept is seen from process governance review, which activity 13.1.1.4 computes. A broken rule is answered by nothing, because the design names no answer to a process with no owner or a late review. The governance itself changes only by the governance approach decision. It starts when the intake of a new business is finished, a process has no owner or the process governance review falls due. It reads the process, element retirement, people and team plan records. It is held to the decision rights, delegation and values records. The capabilities agent performs it. It writes the process, metric, request, knowledge article and metric reading records. It records the governance approach decision. It computes process governance review."
 export const e13_1_1: Element = {
   id: "13.1.1", level: 3, parent: E13_1,
   pcf_id: 16379,
@@ -43,6 +47,10 @@ export const e13_1_1: Element = {
     { record: Process, type: "stored", place: "inside" },
     { record: GovernanceApproachDecision, type: "stored", place: "inside" },
     { record: ProcessGovernanceReview, type: "computed", place: "inside", by: ProcessGovernanceReviewComputation },
+    { record: Metric, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+    { record: KnowledgeArticle, type: "stored", place: "inside" },
+    { record: MetricReading, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([

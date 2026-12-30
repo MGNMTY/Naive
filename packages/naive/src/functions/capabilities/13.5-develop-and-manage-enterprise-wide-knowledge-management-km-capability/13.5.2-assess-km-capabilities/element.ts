@@ -7,10 +7,13 @@ import { E11_3_1 } from "../../../risk-and-compliance/handles.ts";
 import { CapabilitiesAgent, KmAssessmentComputation, KmStrategyDecision } from "../../../shared/owed.ts";
 import { E1_3_1 } from "../../../strategy/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { BenchmarkComparison } from "../../../../records/types/benchmark-comparison.record.ts";
 import { Glossary } from "../../../../records/types/glossary.record.ts";
 import { KnowledgeArticle } from "../../../../records/types/knowledge-article.record.ts";
+import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
 import { Metric } from "../../../../records/types/metric.record.ts";
 import { PerformanceAssessment } from "../../../../records/types/performance-assessment.record.ts";
+import { Project } from "../../../../records/types/project.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 import { WhereUsed } from "../../../../records/types/where-used.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
@@ -21,7 +24,7 @@ const SupportQuestionRepeated = owed("support-question-repeated", "trigger", "an
 // APQC PCF 8.0, element 11096, name: "Assess KM capabilities"
 // APQC PCF 8.0, element 11096, definition: "Assessing the maturity of the existing initiatives in knowledge management, and evaluating existing KM approaches. Identify the gaps and needs in order to enhance the existing KM approaches. Develop and implement new KM approaches."
 // Ours, printed from the slots below, name: "Make the assessment of the way the business keeps and reuses what it knows"
-// Ours, printed from the slots below, definition: "Make the assessment of the way the business keeps and reuses what it knows, so that whether the way the business keeps and reuses what it knows is good enough is known from evidence, and something is done about it. What is looked at is stated by the knowledge article record. It is held against the KM strategy decision and the metric record. The evidence is stated by the support case record, the where used record and the glossary record. What was found is stated by km assessment, which activity 13.5.2.1 computes. Who judges is stated by nothing, because code works the figures out and nobody is named to judge them. What is done about it is stated by the request record that activity 13.5.2.3 writes. It starts when the KM review falls due or support cases repeat a question. It reads the knowledge article, support case, where used and glossary records. The capabilities agent performs it. It writes the performance assessment and request records."
+// Ours, printed from the slots below, definition: "Make the assessment of the way the business keeps and reuses what it knows, so that whether the way the business keeps and reuses what it knows is good enough is known from evidence, and something is done about it. What is looked at is stated by the knowledge article record. It is held against the KM strategy decision and the metric record. The evidence is stated by the support case record, the where used record and the glossary record. What was found is stated by km assessment, which activity 13.5.2.1 computes. Who judges is stated by nothing, because code works the figures out and nobody is named to judge them. What is done about it is stated by the request record that activity 13.5.2.3 writes. It starts when the KM review falls due or support cases repeat a question. It reads the knowledge article, support case, where used and glossary records. The capabilities agent performs it. It writes the performance assessment, request, metric reading, project and benchmark comparison records."
 export const e13_5_2: Element = {
   id: "13.5.2", level: 3, parent: E13_5,
   pcf_id: 11096,
@@ -37,6 +40,9 @@ export const e13_5_2: Element = {
   outputs: proposed([
     { record: PerformanceAssessment, type: "stored", place: "inside" },
     { record: Request, type: "stored", place: "inside" },
+    { record: MetricReading, type: "stored", place: "inside" },
+    { record: Project, type: "stored", place: "inside" },
+    { record: BenchmarkComparison, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([

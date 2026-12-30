@@ -10,6 +10,7 @@ import { DecisionRights } from "../../../../records/types/decision-rights.record
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
+import { ProjectStakeholderRegister } from "../../../../records/types/project-stakeholder-register.record.ts";
 import { Project } from "../../../../records/types/project.record.ts";
 import { ProjectStep } from "../../../../records/types/project-step.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
@@ -21,7 +22,7 @@ const SustainabilityQuestionAsked = owed("sustainability-question-asked", "trigg
 // APQC PCF 8.0, element 21598, name: "Manage sustainability capability"
 // APQC PCF 8.0, element 21598, definition: "Managing sustainability across the organization. Provide training, support, reporting, and oversight to the distributed sustainability efforts across functional units and support services."
 // Ours, printed from the slots below, name: "Run the program for sustainability work across the business"
-// Ours, printed from the slots below, definition: "Run the program for sustainability work across the business, so that the separate work on sustainability work across the business adds up to one lasting benefit. The benefit it serves is stated by the goal record and the sustainability policy decision. The work it holds together is stated by the request record that activity 13.10.2.1 writes and the project record. Who takes part is stated by nothing, because nothing written says which teams take part and how they join. The rules it runs by are stated by the sustainability policy decision. The money it may use is stated by the money summary record. Whether the benefit comes is seen from the sustainability statement record. It is changed or ended only by the decision rights record. It starts when a period ends or a stakeholder asks about sustainability. It reads the metric reading, relationship and money summary records. It is held to the publication policy record. The capabilities agent performs it. It writes the request, project and project step records. It compiles sustainability statement."
+// Ours, printed from the slots below, definition: "Run the program for sustainability work across the business, so that the separate work on sustainability work across the business adds up to one lasting benefit. The benefit it serves is stated by the goal record and the sustainability policy decision. The work it holds together is stated by the request record that activity 13.10.2.1 writes and the project record. Who takes part is stated by nothing, because nothing written says which teams take part and how they join. The rules it runs by are stated by the sustainability policy decision. The money it may use is stated by the money summary record. Whether the benefit comes is seen from the sustainability statement record. It is changed or ended only by the decision rights record. It starts when a period ends or a stakeholder asks about sustainability. It reads the metric reading, relationship and money summary records. It is held to the publication policy record. The capabilities agent performs it. It writes the request, project, project step, project stakeholder register and metric reading records. It compiles sustainability statement."
 export const e13_10_2: Element = {
   id: "13.10.2", level: 3, parent: E13_10,
   pcf_id: 21598,
@@ -40,6 +41,8 @@ export const e13_10_2: Element = {
     { record: Request, type: "stored", place: "inside" },
     { record: Project, type: "stored", place: "inside" },
     { record: ProjectStep, type: "stored", place: "inside" },
+    { record: ProjectStakeholderRegister, type: "stored", place: "inside" },
+    { record: MetricReading, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored", "compiled"], VIEW_DRAFT),
   inputs: proposed([

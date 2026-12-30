@@ -854,7 +854,7 @@ export const writes: Specifications = {
         leaves: [{ write: 0, is: { role: "Looks answers up", needs: "Test value: knows where pages are kept. Can find a page by the words a client would use." } }],
       },
     ],
-    left: [{ contents: [6], why: "It waits for the type employee-communication, which holds each message, its channel, who says it and the day, and which is not built." }],
+    left: [{ contents: [6], why: "It belongs in an employee-communication, which holds each message, its channel, who says it and the day, and no task of this activity writes one yet." }],
   },
   "13.5.1.8": {
     leaves: "One decision says how people are brought over to the new way of keeping knowledge, the one project gains the dates of the move, what it needs of each person it counts on is on their entry, and one change record says how knowledge is kept today, how it will be kept and what alters.",
@@ -988,7 +988,7 @@ export const writes: Specifications = {
     ],
     left: [
       { contents: [4], why: "It is the plan for a risk, risk.treatment_plan, and the function that keeps the risks writes that record." },
-      { contents: [5], why: "It waits for the type employee-communication, which holds each message, its channel, who says it and the day, and which is not built." },
+      { contents: [5], why: "It belongs in an employee-communication, which holds each message, its channel, who says it and the day, and no task of this activity writes one yet." },
       { contents: [7], why: "It is worked out whenever it is shown: the project names who sponsors the change and who leads it, and its steps name who is on the team. Nothing stores it a second time." },
     ],
   },

@@ -378,7 +378,7 @@ export const writes: Specifications = {
     ],
     left: [
       { contents: [2], why: "Each action with its doer is a project-step of the same project, which the activities that plan a project write. This one dates only its stages." },
-      { contents: [8], why: "What staff are told waits for an employee-communication, which no record type holds yet." },
+      { contents: [8], why: "What staff are told belongs in an employee-communication, and no task of this activity writes one yet." },
     ],
   },
   "13.5.3.4": {

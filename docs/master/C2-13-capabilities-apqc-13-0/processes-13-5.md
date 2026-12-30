@@ -29,7 +29,7 @@ Definition: Decides how the business keeps and reuses what it knows: who governs
 | Trigger | intake, or the KM assessment (13.5.2) shows a gap |
 | End state | the KM strategy decided and its requests raised |
 | Primary output | decision: KM strategy |
-| Outputs | employee-communication (Stored); organizational-change (Stored); project (Stored); process (Stored); knowledge-article (Stored); project-stakeholder-register (Stored); decision: KM strategy (Decision); request: KM funding (Request); request: KM IT needs (Request); request: KM training (Request); measure (Stored, its own definition) |
+| Outputs | employee-communication (Stored); organizational-change (Stored); project (Stored); process (Stored); knowledge-article (Stored); project-stakeholder-register (Stored); decision: KM strategy (Decision); measure (Stored, its own definition); decision-record (Stored); request (Stored: KM funding, KM IT needs, KM training) |
 | Inputs | goal (boundary); strategic-initiative (boundary); knowledge-article (function) |
 | Controls | decision rights |
 | Mechanisms | capabilities agent (generate, judge); founder (decide, person store) |
@@ -53,7 +53,7 @@ Definition: Checks how well knowledge is kept and reused, and where answers are 
 | Trigger | the KM review falls due, or support cases repeat a question |
 | End state | the assessment on record and a request raised for every gap |
 | Primary output | performance-assessment |
-| Outputs | performance-assessment (Stored); project (Stored); benchmark-comparison (Stored); request: article gap (Request) |
+| Outputs | performance-assessment (Stored); project (Stored); benchmark-comparison (Stored); measure-reading (Stored); request (Stored: article gap) |
 | Inputs | knowledge-article (function); support-case (boundary); where-used (computed); glossary (function) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile); capabilities agent (generate, judge) |
@@ -79,7 +79,7 @@ Definition: Designs and puts in place new ways of keeping knowledge, with the pe
 | Trigger | the KM strategy is decided, or the assessment names a gap an approach must close |
 | End state | the approaches decided and the requests to carry them out raised |
 | Primary output | decision: KM approaches |
-| Outputs | employee-communication (Stored); process-improvement (Stored); organizational-change (Stored); process (Stored); project (Stored); decision: KM approaches (Decision); request: KM change (Request); request: KM IT needs (Request); measure (Stored, its own definition) |
+| Outputs | employee-communication (Stored); process-improvement (Stored); organizational-change (Stored); process (Stored); project (Stored); decision: KM approaches (Decision); measure (Stored, its own definition); decision-record (Stored); request (Stored: KM change, KM IT needs) |
 | Inputs | performance-assessment (function); knowledge-article (function); connection (boundary) |
 | Controls | the KM strategy (13.5.1) |
 | Mechanisms | capabilities agent (generate, judge); founder (decide, person store) |
@@ -103,7 +103,7 @@ Definition: Keeps the approaches working as the business grows: changes them, ke
 | Trigger | the assessment falls below a line, or use outgrows the infrastructure |
 | End state | the change decided and its requests raised |
 | Primary output | decision: KM approach change |
-| Outputs | employee-communication (Stored); process-improvement (Stored); project-step (Stored); knowledge-article (Stored); project-stakeholder-register (Stored); measure (Stored, its own definition); decision: KM approach change (Decision); request: KM engagement (Request); request: KM IT needs (Request) |
+| Outputs | employee-communication (Stored); process-improvement (Stored); project-step (Stored); knowledge-article (Stored); project-stakeholder-register (Stored); measure (Stored, its own definition); decision: KM approach change (Decision); decision-record (Stored); request (Stored: KM engagement, KM IT needs) |
 | Inputs | performance-assessment (function) |
 | Controls | the KM strategy (13.5.1) |
 | Mechanisms | capabilities agent (generate, judge); founder (decide, person store) |

@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { PgClient } from "@effect/sql-pg";
 import { Effect, Layer, ManagedRuntime, Redacted } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
+import { configFile } from "../../core/venture-paths.ts";
 import { NodeFs } from "../../core/effect/fs.ts";
 import { runPromise } from "../../core/effect/run.ts";
 import { Keeper } from "../../engine/program/keeper.ts";
@@ -55,7 +56,7 @@ export const onItsOwnPostgres = async (): Promise<{ readonly runner: Runner; rea
   const runner: Runner = async (p, activity, s, c) => {
     const n = ++businesses, business = `test-business-${n}`, key = `test-key-${n}`, clock = process.env["NAIVE_NOW"];
     const dir = mkdtempSync(join(tmpdir(), "naive-writes-pg-"));
-    writeFileSync(join(dir, "naive.config.json"), "{}");
+    writeFileSync(configFile(dir), "{}");
     await pg.sql(db, foundBusiness({
       business: { id: business, name: "Test business" }, people: [{ id: PERSON, name: "Test founder", role: "founder", key }],
       rights: { founder: { "*": ["read", "write", "approve"] } }, gated: [],

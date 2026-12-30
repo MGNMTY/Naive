@@ -13,6 +13,9 @@ import { DecisionRights } from "../../../../records/types/decision-rights.record
 import { EhsEvent } from "../../../../records/types/ehs-event.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
+import { Postmortem } from "../../../../records/types/postmortem.record.ts";
+import { Process } from "../../../../records/types/process.record.ts";
+import { Project } from "../../../../records/types/project.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 import { MaterialTopic } from "../../../../records/types/material-topic.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
@@ -22,7 +25,7 @@ const EhsImpactsDetermined = owed("ehs-impacts-determined", "trigger", "an event
 // APQC PCF 8.0, element 11181, name: "Develop EHS program"
 // APQC PCF 8.0, element 11181, definition: "Identify the requirements for regulation and shareholders. Assess future risks and opportunities. Develop a policy for the EHS program. Record and manage EHS program events."
 // Ours, printed from the slots below, name: "Develop the program for safe work and a clean environment"
-// Ours, printed from the slots below, definition: "Develop the program for safe work and a clean environment, so that the separate work on safe work and a clean environment adds up to one lasting benefit. The benefit it serves is stated by the EHS policy decision. The work it holds together is stated by the request record that activity 13.9.2.1 writes and the request record that activity 13.9.3.3 writes. Who takes part is stated by the people record. The rules it runs by are stated by the EHS policy decision. The money it may use is stated by nothing, because no money is set apart for this program. Whether the benefit comes is seen from the EHS report record. It is changed or ended only by the decision rights record. It starts when the EHS impacts are known or an EHS event happens. It reads the obligation, risk and ehs event records. It is held to the decision rights record. The capabilities agent performs it. It writes the ehs event, request and material topic records. It records the EHS policy decision."
+// Ours, printed from the slots below, definition: "Develop the program for safe work and a clean environment, so that the separate work on safe work and a clean environment adds up to one lasting benefit. The benefit it serves is stated by the EHS policy decision. The work it holds together is stated by the request record that activity 13.9.2.1 writes and the request record that activity 13.9.3.3 writes. Who takes part is stated by the people record. The rules it runs by are stated by the EHS policy decision. The money it may use is stated by nothing, because no money is set apart for this program. Whether the benefit comes is seen from the EHS report record. It is changed or ended only by the decision rights record. It starts when the EHS impacts are known or an EHS event happens. It reads the obligation, risk and ehs event records. It is held to the decision rights record. The capabilities agent performs it. It writes the ehs event, request, material topic, project, process and postmortem records. It records the EHS policy decision."
 export const e13_9_2: Element = {
   id: "13.9.2", level: 3, parent: E13_9,
   pcf_id: 11181,
@@ -41,6 +44,9 @@ export const e13_9_2: Element = {
     { record: EhsEvent, type: "stored", place: "inside" },
     { record: Request, type: "stored", place: "inside" },
     { record: MaterialTopic, type: "stored", place: "inside" },
+    { record: Project, type: "stored", place: "inside" },
+    { record: Process, type: "stored", place: "inside" },
+    { record: Postmortem, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([

@@ -8,12 +8,15 @@ import { E5_3_3 } from "../../../service-delivery/handles.ts";
 import { CapabilitiesAgent, ChangeAdoptionComputation, ChangePlan } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { EmployeeCommunication } from "../../../../records/types/employee-communication.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { Metric } from "../../../../records/types/metric.record.ts";
 import { PeopleProgram } from "../../../../records/types/people-program.record.ts";
 import { OrganizationalChange } from "../../../../records/types/organizational-change.record.ts";
+import { Process } from "../../../../records/types/process.record.ts";
+import { ProjectStakeholderRegister } from "../../../../records/types/project-stakeholder-register.record.ts";
 import { Project } from "../../../../records/types/project.record.ts";
 import { StrategicInitiative } from "../../../../records/types/strategic-initiative.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
@@ -23,7 +26,7 @@ const ChangePlanAccepted = owed("change-plan-accepted", "trigger", "an event wit
 // APQC PCF 8.0, element 11135, name: "Design the change"
 // APQC PCF 8.0, element 11135, definition: "Developing plans for change management, training, communication, and rewards/incentives. Establish metrics for measuring the change adoption. Clarify new roles for employees. Identify budgets."
 // Ours, printed from the slots below, name: "Make the design of a change and the help people get with it"
-// Ours, printed from the slots below, definition: "Make the design of a change and the help people get with it, so that whoever makes a change and the help people get with it knows what to make, and it does what it is for once made. What it must do is stated by the change plan record. Its parts, and how they fit, are stated by the change plan record. How it behaves in use is stated by the change plan record. What it must stay within is stated by the request record that activity 13.4.2.9 writes and the budget record. Why this was chosen is stated by the change plan record and the goal record. That it works is shown by change adoption, which activity 13.4.3.4 computes. It is approved only by the decision rights record. It starts when the change plan is accepted. It reads the organizational change, change plan, strategic initiative, project and budget records. It is held to the decision rights record. The capabilities agent performs it. It writes the change plan, request, metric, employee communication, people program, organizational change and project records."
+// Ours, printed from the slots below, definition: "Make the design of a change and the help people get with it, so that whoever makes a change and the help people get with it knows what to make, and it does what it is for once made. What it must do is stated by the change plan record. Its parts, and how they fit, are stated by the change plan record. How it behaves in use is stated by the change plan record. What it must stay within is stated by the request record that activity 13.4.2.9 writes and the budget record. Why this was chosen is stated by the change plan record and the goal record. That it works is shown by change adoption, which activity 13.4.3.4 computes. It is approved only by the decision rights record. It starts when the change plan is accepted. It reads the organizational change, change plan, strategic initiative, project and budget records. It is held to the decision rights record. The capabilities agent performs it. It writes the change plan, request, metric, employee communication, people program, organizational change, project, project stakeholder register, decision record and process records."
 export const e13_4_2: Element = {
   id: "13.4.2", level: 3, parent: E13_4,
   pcf_id: 11135,
@@ -45,6 +48,9 @@ export const e13_4_2: Element = {
     { record: PeopleProgram, type: "stored", place: "inside" },
     { record: OrganizationalChange, type: "stored", place: "inside" },
     { record: Project, type: "stored", place: "inside" },
+    { record: ProjectStakeholderRegister, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: Process, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([

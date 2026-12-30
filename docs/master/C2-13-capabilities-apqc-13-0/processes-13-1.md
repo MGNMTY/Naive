@@ -24,7 +24,7 @@ Definition: Decides how the business governs its processes: who sets process pri
 | Trigger | intake, a process with no owner, or the governance review falls due |
 | End state | every adopted process has an owner and a template; the governance approach is decided |
 | Primary output | process |
-| Outputs | process (Stored); measure (Stored, its own definition); knowledge-article (Stored); decision: governance approach (Decision); process-governance-review (Computed) |
+| Outputs | process (Stored); measure (Stored, its own definition); knowledge-article (Stored); decision: governance approach (Decision); process-governance-review (Computed); measure-reading (Stored); request (Stored) |
 | Inputs | process (own); element-retirement (own); people (boundary); team-plan (boundary) |
 | Controls | decision rights; delegation; values (Strategy 1.2) |
 | Mechanisms | capabilities agent (generate, judge); code (store, compute, compile); founder (decide, person store) |
@@ -97,7 +97,7 @@ Definition: Keeps processes running well: asks for training, applies control poi
 | Trigger | the weekly process review (today's weekly-process-review workflow), or a reading crosses its measure's decision criteria |
 | End state | the report compiled, each process's performance fields current, and requests raised |
 | Primary output | process-performance-report |
-| Outputs | process-performance-report (Compiled); process (Stored); request: process training (Request); measure (Stored, its own definition) |
+| Outputs | process-performance-report (Compiled); process (Stored); measure (Stored, its own definition); request (Stored: process training) |
 | Inputs | process (own); measure (function); measure-reading (function); postmortem (function) |
 | Controls | the quality plan (13.3) |
 | Mechanisms | code (store, compute, compile); capabilities agent (generate, judge) |
@@ -122,7 +122,7 @@ Definition: Finds the improvements worth making, chooses how to make them, and m
 | Trigger | a reading misses its target, a postmortem names a process condition, or a benchmark shows a gap |
 | End state | each selected improvement made to the process, run as a project, or declined with a reason |
 | Primary output | process |
-| Outputs | process (Stored); process-improvement (Stored); project (Stored); knowledge-article (Stored); project-stakeholder-register (Stored); decision: improvement method (Decision); request: improvement risk (Request) |
+| Outputs | process (Stored); process-improvement (Stored); project (Stored); knowledge-article (Stored); project-stakeholder-register (Stored); decision: improvement method (Decision); decision-record (Stored); request (Stored: improvement risk) |
 | Inputs | process (own); measure-reading (function); postmortem (function); benchmark-comparison (function); goal (boundary) |
 | Controls | the governance approach (13.1.1); decision rights |
 | Mechanisms | capabilities agent (generate, judge); code (store, compute, compile); founder (decide, person store) |
