@@ -8202,6 +8202,30 @@ export type DocumentCatalog = {
       }[];
       /** A field path (EE-300) naming an array inside each record whose items become the rows of a table or the bullets of a list, such as lines in a budget. Without it each record is one row. */
       items?: string;
+      /** Which of the records at from the section reads: conditions that must all hold. Each names one field of the record's own columns and compares it with a fixed value (is), one of a list of values (in), or the document's subject, the one party its own record lists as its reader (subject). Without it the section reads every record of its type. packages/naive/src/engine/document-selection.ts applies it, and a render of a section bound to the subject is refused when the document names no such party, except the business's own copy, which shows every party's records under their names (EE-659). */
+      where?: ({
+        /** A field of the record that has a column of its own in the record type's table. */
+        field: string;
+        /** The one value the field must hold. */
+        is?: string | number | boolean | null;
+        /** The values the field may hold, one question for the store per value. */
+        in?: (string | number | boolean | null)[];
+        /** The field holds the document's subject: the party's id, or the id of a record that names the party, such as a customer. */
+        subject?: true;
+      } & ({
+        /** The one value the field must hold. */
+        is: string | number | boolean | null;
+      } | {
+        /** The values the field may hold, one question for the store per value. */
+        in: (string | number | boolean | null)[];
+      } | {
+        /** The field holds the document's subject: the party's id, or the id of a record that names the party, such as a customer. */
+        subject: true;
+      }))[];
+      /** States that every reader of the document may see every record the section reads. A section of a document written for someone outside the business that reads a record type about a party is refused unless where binds it to the subject or this is stated. Needs because. */
+      everyone?: true;
+      /** Why everyone may see it, in one plain sentence. */
+      because?: string;
       /** The fields that make a row of a table worth showing (EE-773): a row that holds none of them is left out, so an optional table with no such row leaves its section out. Each is a field path (EE-300) read from the row, and one of the table's columns shows it. */
       holding?: string[];
       /** What must hold before anyone drafts this section (EE-312). records, meetings and decisions are the EE-217 shape that packages/naive/src/engine/prerequisites.ts reads. status is the one thing that shape cannot say: the EE-217 records key says a record is live, not which state it is in, and a version scope an agent proposed is live from the moment it is written. Only a bound section carries a requires. The document kind (packages/naive/src/engine/kinds/document.ts) reads it: a rung is not drafted while a section of it still waits. */
@@ -18050,6 +18074,8 @@ export type Opportunity = {
   pipeline_stage: "lead" | "qualified" | "proposal" | "negotiation" | "won" | "lost";
   /** How the opportunity reached the venture */
   source: "inbound" | "outbound" | "referral" | "partner" | "event" | "other";
+  /** The partner who referred it, by reference: the id of a partner record (relationships/partners/<id>.json), which names its party. Absent when no partner did */
+  referring_partner?: string;
   /** The traction channel it came through, such as search, a community or a conference (Weinberg and Mares, Traction) */
   channel?: string;
   /**

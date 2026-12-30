@@ -161,6 +161,25 @@
                   }
                 },
                 "items": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\[[A-Za-z0-9_-]*\\])?(\\.[A-Za-z_][A-Za-z0-9_]*(\\[[A-Za-z0-9_-]*\\])?)*$", "description": "A field path (EE-300) naming an array inside each record whose items become the rows of a table or the bullets of a list, such as lines in a budget. Without it each record is one row." },
+                "where": {
+                  "type": "array",
+                  "minItems": 1,
+                  "description": "Which of the records at from the section reads: conditions that must all hold. Each names one field of the record's own columns and compares it with a fixed value (is), one of a list of values (in), or the document's subject, the one party its own record lists as its reader (subject). Without it the section reads every record of its type. packages/naive/src/engine/document-selection.ts applies it, and a render of a section bound to the subject is refused when the document names no such party, except the business's own copy, which shows every party's records under their names (EE-659).",
+                  "items": {
+                    "type": "object",
+                    "required": ["field"],
+                    "oneOf": [{ "required": ["is"] }, { "required": ["in"] }, { "required": ["subject"] }],
+                    "additionalProperties": false,
+                    "properties": {
+                      "field": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$", "description": "A field of the record that has a column of its own in the record type's table." },
+                      "is": { "type": ["string", "number", "boolean", "null"], "description": "The one value the field must hold." },
+                      "in": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": ["string", "number", "boolean", "null"] }, "description": "The values the field may hold, one question for the store per value." },
+                      "subject": { "const": true, "description": "The field holds the document's subject: the party's id, or the id of a record that names the party, such as a customer." }
+                    }
+                  }
+                },
+                "everyone": { "const": true, "description": "States that every reader of the document may see every record the section reads. A section of a document written for someone outside the business that reads a record type about a party is refused unless where binds it to the subject or this is stated. Needs because." },
+                "because": { "type": "string", "minLength": 1, "description": "Why everyone may see it, in one plain sentence." },
                 "holding": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\[[A-Za-z0-9_-]*\\])?(\\.[A-Za-z_][A-Za-z0-9_]*(\\[[A-Za-z0-9_-]*\\])?)*$" }, "description": "The fields that make a row of a table worth showing (EE-773): a row that holds none of them is left out, so an optional table with no such row leaves its section out. Each is a field path (EE-300) read from the row, and one of the table's columns shows it." },
                 "requires": {
                   "type": "object",
