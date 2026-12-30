@@ -3,8 +3,9 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { BudgetTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CapitalInvestmentPolicyControl, CapitalProjectDecision, CapitalProjectSpendComputation, FinanceAgent } from "../../../../shared/owed.ts";
+import { CapitalInvestmentPolicyControl, CapitalProjectSpendComputation, FinanceAgent } from "../../../../shared/owed.ts";
 import { Budget } from "../../../../../records/types/budget.record.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Forecast } from "../../../../../records/types/forecast.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
@@ -15,7 +16,7 @@ import { StrategicInitiative } from "../../../../../records/types/strategic-init
 // APQC PCF 8.0, element 10845, name: "Develop and approve capital expenditure plans and budgets"
 // APQC PCF 8.0, element 10845, definition: "Creating budgets and soliciting approvals for capital projects. Prepare budgets for projects that require heavy investments. Secure approvals from management."
 // Ours, printed from the slots below, name: "Prepare the budget for large projects and asset purchases"
-// Ours, printed from the slots below, definition: "Prepare the budget for large projects and asset purchases, so that what is spent on large projects and asset purchases is decided before it is spent. What the money is for is stated by the project record and the strategic initiative record. How much is stated by the budget record. The period it covers is stated by the budget record. What has been spent is seen from capital project spend, which activity 9.4.2.3 computes. What follows when it is overspent is stated by the policy record. It is approved, and changed, only by the decision rights record. It starts when a project is proposed or an asset purchase is proposed. It reads the capital project, budget, forecast, goal, strategic initiative and project records. It is held to the capital investment policy and decision rights records. The finance agent performs it. It writes the budget record."
+// Ours, printed from the slots below, definition: "Prepare the budget for large projects and asset purchases, so that what is spent on large projects and asset purchases is decided before it is spent. What the money is for is stated by the project record and the strategic initiative record. How much is stated by the budget record. The period it covers is stated by the budget record. What has been spent is seen from capital project spend, which activity 9.4.2.3 computes. What follows when it is overspent is stated by the policy record. It is approved, and changed, only by the decision rights record. It starts when a project is proposed or an asset purchase is proposed. It reads the decision record, budget, forecast, goal, strategic initiative and project records. It is held to the capital investment policy and decision rights records. The finance agent performs it. It writes the budget record."
 export const e9_4_1_2: Element = {
   id: "9.4.1.2", level: 4, parent: E9_4_1,
   pcf_id: 10845,
@@ -31,7 +32,7 @@ export const e9_4_1_2: Element = {
   outputs: proposed([{ record: Budget, type: "stored", place: "inside" }], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
-    { record: CapitalProjectDecision, place: "inside" },
+    { record: DecisionRecord, place: "inside" },
     { record: Budget, place: "inside" },
     { record: Forecast, place: "inside" },
     { record: Goal, place: "inside" },

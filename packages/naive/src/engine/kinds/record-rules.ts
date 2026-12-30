@@ -21,7 +21,7 @@ import { ABSENT, SAME } from "./record-kind.ts";
 /** What the rules read of a contract. A test imports the JSON file, which types a sender as any string. */
 export interface Contract { readonly kind: string; readonly events: readonly { readonly kind: string; readonly sender: string }[] }
 
-const CODE_ALONE: Readonly<Record<string, SystemId>> = { settle: "naive:evidence", finish: "runner", fail: "runner" };
+const CODE_ALONE: Readonly<Record<string, SystemId>> = { settle: "naive:evidence", engage: "naive:evidence", decline: "naive:evidence", lapse: "clock", finish: "runner", fail: "runner" };
 const MIRRORED: Readonly<Record<string, SystemId>> = { "benefit-claim": "sync", "benefit-enrollment": "sync" };
 
 const PERSON: Actor = { kind: "person", id: "ada", verified: true };

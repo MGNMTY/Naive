@@ -7,7 +7,7 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { Governance } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { CashTimingDecision, FinanceAgent, HedgeCurrencyDecision, IntakeFinished, SecurityRequirementsRequest } from "../../../shared/owed.ts";
+import { CashTimingDecision, FinanceAgent, HedgeCurrencyDecision, IntakeFinished } from "../../../shared/owed.ts";
 import { E1_3_5 } from "../../../strategy/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { ControlTest } from "../../../../records/types/control-test.record.ts";
@@ -20,6 +20,7 @@ import { MoneyAccount } from "../../../../records/types/money-account.record.ts"
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 
 const MoneyAccountAdded = owed("money-account-added", "trigger", "an event with no module yet", "a new money account is added");
@@ -28,7 +29,7 @@ const FinancialInstrumentAdded = owed("financial-instrument-added", "trigger", "
 // APQC PCF 8.0, element 10758, name: "Manage treasury policies and procedures"
 // APQC PCF 8.0, element 10758, definition: "Managing rules and regulations for investments in trading in bonds, currencies, financial derivatives, etc. Establish policies and procedures for investments made. Optimize liquidity in treasury operations."
 // Ours, printed from the slots below, name: "Manage the governance of cash, borrowing and investing"
-// Ours, printed from the slots below, definition: "Manage the governance of cash, borrowing and investing, so that decisions about cash, borrowing and investing are made by the right party, under known rules, and can be checked and changed. The decisions it governs are the timing of payments decision and the whether to hedge a currency decision. Who holds each decision is stated by the decision rights record and the delegation record. Each decision is held to the policy record. Whether the rules are kept is seen from the control test record. A broken rule is answered by the corrective action record. The governance itself changes only by the decision rights record. It starts when the intake of a new business is finished, a new money account is added or a new financial instrument is added. It reads the money account, financial instrument, risk, obligation and people records. It is held to the decision rights and delegation records. The finance agent performs it. It writes the policy, control and control test records. It raises a request to set the security requirements on bank connections."
+// Ours, printed from the slots below, definition: "Manage the governance of cash, borrowing and investing, so that decisions about cash, borrowing and investing are made by the right party, under known rules, and can be checked and changed. The decisions it governs are the timing of payments decision and the whether to hedge a currency decision. Who holds each decision is stated by the decision rights record and the delegation record. Each decision is held to the policy record. Whether the rules are kept is seen from the control test record. A broken rule is answered by the corrective action record. The governance itself changes only by the decision rights record. It starts when the intake of a new business is finished, a new money account is added or a new financial instrument is added. It reads the money account, financial instrument, risk, obligation and people records. It is held to the decision rights and delegation records. The finance agent performs it. It writes the policy, control, control test and request records."
 export const e9_7_1: Element = {
   id: "9.7.1", level: 3, parent: E9_7,
   pcf_id: 10758,
@@ -45,7 +46,7 @@ export const e9_7_1: Element = {
     { record: Policy, type: "stored", place: "inside" },
     { record: Control, type: "stored", place: "inside" },
     { record: ControlTest, type: "stored", place: "inside" },
-    { record: SecurityRequirementsRequest, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([

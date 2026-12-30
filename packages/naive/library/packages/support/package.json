@@ -20,7 +20,13 @@
     "survey",
     "survey-response",
     "recall",
-    "return-authorisation"
+    "return-authorisation",
+    "product-registration",
+    "contact-review",
+    "warranty-claim",
+    "supplier-recovery-claim",
+    "recall-holder",
+    "returned-item"
   ],
   "schemas": [
     "packages/naive/src/records/support-policy.schema.json",
@@ -28,7 +34,13 @@
     "packages/naive/src/records/survey.schema.json",
     "packages/naive/src/records/survey-response.schema.json",
     "packages/naive/src/records/recall.schema.json",
-    "packages/naive/src/records/return-authorisation.schema.json"
+    "packages/naive/src/records/return-authorisation.schema.json",
+    "packages/naive/src/records/product-registration.schema.json",
+    "packages/naive/src/records/contact-review.schema.json",
+    "packages/naive/src/records/warranty-claim.schema.json",
+    "packages/naive/src/records/supplier-recovery-claim.schema.json",
+    "packages/naive/src/records/recall-holder.schema.json",
+    "packages/naive/src/records/returned-item.schema.json"
   ],
   "templates": [],
   "checks": [],

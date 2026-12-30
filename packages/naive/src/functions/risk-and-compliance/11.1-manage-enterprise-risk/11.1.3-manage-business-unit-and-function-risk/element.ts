@@ -15,6 +15,7 @@ import { InsuranceReview } from "../../../../records/types/insurance-review.reco
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 import { RiskActivityReview } from "../../../../records/types/risk-activity-review.record.ts";
 
@@ -26,7 +27,7 @@ const RiskReviewDue = owed("risk-review-due", "trigger", "a schedule with no mod
 // APQC PCF 8.0, element 17462, name: "Manage business unit and function risk"
 // APQC PCF 8.0, element 17462, definition: "Analyzing the threats a business unit/function faces to prioritize the controls it implements.."
 // Ours, printed from the slots below, name: "Manage each risk to the work of a single function"
-// Ours, printed from the slots below, definition: "Manage each risk to the work of a single function, so that what could harm the work of a single function is answered before it happens. What could happen is stated by the risk record. What would cause it is stated by the risk record. Its likelihood is stated by the risk record. What it would do is stated by the risk record and expected loss, which activity 11.1.2.2 computes. What is done about it is stated by the risk treatment decision, the risk record and the control record. Who answers for it is stated by the risk record. When it is looked at again is stated by the risk record and risks due, which activity 11.1.3.5 computes. It starts when a function's processes change, a function's records change, a function's owner asks for its risks to be looked at or a risk's review date falls due. It reads the policy, process, money summary and control records. It is held to the risk tolerance and decision rights records. The risk and compliance agent performs it. It writes the risk, insurance review, risk activity review and control records. It raises a control for a treatment request. It computes risks due. It compiles risk register document."
+// Ours, printed from the slots below, definition: "Manage each risk to the work of a single function, so that what could harm the work of a single function is answered before it happens. What could happen is stated by the risk record. What would cause it is stated by the risk record. Its likelihood is stated by the risk record. What it would do is stated by the risk record and expected loss, which activity 11.1.2.2 computes. What is done about it is stated by the risk treatment decision, the risk record and the control record. Who answers for it is stated by the risk record. When it is looked at again is stated by the risk record and risks due, which activity 11.1.3.5 computes. It starts when a function's processes change, a function's records change, a function's owner asks for its risks to be looked at or a risk's review date falls due. It reads the policy, process, money summary and control records. It is held to the risk tolerance and decision rights records. The risk and compliance agent performs it. It writes the risk, insurance review, risk activity review, control and request records. It raises a control for a treatment request. It computes risks due. It compiles risk register document."
 export const e11_1_3: Element = {
   id: "11.1.3", level: 3, parent: E11_1,
   pcf_id: 17462,
@@ -48,6 +49,7 @@ export const e11_1_3: Element = {
     { record: RisksDue, type: "computed", place: "inside", by: RisksDueComputation },
     { record: RiskRegisterDocumentDocument, type: "compiled", place: "inside" },
     { record: ControlForATreatmentRequest, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed","compiled"], VIEW_DRAFT),
   inputs: proposed([

@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import type { CodeStep, StepContext } from "../../../../../engine/program/code.ts";
-import { inUse } from "../what-the-rules-read.ts";
+import { inUse } from "./assets-in-use.ts";
 
 /** An asset in use has a useful life set, so there is something to depreciate. */
 export const assetInUseWithUsefulLife = Effect.fn("assetInUseWithUsefulLife")(function* (ctx: StepContext) {

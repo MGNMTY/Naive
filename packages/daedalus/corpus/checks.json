@@ -299,6 +299,18 @@
     }
   },
   {
+    "id": "daedalus:inputs-on-change",
+    "file": "packages/naive/src/checks/check-inputs-on-change.ts",
+    "about": "Every input that says what its element does when its record changes says one of the three answers, and the inputs that say nothing never rise above a baseline that only shrinks.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/naive/src/checks/check-inputs-on-change.ts"
+      ]
+    }
+  },
+  {
     "id": "daedalus:document-exposure",
     "file": "packages/naive/src/checks/check-document-exposure.ts",
     "about": "Every section of a document written for someone outside the business that gathers a record type about a party is tied to the document's subject, or states that everyone may read it and why.",

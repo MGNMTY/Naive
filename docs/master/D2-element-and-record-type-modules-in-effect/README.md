@@ -92,6 +92,7 @@ Every element of levels 0 to 5 is a value of the `Element` schema ([`functions/m
 - APQC's name and definition stay verbatim in `apqc`, as notes never deciding anything.
 - Each slot (`outputs`, `output_types`, `inputs`, `controls`, `mechanism`, `trigger`, `conditions`, `purpose`, `arrows`) is a hole, a proposal with its source, a declared value or a verified value (EE-302).
 - An input is `{ record_type, place, origin? }` and a mechanism is `{ role, place }`. An input also says what the element does in each state it can be in (EE-543, [B15](../B15-programs/README.md) 8.4 rule 4): to stop, it fails with `RecordMissing`; to go on, `importRecord` returns `Option.none` and the output's grade drops one level with the input named. The answers are not built in `element.ts`. What the box reaches outside itself is an input or a mechanism with place `outside`; there is no `needs` slot.
+- The answer for a record that changed is in `element.ts` since EE-620: `changed` on an input is `raise-at-gate`, `run-again` or `leave`.
 - The function element, the level 1 contract, has its own file (`p1-0.ts`) so the generator never rewrites it. Its ICOM slots are verified only by a person.
 - `check-pcf-elements` holds one element per PCF element, the words verbatim, the output-type rules, the level 1 contract rules (each process group's inputs and outputs, computed from its processes, fit inside level 1), and the holes per function to a baseline that only shrinks.
 - The `trigger` slot is one of the three typed triggers of [B15](../B15-programs/README.md) 8.3: a request, a schedule (a `Cron` value) or a record state (record type and named state). The check that refuses cycles among record-state triggers builds an Effect `Graph` and fails when `Graph.isAcyclic` is false ([D1](../D1-the-levels-in-effect/README.md), Bounds); it runs in `check-programs`. The element's typed `trigger` slot is not built.
@@ -289,7 +290,7 @@ The 12 questions for `element-slot/<element id>/<slot>`, built by #606 (B3), wit
 | [version-pin](../B1-levels-0-to-6/models/version-pin/VersionPin.tla) | A run decodes with its pinned version | as its README says |
 | [element-slot](../B1-levels-0-to-6/models/element-slot/ElementSlot.tla) | A slot's lifecycle | as its README says |
 | [placement](../../../packages/naive/lean/Naive/Placement.lean) | T8: a record type's owner is the lowest common ancestor of its writers | proved |
-| [record-types](models/record-types/Case.tla) | Thirteen record-type lifecycles (Case, Commitment, Document, Improvement, Mirror, Opening, Program, Register, Request, Risk, Run, ServiceRun, System) and InvoicePayment guard | design configs hold; anyone/naive bug configs break |
+| [record-types](models/record-types/Case.tla) | Fourteen record-type lifecycles (Case, Commitment, Document, Improvement, Mirror, Opening, Program, Register, Relationship, Request, Risk, Run, ServiceRun, System) and InvoicePayment guard | design configs hold; anyone/naive bug configs break |
 | [record-types, two writers](models/record-types/Write.tla) | Supplier, PurchaseOrder, Lease, FixedAsset, Obligation, Process, Postmortem, ServiceOffer, ServiceEngagement, ServiceEngagementChanges, ServiceEngagementDeliverables, Opportunity, Product, each with two people moving one record at once and a writer that dies halfway | design configs hold; anyone, norecheck and logfirst configs break |
 
 ## 9. Quality
@@ -320,6 +321,12 @@ The 12 questions for `element-slot/<element id>/<slot>`, built by #606 (B3), wit
 | EE-337 | Every PCF element is an Element in code, one module per process. | `check-pcf-elements` |
 | EE-338 | Imports are typed by the declared inputs. | not built |
 | EE-348 | Each kind's build contract, here element and element-slot. | `check-design-docs` contract gates |
+
+## Gap table for the `employee-communication` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | rule 2: a later plan names the one it takes the place of in `replaces` ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ## 12. Gap table
 

@@ -3,9 +3,13 @@
 
 import { e4_1_5 } from "./element.ts";
 import { manageCollaborativeReplenishmentPlanningRule } from "./4.1.5.6-manage-collaborative-replenishment-planning/manage-collaborative-replenishment-planning.ts";
-import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { Supplier } from "../../../../records/types/supplier.record.ts";
+import { determineProductStorageFacilityRequirementsRule } from "./4.1.5.3-determine-product-storage-facility-requirements/determine-product-storage-facility-requirements.ts";
+import { raises } from "../../raise.ts";
+import { create } from "../../../../engine/program/acts.ts";
+import { activity, asWhen, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { InventoryItem } from "../../../../records/types/inventory-item.record.ts";
+import { ProcurementPlan } from "../../../../records/types/procurement-plan.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 
 export const program = process(e4_1_5, {
   title: "Plan distribution requirements",
@@ -24,9 +28,7 @@ export const program = process(e4_1_5, {
     }),
     "4.1.5.3": activity({
       title: "Determine product storage facility requirements",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
+      ...raises("4.1.5.3", "Ask for the room each place needs", create(Request, "id", { ids: ["wants-lease--procurement-plan--"] }), [ProcurementPlan, InventoryItem], determineProductStorageFacilityRequirementsRule),
     }),
     "4.1.5.4": activity({
       title: "Calculate requirements at destination",
@@ -85,5 +87,4 @@ export const program = process(e4_1_5, {
     }),
   },
   triggers: [{ kind: "request" }],
-  writes: [DecisionRecord, Supplier],
 });

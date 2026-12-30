@@ -15,10 +15,10 @@ import { Interaction } from "../../../../records/types/interaction.record.ts";
 import { LoyaltyEntry } from "../../../../records/types/loyalty-entry.record.ts";
 import { PriceList } from "../../../../records/types/price-list.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { ReturnAuthorisation } from "../../../../records/types/return-authorisation.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const OutletPurchaseMade = owed("outlet-purchase-made", "trigger", "an event with no module yet", "a buyer buys at an outlet");
 
 // APQC PCF 8.0, element 21427, name: "Perform sales at physical outlets"

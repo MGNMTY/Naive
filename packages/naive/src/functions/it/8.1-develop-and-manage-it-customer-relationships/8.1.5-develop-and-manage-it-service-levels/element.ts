@@ -10,6 +10,7 @@ import { owed } from "../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Incident } from "../../../../records/types/incident.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
+import { Ranking } from "../../../../records/types/ranking.record.ts";
 import { ServiceRequest } from "../../../../records/types/service-request.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
@@ -29,7 +30,7 @@ const ItServiceLevelReviewDue = owed("it-service-level-review-due", "trigger", "
 // APQC PCF 8.0, element 20632, name: "Develop and manage IT service levels"
 // APQC PCF 8.0, element 20632, definition: "Establishing and maintaining service levels for the provision of IT services and solutions. Design and maintain the IT services and solution catalogue, as well as service level agreements. Evaluate the performance of IT service level agreements. Communicate the results to the management."
 // Ours, printed from the slots below, name: "Keep the agreement on how well each IT service runs"
-// Ours, printed from the slots below, definition: "Keep the agreement on how well each IT service runs, so that each side knows what it promised about how well each IT service runs, and can hold the other to it. Who is bound is stated by the service record. What each side must do is stated by the service level record. It binds the business only once signed by the decision rights record. When it starts and ends is stated by the service level record. Whether it is kept is seen from it service performance, which activity 8.1.7.1 computes. What follows when it is not kept is stated by the breach action decision. It starts when a service becomes active or an IT service level review falls due. It reads the service, spend register, service request, incident, obligation, supplier, team plan, goal and metric reading records. It is held to the decision rights record. The IT agent performs it. It writes the service level, service, it customer need, requirement, forecast, change request and request records. It raises a contract request. It computes it demand forecast."
+// Ours, printed from the slots below, definition: "Keep the agreement on how well each IT service runs, so that each side knows what it promised about how well each IT service runs, and can hold the other to it. Who is bound is stated by the service record. What each side must do is stated by the service level record. It binds the business only once signed by the decision rights record. When it starts and ends is stated by the service level record. Whether it is kept is seen from it service performance, which activity 8.1.7.1 computes. What follows when it is not kept is stated by the breach action decision. It starts when a service becomes active or an IT service level review falls due. It reads the service, spend register, service request, incident, obligation, supplier, team plan, goal and metric reading records. It is held to the decision rights record. The IT agent performs it. It writes the service level, service, it customer need, requirement, forecast, change request, request and ranking records. It raises a contract request. It computes it demand forecast."
 export const e8_1_5: Element = {
   id: "8.1.5", level: 3, parent: E8_1,
   pcf_id: 20632,
@@ -52,6 +53,7 @@ export const e8_1_5: Element = {
     { record: Forecast, type: "stored", place: "inside" },
     { record: ChangeRequest, type: "stored", place: "inside" },
     { record: Request, type: "stored", place: "inside" },
+    { record: Ranking, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([

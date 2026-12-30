@@ -11,18 +11,19 @@ import { owed } from "../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { ReturnAuthorisation } from "../../../../records/types/return-authorisation.record.ts";
+import { ReturnedItem } from "../../../../records/types/returned-item.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 import { SupportPolicy } from "../../../../records/types/support-policy.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const CustomerReturnRequested = owed("customer-return-requested", "trigger", "a request with no module yet", "a customer asks to return goods");
 
 // APQC PCF 8.0, element 20094, name: "Process returns"
 // APQC PCF 8.0, element 20094, definition: "Acquiring returns and identify if the returns are scraped or salvaged."
 // Ours, printed from the slots below, name: "Run the process for taking goods back from customers"
-// Ours, printed from the slots below, definition: "Run the process for taking goods back from customers, so that taking goods back from customers comes out the same way each time, whoever does the work. What starts it is stated by the support case record. What it takes in is stated by the sales order record, the product record and the relationship record. The steps are stated by the support policy record and the process record. The rules it is held to are stated by the support policy record and the decision rights record. What comes out is stated by the return authorisation record and the refund decision. Whether it goes right is seen from the return authorisation record. Who answers for it is stated by the process record. It starts when a customer asks to return goods. It reads the support case, support policy, sales order, product and relationship records. It is held to the support policy and decision rights records. The customer service agent performs it. It writes the return authorisation record. It records the refund decision. It raises a request to refund payment and a request to receive stock."
+// Ours, printed from the slots below, definition: "Run the process for taking goods back from customers, so that taking goods back from customers comes out the same way each time, whoever does the work. What starts it is stated by the support case record. What it takes in is stated by the sales order record, the product record and the relationship record. The steps are stated by the support policy record and the process record. The rules it is held to are stated by the support policy record and the decision rights record. What comes out is stated by the return authorisation record and the refund decision. Whether it goes right is seen from the return authorisation record. Who answers for it is stated by the process record. It starts when a customer asks to return goods. It reads the support case, support policy, sales order, product and relationship records. It is held to the support policy and decision rights records. The customer service agent performs it. It writes the return authorisation and returned item records. It records the refund decision. It raises a request to refund payment and a request to receive stock."
 export const e6_2_4: Element = {
   id: "6.2.4", level: 3, parent: E6_2,
   pcf_id: 20094,
@@ -41,6 +42,7 @@ export const e6_2_4: Element = {
     { record: RefundDecision, type: "stored", place: "inside" },
     { record: RefundPaymentRequest, type: "stored", place: "inside" },
     { record: ReceiveStockRequest, type: "stored", place: "inside" },
+    { record: ReturnedItem, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([

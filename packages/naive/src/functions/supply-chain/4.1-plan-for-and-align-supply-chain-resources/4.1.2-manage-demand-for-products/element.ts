@@ -10,20 +10,18 @@ import { E2_1_1, E2_3_3 } from "../../../products/handles.ts";
 import { AvailableToPromise, AvailableToPromiseComputation, ConsensusForecastAndMethodDecision, DemandForecastRequest, ForecastAccuracy, ForecastAccuracyComputation, FunctionSwitchControl, PeriodEnded, SalesOrderOutsideForecastBand, StockPosition, SupplyChainAgent, SupplyChainPlanningSwitchedOn } from "../../../shared/owed.ts";
 import { E1_2_7, E1_3_1 } from "../../../strategy/handles.ts";
 import { E4_1, E4_1_1, E4_1_2_7, E4_1_3, E4_1_4, E4_2_2 } from "../../handles.ts";
-import { owed } from "../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Forecast } from "../../../../records/types/forecast.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { ProductionOrder } from "../../../../records/types/production-order.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10222, name: "Manage demand for products"
 // APQC PCF 8.0, element 10222, definition: "Forecasting demand for products using secondary research and customer feedback. Refine these forecasts. Inspect the approach used in creating forecasts, and determine its accuracy."
 // Ours, printed from the slots below, name: "Manage the forecast of demand for each product"
-// Ours, printed from the slots below, definition: "Manage the forecast of demand for each product, so that the business prepares for the demand for each product it is likely to see, and learns how far off it was. What is expected is stated by the forecast record. The period it is for is stated by the forecast record. It is worked out from the sales order record, the opportunity record and the relationship record. What it takes for granted is stated by the forecast record. The certainty is stated by nothing, because the forecast does not say how sure its figures are. How far off it turned out is seen from forecast accuracy, which activity 4.1.2.7 computes. It starts when a period ends, a sales order lands outside the forecast band or a person switches on planning and aligning supply chain resources. It reads the product, opportunity, sales order, forecast, stock position, production order and relationship records. It is held to the function switch and decision rights records. The supply chain agent performs it. It records the consensus forecast and method decision. It raises a demand forecast request. It computes available to promise and forecast accuracy."
+// Ours, printed from the slots below, definition: "Manage the forecast of demand for each product, so that the business prepares for the demand for each product it is likely to see, and learns how far off it was. What is expected is stated by the forecast record. The period it is for is stated by the forecast record. It is worked out from the sales order record, the opportunity record and the relationship record. What it takes for granted is stated by the forecast record. The certainty is stated by nothing, because the forecast does not say how sure its figures are. How far off it turned out is seen from forecast accuracy, which activity 4.1.2.7 computes. It starts when a period ends, a sales order lands outside the forecast band or a person switches on planning and aligning supply chain resources. It reads the product, opportunity, sales order, forecast, stock position, production order and relationship records. It is held to the function switch and decision rights records. The supply chain agent performs it. It writes the forecast record. It records the consensus forecast and method decision. It raises a demand forecast request. It computes available to promise and forecast accuracy."
 export const e4_1_2: Element = {
   id: "4.1.2", level: 3, parent: E4_1,
   pcf_id: 10222,
@@ -37,6 +35,7 @@ export const e4_1_2: Element = {
     error: proposed({ computed: ForecastAccuracyComputation, from: E4_1_2_7 }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
+    { record: Forecast, type: "stored", place: "inside" },
     { record: DemandForecastRequest, type: "stored", place: "inside" },
     { record: ConsensusForecastAndMethodDecision, type: "stored", place: "inside" },
     { record: AvailableToPromise, type: "computed", place: "inside", by: AvailableToPromiseComputation },

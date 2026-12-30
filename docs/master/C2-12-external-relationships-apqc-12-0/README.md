@@ -353,6 +353,13 @@ The 12 questions of the [gap table](../README.md#gap-table).
 |---|---|---|
 | 10 | answered | rule 1, for the same version from the same lawyer for the same legal matter. A later `version` follows rule 2 and names the one it takes the place of in `replaces` ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
+### Gap table for the `relationship` kind
+
+| # | State | Answer |
+|---|---|---|
+| 5 | answered | rule 6: the clock lapses a contacted or engaged one that is quiet past its follow-up time, and never a committed one ([Relationship.tla](../D2-element-and-record-type-modules-in-effect/models/record-types/Relationship.tla)) |
+| 10 | answered | rule 1, for the same party in the same role ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+
 ## Open work
 
 - `engagement-program` has its schema and its contract now; no program writes it yet.

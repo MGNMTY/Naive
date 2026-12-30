@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "consent.schema.json",
+  "title": "Consent",
+  "description": "One answer one person gave, on one day, to one use of their details, such as selling emails or being kept in mind for a job: yes or no, for which use, by which means and how they said it. It is never changed. Taking a yes back is a later answer of no, and whether a yes still stands is read from the newest answer. At <business>/business/consents/<id>.json (47 CFR 64.1200; 15 U.S.C. 7704; Cal. Civ. Code 1798.140(h); W3C Data Privacy Vocabulary 2.0).",
+  "type": "object",
+  "required": [
+    "id",
+    "party",
+    "purpose",
+    "answer",
+    "answered_on",
+    "source"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "party": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Whose answer it is, by party record id"
+    },
+    "purpose": {
+      "enum": [
+        "selling-messages",
+        "loyalty-program",
+        "feedback",
+        "future-jobs",
+        "service-contact",
+        "data-use",
+        "paperless-documents",
+        "other"
+      ],
+      "description": "The one use it is about, because a yes to one use is no yes to another"
+    },
+    "answer": {
+      "enum": [
+        "yes",
+        "no"
+      ],
+      "description": "What they said: yes or no. A record is never changed, so taking a yes back is a later record whose answer is no, and the newest answer counts"
+    },
+    "means": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "email",
+          "phone-call",
+          "automatic-or-recorded-call",
+          "text-message",
+          "messaging-app",
+          "post",
+          "in-person"
+        ]
+      },
+      "description": "The means the answer covers, such as email or text message"
+    },
+    "answered_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day they said so"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "way"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "way": {
+          "enum": [
+            "web-form",
+            "email",
+            "phone",
+            "text-message",
+            "messaging-app",
+            "paper",
+            "in-person"
+          ],
+          "description": "How they said it"
+        }
+      },
+      "description": "How the answer reached the business"
+    },
+    "told": {
+      "type": "object",
+      "required": [
+        "wording"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "wording": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The words they were shown or read, terms included"
+        }
+      },
+      "description": "What they were told before they answered"
+    },
+    "loyalty_program": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The loyalty program id, when the yes is to joining one"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  }
+}

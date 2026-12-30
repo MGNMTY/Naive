@@ -12,11 +12,11 @@ import { owed } from "../../../../records/record-type.ts";
 import { ContinuityPlan } from "../../../../records/types/continuity-plan.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 import { ServiceLevel } from "../../../../records/types/service-level.record.ts";
 import { SupportPolicy } from "../../../../records/types/support-policy.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const CustomersFirstDepended = owed("customers-first-depended", "trigger", "an event with no module yet", "customers first depend on the business");
 const ServiceLevelChanged = owed("service-level-changed", "trigger", "an event with no module yet", "a service level changes");
 

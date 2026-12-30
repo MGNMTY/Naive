@@ -3,7 +3,7 @@
   "uses": [
     {
       "member": "B5:idea-slot",
-      "why": "New activities pass the membership test (R9) and missing record types like product registration (E5) enter as needs."
+      "why": "New activities pass the membership test (R9) and missing record types enter as needs."
     },
     {
       "member": "B7:route",

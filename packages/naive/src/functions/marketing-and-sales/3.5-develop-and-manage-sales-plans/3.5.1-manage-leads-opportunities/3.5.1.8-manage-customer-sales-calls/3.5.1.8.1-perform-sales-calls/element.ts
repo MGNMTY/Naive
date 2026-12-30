@@ -4,13 +4,11 @@ import { type Element, derived, objectOf, proposed } from "../../../../../metamo
 import { CommunicationTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
 import { ContactingAPartyIsAPersonsActControl, Founder, NoContactDetailsInAnyRecordControl, StakeholderProfile } from "../../../../../shared/owed.ts";
-import { owed } from "../../../../../../records/record-type.ts";
 import { Interaction } from "../../../../../../records/types/interaction.record.ts";
 import { Opportunity } from "../../../../../../records/types/opportunity.record.ts";
 import { Product } from "../../../../../../records/types/product.record.ts";
 import { PublicationPolicy } from "../../../../../../records/types/publication-policy.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 10190, name: "Perform sales calls"
 // APQC PCF 8.0, element 10190, definition: "Communicating with customers and prospects with the intent of creating sales opportunities. Reach out to existing and prospective customers through alternate media and networking channels, apart from cold calling/emailing."

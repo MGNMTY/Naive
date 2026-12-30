@@ -10,13 +10,13 @@ import { HumanCapitalAgent, SelectionDecision, SelectionToolsFixedBeforeTheFirst
 import { owed } from "../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Meeting } from "../../../../records/types/meeting.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { Role } from "../../../../records/types/role.record.ts";
 import { Skill } from "../../../../records/types/skill.record.ts";
 import { AssessmentTool } from "../../../../records/types/assessment-tool.record.ts";
 import { CandidateAssessment } from "../../../../records/types/candidate-assessment.record.ts";
 import { JobRequisition } from "../../../../records/types/job-requisition.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const CandidateAcceptedIntoPool = owed("candidate-accepted-into-pool", "trigger", "an event with no module yet", "a candidate is accepted into the pool");
 
 // APQC PCF 8.0, element 20123, name: "Screen and select candidates"

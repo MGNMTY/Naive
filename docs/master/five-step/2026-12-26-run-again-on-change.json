@@ -127,6 +127,11 @@
       "paths": "packages/naive/src/records/data-model.json",
       "verdict": "keep",
       "why": "Names the baseline file packages/naive/src/checks/inputs-on-change.json as repository tooling, not a record, so the data model check covers it."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/sarif-whole-run.json",
+      "verdict": "add",
+      "why": "The check that counts the inputs gives one result for a whole run, so its rule joins the list of rules that do (EE-784)."
     }
   ]
 }

@@ -27,8 +27,6 @@
     "Output.place",
     "Output.by",
     "Element.output_types",
-    "Element.inputs",
-    "Input.record",
     "Input.place",
     "Input.origin",
     "Element.controls",

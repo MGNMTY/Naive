@@ -4,13 +4,11 @@ import { RequestTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
 import { SupplyChainAgent } from "../../../../../shared/owed.ts";
 import { E4_4_5_1 } from "../../../../handles.ts";
-import { owed } from "../../../../../../records/record-type.ts";
 import { Customer } from "../../../../../../records/types/customer.record.ts";
 import { Policy } from "../../../../../../records/types/policy.record.ts";
+import { Relationship } from "../../../../../../records/types/relationship.record.ts";
 import { SalesOrder } from "../../../../../../records/types/sales-order.record.ts";
 import { Shipment } from "../../../../../../records/types/shipment.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 21619, name: "Process customer request"
 // APQC PCF 8.0, element 21619, definition: "Soliciting or acquiring information using various sources such as databases, customer interactions, and customer request forms. Hand them further up the hierarchy to deal with them. Categorize the user's request, determining if the request is supportable and prioritizing the request."

@@ -3,14 +3,13 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist } from "
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { FeedbackTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ConsentControl, CustomerServiceAgent, ProductFeedbackRequest, ProductSatisfactionComputation } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
+import { CustomerServiceAgent, ProductFeedbackRequest, ProductSatisfactionComputation } from "../../../../shared/owed.ts";
 import { Channel } from "../../../../../records/types/channel.record.ts";
+import { Consent } from "../../../../../records/types/consent.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
 import { SurveyResponse } from "../../../../../records/types/survey-response.record.ts";
 import { Survey } from "../../../../../records/types/survey.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 20117, name: "Solicit customer feedback on cross-channel experience"
 // APQC PCF 8.0, element 20117, definition: "Engaging with the customer to understand their cross-channel experience. Find out what channels were effective and what areas need improvement."
@@ -36,7 +35,7 @@ export const e6_5_3_3: Element = {
     { record: SupportCase, place: "inside" },
     { record: Relationship, place: "inside" },
   ], CONTRACT_CHOICE),
-  controls: proposed([{ ref: ConsentControl, source: E6_5_3 }], CONTRACT_CHOICE),
+  controls: proposed([{ ref: Consent, source: E6_5_3 }], CONTRACT_CHOICE),
   mechanism: proposed({ role: CustomerServiceAgent, place: "inside" }, CONTRACT_CHOICE),
   trigger: derived(opensOnWhatItReads),
   conditions: derived(readsAndWritesExist),

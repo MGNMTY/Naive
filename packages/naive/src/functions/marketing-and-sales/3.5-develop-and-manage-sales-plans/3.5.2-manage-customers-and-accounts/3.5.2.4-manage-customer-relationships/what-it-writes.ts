@@ -1,5 +1,5 @@
 // What 3.5.2.4 "Manage customer relationships" writes. What passes between the two sides is kept. How each customer
-// stands waits for the relationship, a type that is not in the data model. Whom to reach goes on the customer account, and notice to
+// stands goes on the relationship. Whom to reach goes on the customer account, and notice to
 // end a contract on the contract: see record-types-to-come/. Those parts are not built.
 import { create } from "../../../../../engine/program/acts.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
@@ -7,7 +7,7 @@ import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
 import { ServiceEngagement } from "../../../../../records/types/service-engagement.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
 import { E3_5_2_4 } from "../../../handles.ts";
-import { Relationship } from "./element.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { input, rec, writes, type Specification } from "../../../what-an-activity-writes.ts";
 
 const order: SalesOrder = { id: "test-order-1", status: "issued", customer: "test-bakery", issue_date: "2026-04-02", lines: [{ id: "test-line-1", description: "Test workshop", quantity: 1 }] };
@@ -68,8 +68,8 @@ export const specification: Specification = {
     follow_up: { by: "person", from: [], says: "What was promised, each with who does it and by when. Code refuses a promise with no day." },
     in_reply_to: { by: "code", from: ["interaction.customer", "interaction.happened_at", "interaction.follow_up[].due"], says: "The earlier contact with this customer whose promise is due and which this one takes up. What came of the promise is in what the person tells. One that no later contact points at was not taken up yet." },
   })],
-  stillNeeds: [
-    { type: "relationship", says: "How each customer stands, since when, each move of it, which only a person makes, and who on our side holds the relationship." },
+  toBeBuilt: [
+    { record: Relationship, says: "How each customer stands, since when, each move of it, which only a person makes, and who on our side holds the relationship." },
   ],
   closes: ["A dated line for every contact, with what was said", "What was promised in a contact and whether it was done"],
   example: {

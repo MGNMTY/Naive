@@ -3637,7 +3637,10 @@
         {
           "id": "4.1.1.8",
           "title": "Define standard operating procedures",
-          "tasks": []
+          "tasks": [
+            "4.1.1.8.N1"
+          ],
+          "written": true
         },
         {
           "id": "4.1.1.9",
@@ -3646,9 +3649,13 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "supply-chain/purchase-orders/[id]",
-        "supply-chain/suppliers/[id]"
+        "operations/requests"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -3670,17 +3677,26 @@
         {
           "id": "4.1.2.1",
           "title": "Develop baseline demand forecasts",
-          "tasks": []
+          "tasks": [
+            "4.1.2.1.N1"
+          ],
+          "written": true
         },
         {
           "id": "4.1.2.2",
           "title": "Collaborate demand with customers",
-          "tasks": []
+          "tasks": [
+            "4.1.2.2.N1"
+          ],
+          "written": true
         },
         {
           "id": "4.1.2.3",
           "title": "Develop demand consensus forecast",
-          "tasks": []
+          "tasks": [
+            "4.1.2.3.N1"
+          ],
+          "written": true
         },
         {
           "id": "4.1.2.4",
@@ -3690,12 +3706,18 @@
         {
           "id": "4.1.2.5",
           "title": "Monitor activity against demand forecast and revise forecast",
-          "tasks": []
+          "tasks": [
+            "4.1.2.5.N1"
+          ],
+          "written": true
         },
         {
           "id": "4.1.2.6",
           "title": "Evaluate and revise demand forecasting approach",
-          "tasks": []
+          "tasks": [
+            "4.1.2.6.N1"
+          ],
+          "written": true
         },
         {
           "id": "4.1.2.7",
@@ -3704,7 +3726,19 @@
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "decisions",
+        "finance/forecasts",
+        "operations/requests"
+      ],
+      "makes": [
+        "decisions",
+        "finance/forecasts",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "forecast",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -3754,10 +3788,7 @@
           "tasks": []
         }
       ],
-      "writes": [
-        "decisions/[id]",
-        "supply-chain/suppliers/[id]"
-      ],
+      "writes": [],
       "asks_model": [
         "intake",
         "subject"
@@ -3791,9 +3822,7 @@
           "tasks": []
         }
       ],
-      "writes": [
-        "decisions/[id]"
-      ],
+      "writes": [],
       "asks_model": [
         "intake",
         "subject"
@@ -3824,7 +3853,10 @@
         {
           "id": "4.1.5.3",
           "title": "Determine product storage facility requirements",
-          "tasks": []
+          "tasks": [
+            "4.1.5.3.N1"
+          ],
+          "written": true
         },
         {
           "id": "4.1.5.4",
@@ -3873,8 +3905,13 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "supply-chain/suppliers/[id]"
+        "operations/requests"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -3914,9 +3951,7 @@
           "tasks": []
         }
       ],
-      "writes": [
-        "decisions/[id]"
-      ],
+      "writes": [],
       "asks_model": [
         "intake",
         "subject"
@@ -3930,6 +3965,13 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "decisions",
+          "fields": [
+            "answer"
+          ]
         }
       ],
       "requires": {},
@@ -3937,12 +3979,18 @@
         {
           "id": "4.1.7.1",
           "title": "Review distribution network",
-          "tasks": []
+          "tasks": [
+            "4.1.7.1.N1"
+          ],
+          "written": true
         },
         {
           "id": "4.1.7.2",
           "title": "Establish sourcing relationships",
-          "tasks": []
+          "tasks": [
+            "4.1.7.2.N1"
+          ],
+          "written": true
         },
         {
           "id": "4.1.7.3",
@@ -3951,8 +3999,16 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "supply-chain/suppliers/[id]"
+        "decisions",
+        "operations/requests"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -3987,10 +4043,7 @@
           "tasks": []
         }
       ],
-      "writes": [
-        "decisions/[id]",
-        "supply-chain/suppliers/[id]"
-      ],
+      "writes": [],
       "asks_model": [
         "intake",
         "subject"
@@ -4021,7 +4074,10 @@
         {
           "id": "4.2.1.3",
           "title": "Establish materials management contingency plans",
-          "tasks": []
+          "tasks": [
+            "4.2.1.3.N1"
+          ],
+          "written": true
         },
         {
           "id": "4.2.1.4",
@@ -4045,8 +4101,13 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "supply-chain/suppliers/[id]"
+        "operations/requests"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -4081,9 +4142,7 @@
           "tasks": []
         }
       ],
-      "writes": [
-        "decisions/[id]"
-      ],
+      "writes": [],
       "asks_model": [
         "intake",
         "subject"
@@ -4123,7 +4182,6 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
         "supply-chain/suppliers/[id]"
       ],
       "asks_model": [
@@ -4180,9 +4238,7 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "supply-chain/purchase-orders/[id]",
-        "supply-chain/suppliers/[id]"
+        "supply-chain/purchase-orders/[id]"
       ],
       "asks_model": [
         "intake",
@@ -4227,8 +4283,6 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "supply-chain/purchase-orders/[id]",
         "supply-chain/suppliers/[id]"
       ],
       "asks_model": [
@@ -4271,12 +4325,18 @@
         {
           "id": "4.3.1.5",
           "title": "Plan for preventive maintenance",
-          "tasks": []
+          "tasks": [
+            "4.3.1.5.N1"
+          ],
+          "written": true
         },
         {
           "id": "4.3.1.6",
           "title": "Request unplanned maintenance",
-          "tasks": []
+          "tasks": [
+            "4.3.1.6.N1"
+          ],
+          "written": true
         },
         {
           "id": "4.3.1.7",
@@ -4285,7 +4345,13 @@
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "operations/requests"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -4340,9 +4406,7 @@
           "tasks": []
         }
       ],
-      "writes": [
-        "decisions/[id]"
-      ],
+      "writes": [],
       "asks_model": [
         "intake",
         "subject"
@@ -4388,12 +4452,20 @@
         {
           "id": "4.3.3.6",
           "title": "Perform root cause analysis",
-          "tasks": []
+          "tasks": [
+            "4.3.3.6.N1"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "supply-chain/purchase-orders/[id]"
+        "operations/requests"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -4415,7 +4487,10 @@
         {
           "id": "4.3.4.1",
           "title": "Determine lot numbering system",
-          "tasks": []
+          "tasks": [
+            "4.3.4.1.N1"
+          ],
+          "written": true
         },
         {
           "id": "4.3.4.2",
@@ -4424,8 +4499,13 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "supply-chain/purchase-orders/[id]"
+        "decisions"
+      ],
+      "makes": [
+        "decisions"
+      ],
+      "acts": [
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -4457,7 +4537,10 @@
         {
           "id": "4.4.1.3",
           "title": "Communicate outsourcing needs",
-          "tasks": []
+          "tasks": [
+            "4.4.1.3.N1"
+          ],
+          "written": true
         },
         {
           "id": "4.4.1.4",
@@ -4472,7 +4555,10 @@
         {
           "id": "4.4.1.6",
           "title": "Define key performance measures",
-          "tasks": []
+          "tasks": [
+            "4.4.1.6.N1"
+          ],
+          "written": true
         },
         {
           "id": "4.4.1.7",
@@ -4481,8 +4567,13 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "supply-chain/suppliers/[id]"
+        "operations/requests"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -4532,11 +4623,7 @@
           ]
         }
       ],
-      "writes": [
-        "decisions/[id]",
-        "supply-chain/purchase-orders/[id]",
-        "supply-chain/suppliers/[id]"
-      ],
+      "writes": [],
       "asks_model": [
         "intake",
         "subject"
@@ -4595,11 +4682,7 @@
           "tasks": []
         }
       ],
-      "writes": [
-        "decisions/[id]",
-        "supply-chain/purchase-orders/[id]",
-        "supply-chain/suppliers/[id]"
-      ],
+      "writes": [],
       "asks_model": [
         "intake",
         "subject"
@@ -4630,17 +4713,28 @@
         {
           "id": "4.4.4.3",
           "title": "Manage transportation fleet",
-          "tasks": []
+          "tasks": [
+            "4.4.4.3.N1"
+          ],
+          "written": true
         },
         {
           "id": "4.4.4.4",
           "title": "Process and audit carrier invoices and documents",
-          "tasks": []
+          "tasks": [
+            "4.4.4.4.N1"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "supply-chain/suppliers/[id]"
+        "operations/requests"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -4696,9 +4790,7 @@
           ]
         }
       ],
-      "writes": [
-        "decisions/[id]"
-      ],
+      "writes": [],
       "asks_model": [
         "intake",
         "subject"
@@ -5799,7 +5891,71 @@
       "title": "Plan and manage customer service work force",
       "triggers": [
         {
+          "kind": "schedule",
+          "every": "monthly"
+        },
+        {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "fields": [
+            "opened",
+            "handling_minutes"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people/timesheets",
+          "fields": [
+            "entries",
+            "status",
+            "person"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people/team-plan",
+          "fields": [
+            "roles"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/forecasts",
+          "fields": [
+            "kind",
+            "period_end",
+            "lines",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metrics",
+          "fields": [
+            "status"
+          ],
+          "ids": [
+            "support-utilization"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "customers/interactions",
+          "fields": [
+            "happened_at",
+            "customer",
+            "by"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/policy",
+          "fields": [
+            "quality_checks"
+          ]
         }
       ],
       "requires": {},
@@ -5807,30 +5963,64 @@
         {
           "id": "6.2.1.1",
           "title": "Forecast volume of customer service contacts",
-          "tasks": []
+          "tasks": [
+            "6.2.1.1.N1",
+            "6.2.1.1.N2"
+          ],
+          "written": true
         },
         {
           "id": "6.2.1.2",
           "title": "Schedule customer service workforce",
-          "tasks": []
+          "tasks": [
+            "6.2.1.2.N1",
+            "6.2.1.2.N2",
+            "6.2.1.2.N3"
+          ],
+          "written": true
         },
         {
           "id": "6.2.1.3",
           "title": "Track work force utilization",
-          "tasks": []
+          "tasks": [
+            "6.2.1.3.N1"
+          ],
+          "written": true
         },
         {
           "id": "6.2.1.4",
           "title": "Monitor and evaluate quality of customer interactions with customer service representatives",
-          "tasks": []
+          "tasks": [
+            "6.2.1.4.N1",
+            "6.2.1.4.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "capabilities/metric-readings",
+        "finance/forecasts",
+        "operations/requests",
+        "support/contact-reviews"
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "needs": [
+        "capabilities/metrics",
+        "people/team-plan",
+        "people/timesheets",
+        "support/cases",
+        "support/policy"
+      ],
+      "makes": [
+        "capabilities/metric-readings",
+        "finance/forecasts",
+        "operations/requests",
+        "support/contact-reviews"
+      ],
+      "acts": [
+        "contact-review",
+        "forecast",
+        "metric-reading",
+        "request"
       ]
     },
     {
@@ -5846,6 +6036,14 @@
         },
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "fields": [
+            "sales_opening",
+            "customer"
+          ]
         }
       ],
       "requires": {},
@@ -5882,15 +6080,27 @@
         {
           "id": "6.2.2.6",
           "title": "Deliver opportunity to sales team",
-          "tasks": []
+          "tasks": [
+            "6.2.2.6.N1",
+            "6.2.2.6.N2",
+            "6.2.2.6.N3"
+          ],
+          "written": true
         }
       ],
       "writes": [
+        "operations/requests",
         "support/cases",
         "support/cases/[id]"
       ],
       "needs": [
         "support/cases"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -5904,7 +6114,31 @@
       "title": "Manage customer complaints",
       "triggers": [
         {
+          "kind": "schedule",
+          "every": "monthly"
+        },
+        {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "fields": [
+            "kind",
+            "opened",
+            "reason",
+            "complaint"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metrics",
+          "fields": [
+            "status"
+          ],
+          "ids": [
+            "complaints-upheld"
+          ]
         }
       ],
       "requires": {},
@@ -5933,14 +6167,24 @@
           "id": "6.2.3.5",
           "title": "Analyze customer complaints and response/redressal",
           "tasks": [
-            "6.2.3.5.N1"
-          ]
+            "6.2.3.5.N1",
+            "6.2.3.5.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]",
-        "support/cases/[id]"
+        "capabilities/metric-readings"
+      ],
+      "needs": [
+        "capabilities/metrics",
+        "support/cases"
+      ],
+      "makes": [
+        "capabilities/metric-readings"
+      ],
+      "acts": [
+        "metric-reading"
       ],
       "asks_model": [
         "intake",
@@ -5955,6 +6199,65 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/returns",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/returns",
+          "fields": [
+            "status",
+            "lines"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "fields": [
+            "status",
+            "reason",
+            "customer",
+            "product",
+            "order",
+            "summary",
+            "recall"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "sales/orders",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "sales/orders",
+          "fields": [
+            "status",
+            "customer",
+            "lines"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/returned-items",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/returned-items",
+          "fields": [
+            "status",
+            "received_on",
+            "ended"
+          ]
         }
       ],
       "requires": {},
@@ -5962,21 +6265,39 @@
         {
           "id": "6.2.4.1",
           "title": "Authorize return",
-          "tasks": []
+          "tasks": [
+            "6.2.4.1.N1",
+            "6.2.4.1.N2",
+            "6.2.4.1.N3",
+            "6.2.4.1.N4"
+          ],
+          "written": true
         },
         {
           "id": "6.2.4.2",
           "title": "Process return and record reason",
-          "tasks": []
+          "tasks": [
+            "6.2.4.2.N1",
+            "6.2.4.2.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "support/cases/[id]"
+        "support/returned-items",
+        "support/returns"
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "needs": [
+        "sales/orders",
+        "support/cases"
+      ],
+      "makes": [
+        "support/returned-items",
+        "support/returns"
+      ],
+      "acts": [
+        "return-authorisation",
+        "returned-item"
       ]
     },
     {
@@ -5987,16 +6308,79 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/recalls",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/obligations",
+          "state": "created",
+          "where": {
+            "kind": [
+              "notice"
+            ]
+          }
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/obligations",
+          "fields": [
+            "kind",
+            "authority",
+            "due_date",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "fields": [
+            "harm",
+            "product"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/recalls",
+          "fields": [
+            "hazard",
+            "product",
+            "status"
+          ]
         }
       ],
       "requires": {},
-      "activities": [],
-      "writes": [
-        "decisions/[id]"
+      "activities": [
+        {
+          "id": "6.2.5.N1",
+          "title": "Report incidents and risks to regulatory bodies",
+          "tasks": [
+            "6.2.5.N1.N1",
+            "6.2.5.N1.N2",
+            "6.2.5.N1.N3"
+          ],
+          "written": true
+        }
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "writes": [
+        "operations/requests"
+      ],
+      "needs": [
+        "legal/obligations"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ]
     },
     {
@@ -6007,17 +6391,67 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/product-registrations",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "fields": [
+            "reason",
+            "customer",
+            "product",
+            "order",
+            "channel"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "sales/orders",
+          "fields": [
+            "status",
+            "customer",
+            "lines",
+            "issue_date"
+          ]
         }
       ],
       "requires": {},
-      "activities": [],
-      "writes": [
-        "decisions/[id]",
-        "support/cases/[id]"
+      "activities": [
+        {
+          "id": "6.3.1.N1",
+          "title": "Register products",
+          "tasks": [
+            "6.3.1.N1.N1",
+            "6.3.1.N1.N2"
+          ],
+          "written": true,
+          "intake": "part"
+        }
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "subject": {
+        "place": "support/product-registrations",
+        "intake": [
+          "sales/orders",
+          "support/cases"
+        ]
+      },
+      "writes": [
+        "support/product-registrations"
+      ],
+      "makes": [
+        "support/product-registrations"
+      ],
+      "acts": [
+        "product-registration"
       ]
     },
     {
@@ -6028,6 +6462,109 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "state": "created",
+          "where": {
+            "reason": [
+              "warranty"
+            ]
+          }
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "fields": [
+            "reason",
+            "summary",
+            "root_cause",
+            "product",
+            "order",
+            "customer",
+            "channel",
+            "reply_channel",
+            "refund"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "sales/orders",
+          "fields": [
+            "issue_date",
+            "customer",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "decisions",
+          "fields": [
+            "status",
+            "answer"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "interface/artifact",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "interface/artifact",
+          "fields": [
+            "published"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/warranty-claims",
+          "fields": [
+            "status",
+            "failed_on",
+            "asks_for",
+            "failed_part",
+            "cover",
+            "investigation",
+            "responsible",
+            "approved_up_to",
+            "done",
+            "cost"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/product-registrations",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/product-registrations",
+          "fields": [
+            "status",
+            "customer",
+            "product",
+            "order"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/returns",
+          "fields": [
+            "case"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/returned-items",
+          "fields": [
+            "received_on"
+          ]
+        },
+        {
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {},
@@ -6035,12 +6572,20 @@
         {
           "id": "6.3.2.1",
           "title": "Receive warranty claim",
-          "tasks": []
+          "tasks": [
+            "6.3.2.1.N1",
+            "6.3.2.1.N2",
+            "6.3.2.1.N3"
+          ],
+          "written": true
         },
         {
           "id": "6.3.2.2",
           "title": "Validate warranty claim",
-          "tasks": []
+          "tasks": [
+            "6.3.2.2.N1"
+          ],
+          "written": true
         },
         {
           "id": "6.3.2.3",
@@ -6051,47 +6596,94 @@
             "6.3.2.3.3",
             "6.3.2.3.4",
             "6.3.2.3.5"
-          ]
+          ],
+          "written": true
         },
         {
           "id": "6.3.2.4",
           "title": "Determine responsible party",
-          "tasks": []
+          "tasks": [
+            "6.3.2.4.N1"
+          ],
+          "written": true
         },
         {
           "id": "6.3.2.5",
           "title": "Manage pre-authorizations",
-          "tasks": []
+          "tasks": [
+            "6.3.2.5.N1"
+          ],
+          "written": true
         },
         {
           "id": "6.3.2.6",
           "title": "Approve or reject warranty claim",
-          "tasks": []
+          "tasks": [
+            "6.3.2.6.N1",
+            "6.3.2.6.N2",
+            "6.3.2.6.N3"
+          ],
+          "written": true
         },
         {
           "id": "6.3.2.7",
           "title": "Notify originator of approve/reject decision",
-          "tasks": []
+          "tasks": [
+            "6.3.2.7.N1"
+          ],
+          "written": true
         },
         {
           "id": "6.3.2.8",
           "title": "Authorize payment",
-          "tasks": []
+          "tasks": [
+            "6.3.2.8.N1",
+            "6.3.2.8.N2",
+            "6.3.2.8.N3"
+          ],
+          "written": true
         },
         {
           "id": "6.3.2.9",
           "title": "Close claim",
-          "tasks": []
+          "tasks": [
+            "6.3.2.9.N1",
+            "6.3.2.9.N2"
+          ],
+          "written": true
         },
         {
           "id": "6.3.2.10",
           "title": "Reconcile warranty transaction disposition",
-          "tasks": []
+          "tasks": [
+            "6.3.2.10.N1"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "support/cases/[id]"
+        "customers/interactions",
+        "decisions",
+        "operations/requests",
+        "support/returned-items",
+        "support/warranty-claims"
+      ],
+      "needs": [
+        "decisions",
+        "support/cases",
+        "support/warranty-claims"
+      ],
+      "makes": [
+        "customers/interactions",
+        "decisions",
+        "operations/requests",
+        "support/warranty-claims"
+      ],
+      "acts": [
+        "decision-record",
+        "interaction",
+        "request",
+        "warranty-claim"
       ],
       "asks_model": [
         "intake",
@@ -6106,6 +6698,83 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "decisions",
+          "fields": [
+            "status",
+            "answer"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "fields": [
+            "root_cause",
+            "product",
+            "refund",
+            "recall"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "supply-chain/suppliers",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "supply-chain/suppliers",
+          "fields": [
+            "name",
+            "supplies",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/recalls",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/recalls",
+          "fields": [
+            "units",
+            "product",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/warranty-claims",
+          "fields": [
+            "status",
+            "failed_part",
+            "registration",
+            "cost"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/product-registrations",
+          "fields": [
+            "serial",
+            "batch"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/supplier-recovery-claims",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/supplier-recovery-claims",
+          "fields": [
+            "status",
+            "agreed"
+          ]
         }
       ],
       "requires": {},
@@ -6113,21 +6782,47 @@
         {
           "id": "6.3.3.1",
           "title": "Create supplier recovery claims",
-          "tasks": []
+          "tasks": [
+            "6.3.3.1.N1",
+            "6.3.3.1.N2",
+            "6.3.3.1.N3",
+            "6.3.3.1.N4",
+            "6.3.3.1.N5"
+          ],
+          "written": true
         },
         {
           "id": "6.3.3.2",
           "title": "Negotiate recoveries with suppliers",
-          "tasks": []
+          "tasks": [
+            "6.3.3.2.N1",
+            "6.3.3.2.N2",
+            "6.3.3.2.N3",
+            "6.3.3.2.N4",
+            "6.3.3.2.N5"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "decisions",
+        "operations/requests",
+        "support/supplier-recovery-claims"
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "needs": [
+        "decisions",
+        "supply-chain/suppliers",
+        "support/cases"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests",
+        "support/supplier-recovery-claims"
+      ],
+      "acts": [
+        "decision-record",
+        "request",
+        "supplier-recovery-claim"
       ]
     },
     {
@@ -6138,6 +6833,34 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "state": "created",
+          "where": {
+            "reason": [
+              "service"
+            ]
+          }
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "fields": [
+            "reason",
+            "summary",
+            "due",
+            "order",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people/team-plan",
+          "fields": [
+            "roles"
+          ]
         }
       ],
       "requires": {},
@@ -6155,9 +6878,11 @@
           "id": "6.3.4.2",
           "title": "Identify and schedule resources to meet service requirements",
           "tasks": [
-            "6.3.4.2.1",
-            "6.3.4.2.2"
-          ]
+            "6.3.4.2.N1",
+            "6.3.4.2.N2",
+            "6.3.4.2.N3"
+          ],
+          "written": true
         },
         {
           "id": "6.3.4.3",
@@ -6180,8 +6905,16 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "support/cases/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "support/cases"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -6259,16 +6992,74 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/obligations",
+          "fields": [
+            "title",
+            "kind",
+            "authority",
+            "due_date",
+            "status"
+          ],
+          "where": {
+            "kind": [
+              "report"
+            ]
+          }
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/obligations",
+          "state": "created",
+          "where": {
+            "kind": [
+              "report"
+            ]
+          }
+        },
+        {
+          "kind": "record-state",
+          "type": "support/recalls",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/recalls",
+          "fields": [
+            "units",
+            "notified",
+            "remedied",
+            "status"
+          ]
         }
       ],
       "requires": {},
-      "activities": [],
-      "writes": [
-        "decisions/[id]"
+      "activities": [
+        {
+          "id": "6.4.4.N1",
+          "title": "Submit regulatory reports",
+          "tasks": [
+            "6.4.4.N1.N1",
+            "6.4.4.N1.N2",
+            "6.4.4.N1.N3"
+          ],
+          "written": true
+        }
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "writes": [
+        "operations/requests"
+      ],
+      "needs": [
+        "legal/obligations",
+        "support/recalls"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ]
     },
     {
@@ -6279,17 +7070,64 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/recall-holders",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/recalls",
+          "fields": [
+            "status",
+            "product"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "sales/orders",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "sales/orders",
+          "fields": [
+            "status",
+            "customer",
+            "lines"
+          ]
         }
       ],
       "requires": {},
-      "activities": [],
-      "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+      "activities": [
+        {
+          "id": "6.4.5.N1",
+          "title": "Monitor and audit recall effectiveness",
+          "tasks": [
+            "6.4.5.N1.N1",
+            "6.4.5.N1.N2",
+            "6.4.5.N1.N3"
+          ],
+          "written": true,
+          "intake": "part"
+        }
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "subject": {
+        "place": "support/recall-holders",
+        "intake": [
+          "sales/orders",
+          "support/recalls"
+        ]
+      },
+      "writes": [
+        "support/recall-holders"
+      ],
+      "makes": [
+        "support/recall-holders"
+      ],
+      "acts": [
+        "recall-holder"
       ]
     },
     {
@@ -6326,6 +7164,44 @@
         },
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "fields": [
+            "kind",
+            "product",
+            "reason"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/survey-responses",
+          "fields": [
+            "answered_at",
+            "answers",
+            "case"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metrics",
+          "fields": [
+            "bands",
+            "status",
+            "target"
+          ],
+          "ids": [
+            "handling-satisfaction"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "decisions",
+          "fields": [
+            "answer",
+            "status"
+          ]
         }
       ],
       "requires": {},
@@ -6339,19 +7215,43 @@
           "id": "6.5.1.2",
           "title": "Analyze customer service data and identify improvement opportunities",
           "tasks": [
-            "6.5.1.2.N1"
-          ]
+            "6.5.1.2.N1",
+            "6.5.1.2.N2",
+            "6.5.1.2.N3",
+            "6.5.1.2.N4"
+          ],
+          "written": true
         },
         {
           "id": "6.5.1.3",
           "title": "Provide customer feedback to product management on customer service experience",
-          "tasks": []
+          "tasks": [
+            "6.5.1.3.N1",
+            "6.5.1.3.N2",
+            "6.5.1.3.N3"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]",
-        "support/cases/[id]"
+        "capabilities/metric-readings",
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/metrics",
+        "support/cases",
+        "support/survey-responses"
+      ],
+      "makes": [
+        "capabilities/metric-readings",
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "metric-reading",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -6366,6 +7266,40 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "schedule",
+          "every": "monthly"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "fields": [
+            "kind",
+            "opened",
+            "reason"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/survey-responses",
+          "fields": [
+            "answered_at",
+            "answers",
+            "case"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metrics",
+          "fields": [
+            "min_count",
+            "status"
+          ],
+          "ids": [
+            "complaint-satisfaction",
+            "complaints-by-reason"
+          ]
         }
       ],
       "requires": {},
@@ -6378,17 +7312,38 @@
         {
           "id": "6.5.2.2",
           "title": "Analyze customer complaint data and identify improvement opportunities",
-          "tasks": []
+          "tasks": [
+            "6.5.2.2.N1"
+          ],
+          "written": true
         },
         {
           "id": "6.5.2.3",
           "title": "Identify common customer complaints",
-          "tasks": []
+          "tasks": [
+            "6.5.2.3.N1",
+            "6.5.2.3.N2",
+            "6.5.2.3.N3"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "support/cases/[id]"
+        "capabilities/metric-readings",
+        "decisions"
+      ],
+      "needs": [
+        "capabilities/metrics",
+        "support/cases",
+        "support/survey-responses"
+      ],
+      "makes": [
+        "capabilities/metric-readings",
+        "decisions"
+      ],
+      "acts": [
+        "decision-record",
+        "metric-reading"
       ],
       "asks_model": [
         "intake",
@@ -6403,6 +7358,44 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "schedule",
+          "every": "monthly"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/survey-responses",
+          "fields": [
+            "answered_at",
+            "answers",
+            "product"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metrics",
+          "fields": [
+            "bands",
+            "status",
+            "target"
+          ],
+          "ids": [
+            "product-satisfaction"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metric-readings",
+          "state": "created",
+          "where": {
+            "metric": [
+              "product-satisfaction"
+            ]
+          },
+          "ids": [
+            "product-satisfaction-"
+          ]
         }
       ],
       "requires": {},
@@ -6425,18 +7418,37 @@
         {
           "id": "6.5.3.4",
           "title": "Analyze product and service satisfaction data and identify improvement opportunities",
-          "tasks": []
+          "tasks": [
+            "6.5.3.4.N1"
+          ],
+          "written": true
         },
         {
           "id": "6.5.3.5",
           "title": "Provide feedback and insights to appropriate teams (product design/development, marketing, manufacturing)",
-          "tasks": []
+          "tasks": [
+            "6.5.3.5.N1",
+            "6.5.3.5.N2",
+            "6.5.3.5.N3"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]",
-        "support/cases/[id]"
+        "capabilities/metric-readings",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/metrics",
+        "support/survey-responses"
+      ],
+      "makes": [
+        "capabilities/metric-readings",
+        "operations/requests"
+      ],
+      "acts": [
+        "metric-reading",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -6451,6 +7463,73 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "schedule",
+          "every": "monthly"
+        },
+        {
+          "kind": "record-state",
+          "type": "decisions",
+          "fields": [
+            "answer",
+            "decided_at",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "fields": [
+            "opened",
+            "product",
+            "reason"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "sales/orders",
+          "fields": [
+            "issue_date",
+            "lines",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metrics",
+          "fields": [
+            "bands",
+            "status",
+            "target"
+          ],
+          "ids": [
+            "warranty-claims-approved",
+            "warranty-claims"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "product",
+          "fields": [
+            "name",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metric-readings",
+          "state": "created",
+          "where": {
+            "metric": [
+              "warranty-claims-approved",
+              "warranty-claims"
+            ]
+          },
+          "ids": [
+            "warranty-claims-approved-",
+            "warranty-claims-"
+          ]
         }
       ],
       "requires": {},
@@ -6463,17 +7542,31 @@
         {
           "id": "6.5.4.2",
           "title": "Monitor and report on warranty management metrics",
-          "tasks": []
+          "tasks": [
+            "6.5.4.2.N1",
+            "6.5.4.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "6.5.4.3",
           "title": "Identify improvement opportunities",
-          "tasks": []
+          "tasks": [
+            "6.5.4.3.N1",
+            "6.5.4.3.N2",
+            "6.5.4.3.N3"
+          ],
+          "written": true
         },
         {
           "id": "6.5.4.4",
           "title": "Identify opportunities to eliminate warranty waste",
-          "tasks": []
+          "tasks": [
+            "6.5.4.4.N1",
+            "6.5.4.4.N2",
+            "6.5.4.4.N3"
+          ],
+          "written": true
         },
         {
           "id": "6.5.4.5",
@@ -6482,8 +7575,20 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "support/cases/[id]"
+        "capabilities/metric-readings",
+        "decisions"
+      ],
+      "needs": [
+        "capabilities/metrics",
+        "product"
+      ],
+      "makes": [
+        "capabilities/metric-readings",
+        "decisions"
+      ],
+      "acts": [
+        "decision-record",
+        "metric-reading"
       ],
       "asks_model": [
         "intake",
@@ -6498,16 +7603,57 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/recalls",
+          "fields": [
+            "hazard",
+            "remedied",
+            "review",
+            "status",
+            "units"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metrics",
+          "fields": [
+            "status"
+          ],
+          "ids": [
+            "recall-remedied"
+          ]
         }
       ],
       "requires": {},
-      "activities": [],
-      "writes": [
-        "decisions/[id]"
+      "activities": [
+        {
+          "id": "6.5.5.N1",
+          "title": "Evaluate recall performance",
+          "tasks": [
+            "6.5.5.N1.N1",
+            "6.5.5.N1.N2",
+            "6.5.5.N1.N3",
+            "6.5.5.N1.N4"
+          ],
+          "written": true
+        }
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "writes": [
+        "capabilities/metric-readings",
+        "operations/requests"
+      ],
+      "needs": [
+        "support/recalls"
+      ],
+      "makes": [
+        "capabilities/metric-readings",
+        "operations/requests"
+      ],
+      "acts": [
+        "metric-reading",
+        "request"
       ]
     },
     {
@@ -10711,14 +11857,7 @@
           ]
         }
       ],
-      "writes": [
-        "decisions/[id]",
-        "finance/budget/[id]",
-        "finance/spend/[id]",
-        "governance/ownership",
-        "money/[id]",
-        "purpose/money/summary"
-      ],
+      "writes": [],
       "asks_model": [
         "intake",
         "subject"
@@ -10731,7 +11870,8 @@
       "title": "Perform planning/budgeting/forecasting",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {},
@@ -10759,13 +11899,17 @@
         {
           "id": "9.1.2.5",
           "title": "Perform variance analysis against forecasts and budgets",
-          "tasks": []
+          "tasks": [],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "finance/budget/[id]",
-        "purpose/money/summary"
+        "finance/budget/[id]"
+      ],
+      "needs": [
+        "finance/budget",
+        "finance/journal",
+        "legal/policies"
       ],
       "asks_model": [
         "intake",
@@ -10778,6 +11922,129 @@
       "process": "9.1.3",
       "title": "Perform cost accounting and control",
       "triggers": [
+        {
+          "kind": "schedule",
+          "every": "monthly"
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/journal",
+          "state": "issued",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/journal",
+          "state": "void",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/journal",
+          "fields": [
+            "lines"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/accounts",
+          "fields": [
+            "account_type",
+            "taxonomy_element",
+            "cost_driver"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/invoices",
+          "state": "issued",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/invoices",
+          "state": "void",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/invoices",
+          "fields": [
+            "lines"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "supply-chain/bills-of-materials",
+          "state": "approved",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "supply-chain/bills-of-materials",
+          "fields": [
+            "lines",
+            "makes",
+            "unit_cost",
+            "assembly_minutes"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "supply-chain/purchase-orders",
+          "fields": [
+            "lines"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "supply-chain/production-orders",
+          "state": "completed",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "supply-chain/production-orders",
+          "fields": [
+            "produced"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metric-readings",
+          "state": "created",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metric-readings",
+          "fields": [
+            "value"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/statements",
+          "state": "approved",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/policies",
+          "state": "approved",
+          "where": {
+            "topic": [
+              "budget"
+            ]
+          }
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/policies",
+          "fields": [
+            "limits"
+          ]
+        },
         {
           "kind": "request"
         }
@@ -10792,12 +12059,14 @@
         {
           "id": "9.1.3.2",
           "title": "Perform profit center accounting",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.1.3.3",
           "title": "Perform cost of sales analysis",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.1.3.4",
@@ -10807,17 +12076,27 @@
         {
           "id": "9.1.3.5",
           "title": "Perform variance analysis",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.1.3.6",
           "title": "Report on profitability",
-          "tasks": []
+          "tasks": [],
+          "written": true
         }
       ],
-      "writes": [
-        "decisions/[id]",
-        "purpose/money/summary"
+      "writes": [],
+      "needs": [
+        "capabilities/metric-readings",
+        "finance/accounts",
+        "finance/invoices",
+        "finance/journal",
+        "finance/statements",
+        "legal/policies",
+        "people/org-units",
+        "supply-chain/bills-of-materials",
+        "supply-chain/production-orders"
       ],
       "asks_model": [
         "intake",
@@ -10835,6 +12114,47 @@
           "every": "monthly"
         },
         {
+          "kind": "record-state",
+          "type": "finance/journal",
+          "state": "issued",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/journal",
+          "state": "void",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/journal",
+          "fields": [
+            "lines"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/accounts",
+          "fields": [
+            "account_type",
+            "taxonomy_element",
+            "cost_driver"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metric-readings",
+          "state": "created",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metric-readings",
+          "fields": [
+            "value"
+          ]
+        },
+        {
           "kind": "request"
         }
       ],
@@ -10848,7 +12168,8 @@
         {
           "id": "9.1.4.2",
           "title": "Measure cost drivers",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.1.4.3",
@@ -10862,11 +12183,11 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "finance/budget/[id]",
-        "finance/spend/[id]",
-        "money/[id]",
-        "purpose/money/summary"
+        "finance/spend/[id]"
+      ],
+      "needs": [
+        "capabilities/metric-readings",
+        "finance/accounts"
       ],
       "asks_model": [
         "intake",
@@ -10880,7 +12201,8 @@
       "title": "Evaluate and manage financial performance",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {},
@@ -10888,27 +12210,36 @@
         {
           "id": "9.1.5.1",
           "title": "Assess customer and product profitability",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.1.5.2",
           "title": "Evaluate new products",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.1.5.3",
           "title": "Perform life cycle costing",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.1.5.4",
           "title": "Optimize customer and product mix",
-          "tasks": []
+          "tasks": [
+            "9.1.5.4.N1",
+            "9.1.5.4.N2",
+            "9.1.5.4.N3"
+          ],
+          "written": true
         },
         {
           "id": "9.1.5.5",
           "title": "Track performance of new-customer and product strategies",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.1.5.6",
@@ -10922,7 +12253,29 @@
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/projects",
+        "finance/accounts",
+        "finance/forecasts",
+        "finance/invoices",
+        "finance/journal",
+        "finance/spend",
+        "people/schedules",
+        "people/timesheets",
+        "product",
+        "sales/opportunities",
+        "sales/price-lists",
+        "strategy/goals",
+        "supply-chain/bills-of-materials",
+        "validation/pricing"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -10936,7 +12289,8 @@
       "title": "Process customer credit",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {},
@@ -10949,36 +12303,68 @@
         {
           "id": "9.2.1.2",
           "title": "Analyze/Approve new account applications",
-          "tasks": []
+          "tasks": [
+            "9.2.1.2.N1",
+            "9.2.1.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.2.1.3",
           "title": "Analyze credit scoring history",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.2.1.4",
           "title": "Forecast credit scoring requirement",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.2.1.5",
           "title": "Review existing accounts",
-          "tasks": []
+          "tasks": [
+            "9.2.1.5.N1",
+            "9.2.1.5.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.2.1.6",
           "title": "Produce credit/collection reports",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.2.1.7",
           "title": "Reinstate or suspend accounts based on credit policies",
-          "tasks": []
+          "tasks": [
+            "9.2.1.7.N1",
+            "9.2.1.7.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "customers",
+        "finance/invoices",
+        "finance/payments",
+        "legal/policies",
+        "parties",
+        "sales/opportunities"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -10992,7 +12378,8 @@
       "title": "Invoice customer",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
@@ -11000,7 +12387,11 @@
         {
           "id": "9.2.2.1",
           "title": "Maintain customer/product master files",
-          "tasks": []
+          "tasks": [
+            "9.2.2.1.N1",
+            "9.2.2.1.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.2.2.2",
@@ -11024,8 +12415,17 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "finance/budget/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "customers",
+        "sales/price-lists"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -11039,7 +12439,8 @@
       "title": "Process accounts receivable (AR)",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {},
@@ -11062,7 +12463,8 @@
         {
           "id": "9.2.3.4",
           "title": "Prepare AR reports",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.2.3.5",
@@ -11070,10 +12472,10 @@
           "tasks": []
         }
       ],
-      "writes": [
-        "decisions/[id]",
-        "money/[id]",
-        "purpose/money/summary"
+      "writes": [],
+      "needs": [
+        "finance/invoices",
+        "finance/payments"
       ],
       "asks_model": [
         "intake",
@@ -11087,7 +12489,20 @@
       "title": "Manage and process collections",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
+        },
+        {
+          "kind": "record-state",
+          "type": "decisions",
+          "fields": [
+            "answer"
+          ],
+          "ids": [
+            "overdue-",
+            "terms-",
+            "default-"
+          ]
         }
       ],
       "requires": {},
@@ -11100,17 +12515,34 @@
         {
           "id": "9.2.4.2",
           "title": "Analyze delinquent account balances",
-          "tasks": []
+          "tasks": [
+            "9.2.4.2.N1",
+            "9.2.4.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.2.4.3",
           "title": "Correspond/Negotiate with delinquent accounts",
-          "tasks": []
+          "tasks": [
+            "9.2.4.3.N1",
+            "9.2.4.3.N2",
+            "9.2.4.3.N3",
+            "9.2.4.3.N4",
+            "9.2.4.3.N5"
+          ],
+          "written": true
         },
         {
           "id": "9.2.4.4",
           "title": "Discuss account resolution with internal parties",
-          "tasks": []
+          "tasks": [
+            "9.2.4.4.N1",
+            "9.2.4.4.N2",
+            "9.2.4.4.N3",
+            "9.2.4.4.N4"
+          ],
+          "written": true
         },
         {
           "id": "9.2.4.5",
@@ -11120,16 +12552,51 @@
         {
           "id": "9.2.4.6",
           "title": "Perform recovery workout",
-          "tasks": []
+          "tasks": [
+            "9.2.4.6.N1",
+            "9.2.4.6.N2",
+            "9.2.4.6.N3",
+            "9.2.4.6.N4",
+            "9.2.4.6.N5",
+            "9.2.4.6.N6"
+          ],
+          "written": true
         },
         {
           "id": "9.2.4.7",
           "title": "Manage default accounts",
-          "tasks": []
+          "tasks": [
+            "9.2.4.7.N1",
+            "9.2.4.7.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "decisions",
+        "finance/instruments",
+        "finance/invoices",
+        "operations/meeting",
+        "operations/requests"
+      ],
+      "needs": [
+        "customers",
+        "customers/interactions",
+        "finance/invoices",
+        "finance/payments",
+        "relationships/contracts"
+      ],
+      "makes": [
+        "decisions",
+        "finance/instruments",
+        "operations/meeting",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "financial-instrument",
+        "meeting",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -11143,7 +12610,24 @@
       "title": "Manage and process adjustments/deductions",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
+        },
+        {
+          "kind": "record-state",
+          "type": "decisions",
+          "fields": [
+            "answer"
+          ],
+          "ids": [
+            "adjust-"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "state": "created",
+          "where": {}
         }
       ],
       "requires": {},
@@ -11156,17 +12640,32 @@
         {
           "id": "9.2.5.2",
           "title": "Analyze adjustments",
-          "tasks": []
+          "tasks": [
+            "9.2.5.2.N1",
+            "9.2.5.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.2.5.3",
           "title": "Correspond/Negotiate with customer",
-          "tasks": []
+          "tasks": [
+            "9.2.5.3.N1",
+            "9.2.5.3.N2",
+            "9.2.5.3.N3"
+          ],
+          "written": true
         },
         {
           "id": "9.2.5.4",
           "title": "Discuss resolution with internal parties",
-          "tasks": []
+          "tasks": [
+            "9.2.5.4.N1",
+            "9.2.5.4.N2",
+            "9.2.5.4.N3",
+            "9.2.5.4.N4"
+          ],
+          "written": true
         },
         {
           "id": "9.2.5.5",
@@ -11180,8 +12679,23 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "finance/budget/[id]"
+        "decisions",
+        "operations/meeting",
+        "operations/requests"
+      ],
+      "needs": [
+        "finance/invoices",
+        "support/cases"
+      ],
+      "makes": [
+        "decisions",
+        "operations/meeting",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "meeting",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -11195,7 +12709,8 @@
       "title": "Manage financial policies and procedures",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {},
@@ -11203,7 +12718,12 @@
         {
           "id": "9.3.1.1",
           "title": "Negotiate service-level agreements",
-          "tasks": []
+          "tasks": [
+            "9.3.1.1.N1",
+            "9.3.1.1.N2",
+            "9.3.1.1.N3"
+          ],
+          "written": true
         },
         {
           "id": "9.3.1.2",
@@ -11218,16 +12738,39 @@
         {
           "id": "9.3.1.4",
           "title": "Set and enforce approval limits",
-          "tasks": []
+          "tasks": [
+            "9.3.1.4.N1",
+            "9.3.1.4.N2",
+            "9.3.1.4.N3"
+          ],
+          "written": true
         },
         {
           "id": "9.3.1.5",
           "title": "Establish common financial systems",
-          "tasks": []
+          "tasks": [
+            "9.3.1.5.N1",
+            "9.3.1.5.N2",
+            "9.3.1.5.N3"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "governance/decision-rights",
+        "it/connections",
+        "legal/policies",
+        "relationships/contracts",
+        "strategy/constraints"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -11242,6 +12785,10 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "schedule",
+          "every": "monthly"
         }
       ],
       "requires": {},
@@ -11284,7 +12831,8 @@
         {
           "id": "9.3.2.8",
           "title": "Prepare trial balance",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.3.2.9",
@@ -11292,10 +12840,10 @@
           "tasks": []
         }
       ],
-      "writes": [
-        "decisions/[id]",
-        "finance/spend/[id]",
-        "money/[id]"
+      "writes": [],
+      "needs": [
+        "finance/accounts",
+        "finance/journal"
       ],
       "asks_model": [
         "intake",
@@ -11309,7 +12857,8 @@
       "title": "Perform fixed-asset accounting",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {},
@@ -11322,7 +12871,12 @@
         {
           "id": "9.3.3.2",
           "title": "Maintain fixed-asset master data files",
-          "tasks": []
+          "tasks": [
+            "9.3.3.2.N1",
+            "9.3.3.2.N2",
+            "9.3.3.2.N3"
+          ],
+          "written": true
         },
         {
           "id": "9.3.3.3",
@@ -11352,16 +12906,33 @@
         {
           "id": "9.3.3.8",
           "title": "Track fixed-assets including physical inventory",
-          "tasks": []
+          "tasks": [
+            "9.3.3.8.N1",
+            "9.3.3.8.N2",
+            "9.3.3.8.N3"
+          ],
+          "written": true
         },
         {
           "id": "9.3.3.9",
           "title": "Provide fixed-asset data to support tax, statutory, and regulatory reporting",
-          "tasks": []
+          "tasks": [],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "assets/leases",
+        "assets/register",
+        "finance/invoices"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -11375,7 +12946,8 @@
       "title": "Perform financial reporting",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {},
@@ -11393,27 +12965,44 @@
         {
           "id": "9.3.4.3",
           "title": "Perform business unit reporting/review management reports",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.3.4.4",
           "title": "Perform consolidated reporting/review of cost management reports",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.3.4.5",
           "title": "Prepare statements for board review",
-          "tasks": []
+          "tasks": [
+            "9.3.4.5.N1",
+            "9.3.4.5.N2",
+            "9.3.4.5.N3"
+          ],
+          "written": true
         },
         {
           "id": "9.3.4.6",
           "title": "Produce quarterly/annual filings and shareholder reports",
-          "tasks": []
+          "tasks": [
+            "9.3.4.6.N1",
+            "9.3.4.6.N2",
+            "9.3.4.6.N3"
+          ],
+          "written": true
         },
         {
           "id": "9.3.4.7",
           "title": "Produce regulatory reports",
-          "tasks": []
+          "tasks": [
+            "9.3.4.7.N1",
+            "9.3.4.7.N2",
+            "9.3.4.7.N3"
+          ],
+          "written": true
         },
         {
           "id": "9.3.4.8",
@@ -11422,8 +13011,25 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "purpose/money/summary"
+        "operations/requests"
+      ],
+      "needs": [
+        "finance/accounts",
+        "finance/budget",
+        "finance/journal",
+        "finance/statements",
+        "finance/tax-registrations",
+        "governance/board",
+        "governance/ownership",
+        "legal/obligations",
+        "legal/risks",
+        "relationships/board-meetings"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -11437,7 +13043,8 @@
       "title": "Perform capital planning and project approval",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
@@ -11455,17 +13062,39 @@
         {
           "id": "9.4.1.3",
           "title": "Review and approve capital projects and fixed-asset acquisitions",
-          "tasks": []
+          "tasks": [
+            "9.4.1.3.N1",
+            "9.4.1.3.N2",
+            "9.4.1.3.N3",
+            "9.4.1.3.N4"
+          ],
+          "written": true
         },
         {
           "id": "9.4.1.4",
           "title": "Conduct financial justification for project approval",
-          "tasks": []
+          "tasks": [],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "finance/budget/[id]"
+        "decisions",
+        "finance/budget/[id]",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/projects",
+        "finance/budget",
+        "finance/forecasts",
+        "legal/policies"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -11479,7 +13108,8 @@
       "title": "Perform capital project accounting",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {},
@@ -11497,7 +13127,8 @@
         {
           "id": "9.4.2.3",
           "title": "Monitor and track capital projects and budget spending",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.4.2.4",
@@ -11507,12 +13138,23 @@
         {
           "id": "9.4.2.5",
           "title": "Measure financial returns on completed capital projects",
-          "tasks": []
+          "tasks": [
+            "9.4.2.5.N1"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "finance/spend/[id]"
+        "decisions"
+      ],
+      "needs": [
+        "capabilities/metric-readings",
+        "capabilities/projects",
+        "decisions",
+        "finance/journal"
+      ],
+      "acts": [
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -11682,7 +13324,28 @@
       "title": "Process accounts payable (AP)",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/invoices",
+          "state": "issued",
+          "where": {
+            "direction": [
+              "received"
+            ]
+          }
+        },
+        {
+          "kind": "record-state",
+          "type": "customers/interactions",
+          "state": "created",
+          "where": {
+            "direction": [
+              "inbound"
+            ]
+          }
         }
       ],
       "requires": {},
@@ -11695,7 +13358,11 @@
         {
           "id": "9.6.1.2",
           "title": "Maintain/Manage electronic commerce",
-          "tasks": []
+          "tasks": [
+            "9.6.1.2.N1",
+            "9.6.1.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.6.1.3",
@@ -11720,7 +13387,13 @@
         {
           "id": "9.6.1.7",
           "title": "Research/Resolve payable exceptions",
-          "tasks": []
+          "tasks": [
+            "9.6.1.7.N1",
+            "9.6.1.7.N2",
+            "9.6.1.7.N3",
+            "9.6.1.7.N4"
+          ],
+          "written": true
         },
         {
           "id": "9.6.1.8",
@@ -11730,7 +13403,11 @@
         {
           "id": "9.6.1.9",
           "title": "Respond to AP inquiries",
-          "tasks": []
+          "tasks": [
+            "9.6.1.9.N1",
+            "9.6.1.9.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.6.1.10",
@@ -11744,9 +13421,24 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "finance/spend/[id]",
-        "money/[id]"
+        "finance/invoices",
+        "operations/requests"
+      ],
+      "needs": [
+        "customers/interactions",
+        "finance/invoices",
+        "finance/payments",
+        "it/connections",
+        "supply-chain/purchase-orders",
+        "supply-chain/shipments",
+        "supply-chain/suppliers"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "invoice",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -11808,7 +13500,8 @@
       "title": "Manage corporate credit cards",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
@@ -11821,7 +13514,11 @@
         {
           "id": "9.6.3.2",
           "title": "Process corporate credit card requests",
-          "tasks": []
+          "tasks": [
+            "9.6.3.2.N1",
+            "9.6.3.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.6.3.3",
@@ -11845,9 +13542,18 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "finance/spend/[id]",
+        "decisions",
         "money/[id]"
+      ],
+      "needs": [
+        "finance/instruments",
+        "people"
+      ],
+      "makes": [
+        "decisions"
+      ],
+      "acts": [
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -11861,7 +13567,8 @@
       "title": "Manage treasury policies and procedures",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {},
@@ -11904,11 +13611,25 @@
         {
           "id": "9.7.1.8",
           "title": "Define treasury security requirements",
-          "tasks": []
+          "tasks": [
+            "9.7.1.8.N1",
+            "9.7.1.8.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "money",
+        "people"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -11922,7 +13643,8 @@
       "title": "Manage cash",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
@@ -11950,7 +13672,11 @@
         {
           "id": "9.7.2.5",
           "title": "Manage cash flows",
-          "tasks": []
+          "tasks": [
+            "9.7.2.5.N1",
+            "9.7.2.5.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.7.2.6",
@@ -11965,15 +13691,40 @@
         {
           "id": "9.7.2.8",
           "title": "Analyze, negotiate, resolve, and confirm bank fees",
-          "tasks": []
+          "tasks": [
+            "9.7.2.8.N1",
+            "9.7.2.8.N2",
+            "9.7.2.8.N3",
+            "9.7.2.8.N4",
+            "9.7.2.8.N5",
+            "9.7.2.8.N6"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "finance/budget/[id]",
-        "finance/spend/[id]",
+        "decisions",
+        "finance/invoices",
         "money/[id]",
+        "operations/requests",
         "purpose/money/summary"
+      ],
+      "needs": [
+        "finance/forecasts",
+        "finance/invoices",
+        "finance/payments",
+        "legal/obligations",
+        "money",
+        "purpose/money/summary"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "invoice",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -11987,7 +13738,8 @@
       "title": "Manage in-house bank accounts",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "monthly"
         }
       ],
       "requires": {},
@@ -12025,11 +13777,16 @@
         {
           "id": "9.7.3.7",
           "title": "Provide account statements for in-house bank accounts",
-          "tasks": []
+          "tasks": [],
+          "written": true
         }
       ],
-      "writes": [
-        "decisions/[id]"
+      "writes": [],
+      "needs": [
+        "finance/accounts",
+        "finance/journal",
+        "finance/payments",
+        "money"
       ],
       "asks_model": [
         "intake",
@@ -12045,9 +13802,6 @@
         {
           "kind": "schedule",
           "every": "weekly"
-        },
-        {
-          "kind": "request"
         }
       ],
       "requires": {},
@@ -12060,17 +13814,25 @@
         {
           "id": "9.7.4.2",
           "title": "Manage financial intermediary relationships",
-          "tasks": []
+          "tasks": [
+            "9.7.4.2.N1",
+            "9.7.4.2.N2",
+            "9.7.4.2.N3",
+            "9.7.4.2.N4"
+          ],
+          "written": true
         },
         {
           "id": "9.7.4.3",
           "title": "Manage liquidity",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.7.4.4",
           "title": "Manage issuer exposure",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.7.4.5",
@@ -12094,9 +13856,23 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "money/[id]",
+        "decisions",
+        "governance/ownership",
+        "operations/requests"
+      ],
+      "needs": [
+        "finance/instruments",
+        "investor-relations/raises",
+        "parties",
         "purpose/money/summary"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -12110,7 +13886,8 @@
       "title": "Monitor and execute risk and hedging transactions",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {},
@@ -12128,7 +13905,8 @@
             "9.7.5.2.2",
             "9.7.5.2.3",
             "9.7.5.2.4"
-          ]
+          ],
+          "written": true
         },
         {
           "id": "9.7.5.3",
@@ -12139,7 +13917,8 @@
             "9.7.5.3.3",
             "9.7.5.3.4",
             "9.7.5.3.5"
-          ]
+          ],
+          "written": true
         },
         {
           "id": "9.7.5.4",
@@ -12149,7 +13928,8 @@
             "9.7.5.4.2",
             "9.7.5.4.3",
             "9.7.5.4.4"
-          ]
+          ],
+          "written": true
         },
         {
           "id": "9.7.5.5",
@@ -12168,8 +13948,16 @@
           "tasks": []
         }
       ],
-      "writes": [
-        "decisions/[id]"
+      "writes": [],
+      "needs": [
+        "decisions",
+        "finance/accounts",
+        "finance/exchange-rates",
+        "finance/instruments",
+        "finance/invoices",
+        "finance/journal",
+        "finance/payments",
+        "relationships/contracts"
       ],
       "asks_model": [
         "intake",
@@ -12205,7 +13993,8 @@
       "title": "Establish internal controls, policies, and procedures",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {},
@@ -12213,7 +14002,13 @@
         {
           "id": "9.8.1.1",
           "title": "Establish board of directors and audit committee",
-          "tasks": []
+          "tasks": [
+            "9.8.1.1.N1",
+            "9.8.1.1.N2",
+            "9.8.1.1.N3",
+            "9.8.1.1.N4"
+          ],
+          "written": true
         },
         {
           "id": "9.8.1.2",
@@ -12228,16 +14023,42 @@
         {
           "id": "9.8.1.4",
           "title": "Define business process objectives and risks",
-          "tasks": []
+          "tasks": [
+            "9.8.1.4.N1",
+            "9.8.1.4.N2",
+            "9.8.1.4.N3",
+            "9.8.1.4.N4"
+          ],
+          "written": true
         },
         {
           "id": "9.8.1.5",
           "title": "Define entity/unit risk tolerances",
-          "tasks": []
+          "tasks": [
+            "9.8.1.5.N1",
+            "9.8.1.5.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/metrics",
+        "capabilities/processes",
+        "governance/board",
+        "legal/obligations",
+        "legal/policies",
+        "legal/risks",
+        "people",
+        "people/org-units"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -12282,7 +14103,8 @@
       "title": "Report on internal controls compliance",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
@@ -12290,26 +14112,53 @@
         {
           "id": "9.8.3.1",
           "title": "Report to external auditors",
-          "tasks": []
+          "tasks": [
+            "9.8.3.1.N1",
+            "9.8.3.1.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.8.3.2",
           "title": "Report to regulators, share-/debt-holders, securities exchanges, etc.",
-          "tasks": []
+          "tasks": [
+            "9.8.3.2.N1",
+            "9.8.3.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.8.3.3",
           "title": "Report to third parties",
-          "tasks": []
+          "tasks": [
+            "9.8.3.3.N1",
+            "9.8.3.3.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.8.3.4",
           "title": "Report to internal management",
-          "tasks": []
+          "tasks": [],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "it/services",
+        "legal/audit-findings",
+        "legal/audits",
+        "legal/control-tests",
+        "legal/controls",
+        "legal/obligations"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -12323,7 +14172,8 @@
       "title": "Develop tax strategy and plan",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {},
@@ -12331,12 +14181,22 @@
         {
           "id": "9.9.1.1",
           "title": "Develop foreign, national, state, and local tax strategy",
-          "tasks": []
+          "tasks": [
+            "9.9.1.1.N1",
+            "9.9.1.1.N2",
+            "9.9.1.1.N3",
+            "9.9.1.1.N4"
+          ],
+          "written": true
         },
         {
           "id": "9.9.1.2",
           "title": "Consolidate and optimize total tax plan",
-          "tasks": []
+          "tasks": [
+            "9.9.1.2.N1",
+            "9.9.1.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.9.1.3",
@@ -12345,8 +14205,23 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "finance/budget/[id]"
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "finance/forecasts",
+        "finance/tax-registrations",
+        "governance/ownership",
+        "legal/obligations",
+        "product"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -12360,7 +14235,8 @@
       "title": "Process taxes",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
@@ -12368,17 +14244,29 @@
         {
           "id": "9.9.2.1",
           "title": "Perform tax planning/strategy",
-          "tasks": []
+          "tasks": [
+            "9.9.2.1.N1",
+            "9.9.2.1.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.9.2.2",
           "title": "Prepare tax returns",
-          "tasks": []
+          "tasks": [
+            "9.9.2.2.N1",
+            "9.9.2.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.9.2.3",
           "title": "Prepare foreign taxes",
-          "tasks": []
+          "tasks": [
+            "9.9.2.3.N1",
+            "9.9.2.3.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.9.2.4",
@@ -12395,17 +14283,41 @@
           "title": "Monitor tax compliance",
           "tasks": [
             "9.9.2.6.N1"
-          ]
+          ],
+          "written": true
         },
         {
           "id": "9.9.2.7",
           "title": "Address tax inquiries",
-          "tasks": []
+          "tasks": [
+            "9.9.2.7.N1",
+            "9.9.2.7.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "finance/budget/[id]"
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "decisions",
+        "finance/exchange-rates",
+        "finance/invoices",
+        "finance/journal",
+        "finance/payments",
+        "finance/tax-registrations",
+        "legal/authority-notices",
+        "legal/filings",
+        "legal/obligations"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -12461,13 +14373,38 @@
       "title": "Monitor currency exposure/hedge currency",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {},
-      "activities": [],
+      "activities": [
+        {
+          "id": "9.10.3.N1",
+          "title": "Work out what is open in each currency and ask about cover",
+          "tasks": [
+            "9.10.3.N1.N1",
+            "9.10.3.N1.N2"
+          ],
+          "written": true
+        }
+      ],
       "writes": [
-        "decisions/[id]"
+        "decisions"
+      ],
+      "needs": [
+        "finance/accounts",
+        "finance/exchange-rates",
+        "finance/instruments",
+        "finance/invoices",
+        "finance/journal",
+        "finance/payments"
+      ],
+      "makes": [
+        "decisions"
+      ],
+      "acts": [
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -12542,13 +14479,42 @@
       "title": "Classify products",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {},
-      "activities": [],
+      "activities": [
+        {
+          "id": "9.11.3.N1",
+          "title": "Settle the customs code of what is sent abroad",
+          "tasks": [
+            "9.11.3.N1.N1",
+            "9.11.3.N1.N2",
+            "9.11.3.N1.N3",
+            "9.11.3.N1.N4"
+          ],
+          "written": true
+        }
+      ],
       "writes": [
-        "decisions/[id]"
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "legal/authority-notices",
+        "product",
+        "supply-chain/bills-of-materials",
+        "supply-chain/items",
+        "supply-chain/shipments"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -13968,6 +15934,20 @@
           "every": "once"
         },
         {
+          "kind": "schedule",
+          "every": "quarterly"
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/policies",
+          "state": "approved",
+          "where": {
+            "topic": [
+              "risk"
+            ]
+          }
+        },
+        {
           "kind": "request"
         }
       ],
@@ -13993,19 +15973,33 @@
         {
           "id": "11.1.1.4",
           "title": "Coordinate the sharing of risk knowledge across the organization",
-          "tasks": []
+          "tasks": [
+            "11.1.1.4.N1"
+          ],
+          "written": true
         },
         {
           "id": "11.1.1.5",
           "title": "Prepare and report enterprise risk to executive management and board",
-          "tasks": []
+          "tasks": [
+            "11.1.1.5.N1"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "legal/obligations/[id]",
-        "legal/risks/[id]",
-        "operations/handoff/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "governance/board",
+        "legal/policies",
+        "legal/risks"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -14046,12 +16040,18 @@
         {
           "id": "11.1.2.4",
           "title": "Verify business unit and functional risk mitigation plans are implemented",
-          "tasks": []
+          "tasks": [
+            "11.1.2.4.N1"
+          ],
+          "written": true
         },
         {
           "id": "11.1.2.5",
           "title": "Ensure risks and risk mitigation actions are monitored",
-          "tasks": []
+          "tasks": [
+            "11.1.2.5.N1"
+          ],
+          "written": true
         },
         {
           "id": "11.1.2.6",
@@ -14061,25 +16061,44 @@
         {
           "id": "11.1.2.7",
           "title": "Coordinate business unit and functional risk management activities",
-          "tasks": []
+          "tasks": [
+            "11.1.2.7.N1"
+          ],
+          "written": true
         },
         {
           "id": "11.1.2.8",
           "title": "Ensure that each business unit/function follows the enterprise risk management process",
           "tasks": [
-            "11.1.2.8.N1"
-          ]
+            "11.1.2.8.N1",
+            "11.1.2.8.N2"
+          ],
+          "written": true
         },
         {
           "id": "11.1.2.9",
           "title": "Ensure that each business unit/function follows the enterprise risk reporting process",
-          "tasks": []
+          "tasks": [
+            "11.1.2.9.N1"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "legal/risks/[id]",
-        "operations/handoff/[id]"
+        "legal/audit-findings",
+        "operations/requests"
+      ],
+      "needs": [
+        "legal/policies",
+        "legal/risks"
+      ],
+      "makes": [
+        "legal/audit-findings",
+        "operations/requests"
+      ],
+      "acts": [
+        "audit-finding",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -14092,6 +16111,12 @@
       "process": "11.1.3",
       "title": "Manage business unit and function risk",
       "triggers": [
+        {
+          "kind": "record-state",
+          "type": "capabilities/metric-readings",
+          "state": "created",
+          "where": {}
+        },
         {
           "kind": "request"
         }
@@ -14123,7 +16148,10 @@
         {
           "id": "11.1.3.5",
           "title": "Monitor risks",
-          "tasks": []
+          "tasks": [
+            "11.1.3.5.N1"
+          ],
+          "written": true
         },
         {
           "id": "11.1.3.6",
@@ -14137,10 +16165,16 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "legal/obligations/[id]",
-        "legal/risks/[id]",
-        "operations/handoff/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "legal/risks"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -14239,7 +16273,10 @@
         {
           "id": "11.2.2.7",
           "title": "Compile and communicate compliance scorecard(s)",
-          "tasks": []
+          "tasks": [
+            "11.2.2.7.N1"
+          ],
+          "written": true
         },
         {
           "id": "11.2.2.8",
@@ -14253,9 +16290,18 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "legal/obligations/[id]",
-        "operations/handoff/[id]"
+        "capabilities/metric-readings"
+      ],
+      "needs": [
+        "capabilities/metrics",
+        "legal/control-tests",
+        "legal/obligations"
+      ],
+      "makes": [
+        "capabilities/metric-readings"
+      ],
+      "acts": [
+        "metric-reading"
       ],
       "asks_model": [
         "intake",
@@ -14314,19 +16360,64 @@
       "title": "Identify/dedicate resources",
       "triggers": [
         {
+          "kind": "record-state",
+          "type": "legal/corrective-actions",
+          "state": "created",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/corrective-actions",
+          "state": "active",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/corrective-actions",
+          "fields": [
+            "steps"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "decisions",
+          "fields": [
+            "answer"
+          ],
+          "ids": [
+            "set-aside-for-"
+          ]
+        },
+        {
           "kind": "request"
         }
       ],
       "requires": {},
-      "activities": [],
-      "writes": [
-        "decisions/[id]",
-        "legal/obligations/[id]",
-        "operations/handoff/[id]"
+      "activities": [
+        {
+          "id": "11.3.3.N1",
+          "title": "Identify/dedicate resources",
+          "tasks": [
+            "11.3.3.N1.N1",
+            "11.3.3.N1.N2"
+          ],
+          "written": true
+        }
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "writes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "legal/corrective-actions"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ]
     },
     {
@@ -14492,19 +16583,37 @@
       "title": "Share knowledge of specific risks across other parts of the organization",
       "triggers": [
         {
+          "kind": "record-state",
+          "type": "legal/corrective-actions",
+          "state": "completed",
+          "where": {}
+        },
+        {
           "kind": "request"
         }
       ],
       "requires": {},
-      "activities": [],
-      "writes": [
-        "decisions/[id]",
-        "legal/risks/[id]",
-        "operations/handoff/[id]"
+      "activities": [
+        {
+          "id": "11.4.5.N1",
+          "title": "Share knowledge of specific risks across other parts of the organization",
+          "tasks": [
+            "11.4.5.N1.N1"
+          ],
+          "written": true
+        }
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "writes": [
+        "operations/requests"
+      ],
+      "needs": [
+        "legal/corrective-actions"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ]
     },
     {
@@ -15302,8 +17411,17 @@
           "id": "13.1.1.1",
           "title": "Define and manage governance approach",
           "tasks": [
-            "13.1.1.1.N1"
-          ]
+            "13.1.1.1.N1",
+            "13.1.1.1.N2",
+            "13.1.1.1.N3",
+            "13.1.1.1.N4",
+            "13.1.1.1.N5",
+            "13.1.1.1.N6",
+            "13.1.1.1.N7",
+            "13.1.1.1.N8",
+            "13.1.1.1.N9"
+          ],
+          "written": true
         },
         {
           "id": "13.1.1.2",
@@ -15318,14 +17436,41 @@
         {
           "id": "13.1.1.4",
           "title": "Perform process governance activities",
-          "tasks": []
+          "tasks": [
+            "13.1.1.4.N1",
+            "13.1.1.4.N2",
+            "13.1.1.4.N3",
+            "13.1.1.4.N4",
+            "13.1.1.4.N5",
+            "13.1.1.4.N6"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "capabilities/postmortems/[id]",
+        "capabilities/knowledge-articles",
+        "capabilities/metric-readings",
+        "capabilities/metrics",
         "capabilities/processes/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/processes"
+      ],
+      "makes": [
+        "capabilities/knowledge-articles",
+        "capabilities/metric-readings",
+        "capabilities/metrics",
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "knowledge-article",
+        "metric",
+        "metric-reading",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -15426,6 +17571,21 @@
         },
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/processes",
+          "fields": [
+            "steps"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people/skills",
+          "fields": [
+            "held_by",
+            "needed_by"
+          ]
         }
       ],
       "requires": {},
@@ -15433,7 +17593,12 @@
         {
           "id": "13.1.4.1",
           "title": "Provide process training",
-          "tasks": []
+          "tasks": [
+            "13.1.4.1.N1",
+            "13.1.4.1.N2",
+            "13.1.4.1.N3"
+          ],
+          "written": true
         },
         {
           "id": "13.1.4.2",
@@ -15451,7 +17616,18 @@
       "writes": [
         "capabilities/processes/[id]",
         "decisions/[id]",
-        "operations/handoff/[id]"
+        "operations/handoff/[id]",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/processes",
+        "people/skills"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -15466,6 +17642,72 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metric-readings",
+          "fields": [
+            "value"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metrics",
+          "fields": [
+            "target"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/postmortems",
+          "fields": [
+            "contributing_causes"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/benchmarks",
+          "fields": [
+            "our_value",
+            "median",
+            "comparable"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "strategy/goals",
+          "fields": [
+            "statement"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "decisions",
+          "fields": [
+            "answer"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/process-improvements",
+          "fields": [
+            "process"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/projects",
+          "fields": [
+            "ends",
+            "manager"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/processes",
+          "fields": [
+            "steps"
+          ]
         }
       ],
       "requires": {},
@@ -15473,17 +17715,39 @@
         {
           "id": "13.1.5.1",
           "title": "Identify and select improvement opportunities",
-          "tasks": []
+          "tasks": [
+            "13.1.5.1.N1",
+            "13.1.5.1.N2",
+            "13.1.5.1.N3",
+            "13.1.5.1.N4",
+            "13.1.5.1.N5",
+            "13.1.5.1.N6"
+          ],
+          "written": true
         },
         {
           "id": "13.1.5.2",
           "title": "Select process improvement methodology",
-          "tasks": []
+          "tasks": [
+            "13.1.5.2.N1",
+            "13.1.5.2.N2",
+            "13.1.5.2.N3",
+            "13.1.5.2.N4",
+            "13.1.5.2.N5"
+          ],
+          "written": true
         },
         {
           "id": "13.1.5.3",
           "title": "Manage improvement projects",
-          "tasks": []
+          "tasks": [
+            "13.1.5.3.N1",
+            "13.1.5.3.N2",
+            "13.1.5.3.N3",
+            "13.1.5.3.N4",
+            "13.1.5.3.N5"
+          ],
+          "written": true
         },
         {
           "id": "13.1.5.4",
@@ -15492,9 +17756,33 @@
         }
       ],
       "writes": [
+        "capabilities/knowledge-articles",
+        "capabilities/process-improvements",
         "capabilities/processes/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "capabilities/projects",
+        "capabilities/stakeholders",
+        "decisions",
+        "operations/handoff/[id]",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/processes"
+      ],
+      "makes": [
+        "capabilities/knowledge-articles",
+        "capabilities/process-improvements",
+        "capabilities/projects",
+        "capabilities/stakeholders",
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "knowledge-article",
+        "process-improvement",
+        "project",
+        "project-stakeholder-register",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -15509,6 +17797,13 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "strategy/goals",
+          "fields": [
+            "statement"
+          ]
         }
       ],
       "requires": {},
@@ -15516,12 +17811,32 @@
         {
           "id": "13.2.1.1",
           "title": "Establish portfolio strategy",
-          "tasks": []
+          "tasks": [
+            "13.2.1.1.N1",
+            "13.2.1.1.N2",
+            "13.2.1.1.N3",
+            "13.2.1.1.N4",
+            "13.2.1.1.N5",
+            "13.2.1.1.N6",
+            "13.2.1.1.N7"
+          ],
+          "written": true
         },
         {
           "id": "13.2.1.2",
           "title": "Define portfolio governance",
-          "tasks": []
+          "tasks": [
+            "13.2.1.2.N1",
+            "13.2.1.2.N2",
+            "13.2.1.2.N3",
+            "13.2.1.2.N4",
+            "13.2.1.2.N5",
+            "13.2.1.2.N6",
+            "13.2.1.2.N7",
+            "13.2.1.2.N8",
+            "13.2.1.2.N9"
+          ],
+          "written": true
         },
         {
           "id": "13.2.1.3",
@@ -15530,9 +17845,25 @@
         }
       ],
       "writes": [
-        "capabilities/processes/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "capabilities/metrics",
+        "capabilities/processes",
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "strategy/goals"
+      ],
+      "makes": [
+        "capabilities/metrics",
+        "capabilities/processes",
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "metric",
+        "process",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -15547,6 +17878,13 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "strategy/goals",
+          "fields": [
+            "statement"
+          ]
         }
       ],
       "requires": {},
@@ -15569,13 +17907,35 @@
         {
           "id": "13.2.2.4",
           "title": "Review and report program performance",
-          "tasks": []
+          "tasks": [
+            "13.2.2.4.N1",
+            "13.2.2.4.N2",
+            "13.2.2.4.N3",
+            "13.2.2.4.N4",
+            "13.2.2.4.N5",
+            "13.2.2.4.N6"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "capabilities/processes/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "capabilities/performance-assessments",
+        "capabilities/projects",
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/projects"
+      ],
+      "makes": [
+        "capabilities/performance-assessments",
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "performance-assessment",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -15590,6 +17950,22 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/projects",
+          "fields": [
+            "ends",
+            "budget"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metrics",
+          "fields": [
+            "target",
+            "bands"
+          ]
         }
       ],
       "requires": {},
@@ -15609,7 +17985,14 @@
         {
           "id": "13.2.3.2",
           "title": "Identify appropriate project management methodologies",
-          "tasks": []
+          "tasks": [
+            "13.2.3.2.N1",
+            "13.2.3.2.N2",
+            "13.2.3.2.N3",
+            "13.2.3.2.N4",
+            "13.2.3.2.N5"
+          ],
+          "written": true
         },
         {
           "id": "13.2.3.3",
@@ -15640,7 +18023,17 @@
         {
           "id": "13.2.3.5",
           "title": "Review and report project performance",
-          "tasks": []
+          "tasks": [
+            "13.2.3.5.N1",
+            "13.2.3.5.N2",
+            "13.2.3.5.N3",
+            "13.2.3.5.N4",
+            "13.2.3.5.N5",
+            "13.2.3.5.N6",
+            "13.2.3.5.N7",
+            "13.2.3.5.N8"
+          ],
+          "written": true
         },
         {
           "id": "13.2.3.6",
@@ -15649,9 +18042,27 @@
         }
       ],
       "writes": [
-        "capabilities/processes/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "capabilities/metric-readings",
+        "capabilities/performance-assessments",
+        "capabilities/projects",
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/metrics",
+        "capabilities/projects"
+      ],
+      "makes": [
+        "capabilities/metric-readings",
+        "capabilities/performance-assessments",
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "metric-reading",
+        "performance-assessment",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -15666,6 +18077,67 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "fields": [
+            "kind",
+            "summary",
+            "reason",
+            "root_cause",
+            "capability"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "product/capabilities",
+          "fields": [
+            "product",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "strategy/requirements",
+          "fields": [
+            "statement",
+            "weight",
+            "verified_by",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/obligations",
+          "fields": [
+            "title",
+            "kind",
+            "authority",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metrics",
+          "fields": [
+            "collection_method",
+            "target"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metric-readings",
+          "fields": [
+            "value"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people/team-plan",
+          "fields": [
+            "roles"
+          ]
         }
       ],
       "requires": {},
@@ -15673,12 +18145,27 @@
         {
           "id": "13.3.1.1",
           "title": "Define critical-to-quality characteristics",
-          "tasks": []
+          "tasks": [
+            "13.3.1.1.N1",
+            "13.3.1.1.N2",
+            "13.3.1.1.N3",
+            "13.3.1.1.N4",
+            "13.3.1.1.N5"
+          ],
+          "written": true
         },
         {
           "id": "13.3.1.2",
           "title": "Define preventive quality activities",
-          "tasks": []
+          "tasks": [
+            "13.3.1.2.N1",
+            "13.3.1.2.N2",
+            "13.3.1.2.N3",
+            "13.3.1.2.N4",
+            "13.3.1.2.N5",
+            "13.3.1.2.N6"
+          ],
+          "written": true
         },
         {
           "id": "13.3.1.3",
@@ -15693,18 +18180,60 @@
         {
           "id": "13.3.1.4",
           "title": "Prove capability to assess compliance with requirements",
-          "tasks": []
+          "tasks": [
+            "13.3.1.4.N1",
+            "13.3.1.4.N2",
+            "13.3.1.4.N3",
+            "13.3.1.4.N4",
+            "13.3.1.4.N5",
+            "13.3.1.4.N6",
+            "13.3.1.4.N7"
+          ],
+          "written": true
         },
         {
           "id": "13.3.1.5",
           "title": "Finalize quality plan",
-          "tasks": []
+          "tasks": [
+            "13.3.1.5.N1",
+            "13.3.1.5.N2",
+            "13.3.1.5.N3",
+            "13.3.1.5.N4",
+            "13.3.1.5.N5",
+            "13.3.1.5.N6"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "capabilities/processes/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "capabilities/metric-readings",
+        "capabilities/metrics",
+        "capabilities/processes",
+        "capabilities/quality-characteristics",
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/metric-readings",
+        "product",
+        "strategy/requirements",
+        "support/cases"
+      ],
+      "makes": [
+        "capabilities/metric-readings",
+        "capabilities/metrics",
+        "capabilities/processes",
+        "capabilities/quality-characteristics",
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "metric",
+        "metric-reading",
+        "process",
+        "quality-characteristic",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -15727,26 +18256,48 @@
           "id": "13.3.2.1",
           "title": "Test against quality plan",
           "tasks": [
+            "13.3.2.1.N1",
             "13.3.2.1.1",
+            "13.3.2.1.N2",
             "13.3.2.1.2",
+            "13.3.2.1.N3",
             "13.3.2.1.3"
-          ]
+          ],
+          "written": true
         },
         {
           "id": "13.3.2.2",
           "title": "Assess results of tests",
           "tasks": [
-            "13.3.2.2.1",
-            "13.3.2.2.2",
             "13.3.2.2.3",
+            "13.3.2.2.N1",
+            "13.3.2.2.N2",
             "13.3.2.2.4"
-          ]
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "capabilities/processes/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "capabilities/metric-readings",
+        "capabilities/performance-assessments",
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/metrics",
+        "supply-chain/inspections"
+      ],
+      "makes": [
+        "capabilities/metric-readings",
+        "capabilities/performance-assessments",
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "metric-reading",
+        "performance-assessment",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -15815,6 +18366,24 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "strategy/goals",
+          "fields": [
+            "statement",
+            "measures",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/processes",
+          "fields": [
+            "inputs",
+            "outputs",
+            "status"
+          ]
         }
       ],
       "requires": {},
@@ -15822,45 +18391,145 @@
         {
           "id": "13.3.4.1",
           "title": "Define the quality strategy",
-          "tasks": []
+          "tasks": [
+            "13.3.4.1.N1",
+            "13.3.4.1.N2",
+            "13.3.4.1.N3",
+            "13.3.4.1.N4",
+            "13.3.4.1.N5",
+            "13.3.4.1.N6",
+            "13.3.4.1.N7",
+            "13.3.4.1.N8",
+            "13.3.4.1.N9"
+          ],
+          "written": true
         },
         {
           "id": "13.3.4.2",
           "title": "Plan and deploy the EQMS scope, targets, and goals",
-          "tasks": []
+          "tasks": [
+            "13.3.4.2.N1",
+            "13.3.4.2.N2",
+            "13.3.4.2.N3",
+            "13.3.4.2.N4",
+            "13.3.4.2.N5",
+            "13.3.4.2.N6",
+            "13.3.4.2.N7",
+            "13.3.4.2.N8",
+            "13.3.4.2.N9",
+            "13.3.4.2.N10"
+          ],
+          "written": true
         },
         {
           "id": "13.3.4.3",
           "title": "Identify core EQMS processes, controls, and metrics",
-          "tasks": []
+          "tasks": [
+            "13.3.4.3.N1",
+            "13.3.4.3.N2",
+            "13.3.4.3.N3",
+            "13.3.4.3.N4",
+            "13.3.4.3.N5",
+            "13.3.4.3.N6",
+            "13.3.4.3.N7",
+            "13.3.4.3.N8",
+            "13.3.4.3.N9"
+          ],
+          "written": true
         },
         {
           "id": "13.3.4.4",
           "title": "Develop and document EQMS policies, procedures, standards, and measures",
-          "tasks": []
+          "tasks": [
+            "13.3.4.4.N1",
+            "13.3.4.4.N2",
+            "13.3.4.4.N3",
+            "13.3.4.4.N4",
+            "13.3.4.4.N5",
+            "13.3.4.4.N6",
+            "13.3.4.4.N7",
+            "13.3.4.4.N8",
+            "13.3.4.4.N9"
+          ],
+          "written": true
         },
         {
           "id": "13.3.4.5",
           "title": "Assess the EQMS performance",
-          "tasks": []
+          "tasks": [
+            "13.3.4.5.N1",
+            "13.3.4.5.N2",
+            "13.3.4.5.N3",
+            "13.3.4.5.N4",
+            "13.3.4.5.N5",
+            "13.3.4.5.N6",
+            "13.3.4.5.N7",
+            "13.3.4.5.N8",
+            "13.3.4.5.N9",
+            "13.3.4.5.N10",
+            "13.3.4.5.N11",
+            "13.3.4.5.N12",
+            "13.3.4.5.N13"
+          ],
+          "written": true
         },
         {
           "id": "13.3.4.6",
           "title": "Create environment and capability for EQMS improvement(s)",
           "tasks": [
             "13.3.4.6.1",
-            "13.3.4.6.2",
-            "13.3.4.6.3",
             "13.3.4.6.4",
+            "13.3.4.6.N1",
+            "13.3.4.6.6",
+            "13.3.4.6.N2",
+            "13.3.4.6.N3",
+            "13.3.4.6.N4",
             "13.3.4.6.5",
-            "13.3.4.6.6"
-          ]
+            "13.3.4.6.N5",
+            "13.3.4.6.3",
+            "13.3.4.6.N6",
+            "13.3.4.6.2",
+            "13.3.4.6.N7"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "capabilities/processes/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "capabilities/knowledge-articles",
+        "capabilities/metric-readings",
+        "capabilities/metrics",
+        "capabilities/performance-assessments",
+        "capabilities/processes",
+        "capabilities/projects",
+        "capabilities/stakeholders",
+        "decisions",
+        "operations/handoff/[id]",
+        "operations/requests"
+      ],
+      "needs": [
+        "strategy/goals"
+      ],
+      "makes": [
+        "capabilities/knowledge-articles",
+        "capabilities/metric-readings",
+        "capabilities/metrics",
+        "capabilities/performance-assessments",
+        "capabilities/processes",
+        "capabilities/projects",
+        "capabilities/stakeholders",
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "knowledge-article",
+        "metric",
+        "metric-reading",
+        "performance-assessment",
+        "process",
+        "project",
+        "project-stakeholder-register",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -15875,6 +18544,34 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/projects",
+          "fields": [
+            "ends"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people",
+          "fields": [
+            "people"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/stakeholders",
+          "fields": [
+            "feedback"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "strategy/values",
+          "fields": [
+            "values"
+          ]
         }
       ],
       "requires": {},
@@ -15887,42 +18584,111 @@
         {
           "id": "13.4.1.2",
           "title": "Assess readiness for change",
-          "tasks": []
+          "tasks": [
+            "13.4.1.2.N1",
+            "13.4.1.2.N2",
+            "13.4.1.2.N3",
+            "13.4.1.2.N4",
+            "13.4.1.2.N5",
+            "13.4.1.2.N6"
+          ],
+          "written": true
         },
         {
           "id": "13.4.1.3",
           "title": "Identify change champion(s)",
-          "tasks": []
+          "tasks": [
+            "13.4.1.3.N1",
+            "13.4.1.3.N2",
+            "13.4.1.3.N3",
+            "13.4.1.3.N4",
+            "13.4.1.3.N5"
+          ],
+          "written": true
         },
         {
           "id": "13.4.1.4",
           "title": "Form design team",
-          "tasks": []
+          "tasks": [
+            "13.4.1.4.N1",
+            "13.4.1.4.N2",
+            "13.4.1.4.N3",
+            "13.4.1.4.N4"
+          ],
+          "written": true
         },
         {
           "id": "13.4.1.5",
           "title": "Define scope",
-          "tasks": []
+          "tasks": [
+            "13.4.1.5.N1",
+            "13.4.1.5.N2",
+            "13.4.1.5.N3",
+            "13.4.1.5.N4",
+            "13.4.1.5.N5",
+            "13.4.1.5.N6"
+          ],
+          "written": true
         },
         {
           "id": "13.4.1.6",
           "title": "Understand current state",
-          "tasks": []
+          "tasks": [
+            "13.4.1.6.N1",
+            "13.4.1.6.N2",
+            "13.4.1.6.N3",
+            "13.4.1.6.N4",
+            "13.4.1.6.N5",
+            "13.4.1.6.N6",
+            "13.4.1.6.N7",
+            "13.4.1.6.N8",
+            "13.4.1.6.N9",
+            "13.4.1.6.N10"
+          ],
+          "written": true
         },
         {
           "id": "13.4.1.7",
           "title": "Define future state",
-          "tasks": []
+          "tasks": [
+            "13.4.1.7.N1",
+            "13.4.1.7.N2",
+            "13.4.1.7.N3",
+            "13.4.1.7.N4",
+            "13.4.1.7.N5",
+            "13.4.1.7.N6",
+            "13.4.1.7.N7",
+            "13.4.1.7.N8",
+            "13.4.1.7.N9",
+            "13.4.1.7.N10",
+            "13.4.1.7.N11"
+          ],
+          "written": true
         },
         {
           "id": "13.4.1.8",
           "title": "Conduct organizational risk analysis",
-          "tasks": []
+          "tasks": [
+            "13.4.1.8.N1",
+            "13.4.1.8.N2",
+            "13.4.1.8.N3",
+            "13.4.1.8.N4",
+            "13.4.1.8.N5"
+          ],
+          "written": true
         },
         {
           "id": "13.4.1.9",
           "title": "Assess cultural context",
-          "tasks": []
+          "tasks": [
+            "13.4.1.9.N1",
+            "13.4.1.9.N2",
+            "13.4.1.9.N3",
+            "13.4.1.9.N4",
+            "13.4.1.9.N5",
+            "13.4.1.9.N6"
+          ],
+          "written": true
         },
         {
           "id": "13.4.1.10",
@@ -15932,22 +18698,50 @@
         {
           "id": "13.4.1.11",
           "title": "Determine degree/extent of impact",
-          "tasks": []
+          "tasks": [
+            "13.4.1.11.N1",
+            "13.4.1.11.N2",
+            "13.4.1.11.N3",
+            "13.4.1.11.N4",
+            "13.4.1.11.N5"
+          ],
+          "written": true
         },
         {
           "id": "13.4.1.12",
           "title": "Establish accountability for change management",
-          "tasks": []
+          "tasks": [
+            "13.4.1.12.N1",
+            "13.4.1.12.N2",
+            "13.4.1.12.N3",
+            "13.4.1.12.N4",
+            "13.4.1.12.N5"
+          ],
+          "written": true
         },
         {
           "id": "13.4.1.13",
           "title": "Identify barriers to change",
-          "tasks": []
+          "tasks": [
+            "13.4.1.13.N1",
+            "13.4.1.13.N2",
+            "13.4.1.13.N3",
+            "13.4.1.13.N4",
+            "13.4.1.13.N5"
+          ],
+          "written": true
         },
         {
           "id": "13.4.1.14",
           "title": "Determine change enablers",
-          "tasks": []
+          "tasks": [
+            "13.4.1.14.N1",
+            "13.4.1.14.N2",
+            "13.4.1.14.N3",
+            "13.4.1.14.N4",
+            "13.4.1.14.N5"
+          ],
+          "written": true
         },
         {
           "id": "13.4.1.15",
@@ -15956,9 +18750,44 @@
         }
       ],
       "writes": [
-        "capabilities/processes/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "capabilities/changes",
+        "capabilities/metric-readings",
+        "capabilities/metrics",
+        "capabilities/performance-assessments",
+        "capabilities/processes",
+        "capabilities/projects",
+        "capabilities/stakeholders",
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/changes",
+        "capabilities/metrics",
+        "capabilities/processes",
+        "capabilities/projects",
+        "capabilities/stakeholders",
+        "people",
+        "strategy/values"
+      ],
+      "makes": [
+        "capabilities/changes",
+        "capabilities/metric-readings",
+        "capabilities/metrics",
+        "capabilities/performance-assessments",
+        "capabilities/processes",
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "metric",
+        "metric-reading",
+        "organizational-change",
+        "performance-assessment",
+        "process",
+        "project",
+        "project-stakeholder-register",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -15973,6 +18802,47 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/projects",
+          "fields": [
+            "purpose",
+            "deliverables",
+            "starts",
+            "ends"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/stakeholders",
+          "fields": [
+            "role",
+            "influence"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "strategy/initiatives",
+          "fields": [
+            "serves",
+            "starts",
+            "ends"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/processes",
+          "fields": [
+            "steps"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people/team-plan",
+          "fields": [
+            "roles"
+          ]
         }
       ],
       "requires": {},
@@ -15980,32 +18850,71 @@
         {
           "id": "13.4.2.1",
           "title": "Assess connection to other initiatives",
-          "tasks": []
+          "tasks": [
+            "13.4.2.1.N1",
+            "13.4.2.1.N2",
+            "13.4.2.1.N3"
+          ],
+          "written": true
         },
         {
           "id": "13.4.2.2",
           "title": "Develop change management plans",
-          "tasks": []
+          "tasks": [
+            "13.4.2.2.N1",
+            "13.4.2.2.N2",
+            "13.4.2.2.N3",
+            "13.4.2.2.N4",
+            "13.4.2.2.N5",
+            "13.4.2.2.N6"
+          ],
+          "written": true
         },
         {
           "id": "13.4.2.3",
           "title": "Develop training plan",
-          "tasks": []
+          "tasks": [
+            "13.4.2.3.N1"
+          ],
+          "written": true
         },
         {
           "id": "13.4.2.4",
           "title": "Develop communication plan",
-          "tasks": []
+          "tasks": [
+            "13.4.2.4.N1",
+            "13.4.2.4.N2",
+            "13.4.2.4.N3",
+            "13.4.2.4.N4"
+          ],
+          "written": true
         },
         {
           "id": "13.4.2.5",
           "title": "Assign change champion(s)",
-          "tasks": []
+          "tasks": [
+            "13.4.2.5.N1",
+            "13.4.2.5.N2",
+            "13.4.2.5.N3",
+            "13.4.2.5.N4",
+            "13.4.2.5.N5",
+            "13.4.2.5.N6",
+            "13.4.2.5.N7"
+          ],
+          "written": true
         },
         {
           "id": "13.4.2.6",
           "title": "Develop rewards/incentives plan",
-          "tasks": []
+          "tasks": [
+            "13.4.2.6.N1",
+            "13.4.2.6.N2",
+            "13.4.2.6.N3",
+            "13.4.2.6.N4",
+            "13.4.2.6.N5",
+            "13.4.2.6.N6"
+          ],
+          "written": true
         },
         {
           "id": "13.4.2.7",
@@ -16015,18 +18924,53 @@
         {
           "id": "13.4.2.8",
           "title": "Establish/Clarify new roles",
-          "tasks": []
+          "tasks": [
+            "13.4.2.8.N1",
+            "13.4.2.8.N2",
+            "13.4.2.8.N3",
+            "13.4.2.8.N4",
+            "13.4.2.8.N5"
+          ],
+          "written": true
         },
         {
           "id": "13.4.2.9",
           "title": "Identify budget/roles",
-          "tasks": []
+          "tasks": [
+            "13.4.2.9.N1",
+            "13.4.2.9.N2",
+            "13.4.2.9.N3",
+            "13.4.2.9.N4",
+            "13.4.2.9.N5"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "capabilities/processes/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "capabilities/changes",
+        "capabilities/processes",
+        "capabilities/projects",
+        "capabilities/stakeholders",
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/projects",
+        "capabilities/stakeholders",
+        "finance/budget",
+        "people"
+      ],
+      "makes": [
+        "capabilities/processes",
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "process",
+        "project",
+        "project-stakeholder-register",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -16041,6 +18985,28 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/stakeholders",
+          "fields": [
+            "influence"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/projects",
+          "fields": [
+            "deliverables"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metric-readings",
+          "fields": [
+            "value",
+            "count"
+          ]
         }
       ],
       "requires": {},
@@ -16048,33 +19014,96 @@
         {
           "id": "13.4.3.1",
           "title": "Create commitment for improvement/change",
-          "tasks": []
+          "tasks": [
+            "13.4.3.1.N1"
+          ],
+          "written": true
         },
         {
           "id": "13.4.3.2",
           "title": "Reengineer business processes and systems",
-          "tasks": []
+          "tasks": [
+            "13.4.3.2.N1",
+            "13.4.3.2.N2",
+            "13.4.3.2.N3",
+            "13.4.3.2.N4"
+          ],
+          "written": true
         },
         {
           "id": "13.4.3.3",
           "title": "Support transition to new roles or exit strategies for incumbents",
-          "tasks": []
+          "tasks": [
+            "13.4.3.3.N1",
+            "13.4.3.3.N2",
+            "13.4.3.3.N3",
+            "13.4.3.3.N4",
+            "13.4.3.3.N5",
+            "13.4.3.3.N6",
+            "13.4.3.3.N7"
+          ],
+          "written": true
         },
         {
           "id": "13.4.3.4",
           "title": "Monitor change",
-          "tasks": []
+          "tasks": [
+            "13.4.3.4.N1",
+            "13.4.3.4.N2",
+            "13.4.3.4.N3",
+            "13.4.3.4.N4"
+          ],
+          "written": true
         },
         {
           "id": "13.4.3.5",
           "title": "Report on change",
-          "tasks": []
+          "tasks": [
+            "13.4.3.5.N1",
+            "13.4.3.5.N2",
+            "13.4.3.5.N3",
+            "13.4.3.5.N4",
+            "13.4.3.5.N5",
+            "13.4.3.5.N6"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "capabilities/processes/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "capabilities/changes",
+        "capabilities/metric-readings",
+        "capabilities/metrics",
+        "capabilities/postmortems",
+        "capabilities/processes",
+        "capabilities/projects",
+        "capabilities/stakeholders",
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/metric-readings",
+        "capabilities/processes",
+        "capabilities/projects",
+        "capabilities/stakeholders",
+        "decisions",
+        "people",
+        "people/team-plan"
+      ],
+      "makes": [
+        "capabilities/metric-readings",
+        "capabilities/metrics",
+        "capabilities/postmortems",
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "metric",
+        "metric-reading",
+        "postmortem",
+        "process",
+        "project-stakeholder-register",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -16089,6 +19118,37 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metrics",
+          "fields": [
+            "measurement_function",
+            "bands"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metric-readings",
+          "fields": [
+            "value",
+            "count"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/processes",
+          "fields": [
+            "steps"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/postmortems",
+          "fields": [
+            "contributing_causes",
+            "lessons"
+          ]
         }
       ],
       "requires": {},
@@ -16096,24 +19156,64 @@
         {
           "id": "13.4.4.1",
           "title": "Monitor improved process performance",
-          "tasks": []
+          "tasks": [
+            "13.4.4.1.N1",
+            "13.4.4.1.N2",
+            "13.4.4.1.N3"
+          ],
+          "written": true
         },
         {
           "id": "13.4.4.2",
           "title": "Capture and reuse lessons learned from change process",
-          "tasks": []
+          "tasks": [
+            "13.4.4.2.N1",
+            "13.4.4.2.N2",
+            "13.4.4.2.N3",
+            "13.4.4.2.N4"
+          ],
+          "written": true
         },
         {
           "id": "13.4.4.3",
           "title": "Take corrective action as necessary",
-          "tasks": []
+          "tasks": [
+            "13.4.4.3.N1",
+            "13.4.4.3.N2",
+            "13.4.4.3.N3"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "capabilities/postmortems/[id]",
-        "capabilities/processes/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "capabilities/knowledge-articles",
+        "capabilities/metric-readings",
+        "capabilities/metrics",
+        "capabilities/postmortems",
+        "capabilities/process-improvements",
+        "capabilities/processes",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/metrics",
+        "capabilities/postmortems",
+        "capabilities/processes",
+        "capabilities/projects"
+      ],
+      "makes": [
+        "capabilities/knowledge-articles",
+        "capabilities/metric-readings",
+        "capabilities/process-improvements",
+        "capabilities/processes",
+        "operations/requests"
+      ],
+      "acts": [
+        "knowledge-article",
+        "metric-reading",
+        "postmortem",
+        "process",
+        "process-improvement",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -16128,6 +19228,60 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "decisions",
+          "fields": [
+            "answer"
+          ],
+          "where": {
+            "id": [
+              "how-knowledge-is-governed"
+            ]
+          }
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/processes",
+          "fields": [
+            "steps"
+          ],
+          "where": {
+            "id": [
+              "answers-caught-and-reused"
+            ]
+          }
+        },
+        {
+          "kind": "record-state",
+          "type": "people",
+          "fields": [
+            "people"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/obligations",
+          "fields": [
+            "title",
+            "basis",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/spend",
+          "fields": [
+            "amount",
+            "cadence",
+            "status"
+          ],
+          "where": {
+            "function": [
+              "capabilities"
+            ]
+          }
         }
       ],
       "requires": {},
@@ -16135,42 +19289,105 @@
         {
           "id": "13.5.1.1",
           "title": "Develop governance model with roles and accountability",
-          "tasks": []
+          "tasks": [
+            "13.5.1.1.N1",
+            "13.5.1.1.N2",
+            "13.5.1.1.N3",
+            "13.5.1.1.N4",
+            "13.5.1.1.N5",
+            "13.5.1.1.N6",
+            "13.5.1.1.N7"
+          ],
+          "written": true
         },
         {
           "id": "13.5.1.2",
           "title": "Define roles and accountability of core group versus operating units",
-          "tasks": []
+          "tasks": [
+            "13.5.1.2.N1",
+            "13.5.1.2.N2",
+            "13.5.1.2.N3",
+            "13.5.1.2.N4",
+            "13.5.1.2.N5"
+          ],
+          "written": true
         },
         {
           "id": "13.5.1.3",
           "title": "Develop funding models",
-          "tasks": []
+          "tasks": [
+            "13.5.1.3.N1",
+            "13.5.1.3.N2",
+            "13.5.1.3.N3",
+            "13.5.1.3.N4"
+          ],
+          "written": true
         },
         {
           "id": "13.5.1.4",
           "title": "Identify links to key initiatives",
-          "tasks": []
+          "tasks": [
+            "13.5.1.4.N1",
+            "13.5.1.4.N2",
+            "13.5.1.4.N3",
+            "13.5.1.4.N4"
+          ],
+          "written": true
         },
         {
           "id": "13.5.1.5",
           "title": "Develop core KM methodologies",
-          "tasks": []
+          "tasks": [
+            "13.5.1.5.N1",
+            "13.5.1.5.N2",
+            "13.5.1.5.N3",
+            "13.5.1.5.N4",
+            "13.5.1.5.N5",
+            "13.5.1.5.N6",
+            "13.5.1.5.N7"
+          ],
+          "written": true
         },
         {
           "id": "13.5.1.6",
           "title": "Assess IT needs and engage IT function",
-          "tasks": []
+          "tasks": [
+            "13.5.1.6.N1",
+            "13.5.1.6.N2",
+            "13.5.1.6.N3",
+            "13.5.1.6.N4",
+            "13.5.1.6.N5",
+            "13.5.1.6.N6",
+            "13.5.1.6.N7",
+            "13.5.1.6.N8"
+          ],
+          "written": true
         },
         {
           "id": "13.5.1.7",
           "title": "Develop training and communication plans",
-          "tasks": []
+          "tasks": [
+            "13.5.1.7.N1",
+            "13.5.1.7.N2",
+            "13.5.1.7.N3",
+            "13.5.1.7.N4"
+          ],
+          "written": true
         },
         {
           "id": "13.5.1.8",
           "title": "Develop change management approaches",
-          "tasks": []
+          "tasks": [
+            "13.5.1.8.N1",
+            "13.5.1.8.N2",
+            "13.5.1.8.N3",
+            "13.5.1.8.N4",
+            "13.5.1.8.N5",
+            "13.5.1.8.N6",
+            "13.5.1.8.N7",
+            "13.5.1.8.N8"
+          ],
+          "written": true
         },
         {
           "id": "13.5.1.9",
@@ -16179,9 +19396,40 @@
         }
       ],
       "writes": [
-        "capabilities/processes/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "capabilities/changes",
+        "capabilities/knowledge-articles",
+        "capabilities/metrics",
+        "capabilities/processes",
+        "capabilities/projects",
+        "capabilities/stakeholders",
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "people",
+        "people/org-units",
+        "strategy/goals",
+        "strategy/initiatives"
+      ],
+      "makes": [
+        "capabilities/changes",
+        "capabilities/knowledge-articles",
+        "capabilities/metrics",
+        "capabilities/processes",
+        "capabilities/projects",
+        "capabilities/stakeholders",
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "knowledge-article",
+        "metric",
+        "organizational-change",
+        "process",
+        "project",
+        "project-stakeholder-register",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -16196,6 +19444,55 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metrics",
+          "fields": [
+            "measurement_function",
+            "levels",
+            "target"
+          ],
+          "where": {
+            "unit": [
+              "level"
+            ]
+          }
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metric-readings",
+          "fields": [
+            "value",
+            "count"
+          ],
+          "where": {
+            "metric": [
+              "answers-used-again"
+            ]
+          }
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metric-readings",
+          "fields": [
+            "value",
+            "note"
+          ],
+          "where": {
+            "entity": [
+              "people",
+              "process",
+              "technology"
+            ]
+          }
+        },
+        {
+          "kind": "record-state",
+          "type": "strategy/goals",
+          "fields": [
+            "statement"
+          ]
         }
       ],
       "requires": {},
@@ -16203,22 +19500,65 @@
         {
           "id": "13.5.2.1",
           "title": "Assess maturity of existing KM initiatives",
-          "tasks": []
+          "tasks": [
+            "13.5.2.1.N1",
+            "13.5.2.1.N2",
+            "13.5.2.1.N3",
+            "13.5.2.1.N4",
+            "13.5.2.1.N5"
+          ],
+          "written": true
         },
         {
           "id": "13.5.2.2",
           "title": "Evaluate existing KM approaches",
-          "tasks": []
+          "tasks": [
+            "13.5.2.2.N1",
+            "13.5.2.2.N2",
+            "13.5.2.2.N3",
+            "13.5.2.2.N4",
+            "13.5.2.2.N5",
+            "13.5.2.2.N6"
+          ],
+          "written": true
         },
         {
           "id": "13.5.2.3",
           "title": "Identify gaps and needs",
-          "tasks": []
+          "tasks": [
+            "13.5.2.3.N1",
+            "13.5.2.3.N2",
+            "13.5.2.3.N3",
+            "13.5.2.3.N4"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "capabilities/benchmarks",
+        "capabilities/metric-readings",
+        "capabilities/performance-assessments",
+        "capabilities/projects",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/metrics",
+        "capabilities/processes",
+        "strategy/goals"
+      ],
+      "makes": [
+        "capabilities/benchmarks",
+        "capabilities/metric-readings",
+        "capabilities/performance-assessments",
+        "capabilities/projects",
+        "operations/requests"
+      ],
+      "acts": [
+        "benchmark-comparison",
+        "metric-reading",
+        "performance-assessment",
+        "project",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -16233,6 +19573,31 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "decisions",
+          "fields": [
+            "answer"
+          ],
+          "where": {
+            "id": [
+              "how-knowledge-is-governed",
+              "new-way-of-keeping-knowledge"
+            ]
+          }
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/processes",
+          "fields": [
+            "steps"
+          ],
+          "where": {
+            "id": [
+              "answers-caught-and-reused"
+            ]
+          }
         }
       ],
       "requires": {},
@@ -16240,22 +19605,55 @@
         {
           "id": "13.5.3.1",
           "title": "Develop new KM approaches",
-          "tasks": []
+          "tasks": [
+            "13.5.3.1.N1",
+            "13.5.3.1.N2",
+            "13.5.3.1.N3",
+            "13.5.3.1.N4",
+            "13.5.3.1.N5"
+          ],
+          "written": true
         },
         {
           "id": "13.5.3.2",
           "title": "Design resource model for KM approaches",
-          "tasks": []
+          "tasks": [
+            "13.5.3.2.N1",
+            "13.5.3.2.N2",
+            "13.5.3.2.N3",
+            "13.5.3.2.N4",
+            "13.5.3.2.N5",
+            "13.5.3.2.N6",
+            "13.5.3.2.N7"
+          ],
+          "written": true
         },
         {
           "id": "13.5.3.3",
           "title": "Implement new KM approaches",
-          "tasks": []
+          "tasks": [
+            "13.5.3.3.N1",
+            "13.5.3.3.N2",
+            "13.5.3.3.N3",
+            "13.5.3.3.N4",
+            "13.5.3.3.N5",
+            "13.5.3.3.N6",
+            "13.5.3.3.N7",
+            "13.5.3.3.N8",
+            "13.5.3.3.N9",
+            "13.5.3.3.N10"
+          ],
+          "written": true
         },
         {
           "id": "13.5.3.4",
           "title": "Leverage and enhance IT for KM approaches",
-          "tasks": []
+          "tasks": [
+            "13.5.3.4.N1",
+            "13.5.3.4.N2",
+            "13.5.3.4.N3"
+          ],
+          "written": true
         },
         {
           "id": "13.5.3.5",
@@ -16264,9 +19662,31 @@
         }
       ],
       "writes": [
-        "capabilities/processes/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "capabilities/changes",
+        "capabilities/process-improvements",
+        "capabilities/processes",
+        "capabilities/projects",
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/processes",
+        "capabilities/projects",
+        "decisions"
+      ],
+      "makes": [
+        "capabilities/changes",
+        "capabilities/process-improvements",
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "organizational-change",
+        "process",
+        "process-improvement",
+        "project",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -16281,6 +19701,35 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/performance-assessments",
+          "fields": [
+            "judgement",
+            "summary"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metric-readings",
+          "fields": [
+            "value",
+            "count"
+          ],
+          "where": {
+            "metric": [
+              "answers-used-again",
+              "our-own-files-used"
+            ]
+          }
+        },
+        {
+          "kind": "record-state",
+          "type": "people/team-plan",
+          "fields": [
+            "roles"
+          ]
         }
       ],
       "requires": {},
@@ -16288,23 +19737,74 @@
         {
           "id": "13.5.4.1",
           "title": "Enhance/Modify existing KM approaches",
-          "tasks": []
+          "tasks": [
+            "13.5.4.1.N1",
+            "13.5.4.1.N2",
+            "13.5.4.1.N3",
+            "13.5.4.1.N4",
+            "13.5.4.1.N5",
+            "13.5.4.1.N6"
+          ],
+          "written": true
         },
         {
           "id": "13.5.4.2",
           "title": "Sustain awareness and engagement",
-          "tasks": []
+          "tasks": [
+            "13.5.4.2.N1",
+            "13.5.4.2.N2",
+            "13.5.4.2.N3",
+            "13.5.4.2.N4",
+            "13.5.4.2.N5",
+            "13.5.4.2.N6"
+          ],
+          "written": true
         },
         {
           "id": "13.5.4.3",
           "title": "Expand KM infrastructure to meet demand",
-          "tasks": []
+          "tasks": [
+            "13.5.4.3.N1",
+            "13.5.4.3.N2",
+            "13.5.4.3.N3",
+            "13.5.4.3.N4",
+            "13.5.4.3.N5",
+            "13.5.4.3.N6",
+            "13.5.4.3.N7"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "capabilities/processes/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "capabilities/knowledge-articles",
+        "capabilities/metrics",
+        "capabilities/process-improvements",
+        "capabilities/project-steps",
+        "capabilities/stakeholders",
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/knowledge-articles",
+        "capabilities/metric-readings",
+        "capabilities/metrics",
+        "capabilities/performance-assessments",
+        "capabilities/processes"
+      ],
+      "makes": [
+        "capabilities/metrics",
+        "capabilities/process-improvements",
+        "capabilities/project-steps",
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "knowledge-article",
+        "metric",
+        "process-improvement",
+        "project-step",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -16319,6 +19819,76 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "strategy/goals",
+          "fields": [
+            "statement",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/projects",
+          "fields": [
+            "deliverables"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "decisions",
+          "fields": [
+            "answer"
+          ],
+          "where": {
+            "id": [
+              "content-strategy"
+            ]
+          }
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/processes",
+          "fields": [
+            "steps"
+          ],
+          "where": {
+            "id": [
+              "look-after-content"
+            ]
+          }
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metrics",
+          "fields": [
+            "measurement_function"
+          ],
+          "where": {
+            "attribute": [
+              "settled by an article"
+            ]
+          }
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metric-readings",
+          "fields": [
+            "value"
+          ],
+          "where": {
+            "source": [
+              "the support cases and the articles that name them"
+            ]
+          }
+        },
+        {
+          "kind": "record-state",
+          "type": "people/team-plan",
+          "fields": [
+            "roles"
+          ]
         }
       ],
       "requires": {},
@@ -16326,32 +19896,83 @@
         {
           "id": "13.6.1.1",
           "title": "Establish content management objectives",
-          "tasks": []
+          "tasks": [
+            "13.6.1.1.N1",
+            "13.6.1.1.N2",
+            "13.6.1.1.N3",
+            "13.6.1.1.N4",
+            "13.6.1.1.N5"
+          ],
+          "written": true
         },
         {
           "id": "13.6.1.2",
           "title": "Develop content management governance model",
-          "tasks": []
+          "tasks": [
+            "13.6.1.2.N1",
+            "13.6.1.2.N2",
+            "13.6.1.2.N3",
+            "13.6.1.2.N4",
+            "13.6.1.2.N5",
+            "13.6.1.2.N6",
+            "13.6.1.2.N7"
+          ],
+          "written": true
         },
         {
           "id": "13.6.1.3",
           "title": "Develop content management funding models",
-          "tasks": []
+          "tasks": [
+            "13.6.1.3.N1",
+            "13.6.1.3.N2",
+            "13.6.1.3.N3",
+            "13.6.1.3.N4",
+            "13.6.1.3.N5"
+          ],
+          "written": true
         },
         {
           "id": "13.6.1.4",
           "title": "Develop core content management methodologies",
-          "tasks": []
+          "tasks": [
+            "13.6.1.4.N1",
+            "13.6.1.4.N2",
+            "13.6.1.4.N3",
+            "13.6.1.4.N4",
+            "13.6.1.4.N5",
+            "13.6.1.4.N6",
+            "13.6.1.4.N7"
+          ],
+          "written": true
         },
         {
           "id": "13.6.1.5",
           "title": "Assess content management IT needs and engage IT function",
-          "tasks": []
+          "tasks": [
+            "13.6.1.5.N1",
+            "13.6.1.5.N2",
+            "13.6.1.5.N3",
+            "13.6.1.5.N4",
+            "13.6.1.5.N5",
+            "13.6.1.5.N6",
+            "13.6.1.5.N7",
+            "13.6.1.5.N8",
+            "13.6.1.5.N9"
+          ],
+          "written": true
         },
         {
           "id": "13.6.1.6",
           "title": "Develop content management training and communication plans",
-          "tasks": []
+          "tasks": [
+            "13.6.1.6.N1",
+            "13.6.1.6.N2",
+            "13.6.1.6.N3",
+            "13.6.1.6.N4",
+            "13.6.1.6.N5",
+            "13.6.1.6.N6"
+          ],
+          "written": true
         },
         {
           "id": "13.6.1.7",
@@ -16361,13 +19982,50 @@
         {
           "id": "13.6.1.8",
           "title": "Manage content intelligence and insights",
-          "tasks": []
+          "tasks": [
+            "13.6.1.8.N1",
+            "13.6.1.8.N2",
+            "13.6.1.8.N3",
+            "13.6.1.8.N4"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "capabilities/processes/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "capabilities/changes",
+        "capabilities/knowledge-articles",
+        "capabilities/metric-readings",
+        "capabilities/metrics",
+        "capabilities/processes",
+        "capabilities/projects",
+        "capabilities/stakeholders",
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/knowledge-articles",
+        "strategy/goals",
+        "support/cases"
+      ],
+      "makes": [
+        "capabilities/changes",
+        "capabilities/metric-readings",
+        "capabilities/metrics",
+        "capabilities/processes",
+        "capabilities/projects",
+        "capabilities/stakeholders",
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "metric",
+        "metric-reading",
+        "organizational-change",
+        "process",
+        "project",
+        "project-stakeholder-register",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -16382,6 +20040,29 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/obligations",
+          "fields": [
+            "title",
+            "basis",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "glossary",
+          "fields": [
+            "terms"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "marketing/brand",
+          "fields": [
+            "name"
+          ]
         }
       ],
       "requires": {},
@@ -16389,7 +20070,10 @@
         {
           "id": "13.6.2.1",
           "title": "Determine content management requirements",
-          "tasks": []
+          "tasks": [
+            "13.6.2.1.N1"
+          ],
+          "written": true
         },
         {
           "id": "13.6.2.2",
@@ -16399,12 +20083,32 @@
         {
           "id": "13.6.2.3",
           "title": "Define file naming standards and tagging requirements",
-          "tasks": []
+          "tasks": [
+            "13.6.2.3.N1",
+            "13.6.2.3.N2",
+            "13.6.2.3.N3",
+            "13.6.2.3.N4",
+            "13.6.2.3.N5",
+            "13.6.2.3.N6"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "capabilities/processes/[id]",
-        "decisions/[id]"
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/knowledge-articles",
+        "glossary"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -16419,6 +20123,20 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "people/team-plan",
+          "fields": [
+            "roles"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "knowledge/knowledge-sources",
+          "fields": [
+            "rules"
+          ]
         }
       ],
       "requires": {},
@@ -16426,17 +20144,49 @@
         {
           "id": "13.6.3.1",
           "title": "Define content access controls",
-          "tasks": []
+          "tasks": [
+            "13.6.3.1.N1",
+            "13.6.3.1.N2",
+            "13.6.3.1.N3",
+            "13.6.3.1.N4",
+            "13.6.3.1.N5",
+            "13.6.3.1.N6",
+            "13.6.3.1.N7",
+            "13.6.3.1.N8"
+          ],
+          "written": true
         },
         {
           "id": "13.6.3.2",
           "title": "Develop content audit and retention requirements",
-          "tasks": []
+          "tasks": [
+            "13.6.3.2.N1",
+            "13.6.3.2.N2",
+            "13.6.3.2.N3",
+            "13.6.3.2.N4",
+            "13.6.3.2.N5",
+            "13.6.3.2.N6",
+            "13.6.3.2.N7",
+            "13.6.3.2.N8"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "capabilities/processes/[id]",
-        "decisions/[id]"
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "legal/obligations",
+        "people/team-plan"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -16451,6 +20201,51 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "decisions",
+          "fields": [
+            "answer"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/audits",
+          "fields": [
+            "scope"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/obligations",
+          "fields": [
+            "recurrence",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "knowledge/knowledge-sources",
+          "fields": [
+            "rules"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/knowledge-articles",
+          "fields": [
+            "issue",
+            "resolution"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/audit-findings",
+          "fields": [
+            "condition",
+            "cause"
+          ]
         }
       ],
       "requires": {},
@@ -16468,28 +20263,68 @@
         {
           "id": "13.6.4.3",
           "title": "Audit content compliance",
-          "tasks": []
+          "tasks": [
+            "13.6.4.3.N1",
+            "13.6.4.3.N2",
+            "13.6.4.3.N3",
+            "13.6.4.3.N4",
+            "13.6.4.3.N5"
+          ],
+          "written": true
         },
         {
           "id": "13.6.4.4",
           "title": "Plan content audits",
-          "tasks": []
+          "tasks": [
+            "13.6.4.4.N1",
+            "13.6.4.4.N2"
+          ],
+          "written": true
         },
         {
           "id": "13.6.4.5",
           "title": "Perform content audits",
-          "tasks": []
+          "tasks": [
+            "13.6.4.5.N1",
+            "13.6.4.5.N2",
+            "13.6.4.5.N3"
+          ],
+          "written": true
         },
         {
           "id": "13.6.4.6",
           "title": "Track content non-compliance resolution",
-          "tasks": []
+          "tasks": [
+            "13.6.4.6.N1",
+            "13.6.4.6.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
+        "capabilities/content-reviews",
+        "capabilities/knowledge-articles",
         "capabilities/processes/[id]",
         "decisions/[id]",
-        "operations/handoff/[id]"
+        "operations/handoff/[id]",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/knowledge-articles",
+        "decisions",
+        "it/connections",
+        "knowledge/knowledge-sources",
+        "legal/audit-findings",
+        "legal/audits"
+      ],
+      "makes": [
+        "capabilities/content-reviews",
+        "operations/requests"
+      ],
+      "acts": [
+        "content-review",
+        "knowledge-article",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -16673,6 +20508,14 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "industries",
+          "fields": [
+            "name",
+            "cells"
+          ]
         }
       ],
       "requires": {},
@@ -16685,7 +20528,19 @@
         {
           "id": "13.7.2.2",
           "title": "Develop benchmarking capabilities",
-          "tasks": []
+          "tasks": [
+            "13.7.2.2.N1",
+            "13.7.2.2.N2",
+            "13.7.2.2.N3",
+            "13.7.2.2.N4",
+            "13.7.2.2.N5",
+            "13.7.2.2.N6",
+            "13.7.2.2.N7",
+            "13.7.2.2.N8",
+            "13.7.2.2.N9",
+            "13.7.2.2.N10"
+          ],
+          "written": true
         },
         {
           "id": "13.7.2.3",
@@ -16700,13 +20555,48 @@
         {
           "id": "13.7.2.5",
           "title": "Establish need for change",
-          "tasks": []
+          "tasks": [
+            "13.7.2.5.N1",
+            "13.7.2.5.N2",
+            "13.7.2.5.N3",
+            "13.7.2.5.N4",
+            "13.7.2.5.N5",
+            "13.7.2.5.N6",
+            "13.7.2.5.N7",
+            "13.7.2.5.N8"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "capabilities/processes/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "capabilities/changes",
+        "capabilities/metrics",
+        "capabilities/processes",
+        "capabilities/projects",
+        "capabilities/stakeholders",
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/benchmarks",
+        "capabilities/metrics"
+      ],
+      "makes": [
+        "capabilities/changes",
+        "capabilities/processes",
+        "capabilities/projects",
+        "capabilities/stakeholders",
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "metric",
+        "organizational-change",
+        "process",
+        "project",
+        "project-stakeholder-register",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -16721,6 +20611,13 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metric-readings",
+          "fields": [
+            "value"
+          ]
         }
       ],
       "requires": {},
@@ -16748,28 +20645,66 @@
         {
           "id": "13.7.3.5",
           "title": "Identify performance trends",
-          "tasks": []
+          "tasks": [
+            "13.7.3.5.N1",
+            "13.7.3.5.N2",
+            "13.7.3.5.N3"
+          ],
+          "written": true
         },
         {
           "id": "13.7.3.6",
           "title": "Analyze performance",
-          "tasks": []
+          "tasks": [
+            "13.7.3.6.N1",
+            "13.7.3.6.N2",
+            "13.7.3.6.N3"
+          ],
+          "written": true
         },
         {
           "id": "13.7.3.7",
           "title": "Prepare performance reports",
-          "tasks": []
+          "tasks": [
+            "13.7.3.7.N1",
+            "13.7.3.7.N2"
+          ],
+          "written": true
         },
         {
           "id": "13.7.3.8",
           "title": "Develop performance improvement plan",
-          "tasks": []
+          "tasks": [
+            "13.7.3.8.N1",
+            "13.7.3.8.N2",
+            "13.7.3.8.N3",
+            "13.7.3.8.N4"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "capabilities/processes/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "capabilities/metric-readings",
+        "capabilities/performance-assessments",
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/metric-readings",
+        "capabilities/metrics",
+        "strategy/goals"
+      ],
+      "makes": [
+        "capabilities/metric-readings",
+        "capabilities/performance-assessments",
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "metric-reading",
+        "performance-assessment",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -16787,10 +20722,35 @@
         }
       ],
       "requires": {},
-      "activities": [],
+      "activities": [
+        {
+          "id": "13.8.1.N1",
+          "title": "Identify needs from stakeholders",
+          "tasks": [
+            "13.8.1.N1.N1",
+            "13.8.1.N1.N2",
+            "13.8.1.N1.N3",
+            "13.8.1.N1.N4",
+            "13.8.1.N1.N5",
+            "13.8.1.N1.N6"
+          ],
+          "written": true
+        }
+      ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "capabilities/projects",
+        "capabilities/stakeholders",
+        "decisions"
+      ],
+      "makes": [
+        "capabilities/projects",
+        "capabilities/stakeholders",
+        "decisions"
+      ],
+      "acts": [
+        "decision-record",
+        "project",
+        "project-stakeholder-register"
       ],
       "asks_model": [
         "intake",
@@ -16805,13 +20765,41 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/projects",
+          "fields": [
+            "sponsor"
+          ]
         }
       ],
       "requires": {},
-      "activities": [],
+      "activities": [
+        {
+          "id": "13.8.2.N1",
+          "title": "Scope analytics project",
+          "tasks": [
+            "13.8.2.N1.N1",
+            "13.8.2.N1.N2",
+            "13.8.2.N1.N3"
+          ],
+          "written": true
+        }
+      ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "capabilities/projects",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/projects"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "project",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -16826,13 +20814,48 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/projects",
+          "fields": [
+            "purpose",
+            "problem",
+            "acceptance"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "strategy/bets",
+          "fields": [
+            "statement",
+            "falsified_by"
+          ]
         }
       ],
       "requires": {},
-      "activities": [],
+      "activities": [
+        {
+          "id": "13.8.3.N1",
+          "title": "Develop and manage hypotheses",
+          "tasks": [
+            "13.8.3.N1.N1",
+            "13.8.3.N1.N2"
+          ],
+          "written": true
+        }
+      ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/projects"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -16847,13 +20870,61 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/projects",
+          "fields": [
+            "purpose",
+            "problem",
+            "deliverables"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "strategy/pre-registration",
+          "fields": [
+            "measures"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "it/data-models",
+          "fields": [
+            "constraints"
+          ]
         }
       ],
       "requires": {},
-      "activities": [],
+      "activities": [
+        {
+          "id": "13.8.4.N1",
+          "title": "Collect data",
+          "tasks": [
+            "13.8.4.N1.N1",
+            "13.8.4.N1.N2",
+            "13.8.4.N1.N3",
+            "13.8.4.N1.N4",
+            "13.8.4.N1.N5"
+          ],
+          "written": true
+        }
+      ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "capabilities/data-sets",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/projects",
+        "it/data-models"
+      ],
+      "makes": [
+        "capabilities/data-sets",
+        "operations/requests"
+      ],
+      "acts": [
+        "data-set",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -16871,14 +20942,28 @@
         }
       ],
       "requires": {},
-      "activities": [],
-      "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+      "activities": [
+        {
+          "id": "13.8.5.N1",
+          "title": "Prepare data",
+          "tasks": [
+            "13.8.5.N1.N1",
+            "13.8.5.N1.N2"
+          ],
+          "written": true
+        }
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "writes": [
+        "capabilities/data-sets"
+      ],
+      "needs": [
+        "capabilities/data-sets"
+      ],
+      "makes": [
+        "capabilities/data-sets"
+      ],
+      "acts": [
+        "data-set"
       ]
     },
     {
@@ -16889,13 +20974,59 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "strategy/pre-registration",
+          "fields": [
+            "measures",
+            "method"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metrics",
+          "fields": [
+            "measurement_function"
+          ]
         }
       ],
       "requires": {},
-      "activities": [],
+      "activities": [
+        {
+          "id": "13.8.6.N1",
+          "title": "Analyze data",
+          "tasks": [
+            "13.8.6.N1.N1",
+            "13.8.6.N1.N2",
+            "13.8.6.N1.N3",
+            "13.8.6.N1.N4",
+            "13.8.6.N1.N5",
+            "13.8.6.N1.N6"
+          ],
+          "written": true
+        }
+      ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "capabilities/analysis-results",
+        "capabilities/metric-readings",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/data-sets",
+        "capabilities/metrics",
+        "strategy/bets",
+        "strategy/pre-registration"
+      ],
+      "makes": [
+        "capabilities/analysis-results",
+        "capabilities/metric-readings",
+        "operations/requests"
+      ],
+      "acts": [
+        "analysis-result",
+        "metric-reading",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -16910,13 +21041,53 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/projects",
+          "fields": [
+            "purpose",
+            "problem",
+            "deliverables"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "strategy/bets",
+          "fields": [
+            "claim"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "it/data-models",
+          "fields": [
+            "entities"
+          ]
         }
       ],
       "requires": {},
-      "activities": [],
+      "activities": [
+        {
+          "id": "13.8.7.N1",
+          "title": "Create data models",
+          "tasks": [
+            "13.8.7.N1.N1"
+          ],
+          "written": true
+        }
+      ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/projects"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -16931,13 +21102,50 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "it/data-models",
+          "fields": [
+            "entities"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/projects",
+          "fields": [
+            "purpose"
+          ]
         }
       ],
       "requires": {},
-      "activities": [],
+      "activities": [
+        {
+          "id": "13.8.8.N1",
+          "title": "Review data models with stakeholders",
+          "tasks": [
+            "13.8.8.N1.N1",
+            "13.8.8.N1.N2",
+            "13.8.8.N1.N3"
+          ],
+          "written": true
+        }
+      ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/projects",
+        "it/data-models"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -16952,13 +21160,49 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "decisions",
+          "fields": [
+            "answer",
+            "reasons"
+          ],
+          "ids": [
+            "model-accepted-"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "it/data-models",
+          "fields": [
+            "entities"
+          ]
         }
       ],
       "requires": {},
-      "activities": [],
+      "activities": [
+        {
+          "id": "13.8.9.N1",
+          "title": "Refine data models",
+          "tasks": [
+            "13.8.9.N1.N1"
+          ],
+          "written": true
+        }
+      ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "decisions",
+        "it/data-models"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -16973,13 +21217,56 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/projects",
+          "fields": [
+            "purpose",
+            "informs"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metric-readings",
+          "fields": [
+            "value"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "strategy/pre-registration",
+          "fields": [
+            "results",
+            "deviations"
+          ]
         }
       ],
       "requires": {},
-      "activities": [],
+      "activities": [
+        {
+          "id": "13.8.10.N1",
+          "title": "Report on analysis",
+          "tasks": [
+            "13.8.10.N1.N1",
+            "13.8.10.N1.N2"
+          ],
+          "written": true
+        }
+      ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/metric-readings",
+        "capabilities/projects",
+        "decisions"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -16997,11 +21284,38 @@
         }
       ],
       "requires": {},
-      "activities": [],
+      "activities": [
+        {
+          "id": "13.8.11.N1",
+          "title": "Identify remedial actions",
+          "tasks": [
+            "13.8.11.N1.N1",
+            "13.8.11.N1.N2",
+            "13.8.11.N1.N3",
+            "13.8.11.N1.N4",
+            "13.8.11.N1.N5",
+            "13.8.11.N1.N6"
+          ],
+          "written": true
+        }
+      ],
       "writes": [
-        "capabilities/processes/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "capabilities/performance-assessments",
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "validation/research-syntheses"
+      ],
+      "makes": [
+        "capabilities/performance-assessments",
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "performance-assessment",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -17016,6 +21330,29 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "product",
+          "fields": [
+            "description"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "assets/register",
+          "fields": [
+            "location",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "assets/hazardous-substances",
+          "fields": [
+            "quantity",
+            "location"
+          ]
         }
       ],
       "requires": {},
@@ -17023,18 +21360,54 @@
         {
           "id": "13.9.1.1",
           "title": "Evaluate environmental impact of products, services, and operations",
-          "tasks": []
+          "tasks": [
+            "13.9.1.1.N1",
+            "13.9.1.1.N2",
+            "13.9.1.1.N3",
+            "13.9.1.1.N4",
+            "13.9.1.1.N5",
+            "13.9.1.1.N6",
+            "13.9.1.1.N7",
+            "13.9.1.1.N8",
+            "13.9.1.1.N9",
+            "13.9.1.1.N10"
+          ],
+          "written": true
         },
         {
           "id": "13.9.1.2",
           "title": "Conduct health and safety and environmental audits",
-          "tasks": []
+          "tasks": [
+            "13.9.1.2.N1",
+            "13.9.1.2.N2",
+            "13.9.1.2.N3",
+            "13.9.1.2.N4",
+            "13.9.1.2.N5"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "capabilities/processes/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "capabilities/environmental-aspects",
+        "capabilities/metric-readings",
+        "capabilities/metrics",
+        "operations/requests"
+      ],
+      "needs": [
+        "legal/obligations",
+        "product"
+      ],
+      "makes": [
+        "capabilities/environmental-aspects",
+        "capabilities/metric-readings",
+        "capabilities/metrics",
+        "operations/requests"
+      ],
+      "acts": [
+        "environmental-aspect",
+        "metric",
+        "metric-reading",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -17049,6 +21422,51 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "people/team-plan",
+          "fields": [
+            "roles"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "assets/leases",
+          "fields": [
+            "insurance_required"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "assets/hazardous-substances",
+          "fields": [
+            "quantity",
+            "location",
+            "hazard_classes"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/processes",
+          "fields": [
+            "steps"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/postmortems",
+          "fields": [
+            "contributing_causes"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/obligations",
+          "fields": [
+            "title",
+            "basis"
+          ]
         }
       ],
       "requires": {},
@@ -17056,29 +21474,81 @@
         {
           "id": "13.9.2.1",
           "title": "Identify regulatory and stakeholder requirements",
-          "tasks": []
+          "tasks": [
+            "13.9.2.1.N1",
+            "13.9.2.1.N2",
+            "13.9.2.1.N3"
+          ],
+          "written": true
         },
         {
           "id": "13.9.2.2",
           "title": "Assess future risks and opportunities",
-          "tasks": []
+          "tasks": [
+            "13.9.2.2.N1",
+            "13.9.2.2.N2",
+            "13.9.2.2.N3",
+            "13.9.2.2.N4",
+            "13.9.2.2.N5"
+          ],
+          "written": true
         },
         {
           "id": "13.9.2.3",
           "title": "Create EHS policy",
-          "tasks": []
+          "tasks": [
+            "13.9.2.3.N1",
+            "13.9.2.3.N2",
+            "13.9.2.3.N3",
+            "13.9.2.3.N4",
+            "13.9.2.3.N5"
+          ],
+          "written": true
         },
         {
           "id": "13.9.2.4",
           "title": "Record and manage EHS events",
-          "tasks": []
+          "tasks": [
+            "13.9.2.4.N1",
+            "13.9.2.4.N2",
+            "13.9.2.4.N3",
+            "13.9.2.4.N4",
+            "13.9.2.4.N5"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "capabilities/postmortems/[id]",
-        "capabilities/processes/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "business/material-topics",
+        "capabilities/ehs-events",
+        "capabilities/postmortems",
+        "capabilities/processes",
+        "capabilities/projects",
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/processes",
+        "legal/obligations",
+        "people/team-plan"
+      ],
+      "makes": [
+        "business/material-topics",
+        "capabilities/ehs-events",
+        "capabilities/postmortems",
+        "capabilities/processes",
+        "capabilities/projects",
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "ehs-event",
+        "material-topic",
+        "postmortem",
+        "process",
+        "project",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -17093,6 +21563,48 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/projects",
+          "fields": [
+            "cost_to_date",
+            "budget"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "assets/hazardous-substances",
+          "state": "active",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "assets/hazardous-substances",
+          "fields": [
+            "protection"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people",
+          "fields": [
+            "people"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "assets/leases",
+          "state": "active",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/obligations",
+          "fields": [
+            "title",
+            "basis"
+          ]
         }
       ],
       "requires": {},
@@ -17100,7 +21612,17 @@
         {
           "id": "13.9.3.1",
           "title": "Manage EHS costs and benefits",
-          "tasks": []
+          "tasks": [
+            "13.9.3.1.N1",
+            "13.9.3.1.N2",
+            "13.9.3.1.N3",
+            "13.9.3.1.N4",
+            "13.9.3.1.N5",
+            "13.9.3.1.N6",
+            "13.9.3.1.N7",
+            "13.9.3.1.N8"
+          ],
+          "written": true
         },
         {
           "id": "13.9.3.2",
@@ -17110,28 +21632,78 @@
         {
           "id": "13.9.3.3",
           "title": "Implement emergency response program",
-          "tasks": []
+          "tasks": [
+            "13.9.3.3.N1",
+            "13.9.3.3.N2",
+            "13.9.3.3.N3"
+          ],
+          "written": true
         },
         {
           "id": "13.9.3.4",
           "title": "Implement pollution prevention program",
-          "tasks": []
+          "tasks": [
+            "13.9.3.4.N1",
+            "13.9.3.4.N2",
+            "13.9.3.4.N3",
+            "13.9.3.4.N4",
+            "13.9.3.4.N5",
+            "13.9.3.4.N6"
+          ],
+          "written": true
         },
         {
           "id": "13.9.3.5",
           "title": "Train and educate functional employees",
-          "tasks": []
+          "tasks": [
+            "13.9.3.5.N1",
+            "13.9.3.5.N2",
+            "13.9.3.5.N3"
+          ],
+          "written": true
         },
         {
           "id": "13.9.3.6",
           "title": "Provide EHS support",
-          "tasks": []
+          "tasks": [
+            "13.9.3.6.N1",
+            "13.9.3.6.N2",
+            "13.9.3.6.N3"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "capabilities/processes/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "capabilities/emergency-plans",
+        "capabilities/knowledge-articles",
+        "capabilities/metric-readings",
+        "capabilities/metrics",
+        "capabilities/projects",
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "assets/leases",
+        "capabilities/projects",
+        "people"
+      ],
+      "makes": [
+        "capabilities/emergency-plans",
+        "capabilities/knowledge-articles",
+        "capabilities/metric-readings",
+        "capabilities/metrics",
+        "capabilities/projects",
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "emergency-plan",
+        "knowledge-article",
+        "metric",
+        "metric-reading",
+        "project",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -17146,6 +21718,43 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/processes",
+          "fields": [
+            "purpose"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "relationships/contracts",
+          "fields": [
+            "terms"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "supply-chain/suppliers",
+          "fields": [
+            "supplies"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "decisions",
+          "fields": [
+            "answer"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metrics",
+          "fields": [
+            "attribute",
+            "measurement_function",
+            "unit"
+          ]
         }
       ],
       "requires": {},
@@ -17155,19 +21764,34 @@
           "title": "Identify sustainability requirements",
           "tasks": [
             "13.10.1.1.1",
+            "13.10.1.1.3",
             "13.10.1.1.2",
-            "13.10.1.1.3"
-          ]
+            "13.10.1.1.N1",
+            "13.10.1.1.N2"
+          ],
+          "written": true
         },
         {
           "id": "13.10.1.2",
           "title": "Establish sustainability goals/objectives",
-          "tasks": []
+          "tasks": [
+            "13.10.1.2.N1"
+          ],
+          "written": true
         },
         {
           "id": "13.10.1.3",
           "title": "Create sustainability policies",
-          "tasks": []
+          "tasks": [
+            "13.10.1.3.N1",
+            "13.10.1.3.N2",
+            "13.10.1.3.N3",
+            "13.10.1.3.N4",
+            "13.10.1.3.N5",
+            "13.10.1.3.N6",
+            "13.10.1.3.N7"
+          ],
+          "written": true
         },
         {
           "id": "13.10.1.4",
@@ -17177,13 +21801,56 @@
         {
           "id": "13.10.1.5",
           "title": "Create sustainability plan(s)",
-          "tasks": []
+          "tasks": [
+            "13.10.1.5.N1",
+            "13.10.1.5.N2",
+            "13.10.1.5.N3",
+            "13.10.1.5.N4",
+            "13.10.1.5.N5",
+            "13.10.1.5.N6",
+            "13.10.1.5.N7",
+            "13.10.1.5.N8",
+            "13.10.1.5.N9"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "capabilities/processes/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "business/material-topics",
+        "capabilities/metric-readings",
+        "capabilities/metrics",
+        "capabilities/processes",
+        "capabilities/project-steps",
+        "capabilities/projects",
+        "capabilities/stakeholders",
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/metrics",
+        "capabilities/processes",
+        "strategy/goals"
+      ],
+      "makes": [
+        "business/material-topics",
+        "capabilities/metric-readings",
+        "capabilities/processes",
+        "capabilities/project-steps",
+        "capabilities/projects",
+        "capabilities/stakeholders",
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "material-topic",
+        "metric",
+        "metric-reading",
+        "process",
+        "project",
+        "project-stakeholder-register",
+        "project-step",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -17198,6 +21865,36 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/policies",
+          "fields": [
+            "rules"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people",
+          "fields": [
+            "people"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/processes",
+          "fields": [
+            "steps"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metrics",
+          "fields": [
+            "measurement_function",
+            "unit",
+            "defined_on"
+          ]
         }
       ],
       "requires": {},
@@ -17205,26 +21902,65 @@
         {
           "id": "13.10.2.1",
           "title": "Provide sustainability training",
-          "tasks": []
+          "tasks": [
+            "13.10.2.1.N1",
+            "13.10.2.1.N2",
+            "13.10.2.1.N3"
+          ],
+          "written": true
         },
         {
           "id": "13.10.2.2",
           "title": "Provide sustainability support",
-          "tasks": []
+          "tasks": [
+            "13.10.2.2.N1",
+            "13.10.2.2.N2",
+            "13.10.2.2.N3",
+            "13.10.2.2.N4",
+            "13.10.2.2.N5",
+            "13.10.2.2.N6"
+          ],
+          "written": true
         },
         {
           "id": "13.10.2.3",
           "title": "Perform sustainability reporting",
           "tasks": [
             "13.10.2.3.1",
+            "13.10.2.3.N1",
+            "13.10.2.3.N2",
+            "13.10.2.3.N3",
             "13.10.2.3.2"
-          ]
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "capabilities/processes/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "capabilities/metric-readings",
+        "capabilities/project-steps",
+        "capabilities/projects",
+        "capabilities/stakeholders",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/metrics",
+        "legal/policies",
+        "people",
+        "strategy/goals"
+      ],
+      "makes": [
+        "capabilities/metric-readings",
+        "capabilities/project-steps",
+        "capabilities/projects",
+        "capabilities/stakeholders",
+        "operations/requests"
+      ],
+      "acts": [
+        "metric-reading",
+        "project",
+        "project-stakeholder-register",
+        "project-step",
+        "request"
       ],
       "asks_model": [
         "intake",

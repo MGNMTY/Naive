@@ -174,6 +174,7 @@ export const WORKED_OUT: Readonly<Record<string, string>> = {
 
 /** The activities whose record types are built and whose specification is not written yet, with the types each one writes. */
 export const NEXT: Readonly<Record<string, readonly [string, ...string[]]>> = {
+  "7.1.1.7": ["employee-communication"],
   "7.1.1.9": ["employer-promise"],
   "7.1.2.6": ["inclusion-plan"],
   "7.2.1.2": ["job-requisition"],
@@ -184,12 +185,16 @@ export const NEXT: Readonly<Record<string, readonly [string, ...string[]]>> = {
   "7.2.1.7": ["job-requisition"],
   "7.2.2.1": ["job-requisition"],
   "7.2.2.2": ["recruiting-event"],
+  "7.2.2.3": ["relationship", "consent"],
   "7.2.3.1": ["job-requisition", "assessment-tool"],
   "7.2.3.2": ["candidate-assessment"],
   "7.2.3.3": ["candidate-assessment", "assessment-tool"],
+  "7.2.3.4": ["relationship", "candidate-assessment"],
   "7.2.4.1": ["employment-contract"],
   "7.2.4.2": ["employment-contract"],
   "7.2.5.1": ["background-check"],
+  "7.2.5.2": ["relationship"],
+  "7.2.5.3": ["job-requisition", "relationship"],
   "7.3.2.1": ["performance-review"],
   "7.3.2.2": ["performance-review"],
   "7.3.2.3": ["performance-review"],
@@ -204,25 +209,20 @@ export const NEXT: Readonly<Record<string, readonly [string, ...string[]]>> = {
   "7.5.2.1": ["compensation-plan"],
   "7.5.2.2": ["benefit-enrollment"],
   "7.5.2.3": ["benefit-claim"],
+  "7.5.3.1": ["people-program"],
   "7.5.3.2": ["compensation-plan"],
   "7.5.5": ["employee-suggestion"],
   "7.6.2.4": ["departure"],
   "7.7.9": ["employee-suggestion"],
+  "7.8.1": ["employee-communication"],
 };
 
 /** The activities that cannot be specified yet, with the record types each one waits for. */
 export const WAITING: Readonly<Record<string, readonly [string, ...string[]]>> = {
-  "7.1.1.7": ["employee-communication"],
-  "7.2.2.3": ["relationship", "consent"],
-  "7.2.3.4": ["relationship", "candidate-assessment"],
-  "7.2.5.2": ["relationship"],
-  "7.2.5.3": ["job-requisition", "relationship"],
   "7.2.5.4": ["data-erasure", "relationship"],
   "7.4.4": ["employee-case"],
   "7.5.1.6": ["reward-given"],
-  "7.5.3.1": ["people-program"],
   "7.7.2": ["employee-case"],
-  "7.8.1": ["employee-communication"],
   "7.8.2": ["survey", "employee-survey-response"],
   "7.8.3": ["internal-message", "message-receipt"],
 };
