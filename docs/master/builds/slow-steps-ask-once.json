@@ -54,7 +54,7 @@
       "packages/daedalus/src/checks/check-removals-locale-test.ts",
       "packages/naive/src/store/postgres/changed-beneath-test.ts"
     ],
-    "skeleton": "a111a4a86ded81211e9bf0bd7dab7785aa0c7a97",
+    "skeleton": "4edba92644aa710be93d13c593be4ab214f21c62",
     "frozen": [
       "packages/daedalus/scripts/requirement-settled-test.ts",
       "packages/daedalus/src/checks/check-removals-locale-test.ts",
