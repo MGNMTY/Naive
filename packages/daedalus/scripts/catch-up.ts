@@ -22,6 +22,7 @@ import { changesOf, fileAt, readPull, readPulls, type Pull } from "./open-pulls.
 import { CannotRun, Refused } from "../../effect-base/src/errors.ts";
 import { Process } from "../../effect-base/src/process.ts";
 import { runMain } from "../../effect-base/src/run.ts";
+import { startedAs } from "../../effect-base/src/started.ts";
 import { repository } from "../src/where.ts";
 
 /** Open work, named by its pull request number or, for a branch with no pull request, its branch name. */
@@ -170,7 +171,7 @@ export const overlapsOf = Effect.fn("catchUp.overlapsOf")(function* (root: strin
   return overlaps(mine.topic, others, edgesOf(yield* readFaces()));
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const root = repository();
   const args = process.argv.slice(2);
   const flag = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };

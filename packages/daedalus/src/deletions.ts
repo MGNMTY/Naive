@@ -15,6 +15,7 @@ import { CannotRun } from "../../effect-base/src/errors.ts";
 import { Files, writeJson } from "../../effect-base/src/fs.ts";
 import { runProcess } from "../../effect-base/src/process.ts";
 import { describe, runMain } from "../../effect-base/src/run.ts";
+import { startedAs } from "../../effect-base/src/started.ts";
 import { globRegExp } from "../../naive/src/records/index.ts";
 import { buildRecords } from "./builds.ts";
 import { listAt } from "./where.ts";
@@ -108,7 +109,7 @@ const readAs = Effect.fnUntraced(function* <A>(schema: Schema.Codec<A, unknown>,
   return yield* Schema.decodeUnknownEffect(Schema.fromJsonString(schema))(text).pipe(Effect.mapError((e) => new CannotRun({ message: `${what}: ${e.message}`, cause: e })));
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const args = process.argv.slice(2);
   const at = args.indexOf("--root");
   const root = at >= 0 && args[at + 1] ? args[at + 1]! : process.cwd();

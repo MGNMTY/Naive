@@ -16,6 +16,7 @@ import { CannotRun, type IoError, type NotFound } from "../../effect-base/src/er
 import { Files, NodeFs } from "../../effect-base/src/fs.ts";
 import { NodeProcessLive, runProcess } from "../../effect-base/src/process.ts";
 import { runMain } from "../../effect-base/src/run.ts";
+import { startedAs } from "../../effect-base/src/started.ts";
 import { tlcArgs } from "../src/testing/case.ts";
 
 export { tlcArgs };
@@ -92,7 +93,7 @@ export const tlc = Effect.fn("tla.tlc")(function* (folder: string, cfg: string) 
   return v === "holds";
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const [folder, cfg] = process.argv.slice(2);
   if (folder === undefined || cfg === undefined) {
     console.error("usage: node packages/daedalus/scripts/tla.ts <model folder> <cfg>");

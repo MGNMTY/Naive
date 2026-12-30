@@ -3,13 +3,14 @@
 // then the repository is the folder the command is started in, and its lists are its own, under `.daedalus/`.
 //
 // All but `mainRef`, which asks git, follows from the kit's own address and the folder the process started in.
+import { fileURLToPath } from "node:url";
 import { Effect } from "effect";
 import { runProcess } from "../../effect-base/src/process.ts";
 
 /** The folder a repository that installs the kit keeps its lists and settings in. */
 export const OWN = ".daedalus";
 
-const HERE = new URL("../../..", import.meta.url).pathname;
+const HERE = fileURLToPath(new URL("../../..", import.meta.url));
 
 /** Whether a kit at this address was installed as a package. */
 export const isInstalled = (home: string): boolean => home.split("/").includes("node_modules");

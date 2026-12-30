@@ -14,6 +14,7 @@ import { CannotRun } from "../../effect-base/src/errors.ts";
 import { Files } from "../../effect-base/src/fs.ts";
 import { Process } from "../../effect-base/src/process.ts";
 import { runMain } from "../../effect-base/src/run.ts";
+import { startedAs } from "../../effect-base/src/started.ts";
 
 /** The most a pack may hold, in tokens, to start (EE-415). */
 export const BUDGET = 40_000;
@@ -212,7 +213,7 @@ export const buildPack = Effect.fn("context-pack")(function* (root: string, buil
   return contextPack(record, skeletonFiles, { read: (p) => texts.get(p), folders, contracts });
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const build = process.argv[2];
   await runMain(Effect.gen(function* () {
     if (!build || build.startsWith("--")) return yield* Effect.fail(new CannotRun({ message: "usage: context-pack.ts <build> [--ref <git ref>] [--json]" }));
