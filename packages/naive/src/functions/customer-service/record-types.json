@@ -282,6 +282,587 @@
       "decision_class": "spend-money",
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.5, "scale": 0.7, "platform": 0.7 },
       "why": "A business that sells goods takes some back, and each return moves money and stock"
+    },
+    {
+      "id": "product-registration",
+      "title": "Product registration",
+      "folder": "support/product-registrations",
+      "data": "master",
+      "source_role": "of-record",
+      "lifecycle": "register",
+      "description": "One unit a customer told the business they have: which product, its serial or batch number, when and where they got it, and how to reach them if it must be recalled.",
+      "standard": "ISO 10393:2013 consumer product recall (tracing owners), coverage unproven",
+      "required": ["product", "customer", "registered_on"],
+      "properties": {
+        "product": { "type": "string", "minLength": 1, "description": "The product" },
+        "customer": { "type": "string", "minLength": 1, "description": "The customer who has it" },
+        "serial": { "type": "string", "minLength": 1, "description": "The unit's serial number" },
+        "batch": { "type": "string", "minLength": 1, "description": "The batch or lot it came from" },
+        "bought_on": { "type": "string", "format": "date", "description": "The day they got it" },
+        "bought_from": { "type": "string", "minLength": 1, "description": "The shop or person it came from, when that was not the business" },
+        "order": { "type": "string", "minLength": 1, "description": "The sales order, when the business sold it to them" },
+        "proof": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "The proof of purchase given, as file names or record ids"
+        },
+        "registered_on": { "type": "string", "format": "date", "description": "The day it was registered" },
+        "registered_by": { "enum": ["card", "web", "email", "phone", "in-person"], "description": "How it was registered" },
+        "reach": {
+          "type": "object",
+          "required": ["safety"],
+          "additionalProperties": false,
+          "properties": {
+            "safety": { "enum": ["email", "phone", "post"], "description": "How to reach them about safety" },
+            "marketing": { "type": "boolean", "description": "They also agreed to hear about offers" }
+          },
+          "description": "What this customer said yes to when registering. A safety notice needs no yes"
+        },
+        "passed_to": { "type": "string", "minLength": 1, "description": "The customer who has it now, when it changed hands" }
+      },
+      "refs": [
+        { "field": "product", "to": "product" },
+        { "field": "customer", "to": "customer" },
+        { "field": "order", "to": "sales-order" },
+        { "field": "passed_to", "to": "customer" }
+      ],
+      "need_now": { "discovery": 0, "validation": 0, "beachhead": 0.3, "scale": 0.6, "platform": 0.7 },
+      "why": "A business that does not know who has its product cannot warn them when it is unsafe"
+    },
+    {
+      "id": "contact-review",
+      "title": "Contact review",
+      "folder": "support/contact-reviews",
+      "data": "transactional",
+      "source_role": "of-record",
+      "lifecycle": "document",
+      "description": "One exchange with a customer that was listened to or read again: how it was picked, the mark for each question asked of it and why, what the worker was told and answered, and what it teaches.",
+      "standard": "ISO 18295-1:2017 customer contact centres (quality monitoring), coverage unproven",
+      "required": ["interaction", "picked", "marks", "marked_by", "reviewed_on"],
+      "properties": {
+        "interaction": { "type": "string", "minLength": 1, "description": "The exchange that was reviewed" },
+        "picked": {
+          "type": "object",
+          "required": ["how"],
+          "additionalProperties": false,
+          "properties": {
+            "how": { "enum": ["sample", "reason", "request"], "description": "By chance, for a reason, or because someone asked" },
+            "why": { "type": "string", "minLength": 1, "description": "The reason, or who asked" }
+          },
+          "description": "How it was chosen, so the reviews are not only the bad ones"
+        },
+        "recording": {
+          "type": "object",
+          "required": ["source"],
+          "additionalProperties": false,
+          "properties": {
+            "source": { "enum": ["recording", "text", "live"], "description": "A recording, the written exchange, or a person listening in" },
+            "customer_agreed": { "type": "boolean", "description": "The customer was told and agreed" },
+            "employee_knew": { "type": "boolean", "description": "The worker was told" }
+          },
+          "description": "What it was reviewed from, and that both sides knew and agreed"
+        },
+        "marks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["question", "mark", "why"],
+            "additionalProperties": false,
+            "properties": {
+              "question": { "type": "string", "minLength": 1, "description": "The question, as support-policy.quality_checks words it" },
+              "mark": { "enum": ["met", "partly", "not-met", "does-not-apply"], "description": "Whether the exchange met it" },
+              "why": { "type": "string", "minLength": 1, "description": "What in the exchange shows it" }
+            },
+            "description": "One question and its mark"
+          },
+          "description": "One mark per question asked of the exchange",
+          "minItems": 1
+        },
+        "marked_by": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind", "id"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "enum": ["person", "judge"], "description": "A person or the judge" },
+              "id": { "type": "string", "minLength": 1, "description": "The person's id or the judge's site" }
+            },
+            "description": "One of them"
+          },
+          "description": "Who or what gave the marks",
+          "minItems": 1
+        },
+        "reviewed_on": { "type": "string", "format": "date", "description": "The day it was reviewed" },
+        "worker": { "type": "string", "minLength": 1, "description": "The worker whose exchange it was" },
+        "told": {
+          "type": "object",
+          "required": ["what", "on"],
+          "additionalProperties": false,
+          "properties": {
+            "what": { "type": "string", "minLength": 1, "description": "What they were told" },
+            "on": { "type": "string", "format": "date", "description": "The day" },
+            "by": { "type": "string", "minLength": 1, "description": "The person who told them" },
+            "answer": { "type": "string", "minLength": 1, "description": "What they answered" }
+          },
+          "description": "What the worker was told"
+        },
+        "teaches": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "What it teaches: a gap in training, a knowledge article or a policy to mend"
+        },
+        "supersedes": { "type": "string", "minLength": 1, "description": "The review of the same exchange that this one corrects and replaces" }
+      },
+      "refs": [{ "field": "interaction", "to": "interaction" }, { "field": "worker", "to": "worker" }, { "field": "supersedes", "to": "contact-review" }],
+      "need_now": { "discovery": 0, "validation": 0, "beachhead": 0.2, "scale": 0.6, "platform": 0.7 },
+      "why": "Without reading some exchanges again, the business learns how it treats customers only from those who complain"
+    },
+    {
+      "id": "warranty-claim",
+      "title": "Warranty claim",
+      "folder": "support/warranty-claims",
+      "data": "transactional",
+      "source_role": "of-record",
+      "lifecycle": "case",
+      "description": "One claim a customer makes under a warranty, beside the support case it came in as: which part failed and when, the proof, whether a warranty covers it and under which term, who is responsible, what was approved, and what was done.",
+      "standard": "15 U.S.C. 2301 and following (Magnuson-Moss Warranty Act), coverage unproven",
+      "required": ["case"],
+      "properties": {
+        "case": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The support case it came in as, which holds the customer, the product, the order, what they said, the cause and the close"
+        },
+        "registration": { "type": "string", "minLength": 1, "description": "The unit, when it was registered" },
+        "failed_on": { "type": "string", "format": "date", "description": "The day the fault was found" },
+        "failed_part": {
+          "type": "object",
+          "required": ["name"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string", "minLength": 1, "description": "What it is" },
+            "number": { "type": "string", "minLength": 1, "description": "Its part number" }
+          },
+          "description": "The part that failed"
+        },
+        "proof": {
+          "type": "object",
+          "required": [],
+          "additionalProperties": false,
+          "properties": {
+            "asked": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "What was asked for" },
+            "sent": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "What came, as file names or record ids" }
+          },
+          "description": "The proof asked for and sent"
+        },
+        "asks_for": { "enum": ["repair", "replacement", "refund", "credit"], "description": "What the customer asks for" },
+        "cover": {
+          "type": "object",
+          "required": ["covered", "why"],
+          "additionalProperties": false,
+          "properties": {
+            "covered": { "enum": ["yes", "no", "unsure"], "description": "The finding" },
+            "term": { "type": "string", "minLength": 1, "description": "The term it rests on, in its own words" },
+            "why": { "type": "string", "minLength": 1, "description": "The reason" }
+          },
+          "description": "Whether a warranty covers it. This is a finding, and the decision is a person's"
+        },
+        "investigation": {
+          "type": "object",
+          "required": [],
+          "additionalProperties": false,
+          "properties": {
+            "by": { "type": "string", "minLength": 1, "description": "Who looks into it" },
+            "due": { "type": "string", "format": "date", "description": "By when" },
+            "found": { "type": "string", "minLength": 1, "description": "What the examination found" },
+            "shown_by": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 },
+              "description": "What shows it, as record ids or file names"
+            }
+          },
+          "description": "Who looks into it and what they found"
+        },
+        "responsible": {
+          "type": "object",
+          "required": ["who", "why"],
+          "additionalProperties": false,
+          "properties": {
+            "who": { "enum": ["business", "supplier", "carrier", "customer"], "description": "The one who does" },
+            "supplier": { "type": "string", "minLength": 1, "description": "Which supplier, when it is one" },
+            "why": { "type": "string", "minLength": 1, "description": "The reason" }
+          },
+          "description": "Who answers for the fault"
+        },
+        "approved_up_to": {
+          "type": "object",
+          "required": ["amount", "currency"],
+          "additionalProperties": false,
+          "properties": {
+            "amount": { "type": "number", "minimum": 0, "description": "The sum" },
+            "currency": { "type": "string", "pattern": "^[A-Z]{3}$", "description": "ISO 4217 code" }
+          },
+          "description": "The most the work may cost, approved before it starts"
+        },
+        "decision": { "type": "string", "minLength": 1, "description": "The decision that approved or rejected it" },
+        "remedy": {
+          "type": "object",
+          "required": ["what"],
+          "additionalProperties": false,
+          "properties": {
+            "what": { "enum": ["repair", "replacement", "refund", "credit"], "description": "The remedy" },
+            "meanwhile": { "type": "string", "minLength": 1, "description": "What they are owed until it is done, such as a loan unit" }
+          },
+          "description": "What the customer is given"
+        },
+        "done": {
+          "type": "object",
+          "required": ["what", "on"],
+          "additionalProperties": false,
+          "properties": {
+            "what": { "enum": ["repaired", "replaced", "refunded", "credited", "refused"], "description": "What was done" },
+            "on": { "type": "string", "format": "date", "description": "The day" }
+          },
+          "description": "What was done in the end"
+        },
+        "cost": {
+          "type": "object",
+          "required": ["amount", "currency"],
+          "additionalProperties": false,
+          "properties": {
+            "amount": { "type": "number", "minimum": 0, "description": "The sum" },
+            "currency": { "type": "string", "pattern": "^[A-Z]{3}$", "description": "ISO 4217 code" }
+          },
+          "description": "What the parts and labour cost. Money paid to the customer is on the payment"
+        },
+        "payment": { "type": "string", "minLength": 1, "description": "The payment that settled it, when money was paid" },
+        "checked": {
+          "type": "object",
+          "required": ["on", "by"],
+          "additionalProperties": false,
+          "properties": {
+            "on": { "type": "string", "format": "date", "description": "The day" },
+            "by": { "type": "string", "minLength": 1, "description": "Who checked, and follows up what does not match" },
+            "differs": { "type": "string", "minLength": 1, "description": "What does not match, and why" }
+          },
+          "description": "The check of the claim against its records before it closes"
+        }
+      },
+      "refs": [
+        { "field": "case", "to": "support-case" },
+        { "field": "registration", "to": "product-registration" },
+        { "field": "responsible.supplier", "to": "supplier" },
+        { "field": "decision", "to": "decision-record" },
+        { "field": "payment", "to": "payment" }
+      ],
+      "need_now": { "discovery": 0, "validation": 0, "beachhead": 0.2, "scale": 0.6, "platform": 0.6 },
+      "why": "A customer whose product failed must get the answer the warranty promised, for the reason it gives"
+    },
+    {
+      "id": "supplier-recovery-claim",
+      "title": "Supplier recovery claim",
+      "folder": "support/supplier-recovery-claims",
+      "data": "transactional",
+      "source_role": "of-record",
+      "lifecycle": "commitment",
+      "description": "One claim the business makes on a supplier for goods at fault: what was wrong and what proves it, the contract term it rests on, each cost claimed, what the supplier answered, what both agreed in writing and what came back.",
+      "standard": "established commercial usage: supplier warranty recovery",
+      "required": ["supplier", "fault", "asks_for"],
+      "properties": {
+        "supplier": { "type": "string", "minLength": 1, "description": "The supplier" },
+        "supplier_reference": { "type": "string", "minLength": 1, "description": "The supplier's own number for the claim" },
+        "purchase_order": { "type": "string", "minLength": 1, "description": "The order the goods came on" },
+        "recall": { "type": "string", "minLength": 1, "description": "The recall it belongs to, when it is one" },
+        "goods": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["what", "count"],
+            "additionalProperties": false,
+            "properties": {
+              "what": { "type": "string", "minLength": 1, "description": "The part or product" },
+              "part_number": { "type": "string", "minLength": 1, "description": "Its part number" },
+              "count": { "type": "integer", "minimum": 1, "description": "How many" },
+              "ids": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Serial or batch numbers" }
+            },
+            "description": "One kind of goods"
+          },
+          "description": "The goods at fault"
+        },
+        "fault": { "type": "string", "minLength": 1, "description": "What was wrong" },
+        "proof": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "What proves it: warranty claims, test results, photos, as record ids or file names"
+        },
+        "term": {
+          "type": "object",
+          "required": ["says"],
+          "additionalProperties": false,
+          "properties": {
+            "contract": { "type": "string", "minLength": 1, "description": "The contract" },
+            "says": { "type": "string", "minLength": 1, "description": "The term, in its own words" }
+          },
+          "description": "What the claim rests on"
+        },
+        "costs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["what", "sum"],
+            "additionalProperties": false,
+            "properties": {
+              "what": { "enum": ["labour", "parts", "freight", "notice", "other"], "description": "What the money went on" },
+              "quantity": { "type": "number", "minimum": 0, "description": "How many hours or parts" },
+              "rate": { "type": "number", "minimum": 0, "description": "The price of one, in the same currency" },
+              "sum": {
+                "type": "object",
+                "required": ["amount", "currency"],
+                "additionalProperties": false,
+                "properties": {
+                  "amount": { "type": "number", "minimum": 0, "description": "The sum" },
+                  "currency": { "type": "string", "pattern": "^[A-Z]{3}$", "description": "ISO 4217 code" }
+                },
+                "description": "What it came to"
+              },
+              "shown_by": { "type": "string", "minLength": 1, "description": "The one warranty claim, customer or bill it traces to" }
+            },
+            "description": "One cost"
+          },
+          "description": "Each cost claimed. Their sum is the sum claimed"
+        },
+        "asks_for": { "enum": ["money", "credit", "new-parts", "repair"], "description": "What the business wants" },
+        "sent_on": { "type": "string", "format": "date", "description": "The day it was sent" },
+        "answer_due": { "type": "string", "format": "date", "description": "The day an answer is due" },
+        "owner": { "type": "string", "minLength": 1, "description": "The person or role who follows it up" },
+        "answers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["on", "said"],
+            "additionalProperties": false,
+            "properties": {
+              "on": { "type": "string", "format": "date", "description": "The day" },
+              "said": { "type": "string", "minLength": 1, "description": "Their answer" },
+              "offers": { "type": "string", "minLength": 1, "description": "What they offered" }
+            },
+            "description": "One answer"
+          },
+          "description": "What the supplier said and offered"
+        },
+        "returns": {
+          "type": "object",
+          "required": ["what", "paid_by"],
+          "additionalProperties": false,
+          "properties": {
+            "what": { "type": "string", "minLength": 1, "description": "The goods" },
+            "paid_by": { "enum": ["business", "supplier"], "description": "Who pays for it" },
+            "how": { "type": "string", "minLength": 1, "description": "How they go back" }
+          },
+          "description": "Which goods go back and who pays"
+        },
+        "agreed": {
+          "type": "object",
+          "required": ["what", "on"],
+          "additionalProperties": false,
+          "properties": {
+            "what": { "type": "string", "minLength": 1, "description": "The agreement" },
+            "on": { "type": "string", "format": "date", "description": "The day" },
+            "document": { "type": "string", "minLength": 1, "description": "The document that holds it" }
+          },
+          "description": "What both agreed in writing"
+        },
+        "recovered": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["on", "sum"],
+            "additionalProperties": false,
+            "properties": {
+              "on": { "type": "string", "format": "date", "description": "The day" },
+              "sum": {
+                "type": "object",
+                "required": ["amount", "currency"],
+                "additionalProperties": false,
+                "properties": {
+                  "amount": { "type": "number", "minimum": 0, "description": "The sum" },
+                  "currency": { "type": "string", "pattern": "^[A-Z]{3}$", "description": "ISO 4217 code" }
+                },
+                "description": "How much, in money or credit"
+              }
+            },
+            "description": "One time"
+          },
+          "description": "What came back, each time"
+        },
+        "decision": { "type": "string", "minLength": 1, "description": "The decision to claim" }
+      },
+      "refs": [
+        { "field": "supplier", "to": "supplier" },
+        { "field": "purchase_order", "to": "purchase-order" },
+        { "field": "recall", "to": "recall" },
+        { "field": "term.contract", "to": "contract" },
+        { "field": "decision", "to": "decision-record" }
+      ],
+      "need_now": { "discovery": 0, "validation": 0, "beachhead": 0.2, "scale": 0.6, "platform": 0.6 },
+      "why": "A fault a supplier caused should not be paid for by the business"
+    },
+    {
+      "id": "recall-holder",
+      "title": "Recall holder",
+      "folder": "support/recall-holders",
+      "data": "transactional",
+      "source_role": "of-record",
+      "lifecycle": "case",
+      "description": "One holder of units under a recall, such as a buyer, a shop or a wholesaler: how many they have, each time they were told, what they answered, what was done with their units and how that was checked.",
+      "standard": "21 CFR part 7 (recall effectiveness checks); ISO 10393:2013 consumer product recall, coverage unproven",
+      "required": ["recall", "holder", "units"],
+      "properties": {
+        "recall": { "type": "string", "minLength": 1, "description": "The recall" },
+        "holder": {
+          "type": "object",
+          "required": ["kind"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "enum": ["buyer", "shop", "wholesaler", "carrier", "other"], "description": "What they are" },
+            "customer": { "type": "string", "minLength": 1, "description": "Their customer record, when they are one" },
+            "organization": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Their name, when they are an organization and no customer. A person is never named here"
+            }
+          },
+          "description": "Who has the units"
+        },
+        "units": {
+          "type": "object",
+          "required": ["count"],
+          "additionalProperties": false,
+          "properties": {
+            "count": { "type": "integer", "minimum": 0, "description": "How many they have" },
+            "ids": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Serial or batch numbers" }
+          },
+          "description": "Which units and how many"
+        },
+        "told": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["on", "by"],
+            "additionalProperties": false,
+            "properties": {
+              "on": { "type": "string", "format": "date", "description": "The day" },
+              "by": { "enum": ["email", "phone", "post", "visit", "notice"], "description": "The way" },
+              "reached": { "type": "boolean", "description": "It was seen to arrive" }
+            },
+            "description": "One time"
+          },
+          "description": "Each time they were told"
+        },
+        "answer": {
+          "type": "object",
+          "required": ["what", "on"],
+          "additionalProperties": false,
+          "properties": {
+            "what": { "enum": ["will-return", "will-destroy", "has-sold-on", "has-none", "refuses", "other"], "description": "Their answer" },
+            "on": { "type": "string", "format": "date", "description": "The day" },
+            "words": { "type": "string", "minLength": 1, "description": "In their words" }
+          },
+          "description": "What they answered"
+        },
+        "done": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["what", "count", "on"],
+            "additionalProperties": false,
+            "properties": {
+              "what": { "enum": ["returned", "destroyed", "repaired", "replaced", "refunded"], "description": "What was done" },
+              "count": { "type": "integer", "minimum": 1, "description": "How many units" },
+              "on": { "type": "string", "format": "date", "description": "The day" },
+              "shown_by": { "type": "string", "minLength": 1, "description": "What proves it" }
+            },
+            "description": "One time"
+          },
+          "description": "What was done with their units"
+        },
+        "checked": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["how", "by", "on", "verdict"],
+            "additionalProperties": false,
+            "properties": {
+              "how": { "type": "string", "minLength": 1, "description": "How it was checked, such as a call, a visit or a photo" },
+              "by": { "type": "string", "minLength": 1, "description": "Who checked" },
+              "on": { "type": "string", "format": "date", "description": "The day" },
+              "units_left": { "type": "integer", "minimum": 0, "description": "How many units they still had" },
+              "verdict": { "enum": ["effective", "ineffective", "out-of-business"], "description": "What the check found" }
+            },
+            "description": "One check"
+          },
+          "description": "Each check that the notice worked"
+        },
+        "tell_again_on": { "type": "string", "format": "date", "description": "The day they are to be told again" }
+      },
+      "refs": [{ "field": "recall", "to": "recall" }, { "field": "holder.customer", "to": "customer" }],
+      "code_events": ["start", "resolve"],
+      "need_now": { "discovery": 0, "validation": 0, "beachhead": 0.1, "scale": 0.5, "platform": 0.6 },
+      "why": "A recall is finished only when every holder has been reached and their units are accounted for"
+    },
+    {
+      "id": "returned-item",
+      "title": "Returned item",
+      "folder": "support/returned-items",
+      "data": "transactional",
+      "source_role": "of-record",
+      "lifecycle": "case",
+      "description": "One unit that came back, from the day it arrived to where it ended up: which product, its serial number and lot, each look at it and what condition it was in. How many arrived is counted from these records.",
+      "standard": "ISO 9001:2015 clause 8.7 (goods that fall short are marked, kept apart and decided on); schema.org OfferItemCondition; coverage unproven",
+      "required": ["item"],
+      "properties": {
+        "item": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The product" },
+        "return": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The return it came back under" },
+        "serial": { "type": "string", "minLength": 1, "description": "The unit's serial number" },
+        "lot": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The lot it came from" },
+        "received_on": { "type": "string", "format": "date", "description": "The day it arrived" },
+        "checks": {
+          "type": "array",
+          "description": "Each look at the unit",
+          "items": {
+            "type": "object",
+            "required": ["on", "condition"],
+            "additionalProperties": false,
+            "description": "One look",
+            "properties": {
+              "on": { "type": "string", "format": "date", "description": "The day" },
+              "by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who looked" },
+              "how": { "type": "string", "minLength": 1, "description": "How it was looked at" },
+              "condition": { "enum": ["as-new", "used", "repairable", "beyond-repair"], "description": "The condition it was in" }
+            }
+          }
+        },
+        "ended": {
+          "type": "object",
+          "required": ["where", "on"],
+          "additionalProperties": false,
+          "description": "Where the unit ended up",
+          "properties": {
+            "where": { "enum": ["stock", "customer", "supplier", "used-for-parts", "recycled", "scrapped"], "description": "The place it went" },
+            "on": { "type": "string", "format": "date", "description": "The day" }
+          }
+        }
+      },
+      "refs": [
+        { "field": "item", "to": "inventory-item" },
+        { "field": "return", "to": "return-authorisation" },
+        { "field": "lot", "to": "lot" },
+        { "field": "checks[].by", "to": "people" }
+      ],
+      "need_now": { "discovery": 0, "validation": 0, "beachhead": 0.3, "scale": 0.5, "platform": 0.6 },
+      "why": "Goods that come back must be kept from good stock, judged and sent somewhere before one is lost, sold as new by mistake or hurts someone",
+      "code_events": ["start", "resolve"]
     }
   ]
 }

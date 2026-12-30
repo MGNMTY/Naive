@@ -4,13 +4,11 @@ import { type Element, derived, objectOf, proposed } from "../../metamodel/eleme
 import { RelationshipTemplate } from "../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, NAME_PARSE, TEMPLATE_DRAFT, VERB_CLASS } from "../../metamodel/sources.ts";
 import { MeetingObligation, StakeholderAgreement, StakeholderProfile } from "../../shared/owed.ts";
-import { owed } from "../../../records/record-type.ts";
 import { Disclosure } from "../../../records/types/disclosure.record.ts";
 import { EngagementProgram } from "../../../records/types/engagement-program.record.ts";
 import { Meeting } from "../../../records/types/meeting.record.ts";
 import { Party } from "../../../records/types/party.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 11010, name: "Build investor relationships"
 // APQC PCF 8.0, element 11010, definition: "Creating a strategic management responsibility for integrating finance, communication, marketing, and securities law compliance. Allow the most effective two-way communication among the organization, the financial community, and other constituencies. Enlist the investor relations function to provide market intelligence to corporate management."

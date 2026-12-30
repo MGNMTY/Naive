@@ -11,6 +11,7 @@
   ],
   "builds": [
     "supply-chain-record-types",
+    "supply-chain-silent-activities",
     "supply-chain-kinds"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"

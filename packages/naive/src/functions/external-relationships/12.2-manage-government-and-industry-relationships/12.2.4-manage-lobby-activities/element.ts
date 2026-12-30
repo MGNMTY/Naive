@@ -12,12 +12,12 @@ import { Goal } from "../../../../records/types/goal.record.ts";
 import { IndustryAnatomy } from "../../../../records/types/industry-anatomy.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 import { Values } from "../../../../records/types/values.record.ts";
 
 const TakeAPositionDecision = owed("take-a-position", "decision", "a decision kind with no module yet", "take a position");
 const RegistrationFilingAndSpendRequest = owed("registration-filing-and-spend", "request", "a request kind with no module yet", "registration filing and spend");
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const AffectingRuleProposed = owed("affecting-rule-proposed", "trigger", "an event with no module yet", "a rule that affects the business is proposed");
 const AffectingRuleChanging = owed("affecting-rule-changing", "trigger", "an event with no module yet", "a rule that affects the business is changing");
 const AdvocacyPositionReportingPeriodEnded = owed("advocacy-position-reporting-period-ended", "trigger", "a schedule with no module yet", "an advocacy position's reporting period ends");

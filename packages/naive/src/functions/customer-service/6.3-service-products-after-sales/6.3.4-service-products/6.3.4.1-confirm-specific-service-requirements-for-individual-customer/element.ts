@@ -4,14 +4,12 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { RequirementTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { CustomerServiceAgent } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { ServiceOffer } from "../../../../../records/types/service-offer.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
 import { SupportPolicy } from "../../../../../records/types/support-policy.record.ts";
 import { SurveyResponse } from "../../../../../records/types/survey-response.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10320, name: "Confirm specific service requirements for individual customer"
 // APQC PCF 8.0, element 10320, definition: "Acquiring or soliciting information about specific service requirements for individual customers through the customer service function. Obtain information about customer specific requests, process these requests, and create customer profiles to generate a service order."

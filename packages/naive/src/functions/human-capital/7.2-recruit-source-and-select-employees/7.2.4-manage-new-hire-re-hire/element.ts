@@ -16,8 +16,8 @@ import { People } from "../../../../records/types/people.record.ts";
 import { CompensationPlan } from "../../../../records/types/compensation-plan.record.ts";
 import { EmploymentContract } from "../../../../records/types/employment-contract.record.ts";
 import { JobRequisition } from "../../../../records/types/job-requisition.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const EquityGrantRequest = owed("equity-grant", "request", "a request kind with no module yet", "equity grant");
 const CandidateSelected = owed("candidate-selected", "trigger", "an event with no module yet", "a candidate is selected");
 

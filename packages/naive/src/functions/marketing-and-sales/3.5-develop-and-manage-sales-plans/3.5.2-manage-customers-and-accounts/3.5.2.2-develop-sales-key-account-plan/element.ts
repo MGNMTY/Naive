@@ -4,13 +4,11 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { PlanTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { CustomerMeasures, CustomerMeasuresComputation, MarketingAndSalesAgent, SalesResourceAllocationDecision } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { CustomerAccount } from "../../../../../records/types/customer-account.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 11173, name: "Develop sales/key account plan"
 // APQC PCF 8.0, element 11173, definition: "Creating a plan for managing the accounts of key customers in order to better maintain relationships with them. Chart a scheme for managing sales. Create a plan for administering accounts of the significant and most important customers of the organization. Coordinate the accounts of principal clients."

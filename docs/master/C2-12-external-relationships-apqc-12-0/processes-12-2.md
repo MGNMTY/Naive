@@ -116,7 +116,7 @@ Definition: Decides which positions the business puts to government, to whom and
 | End state | each position decided by a person, its bodies named, and its registration reading confirmed before any contact |
 | Primary output | advocacy-position |
 | Outputs | advocacy-position (Stored); decision: take a position (Decision); request: registration filing and spend (Request) |
-| Inputs | obligation (boundary); risk (boundary); industry-anatomy (boundary); goal (boundary); values (boundary); relationship (function) |
+| Inputs | obligation (boundary); risk (boundary); industry-anatomy (boundary); goal (boundary); values (boundary); relationship (venture) |
 | Controls | publication-policy; decision-rights (public commitment) |
 | Mechanisms | external relationships agent (draft, judge); founder (decide, approve, send, commit) |
 | Measures | positions with a confirmed registration reading |

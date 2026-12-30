@@ -7,7 +7,6 @@ import { recordTheRatesRule } from "./9.10-manage-international-funds-consolidat
 import { measureTheExposureRule } from "./9.10-manage-international-funds-consolidation/9.10.3-monitor-currency-exposure-hedge-currency/measure-the-exposure.ts";
 import { assetMasterDataRule } from "./9.3-perform-general-accounting-and-reporting/9.3.3-perform-fixed-asset-accounting/9.3.3.2-maintain-fixed-asset-master-data-files/asset-master-data.ts";
 import { depreciationRule } from "./9.3-perform-general-accounting-and-reporting/9.3.3-perform-fixed-asset-accounting/9.3.3.6-calculate-and-record-depreciation-expense/asset-in-use-with-useful-life.ts";
-import { trackAssetsRule } from "./9.3-perform-general-accounting-and-reporting/9.3.3-perform-fixed-asset-accounting/9.3.3.8-track-fixed-assets-including-physical-inventory/asset-held-by-another.ts";
 import { boardStatementsRule } from "./9.3-perform-general-accounting-and-reporting/9.3.4-perform-financial-reporting/9.3.4.5-prepare-statements-for-board-review/has-a-board.ts";
 import { filingsAndShareholderReportsRule } from "./9.3-perform-general-accounting-and-reporting/9.3.4-perform-financial-reporting/9.3.4.6-produce-quarterly-annual-filings-and-shareholder-reports/outside-holders-or-a-filing.ts";
 import { foreignCurrencyRule } from "./9.7-manage-treasury-operations/9.7.4-manage-debt-and-investment/9.7.4.6-process-and-oversee-foreign-currency-transactions/foreign-currency.ts";
@@ -25,7 +24,6 @@ export const CODE_STEPS: readonly CodeStep[] = [
   measureTheExposureRule,
   assetMasterDataRule,
   depreciationRule,
-  trackAssetsRule,
   boardStatementsRule,
   filingsAndShareholderReportsRule,
   foreignCurrencyRule,

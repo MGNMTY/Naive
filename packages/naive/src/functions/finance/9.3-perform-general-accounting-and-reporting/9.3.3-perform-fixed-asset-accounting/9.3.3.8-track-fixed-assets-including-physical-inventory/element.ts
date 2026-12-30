@@ -6,11 +6,12 @@ import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../m
 import { AssetRegisterRequest, FinanceAgent } from "../../../../shared/owed.ts";
 import { ElementOwners } from "../../../../../records/types/element-owners.record.ts";
 import { FixedAsset } from "../../../../../records/types/fixed-asset.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 
 // APQC PCF 8.0, element 10835, name: "Track fixed-assets including physical inventory"
 // APQC PCF 8.0, element 10835, definition: "Checking and updating the record of all raw materials and fixed assets. Track all fixes asset. Maintain a record of all inventory items."
 // Ours, printed from the slots below, name: "Raise each request for a physical count of assets"
-// Ours, printed from the slots below, definition: "Raise each request for a physical count of assets, so that whoever asks for a physical count of assets gets a fair answer in time. Who asks is stated by an asset register request that activity 9.3.3.8 raises. What is asked is stated by an asset register request that activity 9.3.3.8 raises. What entitles them to it is stated by nothing, because no record says how often assets must be counted. Who may answer it is stated by the element owners record. By when it is answered is stated by nothing, because no record gives this request a date to be answered by. The answer, and why, is stated by the fixed asset record. It starts when an asset is added to Assets' register, an asset is changed in Assets' register, an asset is disposed of in Assets' register or a period ends. It reads the fixed asset record. It is held to the fixed-asset policy record. The finance agent performs it. It raises an asset register request."
+// Ours, printed from the slots below, definition: "Raise each request for a physical count of assets, so that whoever asks for a physical count of assets gets a fair answer in time. Who asks is stated by an asset register request that activity 9.3.3.8 raises. What is asked is stated by an asset register request that activity 9.3.3.8 raises. What entitles them to it is stated by nothing, because no record says how often assets must be counted. Who may answer it is stated by the element owners record. By when it is answered is stated by nothing, because no record gives this request a date to be answered by. The answer, and why, is stated by the fixed asset record. It starts when an asset is added to Assets' register, an asset is changed in Assets' register, an asset is disposed of in Assets' register or a period ends. It reads the fixed asset record. It is held to the fixed-asset policy record. The finance agent performs it. It writes the request record."
 export const e9_3_3_8: Element = {
   id: "9.3.3.8", level: 4, parent: E9_3_3,
   pcf_id: 10835,
@@ -23,7 +24,7 @@ export const e9_3_3_8: Element = {
     due: proposed({ none: "no record gives this request a date to be answered by" }, TEMPLATE_DRAFT),
     answer: proposed({ record: FixedAsset }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: AssetRegisterRequest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([{ record: Request, type: "stored", place: "inside" }], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([{ record: FixedAsset, place: "inside" }], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),

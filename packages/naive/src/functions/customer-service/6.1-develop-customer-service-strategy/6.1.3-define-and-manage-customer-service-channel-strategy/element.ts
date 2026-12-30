@@ -5,9 +5,10 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { StrategyTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E5_4_2 } from "../../../service-delivery/handles.ts";
-import { ConsentControl, CustomerExperienceStrategy, CustomerServiceAgent, HandlingSatisfactionComputation, ServiceExperienceAccepted, StakeholderProfile } from "../../../shared/owed.ts";
+import { CustomerExperienceStrategy, CustomerServiceAgent, HandlingSatisfactionComputation, ServiceExperienceAccepted, StakeholderProfile } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
+import { Consent } from "../../../../records/types/consent.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
@@ -44,7 +45,7 @@ export const e6_1_3: Element = {
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: BusinessWideChannelPolicyControl, source: E6 },
-    { ref: ConsentControl, source: BUSINESS },
+    { ref: Consent, source: BUSINESS },
     { ref: PublicationPolicy, source: BUSINESS },
   ], VIEW_DRAFT),
   mechanism: proposed({ role: CustomerServiceAgent, place: "inside" }, VIEW_DRAFT),

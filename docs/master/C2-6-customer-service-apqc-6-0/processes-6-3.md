@@ -10,7 +10,7 @@ How outputs, input sources and done conditions are written is in [section 3 of t
 
 ### 6.3.1 Register products (APQC 20605)
 
-Definition: Records which customer holds which unit, so warranty claims and recalls can find the holder. A business that sells no registrable units does not run it. Each registration is a record of its own (EE-615; not built). (drafted, person confirms)
+Definition: Records which customer holds which unit, so warranty claims and recalls can find the holder. A business that sells no registrable units does not run it. It writes [product-registration](../../../packages/naive/src/records/types/product-registration.record.ts), a record of its own (EE-615). (drafted, person confirms)
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
@@ -18,7 +18,7 @@ Definition: Records which customer holds which unit, so warranty claims and reca
 | End state | the registration recorded |
 | Primary output | product-registration |
 | Outputs | product-registration (Stored); customer-account (Stored) |
-| Inputs | product (boundary); sales-order (boundary); relationship (boundary) |
+| Inputs | product (boundary); sales-order (boundary); relationship (boundary); support-case (function) |
 | Controls | consent for contact about the unit |
 | Mechanisms | code (store, compute, compile); customer service agent (generate, judge) |
 | Measures | sold units registered |
@@ -32,7 +32,7 @@ Definition: Settles warranty claims: receives and validates each claim against t
 
 | Activity | What it adds |
 |---|---|
-| 6.3.2.1 Receive warranty claim (APQC 20096) | a warranty claim, in a record of its own beside the support case it came in as (EE-615; not built) |
+| 6.3.2.1 Receive warranty claim (APQC 20096) | a warranty claim, in a record of its own beside the support case it came in as (EE-615) |
 | 6.3.2.2 Validate warranty claim (APQC 12671) | validation against the warranty terms in the support policy (code) |
 | 6.3.2.3 Investigate warranty issues (APQC 20097) | the issue, root cause and corrective recommendation on the claim, with requests for field service and the defective part |
 | 6.3.2.4 Determine responsible party (APQC 20101) | the responsible party on the claim |
@@ -48,8 +48,8 @@ Definition: Settles warranty claims: receives and validates each claim against t
 | Trigger | a warranty claim arrives on a support channel |
 | End state | the claim closed, approved and paid or rejected, and reconciled |
 | Primary output | support-case |
-| Outputs | support-case (Stored); decision: approve or reject claim (Decision); decision: authorize payment (Decision); reply (Compiled); request: pay claim (Request); request: field service and part (Request); request: corrective action (Request) |
-| Inputs | support-policy (function); product (boundary); sales-order (boundary); product-registration (own); supplier (boundary); obligation (boundary); bug (boundary); payment (boundary); relationship (boundary) |
+| Outputs | support-case (Stored); decision: approve or reject claim (Decision); decision: authorize payment (Decision); reply (Compiled); request: pay claim (Request); request: field service and part (Request); request: corrective action (Request); warranty-claim (Stored); returned-item (Stored); decision-record (Stored); interaction (Stored); request (Stored) |
+| Inputs | support-policy (function); product (boundary); sales-order (boundary); product-registration (own); supplier (boundary); obligation (boundary); bug (boundary); payment (boundary); relationship (boundary); artifact (boundary); return-authorisation (function) |
 | Controls | support-policy (warranty terms, claim codes, limits); decision rights (spend-money) |
 | Mechanisms | customer service agent (generate, judge); code (store, compute, compile); a person: founder or support lead (decide, person store) |
 | Measures | claims processed automatically; days from claim to close; claims per million of revenue |
@@ -63,7 +63,7 @@ Definition: Recovers the cost of a claim from the supplier responsible: decides 
 
 | Activity | What it adds |
 |---|---|
-| 6.3.3.1 Create supplier recovery claims (APQC 20107) | the decision to raise a recovery claim, from the investigation result, and the claim in a record of its own (EE-615; not built) |
+| 6.3.3.1 Create supplier recovery claims (APQC 20107) | the decision to raise a recovery claim, from the investigation result, and the claim in a record of its own (EE-615) |
 | 6.3.3.2 Negotiate recoveries with suppliers (APQC 20108) | the request to Supply chain to negotiate the recovery and arrange the return of parts |
 
 | Contract (drafted, person confirms) | Value |
@@ -71,8 +71,8 @@ Definition: Recovers the cost of a claim from the supplier responsible: decides 
 | Trigger | a claim's investigation names a supplier as responsible |
 | End state | a decision taken and, if pursued, a recovery request accepted |
 | Primary output | request: recover cost |
-| Outputs | decision: pursue recovery (Decision); request: recover cost (Request) |
-| Inputs | support-case (function); supplier (boundary); purchase-order (boundary); recall (function) |
+| Outputs | decision: pursue recovery (Decision); request: recover cost (Request); supplier-recovery-claim (Stored); decision-record (Stored); request (Stored) |
+| Inputs | support-case (function); supplier (boundary); purchase-order (boundary); recall (function); warranty-claim (own); product-registration (own) |
 | Controls | decision rights |
 | Mechanisms | customer service agent (generate, judge); a person: founder or support lead (decide, person store) |
 | Measures | cost recovered as a share of claims paid for supplier faults |
@@ -96,7 +96,7 @@ Definition: Services a product for an individual customer: confirms what the cus
 | Trigger | a customer asks for service on a product |
 | End state | the service done, the case closed, and feedback asked for |
 | Primary output | support-case |
-| Outputs | support-case (Stored); service schedule (Compiled); service-quality (Computed); survey (Stored); survey-response (Stored); request: service resources (Request) |
+| Outputs | support-case (Stored); service schedule (Compiled); service-quality (Computed); survey (Stored); survey-response (Stored); request: service resources (Request); request (Stored) |
 | Inputs | support-policy (function); product (boundary); service-offer (boundary); service-engagement (boundary); team-plan (boundary); relationship (boundary) |
 | Controls | support-policy; decision rights (spend-money for parts) |
 | Mechanisms | customer service agent (generate, judge); code (store, compute, compile); a person: founder or support lead (decide, person store) |

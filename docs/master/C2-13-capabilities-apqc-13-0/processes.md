@@ -2,7 +2,7 @@
 
 Up: [the Capabilities view](README.md)
 
-Re-derived on 2026-12-15 under the metamodel. Our definitions are marked (drafted, person confirms). APQC's text is kept word for word as a reference note. PCF 8.0 has ten process groups in 13.0 and 46 processes. No element is added. A measure's figure, the measure-reading, is computed on read and stored nowhere; only a measure's definition is stored.
+Re-derived on 2026-12-15 under the metamodel. Our definitions are marked (drafted, person confirms). APQC's text is kept word for word as a reference note. PCF 8.0 has ten process groups in 13.0 and 46 processes. No element is added. A measure's figure, the measure-reading, is computed on read and stored nowhere; only a measure's definition is stored. The activities built so far still store a figure they read as a metric reading ([Open work](README.md#open-work)). An Outputs line names the records of a process, and `writes.ts` beside its program names every field and every request.
 
 ## 1. The tree
 
@@ -139,13 +139,13 @@ Definition: Plans, designs, carries out and sustains each change to how the busi
 | 13.4.1 Plan for change | the change plan's scope, current and future state, readiness and impact, and the stakeholders in the register |
 | 13.4.2 Design the change | the change management, communication and training plans, and the adoption measures asked of 13.7 |
 | 13.4.3 Implement change | the sponsor's commitment, the process and system changes asked of their owners, and computed adoption |
-| 13.4.4 Sustain improvement | sustained performance, lessons sent to 13.6, and corrective action on the change plan |
+| 13.4.4 Sustain improvement | sustained performance, lessons kept as knowledge articles, and corrective action on the change plan |
 
 APQC note (verbatim): "Planning, designing, and implementing the change. Ensure improvement in the change process."
 
 ### 13.5 Develop and manage enterprise-wide knowledge management (KM) capability (APQC 11073)
 
-Definition: Decides how the business keeps and reuses what it knows, and checks how well that works. It owns no stored record, because the assessment it writes is owned at 13.0: its other results are decisions and requests to the owners of articles, funding, people and systems. (drafted, person confirms)
+Definition: Decides how the business keeps and reuses what it knows, and checks how well that works. It owns no stored record: what it writes is owned at 13.0, by the venture or by the business, and it asks the owners of whatever else it needs. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -179,7 +179,7 @@ Definition: Defines how the business measures itself, takes the readings, compar
 | Child | What it adds |
 |---|---|
 | 13.7.1 Define and manage organizational performance strategy | the measures, each tied to a goal with decision criteria |
-| 13.7.2 Benchmark performance | benchmark comparisons with public peer figures, their gaps, and requests for change |
+| 13.7.2 Benchmark performance | benchmark comparisons with public peer figures, their gaps, and the need for change, as a decision with the project and the change it starts |
 | 13.7.3 Evaluate performance | readings, trends, the performance report and improvement requests |
 
 APQC note (verbatim): "Defining and managing measurement and benchmarking. Measure and benchmark the performance of internal processes, as well as the organization as a whole."
@@ -190,8 +190,8 @@ Definition: Answers a stakeholder's question from data: it scopes the question a
 
 | Child | What it adds |
 |---|---|
-| 13.8.1 Identify needs from stakeholders | the question and its date, as a request to 13.2.3 for an analytics project |
-| 13.8.2 Scope analytics project | the analytics project's scope, as a request to 13.2.3 |
+| 13.8.1 Identify needs from stakeholders | the question and its date, as a decision and a proposed analytics project |
+| 13.8.2 Scope analytics project | the analytics project's scope, written on the project |
 | 13.8.3 Develop and manage hypotheses | hypotheses, as requests to Strategy to add or revise bets |
 | 13.8.4 Collect data | a data set on record, from named sources |
 | 13.8.5 Prepare data | a cleaned data set on record, with every cleaning step |
@@ -210,19 +210,19 @@ Definition: Finds the business's environmental, health and safety impacts, sets 
 
 | Child | What it adds |
 |---|---|
-| 13.9.1 Determine environmental health and safety impacts | requests to Risk and compliance to register EHS risks and to audit |
+| 13.9.1 Determine environmental health and safety impacts | the environmental aspects and their measures, with requests for obligations, controls and audits |
 | 13.9.2 Develop EHS program | the EHS policy (a decision), and EHS events |
-| 13.9.3 Monitor and manage EHS program | the EHS performance report, and requests for programs and training |
+| 13.9.3 Monitor and manage EHS program | the EHS performance report, and requests for budget, drills and training |
 
 APQC note (verbatim): "Determining the impacts of environmental health and safety. Create and implement the EHS program. Train and educate employees of the EHS function. Oversee and manage the EHS program."
 
 ### 13.10 Manage sustainability (APQC 21588)
 
-Definition: Sets the business's sustainability requirements, policies and plans, and reports on them. It owns no stored record: the project steps it writes are owned at 13.0, and goals, obligations and projects are asked of their owners. (drafted, person confirms)
+Definition: Sets the business's sustainability requirements, policies and plans, and reports on them. It owns no stored record: the project steps it writes are owned at 13.0, projects are the venture's, a material topic is the business's, and goals and obligations are asked of their owners. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
-| 13.10.1 Develop sustainability capability | the sustainability policy (a decision), with requests for goals, obligations, measures and a plan |
+| 13.10.1 Develop sustainability capability | the sustainability policy (a decision), the topics it covers, its measures and its plan as a project, with requests for goals, obligations, a policy and controls |
 | 13.10.2 Manage sustainability capability | the compiled sustainability statement, and requests for training and outside replies |
 
 APQC note (verbatim): "Developing and managing sustainability practices for the organization. Ensure proper understanding and communication of ESG standards, requirements, capabilities, and future trends. Promote awareness, alignment, and continuity."

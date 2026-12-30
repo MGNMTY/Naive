@@ -3,9 +3,6 @@
 
 import { e4_4_2 } from "./element.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { PurchaseOrder } from "../../../../records/types/purchase-order.record.ts";
-import { Supplier } from "../../../../records/types/supplier.record.ts";
 
 export const program = process(e4_4_2, {
   title: "Plan and manage inbound material flow",
@@ -47,5 +44,4 @@ export const program = process(e4_4_2, {
     }),
   },
   triggers: [{ kind: "request" }],
-  writes: [DecisionRecord, PurchaseOrder, Supplier],
 });

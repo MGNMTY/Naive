@@ -62,6 +62,110 @@
       "packages/naive/src/functions/marketing-and-sales/3.5-develop-and-manage-sales-plans/3.5.5-manage-sales-partners-and-alliances/3.5.5.2-provide-marketing-materials-to-sales-partners-alliances/what-it-writes.ts",
       "packages/naive/src/functions/marketing-and-sales/3.5-develop-and-manage-sales-plans/3.5.5-manage-sales-partners-and-alliances/3.5.5.3-evaluate-partner-alliance-results/what-it-writes.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+    "corrections": [
+      {
+        "file": "packages/naive/src/functions/marketing-and-sales/3.2-develop-marketing-strategy/3.2.7-design-and-manage-customer-loyalty-program/3.2.7.2-acquire-members-to-customer-loyalty-program/what-it-writes.ts",
+        "at": "483cc9cfefdcb4f7a9d72cbf36b81e7982478a1f",
+        "what": "Housekeeping: Relationship and Consent are imported from its record type and no longer from a stand-in. The specification asks for the same.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/functions/marketing-and-sales/3.4-develop-sales-strategy/3.4.2-develop-sales-partner-alliance-relationships/3.4.2.3-select-alliances/what-it-writes.ts",
+        "at": "483cc9cfefdcb4f7a9d72cbf36b81e7982478a1f",
+        "what": "Housekeeping: Relationship is imported from its record type and no longer from a stand-in. The specification asks for the same.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/functions/marketing-and-sales/3.4-develop-sales-strategy/3.4.2-develop-sales-partner-alliance-relationships/3.4.2.6-conduct-planning-activities-for-major-trade-customers/what-it-writes.ts",
+        "at": "483cc9cfefdcb4f7a9d72cbf36b81e7982478a1f",
+        "what": "Housekeeping: Relationship is imported from its record type and no longer from a stand-in. The specification asks for the same.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/functions/marketing-and-sales/3.4-develop-sales-strategy/3.4.2-develop-sales-partner-alliance-relationships/3.4.2.7-develop-partner-and-alliance-management-strategies/what-it-writes.ts",
+        "at": "483cc9cfefdcb4f7a9d72cbf36b81e7982478a1f",
+        "what": "Housekeeping: Relationship is imported from its record type and no longer from a stand-in. The specification asks for the same.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/functions/marketing-and-sales/3.4-develop-sales-strategy/3.4.2-develop-sales-partner-alliance-relationships/3.4.2.12-communicate-planning-information-to-customer-teams/what-it-writes.ts",
+        "at": "483cc9cfefdcb4f7a9d72cbf36b81e7982478a1f",
+        "what": "Housekeeping: Relationship is imported from its record type and no longer from a stand-in. The specification asks for the same.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/functions/marketing-and-sales/3.5-develop-and-manage-sales-plans/3.5.2-manage-customers-and-accounts/3.5.2.4-manage-customer-relationships/what-it-writes.ts",
+        "at": "483cc9cfefdcb4f7a9d72cbf36b81e7982478a1f",
+        "what": "Housekeeping: Relationship is imported from its record type and no longer from a stand-in. The specification asks for the same.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/functions/marketing-and-sales/3.5-develop-and-manage-sales-plans/3.5.5-manage-sales-partners-and-alliances/3.5.5.2-provide-marketing-materials-to-sales-partners-alliances/what-it-writes.ts",
+        "at": "483cc9cfefdcb4f7a9d72cbf36b81e7982478a1f",
+        "what": "Housekeeping: Relationship is imported from its record type and no longer from a stand-in. The specification asks for the same.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/functions/marketing-and-sales/silent-activities.ts",
+        "at": "d623583f1061ea65c3676ffb4419b5c2cf815331",
+        "what": "Clashed with EE-679, which adds the record types the functions need: four activities were left because employee-communication or relationship was no record type. They stay on the list, now as still to be built, each naming the type it will write or ask for. The sentences of 3.3.5.1 and 3.3.5.3 no longer say that relationship is not there.",
+        "agreed_by": "EE-678"
+      },
+      {
+        "file": "packages/naive/src/functions/marketing-and-sales/3.4-develop-sales-strategy/3.4.2-develop-sales-partner-alliance-relationships/3.4.2.3-select-alliances/what-it-writes.ts",
+        "at": "d623583f1061ea65c3676ffb4419b5c2cf815331",
+        "what": "Clashed with EE-679, which adds the record types the functions need: the part that waited for relationship is kept word for word as still to be built. What the activity writes and its examples are unchanged.",
+        "agreed_by": "EE-678"
+      },
+      {
+        "file": "packages/naive/src/functions/marketing-and-sales/3.5-develop-and-manage-sales-plans/3.5.2-manage-customers-and-accounts/3.5.2.4-manage-customer-relationships/what-it-writes.ts",
+        "at": "d623583f1061ea65c3676ffb4419b5c2cf815331",
+        "what": "Clashed with EE-679, which adds the record types the functions need: the part that waited for relationship is kept word for word as still to be built. What the activity writes and its examples are unchanged.",
+        "agreed_by": "EE-678"
+      },
+      {
+        "file": "packages/naive/src/functions/marketing-and-sales/3.5-develop-and-manage-sales-plans/3.5.5-manage-sales-partners-and-alliances/3.5.5.2-provide-marketing-materials-to-sales-partners-alliances/what-it-writes.ts",
+        "at": "d623583f1061ea65c3676ffb4419b5c2cf815331",
+        "what": "Clashed with EE-679, which adds the record types the functions need: the part that waited for relationship is kept word for word as still to be built. What the activity writes and its examples are unchanged.",
+        "agreed_by": "EE-678"
+      },
+      {
+        "file": "packages/naive/src/functions/marketing-and-sales/3.5-develop-and-manage-sales-plans/3.5.2-manage-customers-and-accounts/3.5.2.1-select-key-customers-accounts/what-it-writes.ts",
+        "at": "d623583f1061ea65c3676ffb4419b5c2cf815331",
+        "what": "Clashed with EE-679, which adds the record types the functions need: the score of each customer waited for ranking and is now still to be built. The sentence that Capabilities owns the type is gone, because the whole business owns it. What the activity writes and its examples are unchanged.",
+        "agreed_by": "EE-678"
+      },
+      {
+        "file": "packages/naive/src/functions/marketing-and-sales/3.2-develop-marketing-strategy/3.2.7-design-and-manage-customer-loyalty-program/3.2.7.2-acquire-members-to-customer-loyalty-program/what-it-writes.ts",
+        "at": "d623583f1061ea65c3676ffb4419b5c2cf815331",
+        "what": "Clashed with EE-679, which adds the record types the functions need: it said the activity never writes what a member agreed to, while the agreed page of the shared types names it as a writer of consent. It now lists consent as still to be built. What the activity writes and its examples are unchanged.",
+        "agreed_by": "EE-678"
+      },
+      {
+        "file": "packages/naive/src/functions/marketing-and-sales/what-an-activity-writes.ts",
+        "at": "d623583f1061ea65c3676ffb4419b5c2cf815331",
+        "what": "Housekeeping: a specification may say what is still to be built on a record type that is there (toBeBuilt). Nothing it asked before is changed.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/functions/marketing-and-sales/what-each-activity-writes-test.ts",
+        "at": "d623583f1061ea65c3676ffb4419b5c2cf815331",
+        "what": "An extra case: what is still to be built names a record type that is there, and the activity does not write that type yet. The other cases are unchanged.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/functions/marketing-and-sales/3.5-develop-and-manage-sales-plans/3.5.3-develop-and-manage-sales-proposals-bids-and-quotes/3.5.3.12-manage-internal-approvals/what-it-writes.ts",
+        "at": "f92e317a40e36e18ddeccd18466b9682c20e9c30",
+        "what": "Clashed with EE-679, which adds the record types the functions need: the part that waited for service-solution is kept word for word as still to be built. What the activity writes and its examples are unchanged.",
+        "agreed_by": "EE-678"
+      },
+      {
+        "file": "packages/naive/src/functions/marketing-and-sales/3.5-develop-and-manage-sales-plans/3.5.3-develop-and-manage-sales-proposals-bids-and-quotes/3.5.3.3-review-rfp-rfq-request/what-it-writes.ts",
+        "at": "f92e317a40e36e18ddeccd18466b9682c20e9c30",
+        "what": "Clashed with EE-679, which adds the record types the functions need: the part that waited for customer-requirement and service-solution is kept word for word as still to be built. What the activity writes and its examples are unchanged.",
+        "agreed_by": "EE-678"
+      }
+    ]
   }
 }

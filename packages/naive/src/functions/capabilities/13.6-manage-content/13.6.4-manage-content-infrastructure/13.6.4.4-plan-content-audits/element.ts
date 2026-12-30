@@ -8,11 +8,12 @@ import { DecisionRights } from "../../../../../records/types/decision-rights.rec
 import { KnowledgeArticle } from "../../../../../records/types/knowledge-article.record.ts";
 import { KnowledgeSources } from "../../../../../records/types/knowledge-sources.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 
 // APQC PCF 8.0, element 21667, name: "Plan content audits"
 // APQC PCF 8.0, element 21667, definition: "Planning content audits by defining scope, criteria, timing, and responsibilities to assess compliance and effectiveness of content management practices."
 // Ours, printed from the slots below, name: "Draw up the plan for the next round of content checks"
-// Ours, printed from the slots below, definition: "Draw up the plan for the next round of content checks, so that those who work on the next round of content checks reach one result by a date, and each knows their part. The result it is meant to reach is stated by the access and retention decision. The work that gets there is stated by content audit, which activity 13.6.4.4 computes. Who does each part is stated by the knowledge sources record. By when each part is done is stated by content audit, which activity 13.6.4.4 computes. The money and hours it may use are stated by nothing, because no money or hours are set apart for these checks. What it takes for granted is stated by nothing, because nothing written says what the plan takes for granted. Whether it is on course is seen from content audit, which activity 13.6.4.5 computes. It is approved only by the decision rights record. It starts when the knowledge sources record is written. It reads the knowledge sources and obligation records. It is held to the access and retention record. The capabilities agent performs it. It computes content audit."
+// Ours, printed from the slots below, definition: "Draw up the plan for the next round of content checks, so that those who work on the next round of content checks reach one result by a date, and each knows their part. The result it is meant to reach is stated by the access and retention decision. The work that gets there is stated by content audit, which activity 13.6.4.4 computes. Who does each part is stated by the knowledge sources record. By when each part is done is stated by content audit, which activity 13.6.4.4 computes. The money and hours it may use are stated by nothing, because no money or hours are set apart for these checks. What it takes for granted is stated by nothing, because nothing written says what the plan takes for granted. Whether it is on course is seen from content audit, which activity 13.6.4.5 computes. It is approved only by the decision rights record. It starts when the knowledge sources record is written. It reads the knowledge sources and obligation records. It is held to the access and retention record. The capabilities agent performs it. It writes the request record. It computes content audit."
 export const e13_6_4_4: Element = {
   id: "13.6.4.4", level: 4, parent: E13_6_4,
   pcf_id: 21667,
@@ -27,8 +28,11 @@ export const e13_6_4_4: Element = {
     progress: proposed({ computed: ContentAuditComputation, from: E13_6_4_5 }, TEMPLATE_DRAFT),
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ContentAudit, type: "computed", place: "inside", by: ContentAuditComputation }], CONTRACT_CHOICE),
-  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  outputs: [
+    { record: ContentAudit, type: "computed", place: "inside", by: ContentAuditComputation },
+    { record: Request, type: "stored", place: "inside" },
+  ],
+  output_types: ["computed", "stored"],
   inputs: proposed([
     { record: KnowledgeSources, place: "inside" },
     { record: Obligation, place: "inside" },

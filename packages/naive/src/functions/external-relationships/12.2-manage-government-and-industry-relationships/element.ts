@@ -4,13 +4,11 @@ import { type Element, derived, objectOf, proposed } from "../../metamodel/eleme
 import { RelationshipTemplate } from "../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT, VERB_CLASS } from "../../metamodel/sources.ts";
 import { RelationshipReviewComputation, ResponsibleExecutiveDecision, StakeholderAgreement, StakeholderProfile } from "../../shared/owed.ts";
-import { owed } from "../../../records/record-type.ts";
 import { Interaction } from "../../../records/types/interaction.record.ts";
 import { Meeting } from "../../../records/types/meeting.record.ts";
 import { Obligation } from "../../../records/types/obligation.record.ts";
 import { Party } from "../../../records/types/party.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 11011, name: "Manage government and industry relationships"
 // APQC PCF 8.0, element 11011, definition: "Creating and maintaining relationships with government and industry representatives."

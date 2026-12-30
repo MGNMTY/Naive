@@ -9,12 +9,13 @@ import { DecisionRights } from "../../../../../records/types/decision-rights.rec
 import { Goal } from "../../../../../records/types/goal.record.ts";
 import { MarketingPlan } from "../../../../../records/types/marketing-plan.record.ts";
 import { ProductCapability } from "../../../../../records/types/product-capability.record.ts";
+import { Ranking } from "../../../../../records/types/ranking.record.ts";
 import { Segment } from "../../../../../records/types/segment.record.ts";
 
 // APQC PCF 8.0, element 10118, name: "Prioritize opportunities consistent with capabilities and overall business strategy"
 // APQC PCF 8.0, element 10118, definition: "Creating an index of market opportunities and arranging them in order of preference. Prioritize based on the opportunities' adherence to the overall business strategy. Correlate with the competencies and capacities that the organization, as a whole, processes."
 // Ours, printed from the slots below, name: "Make the decision about which market opportunities come first"
-// Ours, printed from the slots below, definition: "Make the decision about which market opportunities come first, so that the choice about which market opportunities come first is made once, by the one who may make it, for reasons that can be read later. The question is stated by the segment record. What could be chosen is stated by the segment record. The options are judged by the goal record, the long term strategy record, the constraints record and the product capability record. What is known about each option is stated by opportunity value, which activity 3.1.2.1 computes. Who may decide is stated by the decision rights record. What follows from it is stated by the segment record and the marketing plan record. It starts when the opportunity value record is written. It reads the segment, opportunity value, goal, long term strategy, constraints and product capability records. It is held to the decision rights record. The founder performs it. It writes the segment record."
+// Ours, printed from the slots below, definition: "Make the decision about which market opportunities come first, so that the choice about which market opportunities come first is made once, by the one who may make it, for reasons that can be read later. The question is stated by the segment record. What could be chosen is stated by the segment record. The options are judged by the goal record, the long term strategy record, the constraints record and the product capability record. What is known about each option is stated by opportunity value, which activity 3.1.2.1 computes. Who may decide is stated by the decision rights record. What follows from it is stated by the segment record and the marketing plan record. It starts when the opportunity value record is written. It reads the segment, opportunity value, goal, long term strategy, constraints and product capability records. It is held to the decision rights record. The founder performs it. It writes the segment and ranking records."
 export const e3_1_2_3: Element = {
   id: "3.1.2.3", level: 4, parent: E3_1_2,
   pcf_id: 10118,
@@ -27,7 +28,10 @@ export const e3_1_2_3: Element = {
     decider: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     consequences: proposed([{ record: Segment }, { record: MarketingPlan }], TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: Segment, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: Segment, type: "stored", place: "inside" },
+    { record: Ranking, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Segment, place: "inside" },

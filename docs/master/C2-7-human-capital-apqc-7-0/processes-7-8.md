@@ -36,7 +36,7 @@ Definition: Asks the people who work on the business how satisfied they are, and
 | End state | the survey closed and its score computed |
 | Primary output | employee-survey |
 | Outputs | employee-survey (Stored); employee-survey-response (Stored); survey score (Computed) |
-| Inputs | people (function); employee-communication (own) |
+| Inputs | people (function); employee-communication (venture) |
 | Controls | consent |
 | Mechanisms | code (store, compute, compile); human capital agent (generate, judge) |
 | Measures | response rate |
@@ -54,7 +54,7 @@ Definition: Sends what the plan says, through the port, and opens the dialogue i
 | End state | each planned message sent through the port |
 | Primary output | request: send employee message |
 | Outputs | request: send employee message (Request) |
-| Inputs | employee-communication (own) |
+| Inputs | employee-communication (venture) |
 | Controls | publication policy; internal terms |
 | Mechanisms | code (store, compute, compile); the founder or a person the delegation names (decide, person store) |
 | Measures | messages sent on time |

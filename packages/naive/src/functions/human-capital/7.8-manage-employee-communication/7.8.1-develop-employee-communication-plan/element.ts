@@ -4,8 +4,9 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { PlanTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { EmployeeCommunication, HumanCapitalAgent, PeriodStarted, StrategyChanged, SurveyScoreComputation, TeamPlanChanged } from "../../../shared/owed.ts";
+import { HumanCapitalAgent, PeriodStarted, StrategyChanged, SurveyScoreComputation, TeamPlanChanged } from "../../../shared/owed.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
+import { EmployeeCommunication } from "../../../../records/types/employee-communication.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { InternalTerms } from "../../../../records/types/internal-terms.record.ts";
 import { MarketingBrand } from "../../../../records/types/marketing-brand.record.ts";
@@ -31,7 +32,7 @@ export const e7_8_1: Element = {
     progress: proposed({ computed: SurveyScoreComputation, from: E7_8_2 }, TEMPLATE_DRAFT),
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: EmployeeCommunication, type: "stored", place: "inside" }], VIEW_DRAFT),
+  outputs: [{ record: EmployeeCommunication, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: Goal, place: "inside" },

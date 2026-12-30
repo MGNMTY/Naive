@@ -40,25 +40,25 @@ APQC note (verbatim): "Creating strategies for production processes, as well as 
 
 ### 4.1.2 Manage demand for products (APQC 10222)
 
-Definition: Says how much of each physical product customers will want and when, and how much can be promised. The demand forecast is Finance's one forecast (C1 R7): this process supplies the demand lines and the evidence and asks Finance to record them, takes the consensus decision, and computes what can be promised and how accurate the last forecast was. (drafted, person confirms)
+Definition: Says how much of each physical product customers will want and when, and how much can be promised. This process writes the demand forecast as a draft that Finance reads too (EE-658), puts it to a person, and computes what can be promised and how accurate the last forecast was. (drafted, person confirms)
 
 | Activity | What it adds |
 |---|---|
-| 4.1.2.1 Develop baseline demand forecasts | baseline demand lines from sales history, carried in the request to Finance |
-| 4.1.2.2 Collaborate demand with customers | customer and pipeline evidence (customers, opportunities, sales orders) on the request |
+| 4.1.2.1 Develop baseline demand forecasts | a draft demand forecast for the next month from sales history |
+| 4.1.2.2 Collaborate demand with customers | what a customer said about an open opportunity, in their own words, as a request that 4.1.2.3 puts beside the draft |
 | 4.1.2.3 Develop demand consensus forecast | the consensus forecast, a person's decision taken with Marketing and Sales |
 | 4.1.2.4 Determine available to promise | the computed available to promise per product and period |
-| 4.1.2.5 Monitor activity against demand forecast and revise forecast | revisions when actual orders leave the forecast band, as a further request to Finance |
+| 4.1.2.5 Monitor activity against demand forecast and revise forecast | a draft revision of the months still open when actual orders leave the forecast band |
 | 4.1.2.6 Evaluate and revise demand forecasting approach | a decision on the forecasting method |
 | 4.1.2.7 Measure demand forecast accuracy | the computed forecast accuracy |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | a planning period ends, a sales order lands outside the forecast band, or 4.1 switches on |
-| End state | Finance has recorded a demand forecast for the period from the consensus; available to promise and accuracy compute |
-| Primary output | request: demand forecast |
-| Outputs | request: demand forecast (Request); decision: consensus forecast and method (Decision); available-to-promise (Computed); forecast-accuracy (Computed) |
-| Inputs | product (boundary); opportunity (boundary); sales-order (boundary); forecast (boundary); stock-position (computed); production-order (function); relationship (boundary) |
+| End state | a person approved a demand forecast for the period; available to promise and accuracy compute |
+| Primary output | forecast |
+| Outputs | forecast (Record); request: demand forecast (Request); decision: consensus forecast and method (Decision); available-to-promise (Computed); forecast-accuracy (Computed) |
+| Inputs | product (boundary); opportunity (boundary); sales-order (boundary); forecast (venture); stock-position (computed); production-order (function); relationship (boundary) |
 | Controls | the switch-on decision (a person signed this element on); decision rights |
 | Mechanisms | supply chain agent (generate, judge); code (rules, store, compute, compile); founder or a delegated person (decide, approve, sign) |
 | Measures | forecast accuracy (APQC: demand forecast accuracy); products with a current forecast |
@@ -85,7 +85,7 @@ Definition: Plans the materials and spares the demand needs: an unconstrained pl
 | End state | a constrained materials plan accepted, every critical material with a named supply |
 | Primary output | procurement-plan |
 | Outputs | supplier-capacity (Stored); procurement-plan (Stored); inventory-item (Stored); production-strategy (Stored); request: bill of materials revision (Request) |
-| Inputs | forecast (boundary); product (boundary); production-strategy (own); supplier (function); supplier-contract (function); purchase-order (function); stock-position (computed); bill-of-materials (boundary) |
+| Inputs | forecast (venture); product (boundary); production-strategy (own); supplier (function); supplier-contract (function); purchase-order (function); stock-position (computed); bill-of-materials (boundary) |
 | Controls | the switch-on decision (a person signed this element on); labor and materials policy (Supply chain's own, written by 4.1.1.2) |
 | Mechanisms | supply chain agent (generate, judge); code (rules, store, compute, compile); founder or a delegated person (decide, approve, sign) |
 | Measures | critical materials with a single source; plan lines covered by an approved supplier |
@@ -109,7 +109,7 @@ Definition: Keeps the master production schedule: the planned production orders,
 | End state | planned orders cover the forecast less free stock in every period, within capacity; the schedule compiles |
 | Primary output | production-order |
 | Outputs | production-order (Stored); production-network-model (Computed); master-production-schedule (Compiled) |
-| Inputs | forecast (boundary); procurement-plan (function); production-strategy (own); bill-of-materials (boundary); stock-position (computed); available-to-promise (computed) |
+| Inputs | forecast (venture); procurement-plan (function); production-strategy (own); bill-of-materials (boundary); stock-position (computed); available-to-promise (computed) |
 | Controls | the switch-on decision (a person signed this element on): the business makes, in house or by contract; capacities in production-strategy |
 | Mechanisms | code (rules, store, compute, compile); supply chain agent (generate, judge); founder or a delegated person (decide, approve, sign) |
 | Measures | schedule attainment; periods over capacity (should be 0) |
@@ -142,7 +142,7 @@ Definition: Plans what finished goods must be where, and how they get there: the
 | End state | a distribution plan (procurement-plan, kind distribution) accepted with requirements, dispatch and load plans for every destination |
 | Primary output | procurement-plan |
 | Outputs | procurement-plan (Stored); inventory-item (Stored); dispatch-attainment (Computed); landed-cost (Computed); capacity-utilization (Computed); request: storage facility (Request) |
-| Inputs | forecast (boundary); sales-order (boundary); lease (boundary); stock-position (computed); supplier (function); shipment (function); purchase-order (function); relationship (boundary) |
+| Inputs | forecast (venture); sales-order (boundary); lease (boundary); stock-position (computed); supplier (function); shipment (function); purchase-order (function); relationship (boundary) |
 | Controls | the switch-on decision (a person signed this element on): the business holds or moves stock |
 | Mechanisms | supply chain agent (generate, judge); code (rules, store, compute, compile); founder or a delegated person (decide, approve, sign) |
 | Measures | dispatch plan attainment; landed cost per unit |

@@ -290,7 +290,7 @@ The 12 questions for `element-slot/<element id>/<slot>`, built by #606 (B3), wit
 | [version-pin](../B1-levels-0-to-6/models/version-pin/VersionPin.tla) | A run decodes with its pinned version | as its README says |
 | [element-slot](../B1-levels-0-to-6/models/element-slot/ElementSlot.tla) | A slot's lifecycle | as its README says |
 | [placement](../../../packages/naive/lean/Naive/Placement.lean) | T8: a record type's owner is the lowest common ancestor of its writers | proved |
-| [record-types](models/record-types/Case.tla) | Thirteen record-type lifecycles (Case, Commitment, Document, Improvement, Mirror, Opening, Program, Register, Request, Risk, Run, ServiceRun, System) and InvoicePayment guard | design configs hold; anyone/naive bug configs break |
+| [record-types](models/record-types/Case.tla) | Fourteen record-type lifecycles (Case, Commitment, Document, Improvement, Mirror, Opening, Program, Register, Relationship, Request, Risk, Run, ServiceRun, System) and InvoicePayment guard | design configs hold; anyone/naive bug configs break |
 | [record-types, two writers](models/record-types/Write.tla) | Supplier, PurchaseOrder, Lease, FixedAsset, Obligation, Process, Postmortem, ServiceOffer, ServiceEngagement, ServiceEngagementChanges, ServiceEngagementDeliverables, Opportunity, Product, each with two people moving one record at once and a writer that dies halfway | design configs hold; anyone, norecheck and logfirst configs break |
 
 ## 9. Quality
@@ -321,6 +321,12 @@ The 12 questions for `element-slot/<element id>/<slot>`, built by #606 (B3), wit
 | EE-337 | Every PCF element is an Element in code, one module per process. | `check-pcf-elements` |
 | EE-338 | Imports are typed by the declared inputs. | not built |
 | EE-348 | Each kind's build contract, here element and element-slot. | `check-design-docs` contract gates |
+
+## Gap table for the `employee-communication` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | rule 2: a later plan names the one it takes the place of in `replaces` ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ## 12. Gap table
 

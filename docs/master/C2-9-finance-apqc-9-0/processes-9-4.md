@@ -16,16 +16,16 @@ Definition: Decides which capital projects to fund, under a capital policy, afte
 |---|---|
 | 9.4.1.1 Develop capital investment policies and procedures | the capital investment policy |
 | 9.4.1.2 Develop and approve capital expenditure plans and budgets | capital expenditure lines in the budget |
-| 9.4.1.3 Review and approve capital projects and fixed-asset acquisitions | a decision on each project or acquisition, with requests to Capabilities (project) and Assets |
-| 9.4.1.4 Conduct financial justification for project approval | the computed financial justification (payback, return) |
+| 9.4.1.3 Review and approve capital projects and fixed-asset acquisitions | the open question whether to pay for each large project, which a person answers, and a request to open each one approved |
+| 9.4.1.4 Conduct financial justification for project approval | what each proposed project is worth, how soon it pays and what its risks could do, computed on every read |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | a project or asset purchase is proposed |
 | End state | each proposal approved or declined, and approved ones budgeted |
 | Primary output | decision: capital project |
-| Outputs | decision: capital project (Decision); budget (Stored); policy (Stored); capital-justification (Computed); request: open project (Request) |
-| Inputs | project (boundary); fixed-asset (boundary); lease (boundary); goal (boundary); strategic-initiative (boundary); budget (function); forecast (function) |
+| Outputs | decision-record (Decision); budget (Stored); policy (Stored); capital-justification (Computed); request (Request, to open the project) |
+| Inputs | project (boundary); fixed-asset (boundary); lease (boundary); goal (boundary); strategic-initiative (boundary); budget (function); forecast (venture); risk (boundary) |
 | Controls | capital investment policy; decision rights |
 | Mechanisms | finance agent (generate, judge); code (store, compute, compile, sync); founder (decide, approve, sign) |
 | Measures | cycle time in days from proposal to decision |
@@ -41,17 +41,17 @@ Definition: Accounts for each approved capital project from its first cost to it
 |---|---|
 | 9.4.2.1 Create project account codes | project account codes as ledger accounts |
 | 9.4.2.2 Record project-related transactions | project journal entries |
-| 9.4.2.3 Monitor and track capital projects and budget spending | the computed project spend against its budget; a variance explanation when a project is off its budget |
+| 9.4.2.3 Monitor and track capital projects and budget spending | what each project has cost, what is left and whether it is late, computed on every read; a variance explanation when a project is off its budget, which no program writes |
 | 9.4.2.4 Close/capitalize projects | capitalization entries, with a request to Assets to register the asset |
-| 9.4.2.5 Measure financial returns on completed capital projects | the computed return on the completed project |
+| 9.4.2.5 Measure financial returns on completed capital projects | what happened, beside each thing the approval expected, on the decision that approved the project |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | a capital project is approved |
 | End state | the project capitalized and its return measured |
 | Primary output | journal-entry |
-| Outputs | journal-entry (Stored); ledger-account (Stored); capital-project-spend (Computed); capital-project-return (Computed); request: register asset (Request); variance-explanation (Stored) |
-| Inputs | project (boundary); purchase-order (boundary); fixed-asset (boundary); invoice (function); payment (function); budget (function) |
+| Outputs | journal-entry (Stored); ledger-account (Stored); capital-project-spend (Computed); capital-project-return (Computed); decision-record (Decision, its results); request: register asset (Request); variance-explanation (Stored) |
+| Inputs | project (boundary); purchase-order (boundary); fixed-asset (boundary); invoice (function); payment (function); budget (function); decision-record (function); forecast (venture); metric-reading (venture) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile, sync); finance agent (generate, judge) |
 | Measures | projects over budget |
