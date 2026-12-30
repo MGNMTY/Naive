@@ -67,6 +67,11 @@
       "paths": "test.ts",
       "verdict": "keep",
       "why": "Runs the three new tests."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/shard-seconds.ts",
+      "verdict": "keep",
+      "why": "Holds a planned time for each of the three new tests."
     }
   ]
 }
