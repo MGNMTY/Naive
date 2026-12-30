@@ -30,7 +30,7 @@ export const FACTS: Readonly<Record<string, Fact>> = {
 /** A draft whose contents a field on a record type of main settles. new-record-types.json lists each content and its field. */
 export const FIELDS: Readonly<Record<string, { readonly instead: string; readonly why: string }>> = {
   "collection-case": {
-    instead: "invoices on interaction, which Marketing and Sales owns",
+    instead: "invoices on interaction, which Finance does not own",
     why: "Each letter and call is already an interaction and only cannot name the bill it is about. What was agreed is on the bill, the choice is a decision, and what a customer can pay is a credit review.",
   },
   "cost-driver": {
