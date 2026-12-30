@@ -111,9 +111,9 @@ export const writes: Specifications = {
         reads: { "research-synthesis": { id: "test-other-study" }, process: { id: "test-first-month" }, postmortem: { id: "test-other-look-back" } },
         leaves: [
           { write: 0, is: { id: "what-to-do-about-test-other-study-price-surprise" } },
-          { write: 1, is: { id: "wants-corrective-action-remedy-for-test-other-study-price-surprise", basis: ["research-synthesis/test-other-study", "postmortem/test-other-look-back", "process/test-first-month"] } },
+          { write: 1, is: { id: "wants-corrective-action--corrective-action--remedy-for-test-other-study-price-surprise", basis: ["research-synthesis/test-other-study", "postmortem/test-other-look-back", "process/test-first-month"] } },
           { write: 3, is: { id: "shortfall-shown-by-test-other-study", facts: ["research-synthesis/test-other-study", "process/test-first-month"] } },
-          { write: 2, is: { id: "wants-risk-hurt-shown-by-test-other-study", basis: ["research-synthesis/test-other-study", "postmortem/test-other-look-back", "process/test-first-month"] } },
+          { write: 2, is: { id: "wants-risk--risk--hurt-shown-by-test-other-study", basis: ["research-synthesis/test-other-study", "postmortem/test-other-look-back", "process/test-first-month"] } },
         ],
       },
       {

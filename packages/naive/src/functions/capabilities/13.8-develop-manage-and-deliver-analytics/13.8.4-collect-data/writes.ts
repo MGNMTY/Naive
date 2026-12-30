@@ -127,9 +127,9 @@ export const writes: Specifications = {
           "venture-data-model": { id: "test-other-model", entities: [{ id: "room", name: "Room", definition: "Test value: a room that can be booked", personal_data: false }], constraints: [] },
         },
         leaves: [
-          { write: 0, is: { id: "wants-pre-registration-sources-of-study-test-other-study", basis: ["project/test-other-study", "pre-registration/test-other-plan", "connection/test-other-source"] } },
-          { write: 1, is: { id: "wants-connection-reading-for-study-test-other-study", basis: ["project/test-other-study", "connection/test-other-source"] } },
-          { write: 2, is: { id: "wants-venture-data-model-deletion-for-study-test-other-study", basis: ["project/test-other-study", "venture-data-model/test-other-model"] } },
+          { write: 0, is: { id: "wants-pre-registration--pre-registration--sources-of-study-test-other-study", basis: ["project/test-other-study", "pre-registration/test-other-plan", "connection/test-other-source"] } },
+          { write: 1, is: { id: "wants-connection--connection--reading-for-study-test-other-study", basis: ["project/test-other-study", "connection/test-other-source"] } },
+          { write: 2, is: { id: "wants-venture-data-model--venture-data-model--deletion-for-study-test-other-study", basis: ["project/test-other-study", "venture-data-model/test-other-model"] } },
           { write: 3, is: { id: "gathered-for-test-other-study-2026-01-02", title: "Data gathered for: Test value: another study" } },
         ],
       },

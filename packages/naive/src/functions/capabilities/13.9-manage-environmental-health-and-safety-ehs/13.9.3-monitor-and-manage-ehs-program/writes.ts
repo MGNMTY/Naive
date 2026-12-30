@@ -145,7 +145,7 @@ export const writes: Specifications = {
           } },
           { write: 2, is: { benefits: [{ what: "Test value: solvent waste in a year, in kg", metric: "waste-made", target: 20, for: "business", due: "2026-12-31" }, { what: "Test value: less paid for waste collections", metric: "saved-by-test-second-swap", for: "business" }] } },
           { write: 3, is: { id: "is-it-worth-it-test-second-swap-2025" } },
-          { write: 4, is: { id: "wants-budget-safety-or-environment-work-test-second-swap", about: "Test value: one budget line for the test solvent swap, 400 euros spread over the twelve months of 2026. The business has 2,000 euros left over each month.", basis: ["project/test-second-swap", "money-summary/_summary"] } },
+          { write: 4, is: { id: "wants-budget--budget--safety-or-environment-work-test-second-swap", about: "Test value: one budget line for the test solvent swap, 400 euros spread over the twelve months of 2026. The business has 2,000 euros left over each month.", basis: ["project/test-second-swap", "money-summary/_summary"] } },
         ],
       },
       {
@@ -272,7 +272,7 @@ export const writes: Specifications = {
         when: "it is another place, under another law", reads: { lease: { id: "test-shop" }, obligation: { id: "test-fire-drill" } },
         leaves: [
           { write: 0, is: { id: "emergency-at-test-shop", place: "test-shop" } },
-          { write: 1, is: { id: "wants-control-test-emergency-equipment-test-shop", basis: ["lease/test-shop", "obligation/test-fire-drill"] } },
+          { write: 1, is: { id: "wants-control-test--control-test--emergency-equipment-test-shop", basis: ["lease/test-shop", "obligation/test-fire-drill"] } },
         ],
       },
     ],

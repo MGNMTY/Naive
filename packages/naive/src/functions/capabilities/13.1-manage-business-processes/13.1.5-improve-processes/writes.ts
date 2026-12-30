@@ -516,7 +516,7 @@ export const writes: Specifications = {
         reads: { project: { id: "improvement-2025-09-15" }, "decision-record": { id: "how-which-improvement-is-next-2025-09-15" }, "process-improvement": { id: "improvement-2025-09-15", process: "test-intake", decision: "which-improvement-is-next-2025-09-15" }, process: { id: "test-intake" } },
         leaves: [
           { write: 1, is: { id: "improvement-2025-09-15-the-client", project: "improvement-2025-09-15" } },
-          { write: 2, is: { id: "wants-risk-improvement-rests-on-one-person-improvement-2025-09-15", basis: ["project/improvement-2025-09-15", "process/test-intake"] } },
+          { write: 2, is: { id: "wants-risk--risk--improvement-rests-on-one-person-improvement-2025-09-15", basis: ["project/improvement-2025-09-15", "process/test-intake"] } },
         ],
       },
       {

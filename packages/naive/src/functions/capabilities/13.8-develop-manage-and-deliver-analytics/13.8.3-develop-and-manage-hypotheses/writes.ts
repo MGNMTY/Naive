@@ -74,15 +74,15 @@ export const writes: Specifications = {
         when: "the study, the claim and the plan are other ones",
         reads: { project: { id: "test-other-study" }, bet: { id: "test-other-claim" }, "pre-registration": { id: "test-other-plan" } },
         leaves: [
-          { write: 1, is: { id: "wants-pre-registration-test-of-study-test-other-study", basis: ["project/test-other-study", "bet/test-other-claim", "pre-registration/test-other-plan"] } },
+          { write: 1, is: { id: "wants-pre-registration--pre-registration--test-of-study-test-other-study", basis: ["project/test-other-study", "bet/test-other-claim", "pre-registration/test-other-plan"] } },
         ],
       },
       {
         when: "the claim of another study was withdrawn",
         reads: { project: { id: "test-other-study" }, bet: { status: "withdrawn" } },
         leaves: [
-          { write: 0, is: { id: "wants-bet-claim-of-study-test-other-study", basis: ["project/test-other-study", "bet/test-price-drives-leaving"] } },
-          { write: 1, is: { about: "Test value: The claim is new and is asked for beside this. Count the clients who left and gave its reason first. It holds at half or more. Leave out clients who moved away. Stop at 30 clients. The founder accepts the answer.", id: "wants-pre-registration-test-of-study-test-other-study", basis: ["project/test-other-study", "pre-registration/test-price-plan"] } },
+          { write: 0, is: { id: "wants-bet--bet--claim-of-study-test-other-study", basis: ["project/test-other-study", "bet/test-price-drives-leaving"] } },
+          { write: 1, is: { about: "Test value: The claim is new and is asked for beside this. Count the clients who left and gave its reason first. It holds at half or more. Leave out clients who moved away. Stop at 30 clients. The founder accepts the answer.", id: "wants-pre-registration--pre-registration--test-of-study-test-other-study", basis: ["project/test-other-study", "pre-registration/test-price-plan"] } },
         ],
       },
     ],

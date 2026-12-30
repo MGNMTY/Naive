@@ -164,18 +164,18 @@ export const writes: Specifications = {
         leaves: [
           { write: 0, is: {
             about: "Test value: finish the content check for 2025. Support looked at both articles and at the tax duty, against our own rule on how long content is kept, the day each article must be read again, and one law. Every article was read by its day. One is kept past its day and the law was missed, so the whole falls short.",
-            id: "wants-audit-result-of-content-check-test-second-content-check", basis: ["audit/test-second-content-check", "decision-record/how-long-we-keep-content", "obligation/test-second-tax-duty", "knowledge-article/test-old-return-article", "knowledge-article/test-how-to-pay"],
+            id: "wants-audit--audit--result-of-content-check-test-second-content-check", basis: ["audit/test-second-content-check", "decision-record/how-long-we-keep-content", "obligation/test-second-tax-duty", "knowledge-article/test-old-return-article", "knowledge-article/test-how-to-pay"],
           } },
           { write: 1, is: {
             about: "Test value: articles are read again by their day. Two looked at, none late, met. No article is kept past its day. Two looked at, one kept too long, met in part. Tax records are kept for seven years. One law looked at, not met.",
-            id: "wants-control-test-content-check-test-second-content-check", basis: ["decision-record/how-long-we-keep-content", "obligation/test-second-tax-duty", "knowledge-article/test-old-return-article", "knowledge-article/test-how-to-pay"],
+            id: "wants-control-test--control-test--content-check-test-second-content-check", basis: ["decision-record/how-long-we-keep-content", "obligation/test-second-tax-duty", "knowledge-article/test-old-return-article", "knowledge-article/test-how-to-pay"],
           } },
           { write: 2, is: {
             about: "Test value: content is deleted once its time is up. The article on returning an order could go from December 31 and is still in use. The law asks for tax records to be kept for seven years, and they were not.",
-            id: "wants-audit-finding-content-check-test-second-content-check", basis: ["knowledge-article/test-old-return-article", "obligation/test-second-tax-duty"],
+            id: "wants-audit-finding--audit-finding--content-check-test-second-content-check", basis: ["knowledge-article/test-old-return-article", "obligation/test-second-tax-duty"],
           } },
-          { write: 3, is: { about: "Test value: operations, who looks after articles, deletes the one on returning an order by January 16.", id: "wants-corrective-action-content-check-test-second-content-check", basis: ["knowledge-article/test-old-return-article", "knowledge-sources/sources"] } },
-          { write: 4, is: { id: "wants-risk-content-check-test-second-content-check", basis: ["obligation/test-second-tax-duty"] } },
+          { write: 3, is: { about: "Test value: operations, who looks after articles, deletes the one on returning an order by January 16.", id: "wants-corrective-action--corrective-action--content-check-test-second-content-check", basis: ["knowledge-article/test-old-return-article", "knowledge-sources/sources"] } },
+          { write: 4, is: { id: "wants-risk--risk--content-check-test-second-content-check", basis: ["obligation/test-second-tax-duty"] } },
         ],
       },
     ],
@@ -227,7 +227,7 @@ export const writes: Specifications = {
       },
       {
         record: Audit, for: "the last check: where its months ended and what it left out", needed: false,
-        missing: { go_on: "This is the first check. It covers everything kept so far, and says there is no earlier one to follow. How often it comes round is asked for.", leaves: [{ write: 0, is: { about: "Test value: the content check for 2025. Is anything kept longer than we said? It is the first check, so it covers all articles and tax papers kept up to December 2025, and follows on from none. It leaves out drafts. It uses our rule on keeping content and the test tax act. The test founder leads it, because operations looks after the articles.", id: "wants-audit-next-content-check", basis: ["decision-record/how-long-we-keep-content", "obligation/test-keep-tax-records", "knowledge-sources/sources"] } }, { write: 1, is: {} }] },
+        missing: { go_on: "This is the first check. It covers everything kept so far, and says there is no earlier one to follow. How often it comes round is asked for.", leaves: [{ write: 0, is: { about: "Test value: the content check for 2025. Is anything kept longer than we said? It is the first check, so it covers all articles and tax papers kept up to December 2025, and follows on from none. It leaves out drafts. It uses our rule on keeping content and the test tax act. The test founder leads it, because operations looks after the articles.", id: "wants-audit--audit--next-content-check", basis: ["decision-record/how-long-we-keep-content", "obligation/test-keep-tax-records", "knowledge-sources/sources"] } }, { write: 1, is: {} }] },
         good: {
           id: "test-content-check-2024", title: "Test value: content check for 2024", kind: "internal", objective: "Is anything kept longer than we said?", scope: "Articles only", criteria: ["how-long-we-keep-content"],
           status: "completed", period_start: "2024-01-01", period_end: "2024-12-31", reported_on: "2025-01-20",
@@ -244,7 +244,7 @@ export const writes: Specifications = {
       },
       {
         when: "another rule, law and last check are read", reads: { "decision-record": accessDecision, obligation: { id: "test-second-tax-duty" }, audit: { id: "test-first-content-check" } },
-        leaves: [{ write: 0, is: { id: "wants-audit-next-content-check-test-first-content-check", about: "Test value: the content check for 2025. Can anyone open what their work does not need? It covers articles and tax papers from January to December 2025, because the last check ended in December 2024 and looked at articles only. It leaves out drafts. It uses our rule on who sees content and the test tax act. The test founder leads it, because operations looks after the articles.", basis: ["decision-record/who-may-reach-our-content", "obligation/test-second-tax-duty", "knowledge-sources/sources", "audit/test-first-content-check"] } }],
+        leaves: [{ write: 0, is: { id: "wants-audit--audit--next-content-check-test-first-content-check", about: "Test value: the content check for 2025. Can anyone open what their work does not need? It covers articles and tax papers from January to December 2025, because the last check ended in December 2024 and looked at articles only. It leaves out drafts. It uses our rule on who sees content and the test tax act. The test founder leads it, because operations looks after the articles.", basis: ["decision-record/who-may-reach-our-content", "obligation/test-second-tax-duty", "knowledge-sources/sources", "audit/test-first-content-check"] } }],
       },
     ],
     left: [{ contents: [5, 6], why: "An audit has no field yet for the dates of each part of the work, or for who receives the result." }],
@@ -334,7 +334,7 @@ export const writes: Specifications = {
         when: "another article names its owner and may be deleted by now",
         reads: { "knowledge-article": { id: "test-old-return-article", owner: "test-founder", retain_until: { rule: "how-long-we-keep-content", on: "2025-12-31" } } },
         leaves: [{ write: 2, is: { id: "content-check-test-old-return-article-2026-01-02", article: "test-old-return-article" } }, { write: 1, is: {
-          id: "wants-audit-finding-article-that-breaks-a-rule-test-old-return-article",
+          id: "wants-audit-finding--audit-finding--article-that-breaks-a-rule-test-old-return-article",
           about: "Test value: content that no law asks for is deleted after two years. The article on returning an order could go from December 31 and is still in use. It is out in the open, so this is serious.",
           basis: ["knowledge-article/test-old-return-article", "decision-record/how-long-we-keep-content"],
         } }],
@@ -414,8 +414,8 @@ export const writes: Specifications = {
       },
       {
         when: "it is another breach, with a plan of its own", reads: { "audit-finding": { id: "test-second-breach" }, "corrective-action": { id: "test-second-plan", finding: "test-second-breach" } },
-        leaves: [{ write: 0, is: { id: "wants-corrective-action-content-that-breaks-a-rule-test-second-breach", basis: ["audit-finding/test-second-breach", "corrective-action/test-second-plan", "knowledge-sources/sources"] } },
-          { write: 1, is: { id: "wants-audit-finding-what-the-file-does-not-say-test-second-breach", basis: ["audit-finding/test-second-breach"] } }],
+        leaves: [{ write: 0, is: { id: "wants-corrective-action--corrective-action--content-that-breaks-a-rule-test-second-breach", basis: ["audit-finding/test-second-breach", "corrective-action/test-second-plan", "knowledge-sources/sources"] } },
+          { write: 1, is: { id: "wants-audit-finding--audit-finding--what-the-file-does-not-say-test-second-breach", basis: ["audit-finding/test-second-breach"] } }],
       },
     ],
     left: [

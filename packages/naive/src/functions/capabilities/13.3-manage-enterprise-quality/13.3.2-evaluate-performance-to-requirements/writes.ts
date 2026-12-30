@@ -81,8 +81,8 @@ export const writes: Specifications = {
         },
         leaves: [
           { write: 0, is: { id: "tested-test-labels-right-2026-01-02", metric: "test-labels-right", entity: "test-labelling", unit: "parcels in 100" } },
-          { write: 1, is: { id: "wants-inspection-a-test-that-was-done-test-labels-right", basis: ["metric/test-labels-right"] } },
-          { write: 2, is: { id: "wants-audit-finding-what-failed-the-test-test-labels-right", basis: ["metric/test-labels-right"] } },
+          { write: 1, is: { id: "wants-inspection--inspection--a-test-that-was-done-test-labels-right", basis: ["metric/test-labels-right"] } },
+          { write: 2, is: { id: "wants-audit-finding--audit-finding--what-failed-the-test-test-labels-right", basis: ["metric/test-labels-right"] } },
         ],
       },
     ],

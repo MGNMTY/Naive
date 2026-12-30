@@ -64,8 +64,8 @@ export const writes: Specifications = {
       {
         when: "another process, another skill and another figure", reads: { process: { id: "test-packing" }, skill: { id: "test-reading-a-label" }, "metric-reading": { id: "test-orders-redone-2025-12-15", as_of: "2025-12-15" } },
         leaves: [
-          { write: 0, is: { id: "wants-training-plan-steps-nobody-can-do-alone-test-packing", basis: ["process/test-packing", "skill/test-reading-a-label", "metric-reading/test-orders-redone-2025-12-15"] } },
-          { write: 1, is: { id: "wants-training-record-steps-now-done-alone-test-packing", basis: ["process/test-packing", "skill/test-reading-a-label"] } },
+          { write: 0, is: { id: "wants-training-plan--training-plan--steps-nobody-can-do-alone-test-packing", basis: ["process/test-packing", "skill/test-reading-a-label", "metric-reading/test-orders-redone-2025-12-15"] } },
+          { write: 1, is: { id: "wants-training-record--training-record--steps-now-done-alone-test-packing", basis: ["process/test-packing", "skill/test-reading-a-label"] } },
         ],
       },
     ],

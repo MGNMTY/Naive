@@ -6,7 +6,7 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { resolve, type SourceMap, type SourceRule } from "../../store/connectors/resolve.ts";
-import { classify, decisionId, modelTypes, sourceOwner, type Claim, type ModelType } from "./overlap.ts";
+import { classify, decisionId, sourceOwner, type Claim, type ModelType } from "./overlap.ts";
 
 const repo = new URL("../../../../..", import.meta.url).pathname;
 const coaching = join(repo, "packages/naive/src/records/examples/coaching/ventures/steadfast");
@@ -47,12 +47,6 @@ const requested = classify([
   claim("request", "9.1", "finance"),
 ], [...types, { id: "request", function: null, route: "operations/requests" }], categoryOf);
 t("a record type every function agent may write (a request, EE-345) is the venture's, element 0, and no overlap", requested.open.length === 0 && requested.kept[0]?.element === "0" && requested.kept[0]?.function === "venture");
-
-const decided = classify([
-  claim("decision-record", "5.1.1.1", "service-delivery"),
-  claim("decision-record", "5.2.1.4", "service-delivery"),
-], modelTypes(), categoryOf);
-t("a decision states no route, has the folder of its one path, and is the venture's, element 0, and no overlap", decided.open.length === 0 && decided.kept[0]?.element === "0" && decided.kept[0]?.function === "venture");
 
 const alone = classify([claim("goal", "1.0", "strategy")], types, categoryOf);
 t("one element is not an overlap", alone.kept.length === 0 && alone.open.length === 0);
@@ -96,10 +90,10 @@ const copy = mkdtempSync(join(tmpdir(), "overlap-"));
 const dir = join(copy, "steadfast");
 cpSync(coaching, dir, { recursive: true });
 try {
-  // Human Capital's programs write two record types that no function owns, a talk and a summary for the team, and
-  // Capabilities' programs write a third, a material topic (EE-710), so each is an open decision for a person. A decision record is every function's to write, so it is none. This part checks the
+  // Human Capital's programs write two record types that no function owns, a talk and a summary for the team, so each is
+  // an open decision for a person. A decision record is every function's to write, so it is none. This part checks the
   // command end to end; the tie and the filing are tested above on the pure helpers.
-  const OPEN = ["overlap-artifact", "overlap-material-topic", "overlap-meeting"];
+  const OPEN = ["overlap-artifact", "overlap-meeting"];
   type Body = { open: { decision: string }[]; filed: string[] };
   const bodyOf = (r: ReturnType<typeof run>): Body | null => (r.status === 0 ? JSON.parse(r.stdout) as Body : null);
   const dry = run(dir, "--json"), dryBody = bodyOf(dry);

@@ -332,7 +332,7 @@ export const writes: Specifications = {
         reads: { "project-stakeholder-register": { project: "test-next-change" }, "organizational-change": nextMove("test-quoting") },
         leaves: [
           { write: 0, is: { id: "champions-of-change-test-next-change", question: "Who speaks for the change test-next-change among the people it touches?", options: ["Test office lead"] } },
-          { write: 1, is: { id: "wants-training-plan-champions-of-change-test-next-change" } },
+          { write: 1, is: { id: "wants-training-plan--training-plan--champions-of-change-test-next-change" } },
         ],
       },
     ],
@@ -647,8 +647,8 @@ export const writes: Specifications = {
         leaves: [
           { write: 1, is: { problem: `${slow}. Over the 30 quotes up to November 30 it took 6 days, and the maker says customers ring them at the bench to ask where their price is.` } },
           { write: 2, is: { id: "days-from-start-to-finish-test-repair-quotes-2025-11-30", as_of: "2025-11-30", value: 6, count: 30, entity: "test-repair-quotes" } },
-          { write: 4, is: { id: "wants-org-unit-seats-that-do-the-work-today-test-repair-quotes", basis: ["process/test-repair-quotes"] } },
-          { write: 5, is: { id: "wants-policy-unwritten-rules-of-the-work-today-test-repair-quotes", basis: ["process/test-repair-quotes"] } },
+          { write: 4, is: { id: "wants-org-unit--org-unit--seats-that-do-the-work-today-test-repair-quotes", basis: ["process/test-repair-quotes"] } },
+          { write: 5, is: { id: "wants-policy--policy--unwritten-rules-of-the-work-today-test-repair-quotes", basis: ["process/test-repair-quotes"] } },
           {
             write: 6, is: {
               id: "before-change-test-repair-quotes-2026-01-02", subject: "Test repair quotes as it is done today", record: "process/test-repair-quotes",
@@ -761,11 +761,11 @@ export const writes: Specifications = {
               outputs: ["Test value: a repair price sent to the customer"], replaces: "test-repair-quotes",
             },
           },
-          { write: 1, is: { id: "wants-org-unit-seats-of-the-new-way-test-repair-quotes", basis: ["process/test-repair-quotes"] } },
-          { write: 2, is: { id: "wants-skill-what-the-new-way-asks-of-people-test-repair-quotes", basis: ["process/test-repair-quotes", "project/test-next-change"] } },
-          { write: 3, is: { id: "wants-policy-rules-that-must-let-the-new-way-work-test-repair-quotes", basis: ["process/test-repair-quotes"] } },
-          { write: 4, is: { id: "wants-values-habits-the-new-way-asks-for-test-next-change", basis: ["project/test-next-change"] } },
-          { write: 5, is: { id: "wants-goal-the-day-the-change-has-arrived-test-next-change", basis: ["goal/test-win-more-quotes", "project/test-next-change"] } },
+          { write: 1, is: { id: "wants-org-unit--org-unit--seats-of-the-new-way-test-repair-quotes", basis: ["process/test-repair-quotes"] } },
+          { write: 2, is: { id: "wants-skill--skill--what-the-new-way-asks-of-people-test-repair-quotes", basis: ["process/test-repair-quotes", "project/test-next-change"] } },
+          { write: 3, is: { id: "wants-policy--policy--rules-that-must-let-the-new-way-work-test-repair-quotes", basis: ["process/test-repair-quotes"] } },
+          { write: 4, is: { id: "wants-values--values--habits-the-new-way-asks-for-test-next-change", basis: ["project/test-next-change"] } },
+          { write: 5, is: { id: "wants-goal--goal--the-day-the-change-has-arrived-test-next-change", basis: ["goal/test-win-more-quotes", "project/test-next-change"] } },
         ],
       },
       {
@@ -843,9 +843,9 @@ export const writes: Specifications = {
       {
         when: "another change touches another process", reads: { project: { id: "test-next-change" }, process: { id: "test-repair-quotes" }, "organizational-change": nextMove("test-repair-quotes") },
         leaves: [
-          { write: 0, is: { id: "wants-risk-harm-while-the-change-is-made-test-next-change", basis: ["project/test-next-change", "process/test-repair-quotes", "risk/test-late-orders"] } },
+          { write: 0, is: { id: "wants-risk--risk--harm-while-the-change-is-made-test-next-change", basis: ["project/test-next-change", "process/test-repair-quotes", "risk/test-late-orders"] } },
           { write: 1, is: { basis: ["project/test-next-change", "risk/test-late-orders"] } },
-          { write: 2, is: { id: "wants-continuity-plan-work-that-cannot-stop-test-repair-quotes", basis: ["process/test-repair-quotes"] } },
+          { write: 2, is: { id: "wants-continuity-plan--continuity-plan--work-that-cannot-stop-test-repair-quotes", basis: ["process/test-repair-quotes"] } },
         ],
       },
     ],
@@ -990,7 +990,7 @@ export const writes: Specifications = {
         },
         leaves: [{
           write: 2, is: {
-            id: "wants-risk-groups-that-work-the-new-way-test-next-change",
+            id: "wants-risk--risk--groups-that-work-the-new-way-test-next-change",
             about: "Test value: the two at the counter may give a wrong price and be blamed for it, because neither has worked out a price before.",
             basis: ["project-stakeholder-register/test-counter-staff", "process/test-quoting-next"],
           },
@@ -1074,7 +1074,7 @@ export const writes: Specifications = {
       },
       {
         when: "it is another change", reads: { project: { id: "test-next-change" }, "project-stakeholder-register": { project: "test-next-change" } },
-        leaves: [{ write: 2, is: { id: "wants-decision-rights-sponsor-and-leader-of-the-change-test-next-change", basis: ["project/test-next-change", "people/people", "decision-rights/decision-rights"] } }],
+        leaves: [{ write: 2, is: { id: "wants-decision-rights--decision-rights--sponsor-and-leader-of-the-change-test-next-change", basis: ["project/test-next-change", "people/people", "decision-rights/decision-rights"] } }],
       },
     ],
     left: [
@@ -1155,7 +1155,7 @@ export const writes: Specifications = {
       { when: "the change waits on no other work", reads: { project: { dependencies: [] } }, leaves: [{ write: 1, not_written: true }] },
       {
         when: "it is another change", reads: { project: { id: "test-next-change" }, "project-stakeholder-register": { project: "test-next-change" }, "organizational-change": nextMove("test-quoting") },
-        leaves: [{ write: 1, is: { id: "wants-risk-events-that-could-stop-the-change-test-next-change", basis: ["project/test-next-change", "risk/test-busy-season"] } }],
+        leaves: [{ write: 1, is: { id: "wants-risk--risk--events-that-could-stop-the-change-test-next-change", basis: ["project/test-next-change", "risk/test-busy-season"] } }],
       },
     ],
     left: [{ contents: [5], why: "What is done to lower each one, by whom and by when, is a step of the project, which 13.2.3.3 writes." }],
@@ -1222,7 +1222,7 @@ export const writes: Specifications = {
       {
         when: "somebody else backs another change",
         reads: { "project-stakeholder-register": { id: "test-maker-in-quoting", name: "Test maker", project: "test-next-change", role: "Test value: looks at the job" }, project: { id: "test-next-change" }, "organizational-change": nextMove("test-quoting") },
-        leaves: [{ write: 2, is: { id: "wants-decision-rights-choices-passed-to-those-who-work-the-new-way-test-next-change", basis: ["project/test-next-change", "project-stakeholder-register/test-maker-in-quoting"] } }],
+        leaves: [{ write: 2, is: { id: "wants-decision-rights--decision-rights--choices-passed-to-those-who-work-the-new-way-test-next-change", basis: ["project/test-next-change", "project-stakeholder-register/test-maker-in-quoting"] } }],
       },
     ],
     left: [

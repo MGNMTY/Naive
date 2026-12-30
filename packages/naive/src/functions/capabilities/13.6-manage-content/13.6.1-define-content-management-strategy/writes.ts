@@ -817,7 +817,7 @@ export const writes: Specifications = {
         poor: { when: "it names no question it ever settled", like: { cases: [], reuse_count: 0 }, then: { go_on: "It counts for nothing in the reading, and is put forward to be corrected or taken down.", leaves: [
           { write: 0, is: { value: 0, components: [{ name: "settled cases an article names", value: 0 }, { name: "times the articles were used in all", value: 0 }] } }, { write: 1, not_written: true },
           { write: 2, is: { about: "Test value: write down how to sign in. In December one client could not sign in on a new phone and another forgot the password, and the article on resetting a password settled neither. The page that is out in public is up to date.", basis: ["support-case/test-case-12", "support-case/test-case-9", "knowledge-article/test-reset-a-password", "publications/publications"] } },
-          { write: 3, is: { id: "wants-knowledge-article-to-put-right-test-reset-a-password", about: "Test value: correct the article on resetting a password, or take it down. Nobody has used it. The page that is out in public is up to date.", basis: ["knowledge-article/test-reset-a-password", "publications/publications"] } },
+          { write: 3, is: { id: "wants-knowledge-article--knowledge-article--to-put-right-test-reset-a-password", about: "Test value: correct the article on resetting a password, or take it down. Nobody has used it. The page that is out in public is up to date.", basis: ["knowledge-article/test-reset-a-password", "publications/publications"] } },
         ] } },
         changed: { propose_again: "The next period looks at it afresh. A request to correct it is put forward for withdrawal once it has been corrected." },
         taken_back: { mark: "If it was the one kept of two, the other is put before the person again, since it may have to come back." },
@@ -837,7 +837,7 @@ export const writes: Specifications = {
         reads: { "support-case": { id: "test-case-11", reason: "new-phone" }, metric: { id: "test-settled-by-an-article", name: "Test settled by an article" }, "knowledge-article": { id: "test-new-password" } },
         leaves: [
           { write: 0, is: { id: "test-settled-by-an-article-2025-12-31", metric: "test-settled-by-an-article" } },
-          { write: 2, is: { id: "wants-knowledge-article-unanswered-questions-new-phone", basis: ["support-case/test-case-11", "knowledge-article/test-new-password", "knowledge-article/test-sign-in-again", "publications/publications"] } },
+          { write: 2, is: { id: "wants-knowledge-article--knowledge-article--unanswered-questions-new-phone", basis: ["support-case/test-case-11", "knowledge-article/test-new-password", "knowledge-article/test-sign-in-again", "publications/publications"] } },
         ],
       },
       {
@@ -852,7 +852,7 @@ export const writes: Specifications = {
         when: "an article settled a case of its own and its day to be read again has passed", reads: { "knowledge-article": { cases: ["test-case-12"], review_due: "2025-12-20" } },
         leaves: [
           { write: 0, is: { value: 100, components: [{ name: "settled cases an article names", value: 2 }, { name: "times the articles were used in all", value: 8 }] } }, { write: 1, not_written: true }, { write: 2, not_written: true },
-          { write: 3, is: { id: "wants-knowledge-article-to-put-right-test-reset-a-password", about: "Test value: read the article on resetting a password again and put it right. It was due on December 20. The page that is out in public is up to date.", basis: ["knowledge-article/test-reset-a-password", "publications/publications"] } },
+          { write: 3, is: { id: "wants-knowledge-article--knowledge-article--to-put-right-test-reset-a-password", about: "Test value: read the article on resetting a password again and put it right. It was due on December 20. The page that is out in public is up to date.", basis: ["knowledge-article/test-reset-a-password", "publications/publications"] } },
         ],
       },
     ],

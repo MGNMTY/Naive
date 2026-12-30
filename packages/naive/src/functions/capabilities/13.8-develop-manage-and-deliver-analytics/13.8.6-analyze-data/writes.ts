@@ -123,9 +123,9 @@ export const writes: Specifications = {
         },
         leaves: [
           { write: 0, is: { id: "test-price-named-first-2026-01-02", metric: "test-price-named-first", source: "test-leaving-form, test-exit-calls" } },
-          { write: 1, is: { id: "wants-pre-registration-result-of-plan-test-second-price-plan", basis: ["pre-registration/test-second-price-plan"] } },
+          { write: 1, is: { id: "wants-pre-registration--pre-registration--result-of-plan-test-second-price-plan", basis: ["pre-registration/test-second-price-plan"] } },
           { write: 3, is: { id: "analysis-of-test-price-named-first-2026-01-02", question: "Test value: what do clients name first?", plan: "test-second-price-plan", method: "Test value: the share who named the price at all" } },
-          { write: 2, is: { id: "wants-bet-result-of-plan-test-second-price-plan", basis: ["bet/test-price-comes-first", "pre-registration/test-second-price-plan"] } },
+          { write: 2, is: { id: "wants-bet--bet--result-of-plan-test-second-price-plan", basis: ["bet/test-price-comes-first", "pre-registration/test-second-price-plan"] } },
         ],
       },
     ],

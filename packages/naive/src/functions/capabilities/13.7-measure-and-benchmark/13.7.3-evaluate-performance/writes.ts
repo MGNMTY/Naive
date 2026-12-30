@@ -268,8 +268,8 @@ export const writes: Specifications = {
       {
         when: "the same things stand under other names", reads: { goal: { id: "test-keep-customers" }, "metric-reading": { id: "test-second-order-2025-12-31", metric: "test-second-order" }, metric: { id: "test-second-order" }, "corrective-action": { id: "test-pack-sooner" } },
         leaves: [
-          { write: 0, is: { id: "wants-goal-where-it-stands-test-keep-customers", basis: ["goal/test-keep-customers", "metric-reading/test-second-order-2025-12-31", "metric/test-second-order"] } },
-          { write: 1, is: { id: "wants-corrective-action-how-far-it-is-test-pack-sooner", basis: ["corrective-action/test-pack-sooner"] } },
+          { write: 0, is: { id: "wants-goal--goal--where-it-stands-test-keep-customers", basis: ["goal/test-keep-customers", "metric-reading/test-second-order-2025-12-31", "metric/test-second-order"] } },
+          { write: 1, is: { id: "wants-corrective-action--corrective-action--how-far-it-is-test-pack-sooner", basis: ["corrective-action/test-pack-sooner"] } },
         ],
       },
       { when: "the fix is done, and its day has passed", reads: { "corrective-action": { status: "completed" } }, leaves: [{ write: 1, not_written: true }] },
@@ -356,7 +356,7 @@ export const writes: Specifications = {
     tries: [
       {
         when: "the question is about another measure", reads: { "decision-record": { id: "missed-test-slow-parcels-2025-12-31" }, metric: { id: "test-slow-parcels" }, "metric-reading": { id: "test-slow-parcels-2025-12-31", metric: "test-slow-parcels" } },
-        leaves: [{ write: 1, is: { id: "wants-corrective-action-close-the-gap-missed-test-slow-parcels-2025-12-31", basis: ["decision-record/missed-test-slow-parcels-2025-12-31", "metric/test-slow-parcels"] } }],
+        leaves: [{ write: 1, is: { id: "wants-corrective-action--corrective-action--close-the-gap-missed-test-slow-parcels-2025-12-31", basis: ["decision-record/missed-test-slow-parcels-2025-12-31", "metric/test-slow-parcels"] } }],
       },
     ],
     left: [

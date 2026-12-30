@@ -114,7 +114,7 @@ export const writes: Specifications = {
         leaves: [
           { write: 0, is: { entity: "test-packing", baseline: { reading: "test-packing-days-2025-10-31", why: "The last reading before the change, over 5 runs" } } },
           { write: 1, is: { id: "test-packing-days-2026-01-02", metric: "test-packing-days", value: 6, count: 8, inputs: [{ route: "capabilities/processes/test-packing", version: "2" }] } },
-          { write: 2, is: { id: "wants-goal-improvement-that-holds-test-packing-days", basis: ["project/test-faster-packing", "metric/test-packing-days"] } },
+          { write: 2, is: { id: "wants-goal--goal--improvement-that-holds-test-packing-days", basis: ["project/test-faster-packing", "metric/test-packing-days"] } },
         ],
       },
       {
@@ -338,7 +338,7 @@ export const writes: Specifications = {
           { write: 0, is: { id: "test-welcome-3", name: "Test welcome", purpose: "Test value: a client feels at home", owner: "test-partner", trigger: "A client pays", replaces: "test-welcome-2" } },
           { write: 1, is: {
             about: "Test value: onboarding is back to 9 days because the old form is still open. The partner answers for it. Operations closes the form by January 9. Somebody other than operations checks on February 5 that it takes 4 days again.",
-            id: "wants-corrective-action-improvement-slipped-back-test-welcome-days-2025-12-31",
+            id: "wants-corrective-action--corrective-action--improvement-slipped-back-test-welcome-days-2025-12-31",
             basis: ["metric-reading/test-welcome-days-2025-12-31", "metric/test-welcome-days", "postmortem/looking-back-on-test-faster-welcome", "process/test-welcome-2"],
           } },
           { write: 2, is: { id: "slipped-back-test-welcome-2-2025-12-31", title: "Test welcome slipped back", process: "test-welcome-2", seen_in: ["metric-reading/test-welcome-days-2025-12-31"], metric: "test-welcome-days" } },

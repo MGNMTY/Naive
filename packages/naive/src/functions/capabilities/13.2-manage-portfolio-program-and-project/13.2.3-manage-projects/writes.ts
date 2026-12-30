@@ -122,13 +122,13 @@ export const writes: Specifications = {
       },
       {
         when: "it is another project", reads: { project: { id: "test-second-website" } },
-        leaves: [{ write: 0, is: { id: "how-we-work-on-test-second-website" } }, { write: 3, is: { id: "wants-training-plan-way-of-working-test-second-website", basis: ["project/test-second-website", "skill/test-running-short-rounds"] } }],
+        leaves: [{ write: 0, is: { id: "how-we-work-on-test-second-website" } }, { write: 3, is: { id: "wants-training-plan--training-plan--way-of-working-test-second-website", basis: ["project/test-second-website", "skill/test-running-short-rounds"] } }],
       },
       {
         when: "it is another project, and only the opinion of a person settles what it must do", reads: { project: { id: "test-third-website" }, requirement: { verified_by: { kind: "person", ref: "test-helper" } } },
         leaves: [
-          { write: 0, is: { id: "how-we-work-on-test-third-website" } }, { write: 2, is: { id: "wants-risk-day-fixed-and-work-not-test-third-website", basis: ["project/test-third-website", "requirement/test-prices-in-one-place"] } },
-          { write: 3, is: { id: "wants-training-plan-way-of-working-test-third-website", basis: ["project/test-third-website", "skill/test-running-short-rounds"] } },
+          { write: 0, is: { id: "how-we-work-on-test-third-website" } }, { write: 2, is: { id: "wants-risk--risk--day-fixed-and-work-not-test-third-website", basis: ["project/test-third-website", "requirement/test-prices-in-one-place"] } },
+          { write: 3, is: { id: "wants-training-plan--training-plan--way-of-working-test-third-website", basis: ["project/test-third-website", "skill/test-running-short-rounds"] } },
         ],
       },
     ],
@@ -289,8 +289,8 @@ export const writes: Specifications = {
         },
         leaves: [
           { write: 0, is: { id: "test-over-budget-test-booking-site-2026-01-02", metric: "test-over-budget", entity: "test-booking-site", period_start: "2025-11-17", value: 250, inputs: [{ route: "capabilities/projects/test-booking-site", version: "3" }] } },
-          { write: 2, not_written: true }, { write: 3, is: { id: "wants-risk-project-waits-test-booking-site", basis: ["project/test-booking-site"] } },
-          { write: 4, is: { id: "wants-corrective-action-project-off-course-test-booking-site", about: "Test value: the project has cost 250 USD more than its budget. The helper takes the photos by January 10 without a paid photographer, and the founder asks before anything else is bought.", basis: ["project/test-booking-site", "metric/test-over-budget"] } },
+          { write: 2, not_written: true }, { write: 3, is: { id: "wants-risk--risk--project-waits-test-booking-site", basis: ["project/test-booking-site"] } },
+          { write: 4, is: { id: "wants-corrective-action--corrective-action--project-off-course-test-booking-site", about: "Test value: the project has cost 250 USD more than its budget. The helper takes the photos by January 10 without a paid photographer, and the founder asks before anything else is bought.", basis: ["project/test-booking-site", "metric/test-over-budget"] } },
           { write: 5, is: { id: "project-review-test-booking-site-2026-01-02", subject: "Test value: booking site", record: "project/test-booking-site", readings: ["test-over-budget-test-booking-site-2026-01-02"], judgement: "partly-met" } },
         ],
       },
@@ -302,7 +302,7 @@ export const writes: Specifications = {
         },
         leaves: [
           { write: 0, is: { id: "test-not-accepted-test-booking-page-2026-01-02", metric: "test-not-accepted", entity: "test-booking-page", period_start: "2025-11-17", value: 50, inputs: [{ route: "capabilities/projects/test-booking-page", version: "3" }] } },
-          { write: 2, not_written: true }, { write: 3, is: { id: "wants-risk-project-waits-test-booking-page", basis: ["project/test-booking-page"] } }, { write: 4, not_written: true }, { write: 5, not_written: true },
+          { write: 2, not_written: true }, { write: 3, is: { id: "wants-risk--risk--project-waits-test-booking-page", basis: ["project/test-booking-page"] } }, { write: 4, not_written: true }, { write: 5, not_written: true },
         ],
       },
     ],

@@ -4,14 +4,16 @@
 import { create, placeOf } from "../../engine/program/acts.ts";
 import { leaving, type Leaves } from "../../engine/program/ask-first.ts";
 import { task, type Check, type ComputeTask, type Facts, type GenerateTask, type PersonTask, type Prompt, type Rec, type Verdict } from "../../engine/program/program.ts";
+import { requestIdFor, type About } from "../../engine/program/request-id.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
 import { Request } from "../../records/types/request.record.ts";
 
 /**
- * The id of a request: the record type wanted and what it is about, never who asks, so two activities that want the same
- * thing raise one request. `of` is the id of the record it is about, for an activity that asks once for each.
+ * What a request is about, for requestIdFor: the wanted record under the name this want gives it. Nobody who asks is named,
+ * so two activities that want the same thing raise one request, and the record that comes under that name answers it
+ * (EE-609). `of` is the id of the record the want rests on, for an activity that asks once for each.
  */
-export const requestId = (wants: RecordHandle, subject: string, of?: string): string => ["wants", wants.id, subject, ...(of === undefined ? [] : [of])].join("-");
+export const called = (wants: RecordHandle, subject: string, of?: string): About => ({ type: wants, id: of === undefined ? subject : `${subject}-${of}` });
 
 /** The records of a type as a run reads them. Pure. */
 export const all = (f: Facts, type: RecordHandle): readonly Rec[] => f.records.get(placeOf(type)) ?? [];
@@ -42,16 +44,16 @@ const settled = (a: Asking, basis: readonly string[]) => ({ wants: a.wants.id, f
 
 /** Asks the function that owns a record type for one. A worker writes what it is about, and code settles the rest. Nothing is asked when `due` gives nothing. */
 export const request = ({ prompt, due, ...a }: Asking & { readonly prompt: Prompt; readonly due: (_f: Facts) => readonly Raise[] }): GenerateTask => task.worker.generate({
-  title: a.title, act: create(Request, "id", { ids: [requestId(a.wants, a.subject)] }), reads: a.reads, mayRead: a.mayRead ?? [], prompt, fills: ["id", "about"],
-  each: (f) => due(f).map((r) => { const id = requestId(a.wants, a.subject, r.of); return { about: id, inputs: r.inputs, fixed: { id, ...settled(a, r.basis) } }; }),
+  title: a.title, act: create(Request, "id", { ids: [requestIdFor(a.wants, called(a.wants, a.subject))] }), reads: a.reads, mayRead: a.mayRead ?? [], prompt, fills: ["id", "about"],
+  each: (f) => due(f).map((r) => { const id = requestIdFor(a.wants, called(a.wants, a.subject, r.of)); return { about: id, inputs: r.inputs, fixed: { id, ...settled(a, r.basis) } }; }),
 });
 /** The same, when only a person can say what is wanted. Nothing is written until they do, and a no leaves nothing. */
 export const requestInTheirWords = ({ question, due, ...a }: Asking & { readonly question: Prompt; readonly due: (_f: Facts) => readonly Omit<Raise, "inputs">[] }): readonly [ComputeTask & Leaves, PersonTask] => [
   leaving(task.code.compute({
-    title: a.title, act: create(Request, "id", { ids: [requestId(a.wants, a.subject)] }), reads: a.reads, mayRead: a.mayRead ?? [],
-    compute: (f) => due(f).map((r) => { const id = requestId(a.wants, a.subject, r.of); return { id, value: { id, ...settled(a, r.basis) } }; }),
+    title: a.title, act: create(Request, "id", { ids: [requestIdFor(a.wants, called(a.wants, a.subject))] }), reads: a.reads, mayRead: a.mayRead ?? [],
+    compute: (f) => due(f).map((r) => { const id = requestIdFor(a.wants, called(a.wants, a.subject, r.of)); return { id, value: { id, ...settled(a, r.basis) } }; }),
   }), ["about"]),
-  task.person({ title: question.text, act: create(Request, "id", { ids: [requestId(a.wants, a.subject)] }), reads: a.reads, mayRead: a.mayRead ?? [], asks: question, only: requestsFor(a.wants, a.subject), fill: ["about"], confirm: {} }),
+  task.person({ title: question.text, act: create(Request, "id", { ids: [requestIdFor(a.wants, called(a.wants, a.subject))] }), reads: a.reads, mayRead: a.mayRead ?? [], asks: question, only: requestsFor(a.wants, a.subject), fill: ["about"], confirm: {} }),
 ];
 
 /** One kind of record an activity leaves. */
@@ -67,7 +69,7 @@ type Left = {
   readonly wrong?: (_r: Rec, _f: Facts) => string | null;
 };
 /** Which requests are for this type and subject. Pure. */
-export const requestsFor = (wants: RecordHandle, subject: string) => (r: Rec): boolean => { const id = requestId(wants, subject); return r.id === id || r.id.startsWith(`${id}-`); };
+export const requestsFor = (wants: RecordHandle, subject: string) => (r: Rec): boolean => { const id = requestIdFor(wants, called(wants, subject)); return r.id === id || r.id.startsWith(`${id}-`); };
 /** The fields a request holds once it is raised. */
 export const RAISED = ["id", "wants", "about", "from", "basis", "status"] as const;
 /** The check that everything an activity leaves is there and whole. `without` names the inputs it can do without: met with none of one, it is met on a weaker footing. */

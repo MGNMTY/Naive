@@ -10,7 +10,8 @@ import { Project } from "../../../../records/types/project.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 import { Skill } from "../../../../records/types/skill.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
-import { all, basisOf, leftBehind, RAISED, request, requestId, requestInTheirWords, requestsFor } from "../../activity-parts.ts";
+import { requestIdFor } from "../../../../engine/program/request-id.ts";
+import { all, basisOf, leftBehind, RAISED, request, called, requestInTheirWords, requestsFor } from "../../activity-parts.ts";
 import { changes, changeUnderWay, list, oneForEach, show, someReady } from "./change.ts";
 
 export const prompts = {
@@ -53,7 +54,7 @@ export const newRoles = activity({
       { record: Request, which: requestsFor(DecisionRights, RIGHTS), fields: RAISED, unless: "every step is done by the owner of the process" },
       { record: Request, which: requestsFor(Skill, SKILLS), fields: RAISED, unless: "every skill the roles need is written down" },
     ], [TeamPlan, OrgUnit]),
-    oneForEach(Request, newWays, (id) => requestId(TeamPlan, ROLES, id)),
+    oneForEach(Request, newWays, (id) => requestIdFor(TeamPlan, called(TeamPlan, ROLES, id))),
   ),
   tasks: {
     "13.4.2.8.N1": request({

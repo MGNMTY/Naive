@@ -22,7 +22,8 @@ import { Project } from "../../../../records/types/project.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
-import { all, basisOf, leftBehind, RAISED, request, requestId, requestsFor } from "../../activity-parts.ts";
+import { requestIdFor } from "../../../../engine/program/request-id.ts";
+import { all, basisOf, leftBehind, RAISED, request, called, requestsFor } from "../../activity-parts.ts";
 import { applying, duties, held, PORTFOLIO, safeguards, show } from "../ehs-parts.ts";
 
 /** The prompts this program sends, beside the tasks that send them (B15 rule 8). */
@@ -115,7 +116,7 @@ const accountOf = (f: Facts, event: Rec): Rec | undefined => all(f, Postmortem).
 const dayOf = (r: Rec): string => r.id.slice(WRONG.length + 1);
 const stillToDo = (r: Rec): boolean => Array.isArray(r.value["actions"]) && (r.value["actions"] as readonly { readonly status?: unknown }[]).some((a) => a.status === "open");
 /** The accounts with a step still to be done that nobody has asked for yet. */
-const toAskFor = (f: Facts): readonly Rec[] => all(f, Postmortem).filter((r) => ours(r) && stillToDo(r) && !all(f, Request).some(idIs(requestId(CorrectiveAction, WRONG, dayOf(r)))));
+const toAskFor = (f: Facts): readonly Rec[] => all(f, Postmortem).filter((r) => ours(r) && stillToDo(r) && !all(f, Request).some(idIs(requestIdFor(CorrectiveAction, called(CorrectiveAction, WRONG, dayOf(r))))));
 /** The id of a new event: the day it is written down, and a number when it is not the first that day. None while an earlier one has no account or a step nobody asked for, because that one is finished first. */
 const newEvent = (f: Facts): string | null => {
   const id = `${WRONG}-${f.today}`, today = all(f, EhsEvent).filter((r) => r.id.startsWith(id));

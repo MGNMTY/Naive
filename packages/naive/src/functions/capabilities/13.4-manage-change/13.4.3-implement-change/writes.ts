@@ -167,7 +167,7 @@ export const writes: Specifications = {
         leaves: [
           { write: 0, is: { customers: ["Visitors"], governed_by: ["legal/policies/test-visitor-details"] } },
           { write: 1, is: { id: "does-its-job-test-booking-visits-next", entity: "test-booking-visits-next" } },
-          { write: 2, is: { id: "wants-change-request-new-way-of-working-test-booking-visits-next", basis: ["process/test-booking-visits-next", "project/test-new-visits", "connection/test-booking-page"] } },
+          { write: 2, is: { id: "wants-change-request--change-request--new-way-of-working-test-booking-visits-next", basis: ["process/test-booking-visits-next", "project/test-new-visits", "connection/test-booking-page"] } },
         ],
       },
       {
@@ -285,8 +285,8 @@ export const writes: Specifications = {
         when: "it is another change", reads: { project: { id: "test-new-invoices" }, "organizational-change": { id: "test-new-invoices-change", project: "test-new-invoices" } },
         leaves: [
           { write: 0, is: { id: "jobs-that-change-test-new-invoices" } },
-          { write: 2, is: { id: "wants-obligation-jobs-that-change-test-new-invoices", basis: ["people/people", "project/test-new-invoices"] } },
-          { write: 4, is: { id: "wants-training-plan-jobs-that-change-test-new-invoices", basis: ["people/people", "team-plan/team-plan", "project/test-new-invoices"] } },
+          { write: 2, is: { id: "wants-obligation--obligation--jobs-that-change-test-new-invoices", basis: ["people/people", "project/test-new-invoices"] } },
+          { write: 4, is: { id: "wants-training-plan--training-plan--jobs-that-change-test-new-invoices", basis: ["people/people", "team-plan/team-plan", "project/test-new-invoices"] } },
         ],
       },
       {

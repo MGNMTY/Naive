@@ -12,7 +12,8 @@
 
 import type { RecordHandle } from "../../records/record-type.ts";
 import { Request } from "../../records/types/request.record.ts";
-import { requestId } from "./activity-parts.ts";
+import { requestIdFor } from "../../engine/program/request-id.ts";
+import { called } from "./activity-parts.ts";
 
 /** Where the value of one field comes from. A field named here is `<record type>.<field path>`. */
 export type From =
@@ -136,13 +137,13 @@ export const asks = (r: {
   ...(r.only_when === undefined ? {} : { only_when: r.only_when }),
   ...(r.due === undefined ? {} : { due: r.due }),
   fields: {
-    id: r.of === undefined ? { set: requestId(r.wants, r.subject) } : { computed: [r.of.field], by: `${requestId(r.wants, r.subject)}, then the id` },
+    id: { ...(r.of === undefined ? { set: requestIdFor(r.wants, called(r.wants, r.subject)) } : { computed: [r.of.field], by: `${requestIdFor(r.wants, called(r.wants, r.subject))}, then the id` }) },
     wants: { set: r.wants.id },
     about: r.asked === undefined ? { written: r.drawn, saying: r.saying } : { asked: r.asked },
     from: { set: r.from },
     basis: { computed: r.drawn, by: "the records the words were written from, each as type/id" },
     status: { set: "requested" },
   },
-  example: { id: requestId(r.wants, r.subject, r.of?.id), wants: r.wants.id, about: r.about, from: r.from, basis: r.basis, status: "requested" },
+  example: { id: requestIdFor(r.wants, called(r.wants, r.subject, r.of?.id)), wants: r.wants.id, about: r.about, from: r.from, basis: r.basis, status: "requested" },
   closes: r.closes,
 });

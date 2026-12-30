@@ -82,8 +82,8 @@ export const writes: Specifications = {
         when: "the project, the reading, the plan and the aim are other ones",
         reads: { project: { id: "test-early-leavers" }, "metric-reading": { id: "test-named-the-price-2026-01-02" }, "pre-registration": { id: "test-second-plan" }, goal: { id: "test-book-again" } },
         leaves: [
-          { write: 0, is: { id: "wants-research-synthesis-answer-of-study-test-early-leavers", basis: ["project/test-early-leavers", "metric-reading/test-named-the-price-2026-01-02", "pre-registration/test-second-plan", "goal/test-book-again"] } },
-          { write: 1, is: { id: "wants-artifact-report-of-study-test-early-leavers", basis: ["project/test-early-leavers", "metric-reading/test-named-the-price-2026-01-02", "pre-registration/test-second-plan"] } },
+          { write: 0, is: { id: "wants-research-synthesis--research-synthesis--answer-of-study-test-early-leavers", basis: ["project/test-early-leavers", "metric-reading/test-named-the-price-2026-01-02", "pre-registration/test-second-plan", "goal/test-book-again"] } },
+          { write: 1, is: { id: "wants-artifact--artifact--report-of-study-test-early-leavers", basis: ["project/test-early-leavers", "metric-reading/test-named-the-price-2026-01-02", "pre-registration/test-second-plan"] } },
         ],
       },
     ],

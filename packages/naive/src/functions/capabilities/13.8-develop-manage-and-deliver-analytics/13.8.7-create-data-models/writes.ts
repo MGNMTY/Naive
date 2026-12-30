@@ -47,7 +47,7 @@ export const writes: Specifications = {
       {
         when: "another project, claim and model are read",
         reads: { project: { id: "test-why-clients-go" }, bet: { id: "test-price-comes-first" }, "venture-data-model": { id: "test-client-model" } },
-        leaves: [{ write: 0, is: { id: "wants-venture-data-model-parts-for-study-test-why-clients-go", basis: ["project/test-why-clients-go", "bet/test-price-comes-first", "venture-data-model/test-client-model"] } }],
+        leaves: [{ write: 0, is: { id: "wants-venture-data-model--venture-data-model--parts-for-study-test-why-clients-go", basis: ["project/test-why-clients-go", "bet/test-price-comes-first", "venture-data-model/test-client-model"] } }],
       },
     ],
     left: [

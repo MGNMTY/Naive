@@ -147,7 +147,7 @@ export const writes: Specifications = {
     tries: [
       {
         when: "another change, which touches another group", reads: { project: { id: "test-new-invoices" }, "project-stakeholder-register": { id: "test-bookkeepers", project: "test-new-invoices" }, "organizational-change": { id: "test-invoices-change", project: "test-new-invoices" } },
-        leaves: [{ write: 3, is: { id: "wants-risk-change-not-watched-yet-test-new-invoices", basis: ["project/test-new-invoices", "project-stakeholder-register/test-bookkeepers"] } }],
+        leaves: [{ write: 3, is: { id: "wants-risk--risk--change-not-watched-yet-test-new-invoices", basis: ["project/test-new-invoices", "project-stakeholder-register/test-bookkeepers"] } }],
       },
     ],
     left: [
@@ -195,7 +195,7 @@ export const writes: Specifications = {
     tries: [
       {
         when: "another change, another group and another skill", reads: { project: { id: "test-new-invoices" }, "project-stakeholder-register": { id: "test-bookkeepers" }, skill: { id: "test-online-invoices" } },
-        leaves: [{ write: 0, is: { id: "wants-training-plan-working-the-new-way-test-new-invoices", basis: ["project-stakeholder-register/test-bookkeepers", "project/test-new-invoices", "skill/test-online-invoices"] } }],
+        leaves: [{ write: 0, is: { id: "wants-training-plan--training-plan--working-the-new-way-test-new-invoices", basis: ["project-stakeholder-register/test-bookkeepers", "project/test-new-invoices", "skill/test-online-invoices"] } }],
       },
     ],
     left: [{ contents: [2, 3, 4, 5], why: "A need in a training plan says what the person does once the gap is closed, in good_when. This activity asks for the plan and does not write it. The plan has no place yet for who teaches when nobody is hired, where it happens or what must be ready first." }],
@@ -390,7 +390,7 @@ export const writes: Specifications = {
             id: "what-we-hear-about-test-new-invoices", owner: "test-bookkeeper", ends_when: "The change is finished, planned for June 15",
             steps: [{ id: "say", do: "Say what your team said this week", by: "test-front-desk" }, { id: "answer", do: "Answer it, or say who will and by when", by: "test-bookkeeper" }, { id: "return", do: "Take the answer back to the team", by: "test-front-desk" }],
           } },
-          { write: 2, is: { id: "wants-training-plan-speaking-for-a-change-test-new-invoices", basis: ["project-stakeholder-register/test-back-office", "project/test-new-invoices", "people/people"] } },
+          { write: 2, is: { id: "wants-training-plan--training-plan--speaking-for-a-change-test-new-invoices", basis: ["project-stakeholder-register/test-back-office", "project/test-new-invoices", "people/people"] } },
           { write: 3, is: { champions: [{ person: "test-assistant", covers: ["test-back-office"], hours_a_month: 4, agreed_on: "2026-01-02" }] } },
         ],
       },
@@ -477,7 +477,7 @@ export const writes: Specifications = {
             id: "choosing-rewards-for-test-new-invoices", owner: "test-partner",
             steps: [{ id: "put-forward", do: "Name a person and what they did", by: "anyone" }, { id: "check", do: "See that the person books every client on the new page", by: "test-operations", control_point: true }, { id: "say-yes", do: "Say yes or no, and tell the person why", by: "test-partner", control_point: true }],
           } },
-          { write: 2, is: { id: "wants-budget-rewards-for-a-change-test-new-invoices", basis: ["project/test-new-invoices", "budget/2026-second"] } },
+          { write: 2, is: { id: "wants-budget--budget--rewards-for-a-change-test-new-invoices", basis: ["project/test-new-invoices", "budget/2026-second"] } },
         ],
       },
     ],
@@ -552,10 +552,10 @@ export const writes: Specifications = {
       {
         when: "another process, change and team", reads: { process: { id: "test-sending-invoices" }, project: { id: "test-new-invoices" }, "org-unit": { id: "test-back-office" } },
         leaves: [
-          { write: 0, is: { id: "wants-team-plan-roles-in-the-new-way-test-sending-invoices", basis: ["process/test-sending-invoices", "team-plan/team-plan"] } },
-          { write: 1, is: { id: "wants-org-unit-seats-in-the-new-way-test-sending-invoices", basis: ["process/test-sending-invoices", "project/test-new-invoices", "org-unit/test-back-office"] } },
-          { write: 2, is: { id: "wants-decision-rights-rights-in-the-new-way-test-sending-invoices", basis: ["process/test-sending-invoices"] } },
-          { write: 3, is: { id: "wants-skill-skills-in-the-new-way-test-sending-invoices", basis: ["process/test-sending-invoices", "team-plan/team-plan"] } },
+          { write: 0, is: { id: "wants-team-plan--team-plan--roles-in-the-new-way-test-sending-invoices", basis: ["process/test-sending-invoices", "team-plan/team-plan"] } },
+          { write: 1, is: { id: "wants-org-unit--org-unit--seats-in-the-new-way-test-sending-invoices", basis: ["process/test-sending-invoices", "project/test-new-invoices", "org-unit/test-back-office"] } },
+          { write: 2, is: { id: "wants-decision-rights--decision-rights--rights-in-the-new-way-test-sending-invoices", basis: ["process/test-sending-invoices"] } },
+          { write: 3, is: { id: "wants-skill--skill--skills-in-the-new-way-test-sending-invoices", basis: ["process/test-sending-invoices", "team-plan/team-plan"] } },
         ],
       },
       {
@@ -657,7 +657,7 @@ export const writes: Specifications = {
         leaves: [
           { write: 0, is: { id: "spending-on-test-new-invoices", assigned_to: "test-partner" } },
           { write: 1, is: { budget: { value: 2000, currency: "USD", source: "finance/budget/2026-second" } } },
-          { write: 2, is: { id: "wants-budget-a-change-and-its-roles-test-new-invoices", basis: ["project/test-new-invoices", "budget/2026-second", "team-plan/team-plan"] } },
+          { write: 2, is: { id: "wants-budget--budget--a-change-and-its-roles-test-new-invoices", basis: ["project/test-new-invoices", "budget/2026-second", "team-plan/team-plan"] } },
         ],
       },
     ],

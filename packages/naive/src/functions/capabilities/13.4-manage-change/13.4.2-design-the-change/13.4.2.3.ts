@@ -8,7 +8,8 @@ import { ProjectStakeholderRegister } from "../../../../records/types/project-st
 import { Request } from "../../../../records/types/request.record.ts";
 import { Skill } from "../../../../records/types/skill.record.ts";
 import { TrainingPlan } from "../../../../records/types/training-plan.record.ts";
-import { all, basisOf, leftBehind, RAISED, request, requestId, requestsFor } from "../../activity-parts.ts";
+import { requestIdFor } from "../../../../engine/program/request-id.ts";
+import { all, basisOf, leftBehind, RAISED, request, called, requestsFor } from "../../activity-parts.ts";
 import { changes, changeUnderWay, groupsOf, list, oneForEach, show, someReady, text } from "./change.ts";
 
 export const prompts = {
@@ -33,7 +34,7 @@ export const training = activity({
   ),
   exit: allOf(
     leftBehind("the training for the new way of working is asked for", [{ record: Request, which: requestsFor(TrainingPlan, NEW_WAY), fields: RAISED }], [Skill]),
-    oneForEach(Request, toTrain, (id) => requestId(TrainingPlan, NEW_WAY, id)),
+    oneForEach(Request, toTrain, (id) => requestIdFor(TrainingPlan, called(TrainingPlan, NEW_WAY, id))),
   ),
   tasks: {
     "13.4.2.3.N1": request({

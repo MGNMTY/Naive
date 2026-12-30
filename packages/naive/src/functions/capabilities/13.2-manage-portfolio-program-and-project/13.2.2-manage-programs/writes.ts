@@ -115,7 +115,7 @@ export const writes: Specifications = {
       {
         when: "the program has another name", reads: { project: { id: "test-ten-by-summer", name: "Test value: ten by summer", starts: "2025-10-06" } },
         leaves: [
-          { write: 0, is: { id: "program-review-test-ten-by-summer-2026-01-02" } }, { write: 2, is: { id: "wants-risk-late-program-test-ten-by-summer", basis: ["project/test-ten-by-summer"] } },
+          { write: 0, is: { id: "program-review-test-ten-by-summer-2026-01-02" } }, { write: 2, is: { id: "wants-risk--risk--late-program-test-ten-by-summer", basis: ["project/test-ten-by-summer"] } },
           { write: 3, is: { id: "program-review-test-ten-by-summer-2026-01-02", subject: "Test value: ten by summer", record: "project/test-ten-by-summer", period_start: "2025-10-06" } },
         ],
       },

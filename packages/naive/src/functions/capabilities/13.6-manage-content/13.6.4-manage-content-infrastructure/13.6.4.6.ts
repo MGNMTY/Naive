@@ -8,7 +8,8 @@ import { AuditFinding } from "../../../../records/types/audit-finding.record.ts"
 import { CorrectiveAction } from "../../../../records/types/corrective-action.record.ts";
 import { KnowledgeSources } from "../../../../records/types/knowledge-sources.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
-import { all, basisOf, leftBehind, RAISED, request, requestId, requestsFor } from "../../activity-parts.ts";
+import { requestIdFor } from "../../../../engine/program/request-id.ts";
+import { all, basisOf, leftBehind, RAISED, request, called, requestsFor } from "../../activity-parts.ts";
 import { listOf, map, mapBasis, ofContent, show, textOf } from "./parts.ts";
 
 export const prompts = {
@@ -44,7 +45,7 @@ export const followUpEachBreach = activity({
     { record: Request, which: requestsFor(AuditFinding, UNSAID), fields: RAISED, unless: "the file says which rule each breach breaks and what it harmed" },
     {
       record: AuditFinding, which: (r, f) => breaches(f).includes(r), fields: ["id"], unless: "no breach is open any more",
-      wrong: (r, f) => (needsPlan(r, f) && !all(f, Request).some((x) => x.id === requestId(CorrectiveAction, PLAN, r.id)) ? "has no plan that is on time and says everything, and none is asked for" : null),
+      wrong: (r, f) => (needsPlan(r, f) && !all(f, Request).some((x) => x.id === requestIdFor(CorrectiveAction, called(CorrectiveAction, PLAN, r.id))) ? "has no plan that is on time and says everything, and none is asked for" : null),
     },
   ], [CorrectiveAction, KnowledgeSources, Audit]),
   tasks: {

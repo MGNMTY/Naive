@@ -392,8 +392,8 @@ export const writes: Specifications = {
         reads: { process: { id: "test-parcel-round", owner: "test-driver" }, postmortem: { id: "test-parcel-gone" } },
         leaves: [
           { write: 0, is: { owner: "test-driver" } }, { write: 1, is: { id: "came-out-right-test-parcel-round", entity: "test-parcel-round", owner: "test-driver" } },
-          { write: 2, is: { id: "wants-risk-how-work-can-fail-test-parcel-round", basis: ["process/test-parcel-round", "postmortem/test-parcel-gone"] } },
-          { write: 3, is: { id: "wants-control-how-failures-are-caught-test-parcel-round", basis: ["process/test-parcel-round", "postmortem/test-parcel-gone"] } },
+          { write: 2, is: { id: "wants-risk--risk--how-work-can-fail-test-parcel-round", basis: ["process/test-parcel-round", "postmortem/test-parcel-gone"] } },
+          { write: 3, is: { id: "wants-control--control--how-failures-are-caught-test-parcel-round", basis: ["process/test-parcel-round", "postmortem/test-parcel-gone"] } },
         ],
       },
       {
@@ -734,7 +734,7 @@ export const writes: Specifications = {
         },
         leaves: [
           { write: 0, is: { id: "test-right-at-once-2025-12-31", metric: "test-right-at-once", definition_version: "2025-11-01" } }, { write: 3, is: { basis: ["metric/test-right-at-once", "goal/test-fewer-mistakes"] } },
-          { write: 4, is: { id: "wants-corrective-action-fix-late-or-not-checked-test-ask-for-proof", basis: ["corrective-action/test-ask-for-proof"] } }, { write: 5, is: { basis: ["postmortem/test-parcel-gone"] } },
+          { write: 4, is: { id: "wants-corrective-action--corrective-action--fix-late-or-not-checked-test-ask-for-proof", basis: ["corrective-action/test-ask-for-proof"] } }, { write: 5, is: { basis: ["postmortem/test-parcel-gone"] } },
           { write: 6, is: { readings: ["test-right-at-once-2025-12-31", "test-right-at-once-2025-11-30"] } },
         ],
       },
@@ -851,8 +851,8 @@ export const writes: Specifications = {
         when: "every input has another name", reads: { project: { id: "test-check-labels" }, postmortem: { id: "test-parcel-gone" }, "metric-reading": { id: "test-december-count" } },
         leaves: [
           { write: 0, is: { id: "hears-about-test-check-labels", project: "test-check-labels" } }, { write: 1, is: { id: "method-that-worked-test-parcel-gone" } }, { write: 2, is: { basis: ["project/test-check-labels", "metric-reading/test-december-count"] } },
-          { write: 3, is: { id: "wants-org-unit-who-leads-quality-work-test-check-labels", basis: ["project/test-check-labels"] } },
-          { write: 4, is: { id: "wants-training-plan-quality-improvement-test-check-labels", basis: ["project/test-check-labels", "postmortem/test-parcel-gone"] } }, { write: 5, is: { basis: ["project/test-check-labels"] } },
+          { write: 3, is: { id: "wants-org-unit--org-unit--who-leads-quality-work-test-check-labels", basis: ["project/test-check-labels"] } },
+          { write: 4, is: { id: "wants-training-plan--training-plan--quality-improvement-test-check-labels", basis: ["project/test-check-labels", "postmortem/test-parcel-gone"] } }, { write: 5, is: { basis: ["project/test-check-labels"] } },
         ],
       },
       { when: "the founder leads the improvement alone", reads: { project: { manager: "test-founder" } }, leaves: [{ write: 3, not_written: true }] },

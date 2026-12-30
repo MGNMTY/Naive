@@ -88,7 +88,7 @@ export const writes: Specifications = {
     tries: [
       {
         when: "it is another project, and its source is not connected yet", reads: { project: { id: "test-why-clients-stop" }, connection: { id: "test-diary", status: "declared" } },
-        leaves: [{ write: 1, is: { about: "Test value: the source of the bookings is not connected yet, so we may not see which clients left. We ask for a file in the first week, and use the copy we hold if it does not come.", id: "wants-risk-sources-of-study-test-why-clients-stop", basis: ["project/test-why-clients-stop", "connection/test-diary", "venture-data-model/test-bookings-model"] } }],
+        leaves: [{ write: 1, is: { about: "Test value: the source of the bookings is not connected yet, so we may not see which clients left. We ask for a file in the first week, and use the copy we hold if it does not come.", id: "wants-risk--risk--sources-of-study-test-why-clients-stop", basis: ["project/test-why-clients-stop", "connection/test-diary", "venture-data-model/test-bookings-model"] } }],
       },
       {
         when: "the source is connected and has been read", reads: { connection: { external_id: { field: "booking_id", provenance: true, last_synced: "2026-01-01T09:00:00Z" } } },

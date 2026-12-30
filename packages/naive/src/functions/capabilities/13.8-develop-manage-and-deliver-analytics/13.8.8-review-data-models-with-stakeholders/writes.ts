@@ -78,7 +78,7 @@ export const writes: Specifications = {
             reasons: [{ claim: "Test value: it holds one reason for each client, and some gave two", kind: "against", citations: [{ ref: "it/data-models/test-visits-model.json", version: "0000000000000000000000000000000000000000000000000000000000000000" }] }],
             provenance: { drafted_by: { kind: "agent", id: "capabilities-agent" }, approved_by: "test-founder", approved_at: "2026-01-02T09:00:00Z", authority: "test-model-sign-off" },
           } },
-          { write: 1, is: { id: "wants-meeting-review-of-model-test-visits-model", basis: ["project/test-why-they-come-back", "venture-data-model/test-visits-model"] } },
+          { write: 1, is: { id: "wants-meeting--meeting--review-of-model-test-visits-model", basis: ["project/test-why-they-come-back", "venture-data-model/test-visits-model"] } },
         ],
       },
       { when: "one person asked the question, runs the project and keeps the model", reads: { project: { manager: "test-founder" }, "venture-data-model": { steward: "test-founder" } }, leaves: [{ write: 1, not_written: true }] },
