@@ -1,0 +1,620 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "waste-stream.schema.json",
+  "title": "Waste stream",
+  "description": "One kind of waste the business makes: the work it comes from, whether it is hazardous and how that is known, how it is held, what stands there now and the ways it may go. A dangerous material that is still of use is a hazardous substance, and this record points at it. Each load that has gone is on its waste manifest. At <business>/assets/waste-streams/<id>.json (40 CFR 262.11 hazardous waste determination; 40 CFR 262.16 marking and limits for waste held on site; Decision 2000/532/EC list of waste; ISO 14001:2026).",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "comes_from"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "retired"
+      ],
+      "description": "Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What the business calls this kind of waste"
+    },
+    "comes_from": {
+      "type": "object",
+      "required": [
+        "work"
+      ],
+      "additionalProperties": false,
+      "description": "The work that makes it",
+      "properties": {
+        "work": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What is being done when it arises"
+        },
+        "process": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The process id of that work, when it is in the process catalog"
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "description": "The asset register ids of the machines it comes from"
+        }
+      }
+    },
+    "contains": {
+      "type": "array",
+      "description": "What is in it",
+      "items": {
+        "type": "object",
+        "required": [
+          "what"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The material"
+          },
+          "substance": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The hazardous substance id, when the material is one the business holds"
+          },
+          "percent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Its share by weight, in percent"
+          }
+        }
+      }
+    },
+    "judged": {
+      "type": "object",
+      "required": [
+        "result",
+        "known_by",
+        "judged_on"
+      ],
+      "additionalProperties": false,
+      "description": "Whether it is hazardous, and how that is known",
+      "properties": {
+        "result": {
+          "enum": [
+            "hazardous",
+            "hazardous-under-lighter-rules",
+            "not-hazardous"
+          ],
+          "description": "What it was judged to be. The lighter rules are the ones many countries have for waste such as used batteries and lamps"
+        },
+        "known_by": {
+          "enum": [
+            "test",
+            "knowledge",
+            "both"
+          ],
+          "description": "How it is known"
+        },
+        "because": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the test showed, or what is known of the material and the work"
+        },
+        "judged_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it was judged"
+        },
+        "person": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The people record id of whoever judged it"
+        },
+        "document": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The artifact id of the test report or the written reasoning"
+        },
+        "class": {
+          "enum": [
+            "universal-waste",
+            "used-oil",
+            "medical-waste",
+            "other"
+          ],
+          "description": "Which lighter rules it goes by, when it goes by any"
+        }
+      }
+    },
+    "codes": {
+      "type": "array",
+      "description": "The codes official lists give this waste",
+      "items": {
+        "type": "object",
+        "required": [
+          "list",
+          "code"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "list": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The list the code is from, by the number of the law"
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The code as that list writes it"
+          }
+        }
+      }
+    },
+    "holding": {
+      "type": "object",
+      "required": [
+        "container"
+      ],
+      "additionalProperties": false,
+      "description": "How it is held and marked",
+      "properties": {
+        "container": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What it is kept in"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The words that must stand on the container"
+        },
+        "dangers_shown": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "The dangers the label shows"
+        },
+        "apart_from": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "What it must not be kept with"
+        },
+        "care": {
+          "type": "string",
+          "minLength": 1,
+          "description": "How the container is handled, such as closed whenever nothing is being added"
+        }
+      }
+    },
+    "containers": {
+      "type": "array",
+      "description": "Each container of it, one line from the day it is started",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "place",
+          "since"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The number or name on the container"
+          },
+          "place": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where it stands, by the short name the business uses"
+          },
+          "since": {
+            "type": "string",
+            "format": "date",
+            "description": "The day the first waste went into it"
+          },
+          "holds": {
+            "type": "object",
+            "required": [
+              "amount",
+              "unit"
+            ],
+            "additionalProperties": false,
+            "description": "How much is in it",
+            "properties": {
+              "amount": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unit": {
+                "enum": [
+                  "kg",
+                  "l",
+                  "pounds",
+                  "gallons",
+                  "units"
+                ]
+              }
+            }
+          },
+          "measured_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day that was measured"
+          },
+          "left_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was taken away"
+          }
+        }
+      }
+    },
+    "limits": {
+      "type": "array",
+      "description": "How much may stand there and for how long, one line per limit",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "set_by"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the limit, unique in the stream"
+          },
+          "set_by": {
+            "enum": [
+              "law",
+              "permit",
+              "lease",
+              "insurer",
+              "business"
+            ],
+            "description": "What sets it"
+          },
+          "most": {
+            "type": "object",
+            "required": [
+              "amount",
+              "unit"
+            ],
+            "additionalProperties": false,
+            "description": "The most that may stand there at one time",
+            "properties": {
+              "amount": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unit": {
+                "enum": [
+                  "kg",
+                  "l",
+                  "pounds",
+                  "gallons",
+                  "units"
+                ]
+              }
+            }
+          },
+          "longest_days": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The most days a container may stand there"
+          },
+          "obligation": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The obligation id it comes from"
+          }
+        }
+      }
+    },
+    "made": {
+      "type": "array",
+      "description": "How much of it was made, one line per month",
+      "items": {
+        "type": "object",
+        "required": [
+          "month",
+          "size"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "month": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+            "description": "The month, as year and month"
+          },
+          "size": {
+            "type": "object",
+            "required": [
+              "amount",
+              "unit"
+            ],
+            "additionalProperties": false,
+            "description": "How much was made in that month",
+            "properties": {
+              "amount": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unit": {
+                "enum": [
+                  "kg",
+                  "l",
+                  "pounds",
+                  "gallons",
+                  "units"
+                ]
+              }
+            }
+          },
+          "known_by": {
+            "enum": [
+              "weighed",
+              "counted",
+              "estimated"
+            ],
+            "description": "How the figure is known"
+          }
+        }
+      }
+    },
+    "ways": {
+      "type": "array",
+      "description": "Each way it may lawfully go",
+      "items": {
+        "type": "object",
+        "required": [
+          "way"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "way": {
+            "enum": [
+              "used-again",
+              "recycled",
+              "burned-for-energy",
+              "treated",
+              "burned",
+              "buried"
+            ],
+            "description": "What is done with it that way"
+          },
+          "needs_first": {
+            "type": "string",
+            "minLength": 1,
+            "description": "How clean or sorted it must be, or what must be done to it, before it may go that way"
+          },
+          "route": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The take-back route id, when it can go by one"
+          },
+          "obligation": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The obligation id of the rule that allows it or holds for it"
+          }
+        }
+      }
+    },
+    "decision": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The decision record id of the way that was chosen"
+    },
+    "owner": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The people record id of whoever answers for this waste"
+    },
+    "watch": {
+      "type": "object",
+      "required": [
+        "person",
+        "every"
+      ],
+      "additionalProperties": false,
+      "description": "Who keeps an eye on it",
+      "properties": {
+        "person": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The people record id of whoever looks at it"
+        },
+        "every": {
+          "type": "string",
+          "pattern": "^P([0-9]+[YMWD])+$",
+          "description": "The time between two looks, as an ISO 8601 duration such as P1W"
+        },
+        "tells": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The people record id of whoever they tell when it must go"
+        }
+      }
+    },
+    "calls": {
+      "type": "array",
+      "description": "Each time someone said that it must go",
+      "items": {
+        "type": "object",
+        "required": [
+          "container",
+          "why",
+          "said_by",
+          "said_on"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "container": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The number or name of the container"
+          },
+          "why": {
+            "enum": [
+              "used-up",
+              "spoiled",
+              "past-its-date",
+              "not-wanted",
+              "full",
+              "near-a-limit"
+            ],
+            "description": "What showed it"
+          },
+          "said_by": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The people record id of whoever said so"
+          },
+          "said_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day they said so"
+          },
+          "told": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The people record id of whoever they told"
+          },
+          "go_by": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it must be gone by"
+          }
+        }
+      }
+    },
+    "less": {
+      "type": "array",
+      "description": "What is done to make less of it",
+      "items": {
+        "type": "object",
+        "required": [
+          "what"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What is changed"
+          },
+          "person": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The people record id of whoever sees to it"
+          },
+          "since": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was started"
+          }
+        }
+      }
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Waste stream follows the register lifecycle",
+      "default": "proposed",
+      "states": {
+        "proposed": {
+          "stage": "proposed"
+        },
+        "active": {
+          "stage": "done"
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as proposed"
+        },
+        "activate": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person puts {id} in force."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        },
+        "retire-proposed": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "proposed"
+        },
+        {
+          "from": "proposed",
+          "on": "activate",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "proposed",
+          "on": "retire-proposed",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

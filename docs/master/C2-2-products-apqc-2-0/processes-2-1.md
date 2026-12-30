@@ -26,8 +26,8 @@ Definition: Keeps the set of products the business offers right for the market a
 | Trigger | intake (a first run writes the first product card), a new proposed capability, Strategy's request to refine a business unit, or the quarterly portfolio review |
 | End state | every product judged and aligned; the founder accepted the selection and the targets |
 | Primary output | product |
-| Outputs | product (Stored); anatomy-input (Stored); anatomy-answers (Stored); product-capability (Stored); version-scope (Stored); product-performance (Computed); portfolio-alignment (Computed); decision: concept selection (Decision); request: budget for targets (Request); request: open project (Request) |
-| Inputs | product (own); anatomy-input (own); product-capability (function); bug (function); goal (boundary); strategic-initiative (boundary); value-proposition (boundary); business-model (boundary); market-analysis (boundary); competitor (boundary); stakeholder-profile (boundary); budget (boundary); money-summary (computed); product-market-fit (computed) |
+| Outputs | product (Stored); anatomy-answers (Stored); product-capability (Stored); version-scope (Stored); product-performance (Computed); portfolio-alignment (Computed); decision: concept selection (Decision); request: budget for targets (Request); request: open project (Request) |
+| Inputs | product (own); product-capability (function); bug (function); goal (boundary); strategic-initiative (boundary); value-proposition (boundary); business-model (boundary); market-analysis (boundary); competitor (boundary); stakeholder-profile (boundary); budget (boundary); money-summary (computed); product-market-fit (computed) |
 | Controls | goals and the value proposition (Strategy); decision rights; venture phase |
 | Mechanisms | products agent (generate, judge); code (store, compute, compile); founder (decide, person store) |
 | Measures | share of products with a current judgment; concepts selected that align with a goal; total cost of generating ideas per 1,000 of revenue (APQC 103683) |
@@ -53,7 +53,7 @@ Definition: Takes products and capabilities through their life: plans what a lau
 | End state | the version shipped or the product retired, the indicators current and the review decided |
 | Primary output | version-scope |
 | Outputs | version-scope (Stored); product (Stored); product-capability (Stored); post-launch-review (Computed); decision: continue, change or stop (Decision); request: launch (Request); request: retire (Request) |
-| Inputs | version-scope (own); product (own); product-capability (function); bug (function); work-item (function); software-release (boundary); validation-feedback (boundary); support-case (boundary); money-summary (computed); product-market-fit (computed); relationship (boundary) |
+| Inputs | version-scope (own); product (own); product-capability (function); bug (function); project (venture); software-release (boundary); validation-feedback (boundary); support-case (boundary); money-summary (computed); product-market-fit (computed); relationship (boundary) |
 | Controls | decision rights; publication policy (what a launch may say) |
 | Mechanisms | products agent (generate, judge); code (store, compute, compile); founder (decide, person store) |
 | Measures | days from version commit to shipped; share of launches with a post launch review |

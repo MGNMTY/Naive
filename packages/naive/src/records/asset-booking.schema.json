@@ -1,0 +1,335 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "asset-booking.schema.json",
+  "title": "Asset booking",
+  "description": "One stretch of time in which one machine or one place is set aside for one use: which it is, from when to when, how often it comes back, who asked, what it clashed with and who gave way, and when it was really used. The people who work in that time are on the shift schedule. The job done in it is a work order or a production order. At <business>/assets/bookings/<id>.json (IEC 62264-3:2016 production and maintenance operations scheduling; RFC 5545 section 3.3.10 recurrence rule).",
+  "type": "object",
+  "required": [
+    "id",
+    "use",
+    "from",
+    "to"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "submitted",
+        "approved",
+        "rejected",
+        "fulfilled",
+        "cancelled"
+      ],
+      "description": "Where it stands in the request lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "asset": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The machine or other register item set aside, by fixed asset id"
+    },
+    "site": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The place set aside, or the place the machine stands in, by the short name the business uses for it"
+    },
+    "use": {
+      "enum": [
+        "servicing",
+        "repair",
+        "inspection",
+        "production",
+        "cleaning",
+        "set-up",
+        "training",
+        "trial",
+        "other"
+      ],
+      "description": "What the time is for"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What will be done in the time, in a sentence"
+    },
+    "work_order": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The work order done in the time, by id, where the use is upkeep"
+    },
+    "production_order": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The production order run in the time, by id, where the use is production"
+    },
+    "process": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "The process that says how the machine or place is used in the time, by id"
+    },
+    "from": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the time set aside begins"
+    },
+    "to": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the time set aside ends"
+    },
+    "comes_back": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How often the same time comes back. The first booking holds the rule, and each later one is a booking of its own that holds only the id of the first",
+      "properties": {
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The number of units between one time and the next, such as 2 for every second week"
+        },
+        "unit": {
+          "enum": [
+            "day",
+            "week",
+            "month",
+            "year"
+          ],
+          "description": "The unit it is counted in"
+        },
+        "until": {
+          "type": "string",
+          "format": "date",
+          "description": "The last day it may come back, where there is one"
+        },
+        "first": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The first booking of the row, by id, on each later one"
+        }
+      }
+    },
+    "asked_by": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "Who asked for the time, by people record id"
+    },
+    "asked_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it was asked for"
+    },
+    "clashes": {
+      "type": "array",
+      "description": "Each other use that wanted the same time, and how it was settled",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "wanted"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the clash, unique in the booking"
+          },
+          "booking": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The other booking, by id, where the other use had one"
+          },
+          "production_order": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The production order that wanted the time, by id, where it had no booking"
+          },
+          "wanted": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the other use was, in plain words"
+          },
+          "gave_way": {
+            "enum": [
+              "this-one",
+              "the-other",
+              "both"
+            ],
+            "description": "Which one gave way"
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why that one gave way"
+          },
+          "agreement": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The unit agreement whose rule settled it, by unit agreement record id"
+          },
+          "said_by": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "Who said so, by people record id"
+          },
+          "said_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was settled"
+          },
+          "moved_to": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The booking that took the place of the one that gave way, by id"
+          }
+        }
+      }
+    },
+    "used": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "When the time was really used. The two times are left out where it went by unused",
+      "properties": {
+        "from": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the use really began"
+        },
+        "to": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the use really ended"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why it ran over, stopped short, began late or was not used at all"
+        }
+      }
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Asset booking follows the request lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "submitted": {
+          "stage": "open"
+        },
+        "approved": {
+          "stage": "open"
+        },
+        "rejected": {
+          "stage": "gone",
+          "absorbing": true
+        },
+        "fulfilled": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "cancelled": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "submit": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person puts {id} forward for a person to look at."
+        },
+        "approve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person approves {id}, because approving is the business standing behind it."
+        },
+        "reject": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person turns {id} down."
+        },
+        "fulfil": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person records that an approved {id} was carried out."
+        },
+        "cancel": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
+        },
+        "cancel-draft": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "submit",
+          "to": "submitted"
+        },
+        {
+          "from": "submitted",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "submitted",
+          "on": "reject",
+          "to": "rejected"
+        },
+        {
+          "from": "approved",
+          "on": "fulfil",
+          "to": "fulfilled"
+        },
+        {
+          "from": "approved",
+          "on": "cancel",
+          "to": "cancelled"
+        },
+        {
+          "from": "draft",
+          "on": "cancel-draft",
+          "to": "cancelled"
+        }
+      ]
+    }
+  ]
+}

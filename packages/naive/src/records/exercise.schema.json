@@ -121,6 +121,38 @@
       },
       "description": "The risk ids the result added or moved"
     },
+    "scenario": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The disruption acted out: what was supposed to have failed, when and how badly"
+    },
+    "participants": {
+      "type": "array",
+      "description": "Who took part, and the part each played",
+      "items": {
+        "type": "object",
+        "required": [
+          "who",
+          "part"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "who": {
+            "type": "string",
+            "minLength": 1,
+            "description": "By people record id, party id or role"
+          },
+          "part": {
+            "enum": [
+              "led",
+              "recovered",
+              "observed",
+              "judged"
+            ]
+          }
+        }
+      }
+    },
     "updated": {
       "type": "string",
       "format": "date",

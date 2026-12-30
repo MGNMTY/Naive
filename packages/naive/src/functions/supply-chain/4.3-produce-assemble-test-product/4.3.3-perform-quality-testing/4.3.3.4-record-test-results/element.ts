@@ -2,12 +2,13 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { InformationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { NoResultReportedFromEquipmentPastItsCalibrationDateControl, NonconformanceTrendComputation, QualityStandard, SupplyChainAgent } from "../../../../shared/owed.ts";
+import { NoResultReportedFromEquipmentPastItsCalibrationDateControl, NonconformanceTrendComputation, SupplyChainAgent } from "../../../../shared/owed.ts";
 import { E4_3_3, E4_3_3_5 } from "../../../handles.ts";
 import { Inspection } from "../../../../../records/types/inspection.record.ts";
 import { Lot } from "../../../../../records/types/lot.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { Permission } from "../../../../../records/types/permission.record.ts";
+import { QualityStandard } from "../../../../../records/types/quality-standard.record.ts";
 
 // APQC PCF 8.0, element 10375, name: "Record test results"
 // APQC PCF 8.0, element 10375, definition: "Documenting the results and outcomes of the quality tests. Track the performance of the production process. Record/Document it to evaluate the qualitative efficiency of the production process. Use electronic devices and software in order to ensure effectiveness in recording the results and outcomes of the test."

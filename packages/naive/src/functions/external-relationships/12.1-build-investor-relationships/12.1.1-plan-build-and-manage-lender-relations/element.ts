@@ -4,11 +4,12 @@ import { readersOfWhatItWrites, readsAndWritesExist, servesItsParent } from "../
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { RelationshipTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { EngagementProgram, ExternalRelationshipsAgent, MeetingObligation, StakeholderAgreement, StakeholderProfile } from "../../../shared/owed.ts";
+import { ExternalRelationshipsAgent, MeetingObligation, StakeholderAgreement, StakeholderProfile } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Disclosure } from "../../../../records/types/disclosure.record.ts";
+import { EngagementProgram } from "../../../../records/types/engagement-program.record.ts";
 import { FinancialStatement } from "../../../../records/types/financial-statement.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { Meeting } from "../../../../records/types/meeting.record.ts";

@@ -242,7 +242,7 @@ export const RULES: readonly Rule[] = [
   },
   {
     id: "daedalus:document-sources",
-    about: "Every row of a function's register that cites a published document names headings from it, and each source a change touches is opened and holds them.",
+    about: "Every row of a function's register that cites a published document names headings from it, and each source a change touches holds them, or is named as not opened when the machine could not read it.",
     subject: "product",
     move: "stays",
     file: "packages/naive/src/checks/check-document-sources.ts",
@@ -500,7 +500,7 @@ export const RULES: readonly Rule[] = [
   },
   {
     id: "daedalus:preflight-baselines",
-    about: "Every shrink-only baseline is registered in preflight-baselines.ts and never grows outside an upgrade PR or signed baseline-reset decision.",
+    about: "Every shrink-only baseline is registered in preflight-baselines.ts and never grows outside an upgrade PR or signed baseline-reset decision, save for a rule new in the change in sarif-whole-run.json.",
     subject: "binding",
     move: "in-kit",
     file: "packages/daedalus/scripts/preflight-baselines.ts",

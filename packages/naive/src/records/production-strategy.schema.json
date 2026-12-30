@@ -1,0 +1,645 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "production-strategy.schema.json",
+  "title": "Production strategy",
+  "description": "How one product line is made and reaches the customer: which goal wins when two clash, who makes, holds and delivers each product, how much can be made, the places it runs through and where that is weak, the route of each product, and how making follows demand. A person approves it. At <business>/supply-chain/strategies/<id>.json (APQC PCF 8.0 process 4.1.1; ISO 9001:2015 clauses 4.4.1, 6.2, 7.1.3 and 7.1.4; SCOR plan).",
+  "type": "object",
+  "required": [
+    "id",
+    "name"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "in-review",
+        "approved",
+        "superseded",
+        "retired"
+      ],
+      "description": "Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What it covers: a product line, or the whole business when it has only one"
+    },
+    "fulfilment": {
+      "type": "array",
+      "description": "Who makes, holds and delivers each physical product (4.1.1.3). The switch that proposes which parts of supply chain to run reads this",
+      "items": {
+        "type": "object",
+        "required": [
+          "product",
+          "made",
+          "stock_held_by",
+          "delivered_by"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "product": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The product id"
+          },
+          "made": {
+            "enum": [
+              "in-house",
+              "contract-manufacture",
+              "buy-finished",
+              "drop-ship"
+            ],
+            "description": "How it comes to exist"
+          },
+          "stock_held_by": {
+            "enum": [
+              "business",
+              "partner",
+              "no-one"
+            ]
+          },
+          "delivered_by": {
+            "enum": [
+              "business",
+              "carrier",
+              "partner",
+              "customer-collects"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why this way and not another"
+          },
+          "part": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The part or step the line is about, when it is not the whole product"
+          },
+          "made_to": {
+            "enum": [
+              "stock",
+              "order"
+            ],
+            "description": "Whether it is made ahead of orders or once one comes"
+          }
+        }
+      }
+    },
+    "capacities": {
+      "type": "array",
+      "description": "How much can be made (4.1.1.5)",
+      "items": {
+        "type": "object",
+        "required": [
+          "product",
+          "amount",
+          "per",
+          "basis"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "product": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The product id"
+          },
+          "step": {
+            "type": "string",
+            "description": "The step of the production process it is for, when it is not for the whole product"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Units it can make in that time"
+          },
+          "per": {
+            "enum": [
+              "hour",
+              "day",
+              "week",
+              "month"
+            ]
+          },
+          "held_back_by": {
+            "type": "string",
+            "description": "The machine, skill or material that sets the limit"
+          },
+          "asset": {
+            "type": "string",
+            "description": "The fixed asset id that sets the limit, when a machine does"
+          },
+          "basis": {
+            "enum": [
+              "measured",
+              "stated-by-maker",
+              "estimate"
+            ],
+            "description": "Whether the amount was measured, or is only what someone says"
+          },
+          "assumes": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "What the figure takes for granted",
+            "required": [],
+            "properties": {
+              "shifts_per_week": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Shifts worked in a week"
+              },
+              "hours_per_shift": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Hours in one shift"
+              },
+              "stopped_share": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "The share of that time the line stands still"
+              },
+              "good_share": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "The share of units that come out good"
+              }
+            }
+          }
+        }
+      }
+    },
+    "approved_by": {
+      "type": "string",
+      "description": "The person who approved it"
+    },
+    "review_due": {
+      "type": "string",
+      "format": "date",
+      "description": "When it is looked at again"
+    },
+    "products": {
+      "type": "array",
+      "description": "The product ids it covers",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$",
+        "description": "A product id"
+      }
+    },
+    "priorities": {
+      "type": "array",
+      "description": "Cost, quality, lead time and flexibility in the order they win when two pull against each other (4.1.1.1). The figures to reach are goals",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "measure"
+        ],
+        "properties": {
+          "measure": {
+            "enum": [
+              "cost",
+              "quality",
+              "lead-time",
+              "flexibility"
+            ],
+            "description": "Which of the four"
+          },
+          "goal": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The goal id that holds its figure"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why it stands here in the order"
+          }
+        }
+      }
+    },
+    "constraints": {
+      "type": "array",
+      "description": "Where supply is likely to fail or fall short (4.1.1.6)",
+      "items": {
+        "type": "object",
+        "required": [
+          "limit",
+          "cause"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What is short or slow"
+          },
+          "cause": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why"
+          },
+          "item": {
+            "type": "string",
+            "description": "The inventory item id it concerns"
+          },
+          "supplier": {
+            "type": "string",
+            "description": "The supplier id it concerns"
+          },
+          "way_round": {
+            "type": "string",
+            "description": "What the business does if it bites"
+          }
+        }
+      }
+    },
+    "network": {
+      "type": "array",
+      "description": "The places goods pass through on their way (4.1.1.6)",
+      "items": {
+        "type": "object",
+        "required": [
+          "place",
+          "role"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "place": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where it is"
+          },
+          "role": {
+            "enum": [
+              "source",
+              "make",
+              "store",
+              "hand-over"
+            ]
+          },
+          "supplier": {
+            "type": "string",
+            "description": "The supplier id that runs it, when the business does not"
+          },
+          "sends_to": {
+            "type": "array",
+            "description": "Where its goods go next",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "place",
+                "what"
+              ],
+              "properties": {
+                "place": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "A place in this list"
+                },
+                "what": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "What moves"
+                },
+                "mode": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "How it travels"
+                },
+                "days": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Days it takes, handling included"
+                }
+              }
+            }
+          },
+          "serves": {
+            "type": "array",
+            "description": "The customers or areas it serves, in words, for a place that delivers",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "description": "A customer group or an area"
+            }
+          },
+          "does": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What this place or maker does"
+          }
+        }
+      }
+    },
+    "routes": {
+      "type": "array",
+      "description": "The route of each product made in house: its operations in order (4.1.1.7). What each one says to do is the process or the procedure",
+      "items": {
+        "type": "object",
+        "required": [
+          "product",
+          "steps"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "product": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The product id"
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "description": "The steps, in order",
+            "items": {
+              "type": "object",
+              "required": [
+                "name"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "What is done"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9-]+$"
+                  },
+                  "description": "The inventory item ids it uses"
+                },
+                "assets": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9-]+$"
+                  },
+                  "description": "The fixed asset ids it needs"
+                },
+                "skills": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9-]+$"
+                  },
+                  "description": "The skill ids it takes"
+                },
+                "minutes": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Hands-on minutes for one unit"
+                },
+                "procedure_needed": {
+                  "type": "boolean",
+                  "description": "Whether the step needs a written procedure (4.1.1.8)"
+                },
+                "tools": {
+                  "type": "array",
+                  "description": "The tools it takes, in words",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "A tool"
+                  }
+                },
+                "setup_minutes": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Minutes to set up before the first unit"
+                }
+              }
+            }
+          },
+          "bill_of_materials": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The bill of materials id, with its revision, the route makes"
+          },
+          "changeovers": {
+            "type": "array",
+            "description": "The time lost changing a machine from one product to another",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "asset",
+                "from",
+                "minutes"
+              ],
+              "properties": {
+                "asset": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+$",
+                  "description": "The fixed asset id of the machine"
+                },
+                "from": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+$",
+                  "description": "The product id made before"
+                },
+                "minutes": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Minutes lost"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "resourcing": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How making is matched to demand (4.1.3.6)",
+      "properties": {
+        "approach": {
+          "enum": [
+            "level",
+            "chase-demand",
+            "make-to-order",
+            "mixed"
+          ],
+          "description": "The same amount each week, as much as demand asks, only what is ordered, or a mix"
+        },
+        "first_served": {
+          "type": "string",
+          "description": "Which product or order gets a scarce machine or material first"
+        },
+        "frozen_days": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many days before its start a production order may no longer change"
+        },
+        "reason": {
+          "type": "string",
+          "description": "Why this approach"
+        },
+        "weekly_quantity": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The steady quantity to make each week"
+        },
+        "pace_step": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The slowest step, which sets the pace"
+        },
+        "pace_step_hours": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The hours of work planned through that step each week"
+        },
+        "most_in_progress": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The most units allowed in progress at once"
+        },
+        "waits_at": {
+          "type": "array",
+          "description": "Where unfinished work may wait",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A place or a step"
+          }
+        },
+        "starts_on": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What tells a step to start, and in which order it takes the work"
+        },
+        "last_order_days": {
+          "type": "number",
+          "minimum": 0,
+          "description": "How many days ahead of delivery the last order is taken"
+        }
+      }
+    },
+    "supersedes": {
+      "type": "string",
+      "description": "The production strategy id it replaces"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Production strategy follows the document lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "in-review": {
+          "stage": "open"
+        },
+        "approved": {
+          "stage": "done"
+        },
+        "superseded": {
+          "stage": "gone",
+          "absorbing": true
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "submit": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person puts {id} forward for a person to look at."
+        },
+        "revise": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person takes {id} back to rework it."
+        },
+        "approve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person approves {id}, because approving is the business standing behind it."
+        },
+        "supersede": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person replaces an approved {id} with a newer one."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id}, because retiring takes it out of force."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "submit",
+          "to": "in-review"
+        },
+        {
+          "from": "in-review",
+          "on": "revise",
+          "to": "draft"
+        },
+        {
+          "from": "in-review",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "approved",
+          "on": "supersede",
+          "to": "superseded"
+        },
+        {
+          "from": "approved",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "draft",
+          "on": "retire",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

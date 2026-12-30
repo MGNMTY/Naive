@@ -3,7 +3,8 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { AgreementTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CollectionDecision, CustomerAccount, DelinquencyPolicyControl, Founder, Receivables, RecoveryRequest } from "../../../../shared/owed.ts";
+import { CollectionDecision, DelinquencyPolicyControl, Founder, Receivables, RecoveryRequest } from "../../../../shared/owed.ts";
+import { CustomerAccount } from "../../../../../records/types/customer-account.record.ts";
 import { Invoice } from "../../../../../records/types/invoice.record.ts";
 import { Payment } from "../../../../../records/types/payment.record.ts";
 import { Policy } from "../../../../../records/types/policy.record.ts";

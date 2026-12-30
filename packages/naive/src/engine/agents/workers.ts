@@ -990,7 +990,7 @@ export function loadAuthority(): void {
   // An artifact has no status field, so its door reads who approved it and whether it is published (EE-312).
   registerBlockDecoder("artifact", (before, after, actor) => artifactAdmission(before, after, actor));
   // Which of a record type's states are proposed, for the one write past a decision class (EE-531).
-  registerProposedStage((record, body) => { const own = BLOCKS.filter((b) => b.record === record); return own.length > 0 && own.every((b) => atProposed(b, body)); });
+  registerProposedStage((record, body) => { const own = BLOCKS.filter((b) => b.record === record && !b.own_field_only); return own.length > 0 && own.every((b) => atProposed(b, body)); });
   registerDecoder("permission", (before, after, actor, where) => permissionAdmission(before, after, actor, reachCheck(before, after, {
     reachOf: (role) => derivedReach(role, where.dir),
     delegation: (where.delegation ?? null) as Delegation | null,

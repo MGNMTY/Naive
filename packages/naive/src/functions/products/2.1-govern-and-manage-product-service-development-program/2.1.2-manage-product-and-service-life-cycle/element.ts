@@ -4,7 +4,7 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { ProcessTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E2_1, E2_1_2_5 } from "../../handles.ts";
-import { ContinueChangeOrStopDecision, LaunchRequest, PostLaunchReview, PostLaunchReviewComputation, ProductsAgent, ReleaseDeployed, RetireRequest, WorkItem } from "../../../shared/owed.ts";
+import { ContinueChangeOrStopDecision, LaunchRequest, PostLaunchReview, PostLaunchReviewComputation, ProductsAgent, ReleaseDeployed, RetireRequest } from "../../../shared/owed.ts";
 import { E1_4_2 } from "../../../strategy/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Bug } from "../../../../records/types/bug.record.ts";
@@ -13,6 +13,7 @@ import { MoneySummary } from "../../../../records/types/money-summary.record.ts"
 import { Process } from "../../../../records/types/process.record.ts";
 import { ProductCapability } from "../../../../records/types/product-capability.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
+import { Project } from "../../../../records/types/project.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
 import { SoftwareRelease } from "../../../../records/types/software-release.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
@@ -27,7 +28,7 @@ const ProductReviewDue = owed("product-review-due", "trigger", "a schedule with 
 // APQC PCF 8.0, element 10067, name: "Manage product and service life cycle"
 // APQC PCF 8.0, element 10067, definition: "Manage the introduction and withdrawal of products/services. Administer associated changes, namely measuring the performance of new solution offerings and the revision of master files in the archives."
 // Ours, printed from the slots below, name: "Manage the process for taking a product from launch to retirement"
-// Ours, printed from the slots below, definition: "Manage the process for taking a product from launch to retirement, so that taking a product from launch to retirement comes out the same way each time, whoever does the work. What starts it is stated by the version scope record. What it takes in is stated by the version scope record, the software release record, the validation feedback record and the support case record. The steps are stated by the process record. The rules it is held to are stated by the decision rights record and the publication policy record. What comes out is stated by the product record and the product capability record. Whether it goes right is seen from post launch review, which activity 2.1.2.5 computes. Who answers for it is stated by the process record. It starts when a version is planned, a release is deployed or a product's review date falls due. It reads the version scope, product, product capability, bug, work item, software release, validation feedback, support case, money summary, product market fit and relationship records. It is held to the decision rights and publication policy records. The products agent performs it. It writes the version scope, product and product capability records. It records the continue, change or stop decision. It raises a launch request and a request to retire. It computes post launch review."
+// Ours, printed from the slots below, definition: "Manage the process for taking a product from launch to retirement, so that taking a product from launch to retirement comes out the same way each time, whoever does the work. What starts it is stated by the version scope record. What it takes in is stated by the version scope record, the software release record, the validation feedback record and the support case record. The steps are stated by the process record. The rules it is held to are stated by the decision rights record and the publication policy record. What comes out is stated by the product record and the product capability record. Whether it goes right is seen from post launch review, which activity 2.1.2.5 computes. Who answers for it is stated by the process record. It starts when a version is planned, a release is deployed or a product's review date falls due. It reads the version scope, product, product capability, bug, project, software release, validation feedback, support case, money summary, product market fit and relationship records. It is held to the decision rights and publication policy records. The products agent performs it. It writes the version scope, product and product capability records. It records the continue, change or stop decision. It raises a launch request and a request to retire. It computes post launch review."
 export const e2_1_2: Element = {
   id: "2.1.2", level: 3, parent: E2_1,
   pcf_id: 10067,
@@ -56,7 +57,7 @@ export const e2_1_2: Element = {
     { record: Product, place: "inside" },
     { record: ProductCapability, place: "inside" },
     { record: Bug, place: "inside" },
-    { record: WorkItem, place: "inside" },
+    { record: Project, place: "inside" },
     { record: SoftwareRelease, place: "inside" },
     { record: ValidationFeedback, place: "inside" },
     { record: SupportCase, place: "inside" },

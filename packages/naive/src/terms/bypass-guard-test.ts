@@ -71,6 +71,7 @@ export const REGISTRY: Registry = {
   "packages/naive/src/checks/check-document-sources-too-often-test.ts": plain("asks sites on this machine that say they are asked too often, and measures how long check-document-sources.ts waits"),
   "packages/naive/src/checks/check-inputs-on-change.ts": plain("counts the inputs that state nothing about a changed record against a baseline; it counts and compares, and settles nothing symbolic"),
   "packages/naive/src/checks/check-inputs-on-change-test.ts": plain("breaks each counting rule on made-up elements and reads the real elements' counts"),
+  "packages/naive/src/checks/check-document-sources-unread-test.ts": plain("gives check-document-sources.ts made answers, and compares which lines and which exit code come of them"),
   "packages/naive/src/checks/check-documents.ts": plain("the document catalog and the ladder (EE-218): formats, kinds and rungs that resolve, and a rung built only above an approved one; it compares ids and reads approved_by, not a term"),
   "packages/naive/src/checks/check-documents-test.ts": plain("breaks each rule of check-documents.ts on copies and temp ventures"),
   "packages/naive/src/checks/check-audience.ts": plain("the audience vocabulary (EE-303): the catalog and the id enum agree both ways, an artifact audience is a subset of its kind, a kind written outside the team does not read a private or sensitive field, and a public artifact has a publication policy and approved_by; it compares ids, not a term"),

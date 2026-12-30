@@ -107,6 +107,21 @@
       "paths": "docs/master/builds/document-sources.json",
       "verdict": "add",
       "why": "The build's record."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-document-sources-unread-test.ts",
+      "verdict": "add",
+      "why": "The test of EE-783: a source this machine could not read stops no pull request, and a row whose record types alone changed opens nothing."
+    },
+    {
+      "paths": "packages/naive/src/checks/nightly-document-sources.sh",
+      "verdict": "add",
+      "why": "Keeps one GitHub issue with what the nightly run found."
+    },
+    {
+      "paths": ".github/workflows/document-sources.yml",
+      "verdict": "add",
+      "why": "Opens every source on main each night, because a pull request passes over one it could not read."
     }
   ]
 }
