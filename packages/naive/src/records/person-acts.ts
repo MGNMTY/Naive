@@ -6,7 +6,7 @@
 //   claimsPersonAct(schema, stored, next)   the first marked field the write newly fills or changes, as a path, or null
 //   personActFields(schema)                 every field whose name or description says who did something, and whether it is marked
 //
-// Pure. In a list a claim belongs to the whole entry: what a person approved or signed there was the entry as it stood, so
+// Pure. In a list a claim belongs to the whole entry, the outermost one where lists nest: what a person approved or signed there was the entry as it stood, so
 // changing any part of it counts as a new claim. Taking a claim away is not a claim: a revised document that drops its approval says less, not more.
 
 import { readSchema } from "./index.ts";
@@ -44,11 +44,11 @@ function marked(mark: unknown, value: unknown): boolean {
 
 const empty = (v: unknown): boolean => v === null || v === undefined || v === "" || (Array.isArray(v) && v.length === 0);
 
-/** Every claim in `value`, by path: what each marked field says, with the list item it is said of when it sits in one. */
+/** Every claim in `value`, by path: what each marked field says, with the list item it is said of when it sits in one, the outermost where lists nest. */
 function claims(node: Node, value: unknown, path: string, item: string, out: Map<string, Set<string>>): void {
   for (const { schema, root } of shapes(node)) {
     if (Array.isArray(value)) {
-      if (isObj(schema["items"])) for (const x of value) claims({ schema: schema["items"], root }, x, path, JSON.stringify(x), out);
+      if (isObj(schema["items"])) for (const x of value) claims({ schema: schema["items"], root }, x, path, item === "" ? JSON.stringify(x) : item, out);
       continue;
     }
     if (!isObj(value)) continue;
