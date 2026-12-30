@@ -15,10 +15,11 @@ import { Files } from "../../effect-base/src/fs.ts";
 import { runMain } from "../../effect-base/src/run.ts";
 import { COMBINED_LOG, DECISION_DIR, readDecisionLog } from "../../../packages/naive/src/engine/decision-log.ts";
 import { validateValue } from "../../../packages/naive/src/records/validate.ts";
+import { repository } from "../src/where.ts";
 
 const args = process.argv.slice(2);
 const at = args.indexOf("--root");
-const root = at >= 0 ? args[at + 1] : new URL("../../..", import.meta.url).pathname;
+const root = at >= 0 ? args[at + 1] : repository();
 
 const program: Effect.Effect<void, KernelError, "kernel/Files"> = Effect.gen(function* () {
   const fs = yield* Files;

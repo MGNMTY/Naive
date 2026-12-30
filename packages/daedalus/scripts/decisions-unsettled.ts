@@ -11,8 +11,9 @@ import { Effect } from "effect";
 import { CannotRun } from "../../effect-base/src/errors.ts";
 import { Files, readJson, writeJson } from "../../effect-base/src/fs.ts";
 import { runMain } from "../../effect-base/src/run.ts";
+import { listAt } from "../src/where.ts";
 
-export const BASELINE = "packages/daedalus/scripts/decisions-unsettled.json";
+export const BASELINE = listAt("packages/daedalus/scripts/decisions-unsettled.json");
 export const DECISIONS = "docs/decisions";
 
 export interface Unsettled { readonly says: string; readonly unsettled: Readonly<Record<string, string>> }

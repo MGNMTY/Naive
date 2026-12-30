@@ -45,10 +45,11 @@ import { BLOCK_KINDS, KINDS } from "../../../naive/src/engine/kinds/index.ts";
 import { anchorOf, entryId, LEDGER } from "./check-not-built.ts";
 import { ownRows, SHARED_HEADING, type OwnRow } from "./shared-gap-rows.ts";
 import { designPages, MASTER, tablesIn, viewFolders, type Page, type Subject, type Table } from "./gap-tables.ts";
+import { repository } from "../where.ts";
 
 export { coveringLine, describesBehavior, pageOf, tablesIn, viewId, type Page, type Row, type Subject, type Table } from "./gap-tables.ts";
 
-const root = process.env.EE_ROOT?.replace(/\/?$/, "/") ?? new URL("../../../..", import.meta.url).pathname;
+const root = process.env.EE_ROOT?.replace(/\/?$/, "/") ?? repository();
 /** The shrink-only list of subjects with no gap table, one shard per subject under this directory (baseline-shards.ts). */
 export const MISSING = "packages/daedalus/src/checks/gap-table";
 

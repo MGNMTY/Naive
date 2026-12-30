@@ -25,8 +25,9 @@ import { loadCorpus } from "../testing/runner.ts";
 import { ITEMS } from "./items.ts";
 import { proveAll, type Standing } from "./prove.ts";
 import { unrun, type Unrun } from "./unrun.ts";
+import { listAt, repository } from "../where.ts";
 
-export const LIST = "packages/daedalus/src/done/open.json";
+export const LIST = listAt("packages/daedalus/src/done/open.json");
 export const Listed = Schema.Struct({ says: Schema.String, items: Schema.Array(Schema.Number), unrun: Schema.Array(Schema.String) });
 export type Listed = typeof Listed.Type;
 
@@ -153,7 +154,7 @@ const show = (s: Standing, all: boolean): void => {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
   const only = args.includes("--item") ? Number(args[args.indexOf("--item") + 1]) : null;
-  const root = resolve(new URL("../../../..", import.meta.url).pathname);
+  const root = resolve(repository());
   await runMain(Effect.gen(function* () {
     const git = yield* runProcess({ feature: "done", command: "git", args: ["log", "-1", "--format=%h, %cI"], cwd: root }).pipe(Effect.mapError(cannot("cannot read the commit")));
     if (only !== null) {

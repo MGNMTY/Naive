@@ -4,7 +4,9 @@
 //   node packages/daedalus/src/ports/cli.ts pin [--root <dir>] [--json]
 //   node packages/daedalus/src/ports/cli.ts rules list [--subject <subject>] [--lands <lands>] [--severity <severity>] [--json]
 //   node packages/daedalus/src/ports/cli.ts check <rule-id> [--root <dir>] [--base <commit> --head <commit>] [--json]
-//   node packages/daedalus/src/ports/cli.ts check all [--root <dir>] [--base <commit> --head <commit>]
+//   node packages/daedalus/src/ports/cli.ts check all [--root <dir>] [--base <commit> --head <commit>] [--text]
+//   node packages/daedalus/src/ports/cli.ts init [--root <dir>]
+//   node packages/daedalus/src/ports/cli.ts preflight | claims | state <its own arguments>
 //   node packages/daedalus/src/ports/cli.ts inspect [--root <dir>] [--at <ref>] [--json]
 //   node packages/daedalus/src/ports/cli.ts query <kind> [arg] [--root <dir>] [--at <ref>] [--json]
 //   node packages/daedalus/src/ports/cli.ts contract [--json]
@@ -13,9 +15,10 @@
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Effect, Layer } from "effect";
+import type { Log } from "sarif";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { NodeFs } from "../../../effect-base/src/fs.ts";
-import { NodeProcessLive } from "../../../effect-base/src/process.ts";
+import { NodeProcessLive, runProcess } from "../../../effect-base/src/process.ts";
 import { runCliEffect } from "../../../effect-base/src/run.ts";
 import { rangeOf } from "../rules/dispatch.ts";
 import type { ModuleState } from "../kinds.ts";
@@ -25,6 +28,8 @@ import { CAPABILITIES } from "./capabilities.ts";
 import { renderCliCommands, renderHttpRoutes, renderMcpTools, renderOpenApiDocument, validateTable } from "./contract.ts";
 import { RealGitRepoPort } from "./driven.ts";
 import { createDaedalusHttpServer } from "./http.ts";
+import { init } from "./init.ts";
+import { kitFile } from "../where.ts";
 import { DaedalusKit, DaedalusKitLive } from "./kit.ts";
 import { startMcpStdioServer } from "./mcp.ts";
 import type { EdgeKindFilter, GraphQuery, GraphQueryResult } from "./query.ts";
@@ -111,6 +116,26 @@ const formatQueryHuman = (res: GraphQueryResult): string => {
   }
 };
 
+/** The run as a person reads it: what failed and what could not run, each with its reason, then the counts. Pure. */
+export const textOf = (log: Log): string => {
+  const run = log.runs[0];
+  const results = run?.results ?? [], notes = (run?.invocations ?? []).flatMap((i) => i.toolExecutionNotifications ?? []);
+  const kind = (k: string) => results.filter((r) => r.kind === k);
+  const where = (r: (typeof results)[number]): string => { const p = r.locations?.[0]?.physicalLocation; return p?.artifactLocation?.uri === undefined ? "" : ` ${p.artifactLocation.uri}${p.region?.startLine === undefined ? "" : `:${p.region.startLine}`}`; };
+  return [
+    ...kind("fail").map((r) => `FAIL  ${r.ruleId}${where(r)}: ${r.message.text}`),
+    ...notes.map((n) => `COULD NOT RUN  ${n.associatedRule?.id}: ${n.message.text?.split("\n")[0]}`),
+    `${kind("pass").length} passed, ${kind("fail").length} failed, ${notes.length} could not run, ${kind("notApplicable").length} do not apply to this repository`,
+  ].join("\n");
+};
+
+/** The commands that are programs of their own, started in the repository they are asked about. */
+const PROGRAMS: Readonly<Record<string, string>> = {
+  preflight: "packages/daedalus/scripts/preflight.ts",
+  claims: "packages/daedalus/scripts/claims.ts",
+  state: "packages/daedalus/scripts/essence-state.ts",
+};
+
 export const runCli = Effect.fnUntraced(function* (argv: readonly string[]) {
   const json = argv.includes("--json");
   const rootArg = flagValue(argv, "--root");
@@ -133,6 +158,18 @@ export const runCli = Effect.fnUntraced(function* (argv: readonly string[]) {
       console.log(`Daedalus capabilities: ${plan.cli.length} CLI, ${plan.mcp.length} MCP, ${plan.http.length} HTTP`);
       for (const c of plan.cli) console.log(`  ${c.command} [${c.actor}${c.writes ? ", writes" : ""}]`);
     }
+    return 0;
+  }
+
+  const program = PROGRAMS[cmd];
+  if (program !== undefined) {
+    const r = yield* runProcess({ feature: `daedalus.${cmd}`, command: "node", args: [kitFile(program), ...argv.slice(1)], cwd: root, stdout: "inherit", stderr: "inherit" });
+    return r.status ?? 2;
+  }
+
+  if (cmd === "init") {
+    const made = yield* init(root);
+    console.log(made.length === 0 ? "nothing to do: this repository is set up" : made.map((m) => `made  ${m}`).join("\n"));
     return 0;
   }
 
@@ -187,8 +224,8 @@ export const runCli = Effect.fnUntraced(function* (argv: readonly string[]) {
 
   if (cmd === "check" && argv[1] === "all") {
     const log = yield* kit.checkAll(root, yield* rangeOf(commitValue(argv, "--base"), commitValue(argv, "--head")));
-    // The log is the whole answer, so nothing else is printed: it can be piped into a file.
-    console.log(JSON.stringify(log, null, 2));
+    // The log is the whole answer, so nothing else is printed: it can be piped into a file. --text prints it for a person.
+    console.log(argv.includes("--text") ? textOf(log) : JSON.stringify(log, null, 2));
     const mustPass = new Set(RULES.filter((r) => !r.retired && r.lands === "required").map((r) => r.id));
     const run = log.runs[0];
     const failed = (run?.results ?? []).some((r) => r.kind === "fail" && mustPass.has(r.ruleId ?? ""));
@@ -230,9 +267,11 @@ export const runCli = Effect.fnUntraced(function* (argv: readonly string[]) {
   return yield* Effect.fail(new CannotRun({ message: `unknown command: ${argv.join(" ")}` }));
 });
 
-const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
-if (isMain) {
-  runCliEffect(DaedalusCliLayer, runCli(process.argv.slice(2))).then((code) => {
+/** Runs the command line and sets the exit code. */
+export const main = (argv: readonly string[]): Promise<void> =>
+  runCliEffect(DaedalusCliLayer, runCli(argv)).then((code) => {
     if (typeof code === "number" && code !== 0) process.exitCode = code;
   });
-}
+
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isMain) await main(process.argv.slice(2));

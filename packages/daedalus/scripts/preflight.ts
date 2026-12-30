@@ -38,6 +38,7 @@ import { tlc } from "./tla.ts";
 import { BUILD_DIRS, buildIdOf } from "../src/builds.ts";
 import { PARTITIONS } from "../src/manifest.ts";
 import { rootAdded, ROOT_LIST, RootList } from "../src/root.ts";
+import { OWN, repository } from "../src/where.ts";
 
 /** Where five-step entries live. */
 export const FIVE_STEP = "docs/master/five-step";
@@ -134,12 +135,20 @@ export const FiveStepEntry = Schema.Struct({
 });
 export type FiveStepEntry = typeof FiveStepEntry.Type;
 
-export type Kind = "docs-only" | "dependency-pin" | "shrink-work" | "build";
+export type Kind = "docs-only" | "dependency-pin" | "shrink-work" | "set-up" | "build";
+
+const LOCKS: readonly string[] = ["package-lock.json", "pnpm-lock.yaml", "yarn.lock"];
+const pin = (f: string): boolean => LOCKS.includes(f) || f === "package.json" || f.endsWith("/package.json") || f.startsWith("tools/repos/");
+
+/** True for the change that sets a repository up with Daedalus: the base has no manifest yet, and every file is what
+ *  `daedalus init` and the installer write. A later change to the same files is a build like any other. Pure. */
+export const isSetUp = (files: readonly string[], manifestAtBase: boolean): boolean =>
+  !manifestAtBase && files.includes("daedalus.manifest.json")
+  && files.every((f) => f === "daedalus.manifest.json" || f.startsWith(`${OWN}/`) || f.endsWith("/.gitkeep") || isDocsPath(f) || pin(f));
 
 /** Which kind of change these files are. An empty change is a build, so it is never waved through. */
 export function kindOf(files: readonly string[]): Kind {
   if (files.length > 0 && files.every(isDocsPath)) return "docs-only";
-  const pin = (f: string) => f === "package-lock.json" || f === "package.json" || f.endsWith("/package.json") || f.startsWith("tools/repos/");
   if (files.length > 0 && files.every(pin)) return "dependency-pin";
   return "build";
 }
@@ -604,6 +613,8 @@ const confinedFixes = Effect.fn("preflight.confinedFixes")(function* (root: stri
 /** Reads the change and main, and derives the readiness. */
 export const preflight = Effect.fn("preflight")(function* (root: string, base: string, head: string, proof?: string) {
   const changed = lines(yield* git(root, ["diff", "--name-only", `${base}...${head}`]));
+  const manifestAtBase = (yield* show(root, base, "daedalus.manifest.json").pipe(Effect.option))._tag === "Some";
+  if (isSetUp(changed, manifestAtBase)) return { kind: "set-up", builds: [], state: "exempt", gate: null, failing: [] } satisfies Readiness;
   // The change's builds, by id and not by path: a record whose file only moved between the two build folders
   // (EE-361) reads the same at the base, so it is the build it already was, not one this change makes.
   const builds: BuildRecord[] = [], fresh = new Set<string>(), there = new Set<string>();
@@ -699,7 +710,7 @@ export function report(r: Readiness): string[] {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
   const arg = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
-  const root = arg("--root") ?? new URL("../../..", import.meta.url).pathname;
+  const root = arg("--root") ?? repository();
   const pullNumber = Effect.fnUntraced(function* (name: string, given: string) {
     const pr = Number(given);
     if (!(Number.isInteger(pr) && pr > 0)) return yield* new Refused({ rule: "usage", message: `${name} is a pull request number: got "${given}"` });

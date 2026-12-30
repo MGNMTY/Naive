@@ -17,9 +17,10 @@ import { runProcess } from "../../effect-base/src/process.ts";
 import { describe, runMain } from "../../effect-base/src/run.ts";
 import { globRegExp } from "../../naive/src/records/index.ts";
 import { buildRecords } from "./builds.ts";
+import { listAt } from "./where.ts";
 
 /** The baseline beside this file. */
-export const PENDING = "packages/daedalus/src/deletions.json";
+export const PENDING = listAt("packages/daedalus/src/deletions.json");
 /** Where five-step entries live. */
 export const FIVE_STEP = "docs/master/five-step";
 const Cites = Schema.Struct({ five_step: Schema.String });

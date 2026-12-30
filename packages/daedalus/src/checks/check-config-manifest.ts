@@ -12,6 +12,7 @@ import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { NodeFs, readJson, Files } from "../../../effect-base/src/fs.ts";
 import { type JsonPath, type Place, placeInJson } from "./json-lines.ts";
 import { describe, runCliEffect } from "../../../effect-base/src/run.ts";
+import { repository } from "../where.ts";
 
 /** Canonical manifest file at the repository root (EE-471). */
 export const MANIFEST_PATH = "daedalus.manifest.json";
@@ -518,7 +519,7 @@ const isMain = process.argv[1] !== undefined && import.meta.url === pathToFileUR
 if (isMain) {
   const argv = process.argv.slice(2);
   const rootIdx = argv.indexOf("--root");
-  const root = rootIdx >= 0 && argv[rootIdx + 1] ? argv[rootIdx + 1]! : new URL("../../../..", import.meta.url).pathname;
+  const root = rootIdx >= 0 && argv[rootIdx + 1] ? argv[rootIdx + 1]! : repository();
   const asJson = argv.includes("--json");
 
   void runCliEffect(

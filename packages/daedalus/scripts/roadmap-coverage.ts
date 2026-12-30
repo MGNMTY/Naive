@@ -12,8 +12,9 @@ import { describe, runMain } from "../../effect-base/src/run.ts";
 import { buildRecords } from "../src/builds.ts";
 import { viewId } from "../src/placement.ts";
 import { fsReader, readRoadmap, type Item } from "./roadmap-state.ts";
+import { listAt } from "../src/where.ts";
 
-export const BASELINE = "packages/daedalus/scripts/roadmap-coverage.json";
+export const BASELINE = listAt("packages/daedalus/scripts/roadmap-coverage.json");
 const MASTER = "docs/master";
 
 /** What the plan misses: views in no item, views in more than one item (with the items, sorted), build records no item lists. Lists sorted. */

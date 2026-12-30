@@ -18,8 +18,9 @@ import { Files } from "../../effect-base/src/fs.ts";
 import { runProcess } from "../../effect-base/src/process.ts";
 import { runMain } from "../../effect-base/src/run.ts";
 import { globRegExp } from "../../naive/src/records/index.ts";
+import { listAt, repository } from "../src/where.ts";
 
-export const MANIFEST = "packages/daedalus/scripts/registries.json";
+export const MANIFEST = listAt("packages/daedalus/scripts/registries.json");
 
 export const Registry = Schema.Struct({
   id: Schema.String,
@@ -132,7 +133,7 @@ export function report(r: Result, all: boolean): string[] {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const root = new URL("../../..", import.meta.url).pathname.replace(/\/$/, "");
+  const root = repository().replace(/\/$/, "");
   const args = process.argv.slice(2);
   const i = args.indexOf("--base");
   const all = args.includes("--all");

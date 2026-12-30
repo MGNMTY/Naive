@@ -38,6 +38,7 @@ import {
   CLAIM_REF_PREFIX, Claim, claimGate, claimLines, claimState, isLive, mayRelease, refusalMessage, refuseTake,
   type ChecksState, type CommitClaims, type LiveClaim, type OtherClaim, type PullState, type Releaser,
 } from "../../../packages/naive/src/engine/kinds/claim.ts";
+import { repository } from "../src/where.ts";
 
 /** The ref exists: another agent holds the build. */
 export class ClaimTaken extends Data.TaggedError("ClaimTaken")<{ build: string; by: string; message: string }> {}
@@ -470,7 +471,7 @@ export function claimable(r: { readonly state: string; readonly failing: readonl
 const AGENT = /^[a-z0-9][a-z0-9_-]*:[^\s:]+$/;
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const root = new URL("../../..", import.meta.url).pathname;
+  const root = repository();
   const [command = "", ...args] = process.argv.slice(2);
   const flag = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
   const words = args.filter((a, i) => !a.startsWith("--") && !args[i - 1]?.startsWith("--"));
