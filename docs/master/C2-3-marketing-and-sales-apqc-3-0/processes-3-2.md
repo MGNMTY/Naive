@@ -130,7 +130,7 @@ Definition: Measures how each channel performs against its target, finds what mo
 | End state | every channel in use has computed performance against target and a verdict |
 | Primary output | channel |
 | Outputs | channel (Stored); decision-record (Stored); channel-performance (Computed); site-presence (Computed) |
-| Inputs | channel (own); interaction (function); opportunity (function); campaign (function); marketing-sitemap (own); goal (boundary); metric (boundary); metric-reading (boundary); money-summary (computed) |
+| Inputs | channel (own); interaction (function); opportunity (function); campaign (function); marketing-sitemap (own); goal (boundary); metric (boundary); metric-reading (venture); money-summary (computed) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile); marketing and sales agent (generate, judge); founder (decide, person store, contact) |
 | Measures | channels past their test period with no verdict (should be 0) |

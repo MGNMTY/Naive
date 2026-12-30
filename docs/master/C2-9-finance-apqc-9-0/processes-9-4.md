@@ -25,7 +25,7 @@ Definition: Decides which capital projects to fund, under a capital policy, afte
 | End state | each proposal approved or declined, and approved ones budgeted |
 | Primary output | decision: capital project |
 | Outputs | decision: capital project (Decision); budget (Stored); policy (Stored); capital-justification (Computed); request: open project (Request) |
-| Inputs | project (boundary); fixed-asset (boundary); lease (boundary); goal (boundary); strategic-initiative (boundary); budget (function); forecast (function) |
+| Inputs | project (boundary); fixed-asset (boundary); lease (boundary); goal (boundary); strategic-initiative (boundary); budget (function); forecast (venture) |
 | Controls | capital investment policy; decision rights |
 | Mechanisms | finance agent (generate, judge); code (store, compute, compile, sync); founder (decide, approve, sign) |
 | Measures | cycle time in days from proposal to decision |

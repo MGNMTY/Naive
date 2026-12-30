@@ -1752,7 +1752,7 @@
      "item": "What the change is expected to do to revenue and to sales volume",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.outcomes[].projected is a sentence, not figures by period. Finance's forecast.lines[].amount.value holds revenue and forecast.lines[].quantity volume, with forecast.assumptions behind them.",
+     "note": "decision-record.outcomes[].projected is a sentence, not figures by period. forecast.lines[].amount.value holds revenue and forecast.lines[].quantity volume, with forecast.assumptions behind them.",
      "fields": [],
      "holder": "forecast"
     },
@@ -9561,7 +9561,7 @@
      "item": "The weighted sales forecast for each quarter",
      "state": "absent",
      "fix": "other-record",
-     "note": "The figure is worked out from every deal's value, chance and date, and goes in forecast.lines[].amount for each forecast.lines[].period on a forecast whose forecast.kind is sales. Finance owns that record.",
+     "note": "The figure is worked out from every deal's value, chance and date, and goes in forecast.lines[].amount for each forecast.lines[].period on a forecast whose forecast.kind is sales. The business owns that record.",
      "fields": [],
      "holder": "forecast"
     },
@@ -10537,7 +10537,7 @@
      "item": "What the work is expected to cost and earn, and what that assumes",
      "state": "absent",
      "fix": "add-field",
-     "note": "This activity wrote no record when this was compared. forecast.lines[].amount.value holds cost and revenue by period and forecast.assumptions what they rest on, but no field says which opportunity a forecast is for. Finance owns the forecast and is asked for a field that names the sale.",
+     "note": "This activity wrote no record when this was compared. forecast.lines[].amount.value holds cost and revenue by period and forecast.assumptions what they rest on, but no field says which opportunity a forecast is for. The business owns the forecast, and a field that names the sale is asked for.",
      "fields": [],
      "holder": "forecast"
     },

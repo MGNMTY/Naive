@@ -132,7 +132,7 @@ Definition: Promises each IT service at a level: its hours, targets and response
 | End state | each active service has an accepted IT service level |
 | Primary output | service-level |
 | Outputs | service-level (Stored); service (Stored); ranking (Stored); it-demand-forecast (Computed); request: contract (Request); it-customer-need (Stored); requirement (Stored); forecast (Stored); change-request (Stored); request (Request) |
-| Inputs | service (own); spend-register (boundary); service-request (function); incident (function); obligation (boundary); supplier (boundary); team-plan (boundary); goal (boundary); metric-reading (boundary) |
+| Inputs | service (own); spend-register (boundary); service-request (function); incident (function); obligation (boundary); supplier (boundary); team-plan (boundary); goal (boundary); metric-reading (venture) |
 | Controls | decision rights |
 | Mechanisms | IT agent (generate, judge); code (store, compute, compile); person with the decision right (decide, person store) |
 | Measures | active services with an accepted level |
@@ -183,7 +183,7 @@ Definition: Measures how well each IT service kept its level, decides what to do
 | End state | performance computed; every breach has a decision |
 | Primary output | it-service-performance |
 | Outputs | ranking (Stored); it-service-performance (Computed); decision: breach action (Decision); it-performance-report (Compiled); decision-record (Stored); request (Request); artifact (Stored) |
-| Inputs | service-level (venture); incident (function); service-request (function); support-case (boundary); bug (boundary); spend-register (boundary); service (function); metric-reading (boundary) |
+| Inputs | service-level (venture); incident (function); service-request (function); support-case (boundary); bug (boundary); spend-register (boundary); service (function); metric-reading (venture) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge); person with the decision right (decide, person store) |
 | Measures | breaches per period; days from breach to decision |

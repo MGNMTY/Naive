@@ -18,7 +18,7 @@ Two points the December draft left as choices are settled by rules already decid
 | Point | Result | Rule that gives it |
 |---|---|---|
 | Does 4.2 run for a services business (draft choice P1) | The rule gives: yes, 4.2 runs. Rule S6 proposes it from a supplier, a spend register line or a request to buy, so service and software suppliers are approved and contracted here. | APQC's own text: 4.2 is named Procure materials and services, and its definition names services |
-| Where the master production schedule lives (draft choice P4) | The rule gives: the schedule is the set of planned production orders that 4.1.4 writes, not a second stored record. The compiled schedule stores no fact of its own. Finance's forecast should drop its kind production. | no fact is stored twice (venture rule R7) |
+| Where the master production schedule lives (draft choice P4) | The rule gives: the schedule is the set of planned production orders that 4.1.4 writes, not a second stored record. The compiled schedule stores no fact of its own. The forecast should drop its kind production. | no fact is stored twice (venture rule R7) |
 
 Owners follow the placement rule and are never a person's choice: the owner is the lowest common ancestor of the writers, raised to the process group (level 2). The procurement plan and the production order have writers in more than one process group, so their owner is 4.0. The policy and control record types have writers in every function, so their owner is the venture.
 

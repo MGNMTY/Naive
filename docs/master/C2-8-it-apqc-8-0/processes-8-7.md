@@ -101,7 +101,7 @@ Definition: Plans infrastructure: what capacity the business needs, what changes
 | End state | capacity computed; changes and budget requested |
 | Primary output | infrastructure-capacity |
 | Outputs | infrastructure-capacity (Computed); request: change (Request); request: budget (Request); decision-record (Stored); metric (Stored); requirement (Stored); change-request (Stored); forecast (Stored); request (Request) |
-| Inputs | goal (boundary); product (boundary); configuration-item (own); fixed-asset (boundary); spend-register (boundary); budget (boundary); continuity-plan (boundary); team-plan (boundary); metric-reading (boundary) |
+| Inputs | goal (boundary); product (boundary); configuration-item (own); fixed-asset (boundary); spend-register (boundary); budget (boundary); continuity-plan (boundary); team-plan (boundary); metric-reading (venture) |
 | Controls | spend approval classes |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge) |
 | Measures | items over capacity |

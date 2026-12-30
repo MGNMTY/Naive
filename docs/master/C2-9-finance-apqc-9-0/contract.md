@@ -88,7 +88,8 @@ A person signs every instrument. Human capital never writes a grant: it raises a
 | Input | board | venture (0) | 1 | 9.3.4, 9.8.1, 9.8.3 |
 | Input | customer-account | the business | 10 | 9.1.3, 9.1.5, 9.2.1, 9.2.2, 9.2.3, 9.2.4, 9.2.5, 9.7.6, 9.9.1, 9.11.1, 9.11.2, 9.11.6, 9.11.10 |
 | Control | decision rights, delegation (approval limits), founder agreement, publication policy, venture phase | venture (0) | 0 for the first four | see the process contracts |
-| Output | budget, forecast, money-summary (computed), invoice, payment, journal-entry, financial-statement, financial-instrument, ownership (cap table), raise, pay-run, tax-registration | Finance | | read by every function that plans or spends |
+| Output | budget, money-summary (computed), invoice, payment, journal-entry, financial-statement, financial-instrument, ownership (cap table), raise, pay-run, tax-registration | Finance | | read by every function that plans or spends |
+| Output | forecast | the business (0) | | read by every function that plans or spends |
 | Output (key documents, Compiled at 9.0) | budget, financial-projections, cap-table, bank-accounts, spend-vs-budget (functions/documents.json) | Finance | | B9 |
 | Mechanism | finance agent, code, outside rails by sync, the founder (person-only acts: approve, sign, file) | | | |
 
@@ -186,7 +187,7 @@ Neither workflow runs today: both were deleted on 2026-12-15 (commit 97832cd667)
 
 | Process | Trigger | Primary output | Outputs | Inputs | Owner of primary output |
 |---|---|---|---|---|---|
-| 9.1.1 | intake, or a goal or the long-term strategy changes | forecast | forecast, policy, decision: funding strategy | goal, constraints, money-summary, budget, financial-instrument, ownership | 9.0 |
+| 9.1.1 | intake, or a goal or the long-term strategy changes | forecast | forecast, policy, decision: funding strategy | goal, constraints, money-summary, budget, financial-instrument, ownership | the business (0) |
 | 9.1.2 | intake, a period ends, or the goals change | budget | budget, forecast, policy, budget-variance | goal, strategic-initiative, product, opportunity, validation-pricing, people, journal-entry, forecast, money-summary | 9.0 |
 | 9.1.3 | a period closes | profitability | profitability, cost-variance, journal-entry, profitability report | journal-entry, ledger-account, product, service-offer, purchase-order, budget, customer-account | computed |
 | 9.1.4 | intake, the monthly spend review, or a new recurring charge appears on a money account | spend-register | spend-register, ledger-account, cost-driver-measures | connection, fixed-asset, lease, invoice, payment, journal-entry, budget, spend-register | 9.1 |

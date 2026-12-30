@@ -10,7 +10,7 @@ How outputs, input sources and done conditions are written is in [section 3 of t
 
 ### 5.2.1 Manage service delivery resource demand (APQC 20041)
 
-Definition: Works out how much delivery work is coming and what skills it needs, from the pipeline, the engagements in hand and the runs of operated services, agrees the number with a person and the customers, and sends it to Finance's one forecast. (drafted, person confirms)
+Definition: Works out how much delivery work is coming and what skills it needs, from the pipeline, the engagements in hand and the runs of operated services, agrees the number with a person and the customers, and sends it to Finance for the business's one forecast. (drafted, person confirms)
 
 | Activity | What it adds |
 |---|---|
@@ -29,7 +29,7 @@ Definition: Works out how much delivery work is coming and what skills it needs,
 | End state | demand computed for the next quarter, the agreed lines requested from Finance, and the skill gap named |
 | Primary output | service-demand |
 | Outputs | service-demand (Computed); skill-gap (Computed); resource-forecast-accuracy (Computed); decision: agreed demand (Decision); request: service demand lines in the forecast (Request) |
-| Inputs | opportunity (boundary); service-offer (function); service-engagement (function); service-run (function); skill (boundary); people (boundary); forecast (boundary); relationship (boundary) |
+| Inputs | opportunity (boundary); service-offer (function); service-engagement (function); service-run (function); skill (boundary); people (boundary); forecast (venture); relationship (boundary) |
 | Controls | function switch (5.0 on); set-priorities decision class |
 | Mechanisms | code (store, compute, compile); service delivery agent (generate, judge); a person in the delivery role, the founder by default (decide, person store) |
 | Measures | forecast accuracy per quarter; weeks of demand with a named skill gap |

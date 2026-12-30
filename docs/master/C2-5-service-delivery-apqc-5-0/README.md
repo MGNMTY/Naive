@@ -92,7 +92,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 | Authority | A person switches the function on, approves each service level, decides each go-live and accepts each change of scope. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
 | Behavior | The lifecycle of each kind under Build contracts. | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | 5 record types, each owned at a process group (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. A service system's parts cite connections: `C5:connection`. |
-| Derivation | Computed: service demand, the skill gap, the resource plan, delivery readiness, service performance, the engagement margin. Compiled: the service catalogue and the engagement close report. | Forecast, budget and invoices, all Finance's. |
+| Derivation | Computed: service demand, the skill gap, the resource plan, delivery readiness, service performance, the engagement margin. Compiled: the service catalogue and the engagement close report. | Budget and invoices, both Finance's; the forecast, the business's. |
 | Effects | A delivery and a message to a customer leave the box; a person or a signed agreement stands behind each. | The outside boundary view's rule for effects. |
 | Observation | Every write and decision lands on the timeline through the door. | None. |
 
@@ -183,7 +183,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The Marketing and sales view | Owner of sales orders and the price list; the port to the customer. |
 | The External relationships view | Keeps every contract, a customer's too (EE-598). |
 | The Human capital view | Owner of people, the team plan, skills, shifts and training. |
-| The Finance view | Owner of the forecast, invoices and budget. One forecast: 5.2.1 computes demand and asks for the lines. |
+| The Finance view | Owner of invoices and budget, and a writer of the business's one forecast: 5.2.1 computes demand and asks for the lines. |
 | The Supply chain view | Owner of requisitions and purchase orders for subcontracted work. The other function that is a switch. |
 | The Customer service view | Owner of the support policy, with its own response targets, and of surveys. |
 | The IT view | Owner of connections and of IT's own service levels. |

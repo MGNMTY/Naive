@@ -44,7 +44,7 @@ Folder and file names are head-noun titles of the process groups (B7), drafted (
 | Input | connection | IT (8.0) | 4 | 5.3.1, 5.3.2 |
 | Input | budget | Finance (9.0) | 3 | 5.2.2, 5.3.1 |
 | Input | spend-register | Finance (9.0) | 3 | 5.1.1 |
-| Input | forecast | Finance (9.0), 9.1.2 | 3 | 5.2.1 |
+| Input | forecast | the business (0), written by 9.1.2 | 3 | 5.2.1 |
 | Input | invoice | Finance (9.0), 9.2.2 | 6 | 5.4.3 |
 | Input | fixed-asset | Assets (10.0) | 11 | 5.3.1 |
 | Input | lease | Assets (10.0) | 4 | 5.3.1 |
@@ -88,7 +88,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 | RO1 | 5.1.1 | delivery satisfaction survey for each closed engagement | Customer service (6.0), owner of customer-survey (6.5.x) |
 | RO2 | 5.1.2 | list price for each offer | Marketing and sales (3.0), owner of price-list (3.3.3) |
 | RO3 | 5.1.2 | retired 2026-12-21: 5.1.2.2 writes the labor policy for delivery as Service delivery's own policy | none |
-| RO4 | 5.2.1 | service demand lines in the forecast, with the customers' input as evidence | Finance (9.0), owner of forecast (9.1.2) |
+| RO4 | 5.2.1 | service demand lines in the forecast, with the customers' input as evidence | Finance (9.0), whose 9.1.2 writes the forecast; its owner is the business (0) |
 | RO5 | 5.2.2 | staffing and shifts for a covered gap | Human capital (7.0), owner of team-plan and shift-schedule |
 | RO6 | 5.2.2 | subcontracted skills or capacity | Supply chain (4.0), owner of requisition (4.2.4) |
 | RO7 | 5.2.2 | skills the offers need, in the skills taxonomy | Human capital (7.0), owner of skill |
@@ -177,7 +177,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 - The engagement's `changes` (scope changes) and IT's change-request (8.6.3) share the word change; they are different records. The glossary should say so.
 - C3's engagement program and this function's engagement shared a word; the rename to service-engagement settles it in the design, and the code still uses `engagement` (route service-delivery/engagements).
 - 5.2 stores nothing: all of its results are Computed, decisions or requests. No process group has a master record of its own (EE-641), so nothing is missing.
-- C1 R7 (one forecast, owned by Finance) is applied: 5.2.1 computes service-demand and requests the forecast lines (RO4), as Supply chain's 4.1.2 does.
+- C1 R7 (one forecast, owned by the business) is applied: 5.2.1 computes service-demand and requests the forecast lines (RO4), as Supply chain's 4.1.2 does.
 - labor policy: under the decision of 2026-12-21 each function writes its own policies, so 5.1.2.2 writes it, RO3 is retired, and the placement rule puts policy at the venture.
 - activity is written by the command `naive activity --write`, not by any workflow, so contracts count 0 producers; this view counts the command as one.
 
