@@ -3621,10 +3621,13 @@
           "activity": "4.1.1.7"
         },
         {
-          "id": "4.1.1.8.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "4.1.1.8.N1",
+          "do": "Ask for a written procedure for each product",
           "engine": "code",
-          "activity": "4.1.1.8"
+          "activity": "4.1.1.8",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "4.1.1.9.N0",
@@ -3644,22 +3647,31 @@
       "reads": [],
       "steps": [
         {
-          "id": "4.1.2.1.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "4.1.2.1.N1",
+          "do": "Draft a baseline forecast of each product",
           "engine": "code",
-          "activity": "4.1.2.1"
+          "activity": "4.1.2.1",
+          "writes": [
+            "finance/forecasts/[id]"
+          ]
         },
         {
-          "id": "4.1.2.2.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "4.1.2.2.N1",
+          "do": "Ask for a forecast that takes in what each customer said",
           "engine": "code",
-          "activity": "4.1.2.2"
+          "activity": "4.1.2.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "4.1.2.3.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "4.1.2.3.N1",
+          "do": "Ask a person what the business plans for",
           "engine": "code",
-          "activity": "4.1.2.3"
+          "activity": "4.1.2.3",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "4.1.2.4.N0",
@@ -3668,16 +3680,22 @@
           "activity": "4.1.2.4"
         },
         {
-          "id": "4.1.2.5.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "4.1.2.5.N1",
+          "do": "Draft a revision of each forecast outside the line",
           "engine": "code",
-          "activity": "4.1.2.5"
+          "activity": "4.1.2.5",
+          "writes": [
+            "finance/forecasts/[id]"
+          ]
         },
         {
-          "id": "4.1.2.6.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "4.1.2.6.N1",
+          "do": "Ask a person whether to forecast a product another way",
           "engine": "code",
-          "activity": "4.1.2.6"
+          "activity": "4.1.2.6",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "4.1.2.7.N0",
@@ -3785,10 +3803,13 @@
           "activity": "4.1.5.2"
         },
         {
-          "id": "4.1.5.3.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "4.1.5.3.N1",
+          "do": "Ask for the room each place needs",
           "engine": "code",
-          "activity": "4.1.5.3"
+          "activity": "4.1.5.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "4.1.5.4.N0",
@@ -3891,16 +3912,22 @@
       "reads": [],
       "steps": [
         {
-          "id": "4.1.7.1.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "4.1.7.1.N1",
+          "do": "Ask a person about each lane that went wrong",
           "engine": "code",
-          "activity": "4.1.7.1"
+          "activity": "4.1.7.1",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
-          "id": "4.1.7.2.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "4.1.7.2.N1",
+          "do": "Ask for a new carrier for each lane that changes one",
           "engine": "code",
-          "activity": "4.1.7.2"
+          "activity": "4.1.7.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "4.1.7.3.N0",
@@ -3961,10 +3988,13 @@
           "activity": "4.2.1.2"
         },
         {
-          "id": "4.2.1.3.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "4.2.1.3.N1",
+          "do": "Ask for a continuity plan for each supplier the business would be stuck without",
           "engine": "code",
-          "activity": "4.2.1.3"
+          "activity": "4.2.1.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "4.2.1.4.N0",
@@ -4178,16 +4208,22 @@
           "activity": "4.3.1.4"
         },
         {
-          "id": "4.3.1.5.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "4.3.1.5.N1",
+          "do": "Ask for the maintenance plan, or for the next service of each machine",
           "engine": "code",
-          "activity": "4.3.1.5"
+          "activity": "4.3.1.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "4.3.1.6.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "4.3.1.6.N1",
+          "do": "Ask for the repair of each machine that is out of use",
           "engine": "code",
-          "activity": "4.3.1.6"
+          "activity": "4.3.1.6",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "4.3.1.7.N0",
@@ -4302,10 +4338,13 @@
           "activity": "4.3.3.5"
         },
         {
-          "id": "4.3.3.6.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "4.3.3.6.N1",
+          "do": "Ask for corrective action on each failed inspection",
           "engine": "code",
-          "activity": "4.3.3.6"
+          "activity": "4.3.3.6",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         }
       ]
     },
@@ -4319,10 +4358,13 @@
       "reads": [],
       "steps": [
         {
-          "id": "4.3.4.1.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "4.3.4.1.N1",
+          "do": "Ask a person how lots are numbered",
           "engine": "code",
-          "activity": "4.3.4.1"
+          "activity": "4.3.4.1",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "4.3.4.2.N0",
@@ -4354,10 +4396,13 @@
           "activity": "4.4.1.2"
         },
         {
-          "id": "4.4.1.3.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "4.4.1.3.N1",
+          "do": "Ask for a supplier for each requirement nobody has been given",
           "engine": "code",
-          "activity": "4.4.1.3"
+          "activity": "4.4.1.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "4.4.1.4.N0",
@@ -4372,10 +4417,13 @@
           "activity": "4.4.1.5"
         },
         {
-          "id": "4.4.1.6.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "4.4.1.6.N1",
+          "do": "Ask for each logistics measure the business does not have",
           "engine": "code",
-          "activity": "4.4.1.6"
+          "activity": "4.4.1.6",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "4.4.1.7.N0",
@@ -4525,16 +4573,22 @@
           "activity": "4.4.4.2"
         },
         {
-          "id": "4.4.4.3.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "4.4.4.3.N1",
+          "do": "Ask for a vehicle for each run with nothing to drive it",
           "engine": "code",
-          "activity": "4.4.4.3"
+          "activity": "4.4.4.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "4.4.4.4.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "4.4.4.4.N1",
+          "do": "Ask about each received invoice that bills the same thing again",
           "engine": "code",
-          "activity": "4.4.4.4"
+          "activity": "4.4.4.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         }
       ]
     },
@@ -5810,33 +5864,81 @@
       "function": "customer-service",
       "title": "Plan and manage customer service work force",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
         {
-          "id": "6.2.1.1.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "6.2.1.1.N1",
+          "do": "Forecast the month's contacts",
           "engine": "code",
-          "activity": "6.2.1.1"
+          "activity": "6.2.1.1",
+          "writes": [
+            "finance/forecasts/[id]"
+          ]
         },
         {
-          "id": "6.2.1.2.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "6.2.1.1.N2",
+          "do": "Forecast the month's contacts, corrected",
           "engine": "code",
-          "activity": "6.2.1.2"
+          "activity": "6.2.1.1",
+          "writes": [
+            "finance/forecasts/[id]"
+          ]
         },
         {
-          "id": "6.2.1.3.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "6.2.1.2.N1",
+          "do": "Ask for the schedule",
           "engine": "code",
-          "activity": "6.2.1.3"
+          "activity": "6.2.1.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "6.2.1.4.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "6.2.1.2.N2",
+          "do": "Ask for the schedule, corrected",
           "engine": "code",
-          "activity": "6.2.1.4"
+          "activity": "6.2.1.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "6.2.1.2.N3",
+          "do": "Ask for the schedule, withdrawn",
+          "engine": "person",
+          "activity": "6.2.1.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "6.2.1.3.N1",
+          "do": "Read the share of the hours that went into cases",
+          "engine": "code",
+          "activity": "6.2.1.3",
+          "writes": [
+            "capabilities/metric-readings/[id]"
+          ]
+        },
+        {
+          "id": "6.2.1.4.N1",
+          "do": "Pick the contacts to read again",
+          "engine": "code",
+          "activity": "6.2.1.4",
+          "writes": [
+            "support/contact-reviews/[id]"
+          ]
+        },
+        {
+          "id": "6.2.1.4.N2",
+          "do": "Say what reading each contact again showed",
+          "engine": "person",
+          "activity": "6.2.1.4",
+          "writes": [
+            "support/contact-reviews/[id]"
+          ]
         }
       ]
     },
@@ -5893,10 +5995,31 @@
           "activity": "6.2.2.5"
         },
         {
-          "id": "6.2.2.6.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "6.2.2.6.N1",
+          "do": "Ask Marketing and Sales for the opportunity",
           "engine": "code",
-          "activity": "6.2.2.6"
+          "activity": "6.2.2.6",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "6.2.2.6.N2",
+          "do": "Ask Marketing and Sales for the opportunity, corrected",
+          "engine": "code",
+          "activity": "6.2.2.6",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "6.2.2.6.N3",
+          "do": "Ask Marketing and Sales for the opportunity, withdrawn",
+          "engine": "person",
+          "activity": "6.2.2.6",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         }
       ]
     },
@@ -5905,7 +6028,7 @@
       "function": "customer-service",
       "title": "Manage customer complaints",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
@@ -5938,6 +6061,15 @@
           "do": "analyze complaints",
           "engine": "code",
           "activity": "6.2.3.5"
+        },
+        {
+          "id": "6.2.3.5.N2",
+          "do": "Read how many complaints were upheld",
+          "engine": "code",
+          "activity": "6.2.3.5",
+          "writes": [
+            "capabilities/metric-readings/[id]"
+          ]
         }
       ]
     },
@@ -5951,16 +6083,58 @@
       "reads": [],
       "steps": [
         {
-          "id": "6.2.4.1.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "6.2.4.1.N1",
+          "do": "Write down each return a customer asked for",
           "engine": "code",
-          "activity": "6.2.4.1"
+          "activity": "6.2.4.1",
+          "writes": [
+            "support/returns/[id]"
+          ]
         },
         {
-          "id": "6.2.4.2.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "6.2.4.1.N2",
+          "do": "Put a draft right when its case or its order changed",
           "engine": "code",
-          "activity": "6.2.4.2"
+          "activity": "6.2.4.1",
+          "writes": [
+            "support/returns/[id]"
+          ]
+        },
+        {
+          "id": "6.2.4.1.N3",
+          "do": "Approve the return",
+          "engine": "person",
+          "activity": "6.2.4.1",
+          "writes": [
+            "support/returns/[id]"
+          ]
+        },
+        {
+          "id": "6.2.4.1.N4",
+          "do": "Write down each unit that is to come back",
+          "engine": "code",
+          "activity": "6.2.4.1",
+          "writes": [
+            "support/returned-items/[id]"
+          ]
+        },
+        {
+          "id": "6.2.4.2.N1",
+          "do": "Say when each unit arrived",
+          "engine": "person",
+          "activity": "6.2.4.2",
+          "writes": [
+            "support/returned-items/[id]"
+          ]
+        },
+        {
+          "id": "6.2.4.2.N2",
+          "do": "Say where each unit ended up",
+          "engine": "person",
+          "activity": "6.2.4.2",
+          "writes": [
+            "support/returned-items/[id]"
+          ]
         }
       ]
     },
@@ -5972,7 +6146,35 @@
         "kind": "request"
       },
       "reads": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "6.2.5.N1.N1",
+          "do": "Ask for the filing",
+          "engine": "code",
+          "activity": "6.2.5.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "6.2.5.N1.N2",
+          "do": "Ask for the filing, corrected",
+          "engine": "code",
+          "activity": "6.2.5.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "6.2.5.N1.N3",
+          "do": "Ask for the filing, withdrawn",
+          "engine": "person",
+          "activity": "6.2.5.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        }
+      ]
     },
     {
       "id": "6.3.1",
@@ -5982,7 +6184,26 @@
         "kind": "request"
       },
       "reads": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "6.3.1.N1.N1",
+          "do": "Write down who registered which product",
+          "engine": "code",
+          "activity": "6.3.1.N1",
+          "writes": [
+            "support/product-registrations/[id]"
+          ]
+        },
+        {
+          "id": "6.3.1.N1.N2",
+          "do": "Say which unit it is",
+          "engine": "person",
+          "activity": "6.3.1.N1",
+          "writes": [
+            "support/product-registrations/[id]"
+          ]
+        }
+      ]
     },
     {
       "id": "6.3.2",
@@ -5994,16 +6215,40 @@
       "reads": [],
       "steps": [
         {
-          "id": "6.3.2.1.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "6.3.2.1.N1",
+          "do": "Write down each claim a customer makes",
           "engine": "code",
-          "activity": "6.3.2.1"
+          "activity": "6.3.2.1",
+          "writes": [
+            "support/warranty-claims/[id]"
+          ]
         },
         {
-          "id": "6.3.2.2.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "6.3.2.1.N2",
+          "do": "Name the unit once it is registered",
           "engine": "code",
-          "activity": "6.3.2.2"
+          "activity": "6.3.2.1",
+          "writes": [
+            "support/warranty-claims/[id]"
+          ]
+        },
+        {
+          "id": "6.3.2.1.N3",
+          "do": "Say what the customer reports",
+          "engine": "person",
+          "activity": "6.3.2.1",
+          "writes": [
+            "support/warranty-claims/[id]"
+          ]
+        },
+        {
+          "id": "6.3.2.2.N1",
+          "do": "Say whether a warranty covers it",
+          "engine": "person",
+          "activity": "6.3.2.2",
+          "writes": [
+            "support/warranty-claims/[id]"
+          ]
         },
         {
           "id": "6.3.2.3.1",
@@ -6019,63 +6264,135 @@
         },
         {
           "id": "6.3.2.3.3",
-          "do": "not written: not written yet",
+          "do": "not written: nothing asks for the part yet. Process 6.2.4 writes down a unit that arrives",
           "engine": "code",
           "activity": "6.3.2.3"
         },
         {
           "id": "6.3.2.3.4",
-          "do": "not written: not written yet",
-          "engine": "code",
-          "activity": "6.3.2.3"
+          "do": "Say how each unit that came back was examined",
+          "engine": "person",
+          "activity": "6.3.2.3",
+          "writes": [
+            "support/returned-items/[id]"
+          ]
         },
         {
           "id": "6.3.2.3.5",
-          "do": "not written: not written yet",
-          "engine": "code",
-          "activity": "6.3.2.3"
+          "do": "Say what the examination found",
+          "engine": "person",
+          "activity": "6.3.2.3",
+          "writes": [
+            "support/warranty-claims/[id]"
+          ]
         },
         {
-          "id": "6.3.2.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "6.3.2.4"
+          "id": "6.3.2.4.N1",
+          "do": "Say who answers for the fault",
+          "engine": "person",
+          "activity": "6.3.2.4",
+          "writes": [
+            "support/warranty-claims/[id]"
+          ]
         },
         {
-          "id": "6.3.2.5.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "6.3.2.5"
+          "id": "6.3.2.5.N1",
+          "do": "Agree how much the work may cost",
+          "engine": "person",
+          "activity": "6.3.2.5",
+          "writes": [
+            "support/warranty-claims/[id]"
+          ]
         },
         {
-          "id": "6.3.2.6.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "6.3.2.6.N1",
+          "do": "Ask whether the claim is covered",
           "engine": "code",
-          "activity": "6.3.2.6"
+          "activity": "6.3.2.6",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
-          "id": "6.3.2.7.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "6.3.2.6.N2",
+          "do": "Ask whether the claim is covered, corrected",
           "engine": "code",
-          "activity": "6.3.2.7"
+          "activity": "6.3.2.6",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
-          "id": "6.3.2.8.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "6.3.2.8"
+          "id": "6.3.2.6.N3",
+          "do": "Ask whether the claim is covered, withdrawn",
+          "engine": "person",
+          "activity": "6.3.2.6",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
-          "id": "6.3.2.9.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "6.3.2.7.N1",
+          "do": "Keep that the claimant was told",
           "engine": "code",
-          "activity": "6.3.2.9"
+          "activity": "6.3.2.7",
+          "writes": [
+            "customers/interactions/[id]"
+          ]
         },
         {
-          "id": "6.3.2.10.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "6.3.2.8.N1",
+          "do": "Ask for the payment of an approved claim",
           "engine": "code",
-          "activity": "6.3.2.10"
+          "activity": "6.3.2.8",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "6.3.2.8.N2",
+          "do": "Ask for the payment of an approved claim, corrected",
+          "engine": "code",
+          "activity": "6.3.2.8",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "6.3.2.8.N3",
+          "do": "Ask for the payment of an approved claim, withdrawn",
+          "engine": "person",
+          "activity": "6.3.2.8",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "6.3.2.9.N1",
+          "do": "Write down what was decided, and that a rejected claim is refused",
+          "engine": "code",
+          "activity": "6.3.2.9",
+          "writes": [
+            "support/warranty-claims/[id]"
+          ]
+        },
+        {
+          "id": "6.3.2.9.N2",
+          "do": "Say what was done about an approved claim",
+          "engine": "person",
+          "activity": "6.3.2.9",
+          "writes": [
+            "support/warranty-claims/[id]"
+          ]
+        },
+        {
+          "id": "6.3.2.10.N1",
+          "do": "Say whether a claim matches its records",
+          "engine": "person",
+          "activity": "6.3.2.10",
+          "writes": [
+            "support/warranty-claims/[id]"
+          ]
         }
       ]
     },
@@ -6089,16 +6406,94 @@
       "reads": [],
       "steps": [
         {
-          "id": "6.3.3.1.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "6.3.3.1.N1",
+          "do": "Ask whether a supplier pays the claim back",
           "engine": "code",
-          "activity": "6.3.3.1"
+          "activity": "6.3.3.1",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
-          "id": "6.3.3.2.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "6.3.3.1.N2",
+          "do": "Ask whether a supplier pays the claim back, corrected",
           "engine": "code",
-          "activity": "6.3.3.2"
+          "activity": "6.3.3.1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "6.3.3.1.N3",
+          "do": "Ask whether a supplier pays the claim back, withdrawn",
+          "engine": "person",
+          "activity": "6.3.3.1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "6.3.3.1.N4",
+          "do": "Work out the claim on the supplier",
+          "engine": "code",
+          "activity": "6.3.3.1",
+          "writes": [
+            "support/supplier-recovery-claims/[id]"
+          ]
+        },
+        {
+          "id": "6.3.3.1.N5",
+          "do": "Say what the business wants from the supplier",
+          "engine": "person",
+          "activity": "6.3.3.1",
+          "writes": [
+            "support/supplier-recovery-claims/[id]"
+          ]
+        },
+        {
+          "id": "6.3.3.2.N1",
+          "do": "Ask for the agreement with the supplier",
+          "engine": "code",
+          "activity": "6.3.3.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "6.3.3.2.N2",
+          "do": "Ask for the agreement with the supplier, corrected",
+          "engine": "code",
+          "activity": "6.3.3.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "6.3.3.2.N3",
+          "do": "Ask for the agreement with the supplier, withdrawn",
+          "engine": "person",
+          "activity": "6.3.3.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "6.3.3.2.N4",
+          "do": "Name the recall the claim belongs to",
+          "engine": "code",
+          "activity": "6.3.3.2",
+          "writes": [
+            "support/supplier-recovery-claims/[id]"
+          ]
+        },
+        {
+          "id": "6.3.3.2.N5",
+          "do": "Say what was agreed with the supplier",
+          "engine": "person",
+          "activity": "6.3.3.2",
+          "writes": [
+            "support/supplier-recovery-claims/[id]"
+          ]
         }
       ]
     },
@@ -6130,16 +6525,31 @@
           "activity": "6.3.4.1"
         },
         {
-          "id": "6.3.4.2.1",
-          "do": "not written: not written yet",
+          "id": "6.3.4.2.N1",
+          "do": "Ask for the schedule of the work",
           "engine": "code",
-          "activity": "6.3.4.2"
+          "activity": "6.3.4.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "6.3.4.2.2",
-          "do": "not written: not written yet",
+          "id": "6.3.4.2.N2",
+          "do": "Ask for the schedule of the work, corrected",
           "engine": "code",
-          "activity": "6.3.4.2"
+          "activity": "6.3.4.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "6.3.4.2.N3",
+          "do": "Ask for the schedule of the work, withdrawn",
+          "engine": "person",
+          "activity": "6.3.4.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "6.3.4.3.1",
@@ -6223,7 +6633,35 @@
         "kind": "request"
       },
       "reads": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "6.4.4.N1.N1",
+          "do": "Ask for the report the regulator is owed",
+          "engine": "code",
+          "activity": "6.4.4.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "6.4.4.N1.N2",
+          "do": "Ask for the report the regulator is owed, corrected",
+          "engine": "code",
+          "activity": "6.4.4.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "6.4.4.N1.N3",
+          "do": "Ask for the report the regulator is owed, withdrawn",
+          "engine": "person",
+          "activity": "6.4.4.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        }
+      ]
     },
     {
       "id": "6.4.5",
@@ -6233,7 +6671,35 @@
         "kind": "request"
       },
       "reads": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "6.4.5.N1.N1",
+          "do": "Write down who bought the recalled product",
+          "engine": "code",
+          "activity": "6.4.5.N1",
+          "writes": [
+            "support/recall-holders/[id]"
+          ]
+        },
+        {
+          "id": "6.4.5.N1.N2",
+          "do": "Count the units again when the orders changed",
+          "engine": "code",
+          "activity": "6.4.5.N1",
+          "writes": [
+            "support/recall-holders/[id]"
+          ]
+        },
+        {
+          "id": "6.4.5.N1.N3",
+          "do": "Say what the check on each holder found",
+          "engine": "person",
+          "activity": "6.4.5.N1",
+          "writes": [
+            "support/recall-holders/[id]"
+          ]
+        }
+      ]
     },
     {
       "id": "6.4.6",
@@ -6267,10 +6733,58 @@
           "activity": "6.5.1.2"
         },
         {
-          "id": "6.5.1.3.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "6.5.1.2.N2",
+          "do": "Read how customers scored the help they got",
           "engine": "code",
-          "activity": "6.5.1.3"
+          "activity": "6.5.1.2",
+          "writes": [
+            "capabilities/metric-readings/[id]"
+          ]
+        },
+        {
+          "id": "6.5.1.2.N3",
+          "do": "Ask what to change about the help",
+          "engine": "code",
+          "activity": "6.5.1.2",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "6.5.1.2.N4",
+          "do": "Ask what to change about the help, corrected",
+          "engine": "code",
+          "activity": "6.5.1.2",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "6.5.1.3.N1",
+          "do": "Ask for the change to the product",
+          "engine": "code",
+          "activity": "6.5.1.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "6.5.1.3.N2",
+          "do": "Ask for the change to the product, corrected",
+          "engine": "code",
+          "activity": "6.5.1.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "6.5.1.3.N3",
+          "do": "Ask for the change to the product, withdrawn",
+          "engine": "person",
+          "activity": "6.5.1.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         }
       ]
     },
@@ -6290,16 +6804,40 @@
           "activity": "6.5.2.1"
         },
         {
-          "id": "6.5.2.2.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "6.5.2.2.N1",
+          "do": "Read how customers scored what was done about their complaint",
           "engine": "code",
-          "activity": "6.5.2.2"
+          "activity": "6.5.2.2",
+          "writes": [
+            "capabilities/metric-readings/[id]"
+          ]
         },
         {
-          "id": "6.5.2.3.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "6.5.2.3.N1",
+          "do": "Count last month's complaints by reason",
           "engine": "code",
-          "activity": "6.5.2.3"
+          "activity": "6.5.2.3",
+          "writes": [
+            "capabilities/metric-readings/[id]"
+          ]
+        },
+        {
+          "id": "6.5.2.3.N2",
+          "do": "Ask what to do about a complaint that keeps coming",
+          "engine": "code",
+          "activity": "6.5.2.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "6.5.2.3.N3",
+          "do": "Ask what to do about a complaint that keeps coming, corrected",
+          "engine": "code",
+          "activity": "6.5.2.3",
+          "writes": [
+            "decisions/[id]"
+          ]
         }
       ]
     },
@@ -6331,16 +6869,40 @@
           "activity": "6.5.3.3"
         },
         {
-          "id": "6.5.3.4.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "6.5.3.4.N1",
+          "do": "Read how customers scored each product",
           "engine": "code",
-          "activity": "6.5.3.4"
+          "activity": "6.5.3.4",
+          "writes": [
+            "capabilities/metric-readings/[id]"
+          ]
         },
         {
-          "id": "6.5.3.5.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "6.5.3.5.N1",
+          "do": "Pass on what customers said of a product",
           "engine": "code",
-          "activity": "6.5.3.5"
+          "activity": "6.5.3.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "6.5.3.5.N2",
+          "do": "Pass on what customers said of a product, corrected",
+          "engine": "code",
+          "activity": "6.5.3.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "6.5.3.5.N3",
+          "do": "Pass on what customers said of a product, withdrawn",
+          "engine": "person",
+          "activity": "6.5.3.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         }
       ]
     },
@@ -6360,22 +6922,76 @@
           "activity": "6.5.4.1"
         },
         {
-          "id": "6.5.4.2.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "6.5.4.2.N1",
+          "do": "Read the share of claims approved",
           "engine": "code",
-          "activity": "6.5.4.2"
+          "activity": "6.5.4.2",
+          "writes": [
+            "capabilities/metric-readings/[id]"
+          ]
         },
         {
-          "id": "6.5.4.3.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "6.5.4.2.N2",
+          "do": "Read the claims on each product sold",
           "engine": "code",
-          "activity": "6.5.4.3"
+          "activity": "6.5.4.2",
+          "writes": [
+            "capabilities/metric-readings/[id]"
+          ]
         },
         {
-          "id": "6.5.4.4.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "6.5.4.3.N1",
+          "do": "Ask what to change about how claims are handled",
           "engine": "code",
-          "activity": "6.5.4.4"
+          "activity": "6.5.4.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "6.5.4.3.N2",
+          "do": "Ask what to change about how claims are handled, corrected",
+          "engine": "code",
+          "activity": "6.5.4.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "6.5.4.3.N3",
+          "do": "Ask what to change about how claims are handled, withdrawn",
+          "engine": "person",
+          "activity": "6.5.4.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "6.5.4.4.N1",
+          "do": "Ask whether to go on offering a warranty nobody claims on",
+          "engine": "code",
+          "activity": "6.5.4.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "6.5.4.4.N2",
+          "do": "Ask whether to go on offering a warranty nobody claims on, corrected",
+          "engine": "code",
+          "activity": "6.5.4.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "6.5.4.4.N3",
+          "do": "Ask whether to go on offering a warranty nobody claims on, withdrawn",
+          "engine": "person",
+          "activity": "6.5.4.4",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "6.5.4.5.N0",
@@ -6393,7 +7009,44 @@
         "kind": "request"
       },
       "reads": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "6.5.5.N1.N1",
+          "do": "Read how many units of a recall that is over were put right",
+          "engine": "code",
+          "activity": "6.5.5.N1",
+          "writes": [
+            "capabilities/metric-readings/[id]"
+          ]
+        },
+        {
+          "id": "6.5.5.N1.N2",
+          "do": "Ask for the review of a recall that is over",
+          "engine": "code",
+          "activity": "6.5.5.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "6.5.5.N1.N3",
+          "do": "Ask for the review of a recall that is over, corrected",
+          "engine": "code",
+          "activity": "6.5.5.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "6.5.5.N1.N4",
+          "do": "Ask for the review of a recall that is over, withdrawn",
+          "engine": "person",
+          "activity": "6.5.5.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        }
+      ]
     },
     {
       "id": "7.1.1",

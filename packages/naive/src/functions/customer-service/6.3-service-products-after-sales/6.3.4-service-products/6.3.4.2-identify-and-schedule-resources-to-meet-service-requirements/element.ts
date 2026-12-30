@@ -7,6 +7,7 @@ import { CustomerServiceAgent, ServiceResourcesRequest, ServiceScheduleDocument 
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { InventoryItem } from "../../../../../records/types/inventory-item.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 import { ServiceEngagement } from "../../../../../records/types/service-engagement.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
 import { SupportPolicy } from "../../../../../records/types/support-policy.record.ts";
@@ -15,7 +16,7 @@ import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
 // APQC PCF 8.0, element 10321, name: "Identify and schedule resources to meet service requirements"
 // APQC PCF 8.0, element 10321, definition: "Determining and scheduling the resources required to fulfill customer service requirements. Create a detailed schedule about the service orders and development of these service orders."
 // Ours, printed from the slots below, name: "Line up the resources for servicing customers' products"
-// Ours, printed from the slots below, definition: "Line up the resources for servicing customers' products, so that the work of servicing customers' products is not stopped or slowed for want of something it needs. What is needed, and how much, is stated by the support case record and the product record. What is there is stated by the team plan record, the service engagement record and the inventory item record. When it is needed is stated by the service schedule record. Where it comes from is stated by a service resources request that task 6.3.4.2.1 raises. What it costs is stated by nothing, because the request for people and parts carries no cost. What happens when there is not enough is stated by nothing, because no record says what happens to a service order when people or parts run out. It starts when the support case record is written. It reads the support case, product, team plan and service engagement records. It is held to the support policy and decision rights records. The customer service agent performs it. It raises a service resources request. It compiles service schedule."
+// Ours, printed from the slots below, definition: "Line up the resources for servicing customers' products, so that the work of servicing customers' products is not stopped or slowed for want of something it needs. What is needed, and how much, is stated by the support case record and the product record. What is there is stated by the team plan record, the service engagement record and the inventory item record. When it is needed is stated by the service schedule record. Where it comes from is stated by a service resources request that task 6.3.4.2.1 raises. What it costs is stated by nothing, because the request for people and parts carries no cost. What happens when there is not enough is stated by nothing, because no record says what happens to a service order when people or parts run out. It starts when the support case record is written. It reads the support case, product, team plan and service engagement records. It is held to the support policy and decision rights records. The customer service agent performs it. It writes the request record. It raises a service resources request. It compiles service schedule."
 export const e6_3_4_2: Element = {
   id: "6.3.4.2", level: 4, parent: E6_3_4,
   pcf_id: 10321,
@@ -31,6 +32,7 @@ export const e6_3_4_2: Element = {
   outputs: proposed([
     { record: ServiceScheduleDocument, type: "compiled", place: "inside" },
     { record: ServiceResourcesRequest, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], CONTRACT_CHOICE),
   output_types: proposed(["compiled","stored"], CONTRACT_CHOICE),
   inputs: proposed([

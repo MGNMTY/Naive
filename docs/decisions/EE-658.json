@@ -1,7 +1,7 @@
 {
   "id": "EE-658",
   "date": "2026-12-27",
-  "decision": "Supply Chain and Service Delivery each write their own forecast, and Finance reads them. A forecast belongs to the whole business, so neither function asks Finance for one any more. Not built: the two functions' contract pages still name Finance as the owner of forecast and their activities still raise a request to Finance.",
+  "decision": "Supply Chain and Service Delivery each write their own forecast, and Finance reads them. A forecast belongs to the whole business, so neither function asks Finance for one any more. Not built: Service Delivery's view and contract page still name Finance as the owner of forecast, and its activities still raise a request to Finance.",
   "why": "Torian was asked on 2026-12-27 at 02:15Z as number 26 of a list (cmsg_01TRojivaFzywKqAKrsycdv83NzMypZkKqk3t7Ms7KguzK): \"**Forecasts:** now that a forecast belongs to the whole business, may Supply Chain and Service Delivery each write their own, for Finance to read? Today they ask Finance for them.\" The recommendation beside the list was yes to each. The question was still open at 03:09Z, when a later list (cmsg_01TRojivaFzywKqAKrsycdv89igs7YKzpZGfByqCXxzonA) said that one answer covers everything still open, 25 to 39, with yes recommended to each. At 03:17Z, in reply to that list, he answered \"Go with all of your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8CpBr7SQsJnWTj7gtjXMkdQ). Added by the agents, not said by Torian: that the existing requests to Finance are the thing to remove.",
   "status": "in-force",
   "related": [],

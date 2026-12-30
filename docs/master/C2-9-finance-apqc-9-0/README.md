@@ -79,7 +79,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 | Function | 47 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
 | Authority | A person approves each payment and records it as paid until the business has connected its bank ([EE-613](../../decisions/EE-613.json)). A person also commits the budget, issues each invoice, signs each instrument, accepts each cap table change and files each return. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. Approval limits from the venture. |
 | Behavior | Lifecycles of the twelve kinds under Build contracts, in six shapes. The eight kinds agreed on 2026-12-26 are in the shapes document, register and mirror. | Runs pinned to a program version: `B15:workflow-run`. |
-| Structure | 33 record types, 13 owned at 9.0 and the rest at a process group (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. |
+| Structure | 33 record types: 12 at 9.0, forecast at the business, the rest at a group (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. |
 | Derivation | Computed: the money summary, budget variance, profitability, exposures. Compiled: five key documents (budget, financial projections, cap table, bank accounts, spend against budget). | None. |
 | Effects | A sync from each rail, inward only. No payment, transfer or filing leaves through Naive. | Connections: `C5:connection`. |
 | Observation | Every write, sync and decision lands on the timeline through the door. | None. |
@@ -110,7 +110,7 @@ Each Finance node kind has a build contract in [kinds/](kinds/), one file per ki
 | [journal-entry](kinds/journal-entry.json) | commitment | 9.3.2 | 9.0 | accounting |
 | [ledger-account](kinds/ledger-account.json) | register | 9.3.2 | 9.0 | accounting |
 | [financial-statement](kinds/financial-statement.json) | document | 9.3.4 | 9.0 | no |
-| [forecast](kinds/forecast.json) | document | 9.1.2 | 9.0 | no |
+| [forecast](kinds/forecast.json) | document | 9.1.2, 4.1.2, 6.2.1.1 | 0 | no |
 | [pay-run](kinds/pay-run.json) | run | 9.5.2 | 9.5 | payroll |
 | [expense-claim](kinds/expense-claim.json) | request | 9.6.2 | 9.6 | expense |
 | [financial-instrument](kinds/financial-instrument.json) | register | 9.7.4 | 9.0 | no |

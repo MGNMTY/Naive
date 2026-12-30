@@ -4,10 +4,10 @@
  "function": "customer-service",
  "baseline": {
   "items": 426,
-  "held": 139,
-  "partly": 42,
-  "absent": 245,
-  "noHolder": 72,
+  "held": 189,
+  "partly": 43,
+  "absent": 194,
+  "noHolder": 20,
   "uncovered": 0
  },
  "rows": [
@@ -475,15 +475,20 @@
    "alternative": "Erlang C staffing table for one interval",
    "basis": "sourced",
    "source": "https://docs.google.com/spreadsheets/d/13VDMIG4T0rtALSGofn3836bmltGOKaL-/edit",
-   "writes": [],
+   "writes": [
+    "forecast"
+   ],
    "contents": [
     {
      "item": "How many contacts are expected in each period",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "forecast.kind demand with forecast.lines[].period, measure and quantity holds it; week is the finest forecast.granularity, so an hourly peak cannot be shown",
-     "fields": [],
-     "holder": "forecast"
+     "fields": [
+      "forecast.lines[].quantity",
+      "forecast.lines[].period"
+     ],
+     "holder": null
     },
     {
      "item": "The past volume it is projected from",
@@ -511,19 +516,23 @@
     },
     {
      "item": "The share of paid time lost to breaks, training and leave, and the other assumptions",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "forecast.assumptions[] holds each as a plain sentence",
-     "fields": [],
+     "note": "the shares lost to breaks, training and leave are not worked out; forecast.assumptions[] holds each as a plain sentence",
+     "fields": [
+      "forecast.assumptions[]"
+     ],
      "holder": "forecast"
     },
     {
      "item": "How many people or agents each period needs",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "forecast.kind headcount with forecast.lines[].quantity holds the number per period",
-     "fields": [],
-     "holder": "forecast"
+     "fields": [
+      "forecast.lines[].quantity"
+     ],
+     "holder": null
     }
    ]
   },
@@ -535,7 +544,9 @@
    "alternative": "Weekly shift rota",
    "basis": "sourced",
    "source": "https://www.smartsheet.com/sites/default/files/2024-10/ic-advanced-employee-shift-schedule-template-12231.xlsx",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "The week and the team it covers",
@@ -595,7 +606,9 @@
    "alternative": "Team utilization dashboard",
    "basis": "sourced",
    "source": "https://www.cityofsacramento.gov/content/dam/portal/auditor/Audit-Reports/2-Audit-of-the-311-Call-Center.pdf",
-   "writes": [],
+   "writes": [
+    "metric-reading"
+   ],
    "contents": [
     {
      "item": "The hours each person worked in the month",
@@ -607,10 +620,12 @@
     },
     {
      "item": "The share of those hours spent on customers",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "a computed rate, so metric-reading.value with entity naming the person or role and period_start the month; metric.measurement_function says how it is worked out",
-     "fields": [],
+     "note": "6.2.1.3 keeps one share for the whole business and none for each person; a computed rate, so metric-reading.value with entity naming the person or role and period_start the month; metric.measurement_function says how it is worked out",
+     "fields": [
+      "metric-reading.value"
+     ],
      "holder": "metric-reading"
     },
     {
@@ -656,44 +671,49 @@
    "basis": "sourced",
    "source": "https://das.nebraska.gov/materiel/purchasing/113578%20O3/Attachment%205%20-%20Sample%20Quality%20Assurance%20Form%20(1).pdf",
    "writes": [
-    "support-case"
+    "contact-review"
    ],
    "contents": [
     {
      "item": "Which contact was reviewed, its date and reason, and where the recording is",
-     "state": "held",
-     "fix": null,
-     "note": "external_id names the conversation in the helpdesk, where the messages stay by design, so the case needs no transcript. Part of this is not in the source of this row (where the recording is): our own addition.",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "the review names the exchange in interaction and what it was reviewed from in recording; support-case.opened and support-case.reason hold its date and its reason, and support-case.external_id names the conversation in the helpdesk, where the messages stay by design. Part of this is not in the source of this row (where the recording is): our own addition.",
      "fields": [
-      "support-case.id",
-      "support-case.opened",
-      "support-case.reason",
-      "support-case.external_id"
-     ]
+      "contact-review.interaction",
+      "contact-review.recording"
+     ],
+     "holder": "support-case"
     },
     {
      "item": "Who handled it and how long it took",
-     "state": "held",
-     "fix": null,
-     "note": "support-case.owner holds who is working the case now, and who handled it once it is resolved, by people record id or role and never by name; support-case.handling_minutes holds minutes of work the case took, the writing up included, as the helpdesk or the handler records it",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "the review names whose exchange it was in worker, by people record id and never by name; support-case.handling_minutes holds the minutes of work the case took, the writing up included",
      "fields": [
-      "support-case.owner",
-      "support-case.handling_minutes"
-     ]
+      "contact-review.worker"
+     ],
+     "holder": "support-case"
     },
     {
      "item": "Who reviewed it and when",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "contact-review, a record type drafted on December 23 and not on main, holds it in marked_by and would have to gain the day of the review",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "contact-review.marked_by and contact-review.reviewed_on hold it",
+     "fields": [
+      "contact-review.marked_by",
+      "contact-review.reviewed_on"
+     ]
     },
     {
      "item": "The answer to each criterion, with a comment on what it rests on",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "contact-review, a record type drafted on December 23 and not on main, holds it in marks[].mark, marks[].why",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "contact-review.marks[].mark and contact-review.marks[].why hold it",
+     "fields": [
+      "contact-review.marks[].mark",
+      "contact-review.marks[].why"
+     ]
     },
     {
      "item": "The criteria every contact is read against, what fails one outright and how many are checked",
@@ -1106,7 +1126,9 @@
    "alternative": "Lead form filled in at first contact",
    "basis": "sourced",
    "source": "https://www.commbank.com.au/content/dam/commbank/other-sites/commbankbrokers/download-pdf/Commercial_connect_referral_advice.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "Who the customer is, and that they are one already",
@@ -1464,14 +1486,19 @@
    "alternative": "Learning review of one complaint, step by step",
    "basis": "sourced",
    "source": "https://www.blaby.gov.uk/media/jf2pe0aa/annual-complaints-report-2025-1.pdf",
-   "writes": [],
+   "writes": [
+    "metric-reading"
+   ],
    "contents": [
     {
      "item": "How many complaints, by what they were about, against the period before",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "a count is computed: metric-reading.value with entity for the reason and period_start and as_of for the period, over cases of kind complaint",
-     "fields": [],
+     "note": "only the complaints with a finding are counted, by reason; a count is computed: metric-reading.value with entity for the reason and period_start and as_of for the period, over cases of kind complaint",
+     "fields": [
+      "metric-reading.count",
+      "metric-reading.entity"
+     ],
      "holder": "metric-reading"
     },
     {
@@ -1484,11 +1511,14 @@
     },
     {
      "item": "The share upheld, partly upheld and not upheld",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "metric-reading.value, computed from support-case.complaint.issues[].finding",
-     "fields": [],
-     "holder": "metric-reading"
+     "fields": [
+      "metric-reading.value",
+      "metric-reading.entity"
+     ],
+     "holder": null
     },
     {
      "item": "What an outside body decided on the ones taken further",
@@ -1533,7 +1563,8 @@
    "basis": "sourced",
    "source": "https://cdn.shopify.com/s/files/1/0029/0121/3245/files/Zepf_Surgical_RMA_Form.pdf",
    "writes": [
-    "return-authorisation"
+    "return-authorisation",
+    "returned-item"
    ],
    "contents": [
     {
@@ -1549,12 +1580,15 @@
     },
     {
      "item": "Each product going back with its quantity and its lot or serial number",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "return-authorisation.lines[].item, return-authorisation.lines[].quantity hold part of it; returned-item, a record type drafted on December 23 and not on main, holds it in lot, serial",
+     "state": "held",
+     "fix": null,
+     "note": "returned-item.item, returned-item.lot and returned-item.serial hold it, beside return-authorisation.lines[].item, return-authorisation.lines[].quantity",
      "fields": [
       "return-authorisation.lines[].item",
-      "return-authorisation.lines[].quantity"
+      "return-authorisation.lines[].quantity",
+      "returned-item.item",
+      "returned-item.lot",
+      "returned-item.serial"
      ]
     },
     {
@@ -1619,7 +1653,8 @@
    "basis": "sourced",
    "source": "https://www.law.cornell.edu/cfr/text/21/211.204",
    "writes": [
-    "return-authorisation"
+    "return-authorisation",
+    "returned-item"
    ],
    "contents": [
     {
@@ -1633,11 +1668,13 @@
     },
     {
      "item": "How many units actually arrived against how many were authorized",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "return-authorisation.lines[].quantity holds part of it; returned-item, a record type drafted on December 23 and not on main, holds it in received_on. Part of this is not in the source of this row (the comparison with how many units were authorized): our own addition.",
+     "state": "held",
+     "fix": null,
+     "note": "returned-item.return and returned-item.received_on hold it, beside return-authorisation.lines[].quantity. Part of this is not in the source of this row (the comparison with how many units were authorized): our own addition.",
      "fields": [
-      "return-authorisation.lines[].quantity"
+      "return-authorisation.lines[].quantity",
+      "returned-item.return",
+      "returned-item.received_on"
      ]
     },
     {
@@ -1661,10 +1698,13 @@
     },
     {
      "item": "What was finally done with the units, and when",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "returned-item, a record type drafted on December 23 and not on main, holds it in ended.where, ended.on",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "returned-item.ended.where and returned-item.ended.on hold it",
+     "fields": [
+      "returned-item.ended.where",
+      "returned-item.ended.on"
+     ]
     },
     {
      "item": "Whether the reason points at other units, and the investigation opened",
@@ -1694,7 +1734,9 @@
    "alternative": "Section 15(b) full report to the CPSC (16 CFR 1115.13(d))",
    "basis": "sourced",
    "source": "https://assets.publishing.service.gov.uk/media/698ddee043eb912f2e15b35d/product-safety-and-noncompliance-notification-form.odt",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "Who is notifying: registered name, address, company number and role in the supply chain",
@@ -1770,7 +1812,9 @@
    "alternative": "Online product registration page",
    "basis": "sourced",
    "source": "https://www.govinfo.gov/content/pkg/CFR-2017-title16-vol2/pdf/CFR-2017-title16-vol2-part1130.pdf",
-   "writes": [],
+   "writes": [
+    "product-registration"
+   ],
    "contents": [
     {
      "item": "The product model and its date of manufacture, printed by the business",
@@ -1782,24 +1826,31 @@
     },
     {
      "item": "Which unit this person holds",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "product-registration, a record type drafted on December 23 and not on main, holds it in serial. Not in the source of this row: our own addition.",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "product-registration.serial and product-registration.batch hold it. Not in the source of this row: our own addition.",
+     "fields": [
+      "product-registration.serial",
+      "product-registration.batch"
+     ]
     },
     {
      "item": "The day it was registered and how: card, web page or email",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "product-registration, a record type drafted on December 23 and not on main, holds it in registered_on and would have to gain how it was registered. Part of this is not in the source of this row (the day it was registered, and a note of which way was used): our own addition.",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "product-registration.registered_on and product-registration.registered_by hold it. Part of this is not in the source of this row (the day it was registered, and a note of which way was used): our own addition.",
+     "fields": [
+      "product-registration.registered_on",
+      "product-registration.registered_by"
+     ]
     },
     {
      "item": "How to reach the holder: name, address, email and phone",
      "state": "absent",
-     "fix": "add-field",
-     "note": "customer-account, a record type drafted on December 23 and not on main, holds it in contact_points",
-     "fields": []
+     "fix": "other-record",
+     "note": "customer-account.contact_points names the outside system that keeps each address, phone number and email",
+     "fields": [],
+     "holder": "customer-account"
     },
     {
      "item": "The promise to use the details only for a safety alert or a recall, and how long they are kept",
@@ -1820,7 +1871,8 @@
    "basis": "sourced",
    "source": "https://www.carefreeofcolorado.com/wp-content/uploads/Carefree-Warranty-Claim-Form.pdf",
    "writes": [
-    "support-case"
+    "support-case",
+    "warranty-claim"
    ],
    "contents": [
     {
@@ -1845,43 +1897,50 @@
     {
      "item": "Which product and which unit of it",
      "state": "partly",
-     "fix": "add-field",
-     "note": "support-case.product holds part of it; product-registration, a record type drafted on December 23 and not on main, holds it in serial",
+     "fix": "other-record",
+     "note": "support-case.product holds part of it; product-registration.product and product-registration.serial hold it, and this activity reads it",
      "fields": [
       "support-case.product"
-     ]
+     ],
+     "holder": "product-registration"
     },
     {
      "item": "When it was bought, with the proof of purchase",
      "state": "partly",
-     "fix": "add-field",
-     "note": "support-case.order holds part of it; product-registration, a record type drafted on December 23 and not on main, holds it in bought_on. Part of this is not in the source of this row (the proof of purchase): our own addition.",
+     "fix": "other-record",
+     "note": "support-case.order holds part of it; product-registration.bought_on and product-registration.proof hold it, and this activity reads it. Part of this is not in the source of this row (the proof of purchase): our own addition.",
      "fields": [
       "support-case.order"
-     ]
+     ],
+     "holder": "product-registration"
     },
     {
      "item": "What went wrong and when it was found",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "support-case.summary holds part of it; warranty-claim, a record type drafted on December 23 and not on main, would have to gain the day the fault was found. Part of this is not in the source of this row (when the fault was found): our own addition.",
+     "state": "held",
+     "fix": null,
+     "note": "warranty-claim.failed_on holds it, beside support-case.summary. Part of this is not in the source of this row (when the fault was found): our own addition.",
      "fields": [
-      "support-case.summary"
+      "support-case.summary",
+      "warranty-claim.failed_on"
      ]
     },
     {
      "item": "What the claimant asks for",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in chosen.remedy",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "warranty-claim.asks_for holds it",
+     "fields": [
+      "warranty-claim.asks_for"
+     ]
     },
     {
      "item": "The photos and papers sent with the claim",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in proof.sent",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "warranty-claim.proof.sent holds it",
+     "fields": [
+      "warranty-claim.proof.sent"
+     ]
     }
    ]
   },
@@ -1894,7 +1953,8 @@
    "basis": "sourced",
    "source": "https://www.law.cornell.edu/cfr/text/16/701.3",
    "writes": [
-    "support-case"
+    "support-case",
+    "warranty-claim"
    ],
    "contents": [
     {
@@ -1914,17 +1974,25 @@
     },
     {
      "item": "Whether the fault appeared inside the term",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "product-registration, a record type drafted on December 23 and not on main, holds it in bought_on; warranty-claim, a record type drafted on December 23 and not on main, holds it in cover.covered and would have to gain the day the fault was found. Part of this is not in the source of this row (the check of when this fault appeared against the term): from APQC's definition of the activity.",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "warranty-claim.failed_on, warranty-claim.cover.covered and warranty-claim.cover.why hold it. Part of this is not in the source of this row (the check of when this fault appeared against the term): from APQC's definition of the activity.",
+     "fields": [
+      "warranty-claim.failed_on",
+      "warranty-claim.cover.covered",
+      "warranty-claim.cover.why"
+     ]
     },
     {
      "item": "Whether the part and the fault are covered or excluded, and the term that says so",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in problem, cover.covered, cover.term and would have to gain the part that failed. Part of this is not in the source of this row (the finding for this part and fault, and naming the term that decides it): our own addition.",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "warranty-claim.failed_part.name, warranty-claim.cover.covered and warranty-claim.cover.term hold it. Part of this is not in the source of this row (the finding for this part and fault, and naming the term that decides it): our own addition.",
+     "fields": [
+      "warranty-claim.failed_part.name",
+      "warranty-claim.cover.covered",
+      "warranty-claim.cover.term"
+     ]
     },
     {
      "item": "The rights the law gives the claimant whatever the terms say",
@@ -1945,25 +2013,33 @@
    "basis": "sourced",
    "source": "https://www.dcma.mil/Portals/31/Documents/Policy/DCMA_INST_1102.pdf",
    "writes": [
-    "support-case"
+    "support-case",
+    "warranty-claim",
+    "returned-item"
    ],
    "contents": [
     {
      "item": "The claim being answered and the item and fault under investigation",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "support-case.id, support-case.summary hold part of it; warranty-claim, a record type drafted on December 23 and not on main, holds it in problem and would have to gain the part that failed",
+     "state": "held",
+     "fix": null,
+     "note": "warranty-claim.case and warranty-claim.failed_part.name hold it, beside support-case.id, support-case.summary",
      "fields": [
       "support-case.id",
-      "support-case.summary"
+      "support-case.summary",
+      "warranty-claim.case",
+      "warranty-claim.failed_part.name"
      ]
     },
     {
      "item": "How the item was examined, by whom and when",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "returned-item, a record type drafted on December 23 and not on main, holds it in checks. Our own addition: the date the item was examined, and a field for how it was examined.",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "returned-item.checks[].how, returned-item.checks[].by and returned-item.checks[].on hold it. Our own addition: the date the item was examined, and a field for how it was examined.",
+     "fields": [
+      "returned-item.checks[].how",
+      "returned-item.checks[].by",
+      "returned-item.checks[].on"
+     ]
     },
     {
      "item": "The defective item received back and its condition",
@@ -1975,10 +2051,13 @@
     },
     {
      "item": "What the examination found",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in investigation.cause",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "warranty-claim.investigation.found and warranty-claim.investigation.shown_by hold it",
+     "fields": [
+      "warranty-claim.investigation.found",
+      "warranty-claim.investigation.shown_by"
+     ]
     },
     {
      "item": "The cause of the fault",
@@ -2002,7 +2081,7 @@
      "item": "The corrective action recommended",
      "state": "absent",
      "fix": "other-record",
-     "note": "corrective-action.steps[].step holds it with an owner, a date and closing evidence; the activity only asks for one through a request that is not built",
+     "note": "corrective-action.steps[].step holds it with an owner, a date and closing evidence",
      "fields": [],
      "holder": "corrective-action"
     }
@@ -2017,15 +2096,19 @@
    "basis": "sourced",
    "source": "https://www.boeingsuppliers.com/anaheim/flysheets/881-g-88.pdf",
    "writes": [
-    "support-case"
+    "support-case",
+    "warranty-claim"
    ],
    "contents": [
     {
      "item": "The part that failed and who supplied it",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in problem and would have to gain the part that failed; supplier-recovery-claim, a record type drafted on December 23 and not on main, holds it in supplier. Part of this is not in the source of this row (which part failed (no part name or number field)): our own addition.",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "warranty-claim.failed_part.name and warranty-claim.responsible.supplier hold it. Part of this is not in the source of this row (which part failed (no part name or number field)): our own addition.",
+     "fields": [
+      "warranty-claim.failed_part.name",
+      "warranty-claim.responsible.supplier"
+     ]
     },
     {
      "item": "The purchase order the part was bought on",
@@ -2054,10 +2137,12 @@
     },
     {
      "item": "Who is responsible: the business, the supplier or the customer",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in pays.who. Part of this is not in the source of this row (the customer as a possible responsible party): our own addition.",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "warranty-claim.responsible.who holds it. Part of this is not in the source of this row (the customer as a possible responsible party): our own addition.",
+     "fields": [
+      "warranty-claim.responsible.who"
+     ]
     }
    ]
   },
@@ -2070,17 +2155,21 @@
    "basis": "sourced",
    "source": "https://form.jotform.com/230926687168166",
    "writes": [
-    "support-case"
+    "support-case",
+    "warranty-claim"
    ],
    "contents": [
     {
      "item": "The unit, the part and the fault the work is for",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "support-case.summary, support-case.product hold part of it; product-registration, a record type drafted on December 23 and not on main, holds it in serial; warranty-claim, a record type drafted on December 23 and not on main, holds it in problem and would have to gain the part that failed",
+     "state": "held",
+     "fix": null,
+     "note": "warranty-claim.registration, warranty-claim.failed_part.name and warranty-claim.investigation.found hold it, beside support-case.summary, support-case.product",
      "fields": [
       "support-case.summary",
-      "support-case.product"
+      "support-case.product",
+      "warranty-claim.registration",
+      "warranty-claim.failed_part.name",
+      "warranty-claim.investigation.found"
      ]
     },
     {
@@ -2100,10 +2189,12 @@
     },
     {
      "item": "The amount approved before the work starts",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "warranty-claim, a record type drafted on December 23 and not on main, would have to gain the amount approved before the work starts. Not in the source of this row: our own addition.",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "warranty-claim.approved_up_to holds it. Not in the source of this row: our own addition.",
+     "fields": [
+      "warranty-claim.approved_up_to"
+     ]
     },
     {
      "item": "Who approved it and when",
@@ -2131,45 +2222,56 @@
    "alternative": null,
    "basis": "sourced",
    "source": "https://lawfilesext.leg.wa.gov/law/WAC/WAC%20%2044%20%20TITLE/WAC%20%2044%20-%2010%20%20CHAPTER/WAC%20%2044%20-%2010%20-200.htm",
-   "writes": [],
+   "writes": [
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "The claim being decided",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.question states it and decides.path names the case file. Not in the source of this row: our own addition.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.question"
+     ],
+     "holder": null
     },
     {
      "item": "The findings of fact it rests on",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.reasons[] holds each claim for or against with its citations, so the investigation's finding and cause are cited and not copied",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.reasons[]"
+     ],
+     "holder": null
     },
     {
      "item": "The warranty term or exclusion applied to those facts",
      "state": "absent",
-     "fix": "add-field",
-     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in cover.term. Part of this is not in the source of this row (a rule that the written decision names the warranty term or exclusion applied): from APQC's definition of the activity.",
-     "fields": []
+     "fix": "other-record",
+     "note": "warranty-claim.cover.term holds it. Part of this is not in the source of this row (a rule that the written decision names the warranty term or exclusion applied): from APQC's definition of the activity.",
+     "fields": [],
+     "holder": "warranty-claim"
     },
     {
      "item": "Approved or rejected",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.answer and status hold it; the case points at the decision and does not repeat the answer",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.answer",
+      "decision-record.status"
+     ],
+     "holder": null
     },
     {
      "item": "The remedy granted",
      "state": "absent",
-     "fix": "add-field",
-     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in done.what",
-     "fields": []
+     "fix": "other-record",
+     "note": "warranty-claim.remedy.what holds it",
+     "fields": [],
+     "holder": "warranty-claim"
     },
     {
      "item": "The amount granted and how it was worked out",
@@ -2181,11 +2283,14 @@
     },
     {
      "item": "Who decided and the date",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.decided_by and decided_at hold both, and the reversal of an earlier answer stays in its versions",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.decided_by",
+      "decision-record.decided_at"
+     ],
+     "holder": null
     }
    ]
   },
@@ -2197,13 +2302,15 @@
    "alternative": "Reply sent from the helpdesk with the same contents",
    "basis": "sourced",
    "source": "https://www.law.cornell.edu/cfr/text/40/85.2106",
-   "writes": [],
+   "writes": [
+    "interaction"
+   ],
    "contents": [
     {
      "item": "The claim it answers, by number and date received",
      "state": "absent",
      "fix": "other-record",
-     "note": "support-case.id and opened hold both; the activity writes no record type that exists. Not in the source of this row: our own addition.",
+     "note": "support-case.id and opened hold both. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "support-case"
     },
@@ -2218,9 +2325,10 @@
     {
      "item": "For a denial, the basis in writing: the term applied and the finding that brings the claim under it",
      "state": "absent",
-     "fix": "add-field",
-     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in cover.term, investigation.cause. Part of this is not in the source of this row (the term applied and the finding, for denials not about an uncertified part): our own addition.",
-     "fields": []
+     "fix": "other-record",
+     "note": "warranty-claim.cover.term and warranty-claim.investigation.found hold it. Part of this is not in the source of this row (the term applied and the finding, for denials not about an uncertified part): our own addition.",
+     "fields": [],
+     "holder": "warranty-claim"
     },
     {
      "item": "How the claimant can contest a denial",
@@ -2238,11 +2346,15 @@
     },
     {
      "item": "The date it went to the claimant and how",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "interaction.happened_at, kind and customer hold the sending. Not in the source of this row: our own addition.",
-     "fields": [],
-     "holder": "interaction"
+     "fields": [
+      "interaction.happened_at",
+      "interaction.kind",
+      "interaction.customer"
+     ],
+     "holder": null
     },
     {
      "item": "The letter as it was sent",
@@ -2262,7 +2374,9 @@
    "alternative": null,
    "basis": "sourced",
    "source": "https://training.fema.gov/instructors/docs/sf-1034%20-%20public%20voucher%20for%20purchases%20and%20services.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "Who is paid",
@@ -2307,9 +2421,10 @@
     {
      "item": "Which claim it settles",
      "state": "absent",
-     "fix": "add-field",
-     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in done.amount and would have to gain the payment id. Not in the source of this row: our own addition.",
-     "fields": []
+     "fix": "other-record",
+     "note": "warranty-claim.payment holds it. Not in the source of this row: our own addition.",
+     "fields": [],
+     "holder": "warranty-claim"
     }
    ]
   },
@@ -2322,26 +2437,31 @@
    "basis": "sourced",
    "source": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.3",
    "writes": [
-    "support-case"
+    "support-case",
+    "warranty-claim"
    ],
    "contents": [
     {
      "item": "The claim number, the cover claimed under and the date of the loss",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "support-case.id, support-case.product hold part of it; warranty-claim, a record type drafted on December 23 and not on main, would have to gain the day the fault was found",
+     "state": "held",
+     "fix": null,
+     "note": "warranty-claim.case, warranty-claim.cover.term and warranty-claim.failed_on hold it, beside support-case.id, support-case.product",
      "fields": [
       "support-case.id",
-      "support-case.product"
+      "support-case.product",
+      "warranty-claim.case",
+      "warranty-claim.cover.term",
+      "warranty-claim.failed_on"
      ]
     },
     {
      "item": "The final decision, with the date it was accepted or denied",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "support-case.refund.decision holds part of it; warranty-claim, a record type drafted on December 23 and not on main, holds it in cover and would have to gain the decision id",
+     "state": "held",
+     "fix": null,
+     "note": "warranty-claim.decision holds it, beside support-case.refund.decision",
      "fields": [
-      "support-case.refund.decision"
+      "support-case.refund.decision",
+      "warranty-claim.decision"
      ]
     },
     {
@@ -2394,7 +2514,8 @@
    "basis": "proposal",
    "source": "Our own reading of what a claim's records must agree on; the only template found was a software vendor's page, which is not used as a source",
    "writes": [
-    "support-case"
+    "support-case",
+    "warranty-claim"
    ],
    "contents": [
     {
@@ -2435,10 +2556,14 @@
     },
     {
      "item": "What does not match and who is following it up, with the date it was checked",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in done.differs and would have to gain the day the claim was checked against its records",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "warranty-claim.checked.differs, warranty-claim.checked.by and warranty-claim.checked.on hold it",
+     "fields": [
+      "warranty-claim.checked.differs",
+      "warranty-claim.checked.by",
+      "warranty-claim.checked.on"
+     ]
     },
     {
      "item": "How many claims are unpaid and for how long",
@@ -2458,35 +2583,47 @@
    "alternative": "Report of discrepancy sent to the supplier (US Standard Form 364)",
    "basis": "sourced",
    "source": "https://portal.rockwellcollins.com/fr/web/support-self-service/commercial-claim-form/-/document_library/UyB0Id4ncExU/view_file/5269801",
-   "writes": [],
+   "writes": [
+    "supplier-recovery-claim",
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "The supplier the cost is claimed from",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "supplier-recovery-claim, a record type drafted on December 23 and not on main, holds it in supplier. Part of this is not in the source of this row (a field for the supplier's name, as the form is one supplier's own): our own addition.",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "supplier-recovery-claim.supplier holds it. Part of this is not in the source of this row (a field for the supplier's name, as the form is one supplier's own): our own addition.",
+     "fields": [
+      "supplier-recovery-claim.supplier"
+     ]
     },
     {
      "item": "The claim's references: the supplier's claim number and the order the part was bought on",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "supplier-recovery-claim, a record type drafted on December 23 and not on main, holds it in purchase_order and would have to gain the supplier's own claim number. Part of this is not in the source of this row (the order the part was bought on): our own addition.",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "supplier-recovery-claim.supplier_reference and supplier-recovery-claim.purchase_order hold it. Part of this is not in the source of this row (the order the part was bought on): our own addition.",
+     "fields": [
+      "supplier-recovery-claim.supplier_reference",
+      "supplier-recovery-claim.purchase_order"
+     ]
     },
     {
      "item": "The one failed part claimed for, by part number and serial number",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in problem and would have to gain the part that failed; product-registration, a record type drafted on December 23 and not on main, holds it in serial",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "supplier-recovery-claim.goods[].part_number and supplier-recovery-claim.goods[].ids hold it",
+     "fields": [
+      "supplier-recovery-claim.goods[].part_number",
+      "supplier-recovery-claim.goods[].ids"
+     ]
     },
     {
      "item": "The date it failed and the date it was put right",
      "state": "absent",
-     "fix": "add-field",
-     "note": "warranty-claim, a record type drafted on December 23 and not on main, would have to gain the day the fault was found",
-     "fields": []
+     "fix": "other-record",
+     "note": "warranty-claim.failed_on and warranty-claim.done.on hold it",
+     "fields": [],
+     "holder": "warranty-claim"
     },
     {
      "item": "What went wrong and what was done about it",
@@ -2498,10 +2635,15 @@
     },
     {
      "item": "The amount claimed, split into labour hours at a rate, parts at a price and freight",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "supplier-recovery-claim, a record type drafted on December 23 and not on main, holds it in worked_out",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "supplier-recovery-claim.costs[].what, supplier-recovery-claim.costs[].quantity, supplier-recovery-claim.costs[].rate and supplier-recovery-claim.costs[].sum hold it",
+     "fields": [
+      "supplier-recovery-claim.costs[].what",
+      "supplier-recovery-claim.costs[].quantity",
+      "supplier-recovery-claim.costs[].rate",
+      "supplier-recovery-claim.costs[].sum"
+     ]
     }
    ]
   },
@@ -2513,14 +2655,20 @@
    "alternative": "Credit note from the supplier, where the claim is accepted without talks",
    "basis": "sourced",
    "source": "https://www.sec.gov/Archives/edgar/data/0001144215/000119312504057408/dex10iiia1.htm",
-   "writes": [],
+   "writes": [
+    "supplier-recovery-claim",
+    "request"
+   ],
    "contents": [
     {
      "item": "The recalled product and the supplier's part that caused the fault",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "supplier-recovery-claim, a record type drafted on December 23 and not on main, holds it in goods",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "supplier-recovery-claim.recall and supplier-recovery-claim.goods[].what hold it",
+     "fields": [
+      "supplier-recovery-claim.recall",
+      "supplier-recovery-claim.goods[].what"
+     ]
     },
     {
      "item": "How the affected units are told apart, so only those are paid for",
@@ -2556,17 +2704,22 @@
     },
     {
      "item": "The cost record behind each reimbursement, traceable to one customer or site",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "supplier-recovery-claim, a record type drafted on December 23 and not on main, holds it in worked_out",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "supplier-recovery-claim.costs[].shown_by holds it",
+     "fields": [
+      "supplier-recovery-claim.costs[].shown_by"
+     ]
     },
     {
      "item": "How the recalled units go back to the supplier",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "supplier-recovery-claim, a record type drafted on December 23 and not on main, holds it in returns. Not in the source of this row: from APQC's definition of the activity.",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "supplier-recovery-claim.returns.how and supplier-recovery-claim.returns.paid_by hold it. Not in the source of this row: from APQC's definition of the activity.",
+     "fields": [
+      "supplier-recovery-claim.returns.how",
+      "supplier-recovery-claim.returns.paid_by"
+     ]
     },
     {
      "item": "What neither side admits, and how a dispute under the agreement is settled",
@@ -2629,9 +2782,10 @@
     {
      "item": "The unit the customer hands over, its condition and how to handle it",
      "state": "absent",
-     "fix": "add-field",
-     "note": "product-registration, a record type drafted on December 23 and not on main, holds it in serial; returned-item, a record type drafted on December 23 and not on main, holds it in checks[].condition",
-     "fields": []
+     "fix": "other-record",
+     "note": "returned-item.serial and returned-item.checks[].condition hold it",
+     "fields": [],
+     "holder": "returned-item"
     },
     {
      "item": "When the customer needs it and when it is expected to be done",
@@ -2666,7 +2820,9 @@
    "alternative": "Resource planning worksheet: what each job needs, what is on hand and what must be ordered",
    "basis": "sourced",
    "source": "https://training.fema.gov/EMIWeb/IS/ICSResource/assets/ICS%20Forms//ICS%20Form%20215,%20Operational%20Planning%20Worksheet%20(v3).pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "Each service order on the schedule: its number, what is to be done, who asked and its priority",
@@ -2924,12 +3080,13 @@
     {
      "item": "What is done about units still in the chain: how far the recall reaches, when sales stopped and how many units sit at each level",
      "state": "partly",
-     "fix": "add-field",
-     "note": "recall.scope.depth, recall.scope.sales_stopped_on hold part of it; recall-holder, a record type drafted on December 23 and not on main, holds it in holder.kind and units. Part of this is not in the source of this row (the date sales stopped): our own addition.",
+     "fix": "other-record",
+     "note": "recall.scope.depth, recall.scope.sales_stopped_on hold part of it; recall-holder.holder.kind and recall-holder.units.count hold it. Part of this is not in the source of this row (the date sales stopped): our own addition.",
      "fields": [
       "recall.scope.depth",
       "recall.scope.sales_stopped_on"
-     ]
+     ],
+     "holder": "recall-holder"
     },
     {
      "item": "Who runs it, and the decision a person took to start it",
@@ -3112,7 +3269,9 @@
    "alternative": "Recall status report (21 CFR 7.53)",
    "basis": "sourced",
    "source": "https://cpsc.gov/s3fs-public/Monthly%20Progress%20Report%20Instructional%20Guide%208.23.2017.pdf",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "The authority's case number for the recall",
@@ -3125,9 +3284,10 @@
     {
      "item": "Units affected and corrected so far, with the maker, distributors, retailers and consumers apart",
      "state": "absent",
-     "fix": "add-field",
-     "note": "recall-holder, a record type drafted on December 23 and not on main, holds it in holder.kind and units",
-     "fields": []
+     "fix": "other-record",
+     "note": "recall-holder.holder.kind, recall-holder.units.count and recall-holder.done[].count hold it",
+     "fields": [],
+     "holder": "recall-holder"
     },
     {
      "item": "Units corrected in this reporting period",
@@ -3148,9 +3308,10 @@
     {
      "item": "How many consumers were notified by each channel, and how many answered",
      "state": "absent",
-     "fix": "add-field",
-     "note": "recall-holder, a record type drafted on December 23 and not on main, holds it in told",
-     "fields": []
+     "fix": "other-record",
+     "note": "recall-holder.told[].by and recall-holder.answer.what hold it",
+     "fields": [],
+     "holder": "recall-holder"
     },
     {
      "item": "The period covered, when it was due and proof it was sent",
@@ -3171,31 +3332,41 @@
    "basis": "sourced",
    "source": "https://www.fsis.usda.gov/sites/default/files/FSIS-Form/8400-4.pdf",
    "writes": [
-    "recall"
+    "recall",
+    "recall-holder"
    ],
    "contents": [
     {
      "item": "Which holder was asked, by whom, how and on what day",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "recall-holder, a record type drafted on December 23 and not on main, holds it in holder, checked.by, checked.how, checked.on",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "recall-holder.holder.kind, recall-holder.checked[].by, recall-holder.checked[].how and recall-holder.checked[].on hold it",
+     "fields": [
+      "recall-holder.holder.kind",
+      "recall-holder.checked[].by",
+      "recall-holder.checked[].how",
+      "recall-holder.checked[].on"
+     ]
     },
     {
      "item": "Whether the recall notice reached the holder",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "recall.notified holds part of it; recall-holder, a record type drafted on December 23 and not on main, holds it in told[].reached",
+     "state": "held",
+     "fix": null,
+     "note": "recall-holder.told[].reached holds it, beside recall.notified",
      "fields": [
-      "recall.notified"
+      "recall.notified",
+      "recall-holder.told[].reached"
      ]
     },
     {
      "item": "Whether the holder followed the instructions, and how many units they still have",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "recall-holder, a record type drafted on December 23 and not on main, holds it in done and would have to gain the units still held when checked",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "recall-holder.done[].what and recall-holder.checked[].units_left hold it",
+     "fields": [
+      "recall-holder.done[].what",
+      "recall-holder.checked[].units_left"
+     ]
     },
     {
      "item": "What came back from holders under the recall",
@@ -3217,10 +3388,12 @@
     },
     {
      "item": "The verdict: effective, ineffective or out of business",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "recall-holder, a record type drafted on December 23 and not on main, would have to gain the verdict of the check. Our own addition: the three verdicts.",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "recall-holder.checked[].verdict holds it. Our own addition: the three verdicts.",
+     "fields": [
+      "recall-holder.checked[].verdict"
+     ]
     },
     {
      "item": "How many checks were made and what share found the recall effective",
@@ -3247,28 +3420,31 @@
     {
      "item": "Every unit accounted for: made, recovered at each level and never found",
      "state": "partly",
-     "fix": "add-field",
-     "note": "recall.units, recall.remedied hold part of it; recall-holder, a record type drafted on December 23 and not on main, holds it in holder.kind and units",
+     "fix": "other-record",
+     "note": "recall.units, recall.remedied hold part of it; recall-holder.holder.kind, recall-holder.units.count and recall-holder.done[].count hold it",
      "fields": [
       "recall.units",
       "recall.remedied"
-     ]
+     ],
+     "holder": "recall-holder"
     },
     {
      "item": "What was done with the recovered units, with proof",
      "state": "absent",
-     "fix": "add-field",
-     "note": "recall-holder, a record type drafted on December 23 and not on main, holds it in done[].what, done[].count, checked.how",
-     "fields": []
+     "fix": "other-record",
+     "note": "recall-holder.done[].what, recall-holder.done[].count and recall-holder.done[].shown_by hold it",
+     "fields": [],
+     "holder": "recall-holder"
     },
     {
      "item": "Proof that everyone was told: each notice, its channel and its date",
      "state": "partly",
-     "fix": "add-field",
-     "note": "recall.notified holds part of it; recall-holder, a record type drafted on December 23 and not on main, holds it in holder, told[].by, told[].on",
+     "fix": "other-record",
+     "note": "recall.notified holds part of it; recall-holder.told[].by and recall-holder.told[].on hold it",
      "fields": [
       "recall.notified"
-     ]
+     ],
+     "holder": "recall-holder"
     },
     {
      "item": "The cause that was found and the action taken so it does not happen again",
@@ -3414,7 +3590,10 @@
    "alternative": "Contact driver review, one line per reason customers get in touch",
    "basis": "sourced",
    "source": "https://tsbde.texas.gov/78i8ljhbj/2024-TSBDE-Report-on-Customer-Service.pdf",
-   "writes": [],
+   "writes": [
+    "metric-reading",
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "Which customers were asked, how, and over what dates",
@@ -3434,11 +3613,15 @@
     },
     {
      "item": "Each measure's result beside the round before, with the number of answers",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "metric-reading.value, count, as_of and entity, one reading per round and customer group, so the comparison is read and not stored",
-     "fields": [],
-     "holder": "metric-reading"
+     "fields": [
+      "metric-reading.value",
+      "metric-reading.count",
+      "metric-reading.as_of"
+     ],
+     "holder": null
     },
     {
      "item": "What customers' comments and cases have in common, and what explains the weak results",
@@ -3458,11 +3641,15 @@
     },
     {
      "item": "The improvements chosen, and why these first",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.answer, options[] and reasons[] hold the choice and its grounds. Part of this is not in the source of this row (an order among the improvements, with a reason for each one's place): our own addition.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.answer",
+      "decision-record.options[]",
+      "decision-record.reasons[]"
+     ],
+     "holder": null
     },
     {
      "item": "Whether the last round's changes worked",
@@ -3482,14 +3669,18 @@
    "alternative": "Feature request filed on the product team's own list",
    "basis": "sourced",
    "source": "https://gitlab.com/gitlab-com/content-sites/handbook/-/raw/main/content/handbook/product/product-management/_index.md",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "What customers are trying to do and what stops them",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "request.about holds it in plain words; research-synthesis.findings[] holds the evidence, which 6.5.1.2 reports",
-     "fields": [],
+     "note": "the request says what customers rated low, and what they try to do only where a case says it; request.about holds it in plain words; research-synthesis.findings[] holds the evidence, which 6.5.1.2 reports",
+     "fields": [
+      "request.about"
+     ],
      "holder": "request"
     },
     {
@@ -3526,19 +3717,24 @@
     },
     {
      "item": "Links to the cases behind it, in place of customers' names",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "request.basis[] lists the records it was raised from as type/id",
-     "fields": [],
-     "holder": "request"
+     "fields": [
+      "request.basis[]"
+     ],
+     "holder": null
     },
     {
      "item": "Who is asked to act, and what they answered",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "request.wants names the record type and so its owner, and request.status whether it was approved or rejected. Part of this is not in the source of this row (a place in the feedback template for the product manager's answer): our own addition.",
-     "fields": [],
-     "holder": "request"
+     "fields": [
+      "request.wants",
+      "request.status"
+     ],
+     "holder": null
     }
    ]
   },
@@ -3630,15 +3826,21 @@
    "alternative": "Complaints section of the annual service review",
    "basis": "sourced",
    "source": "https://www.nelincs.gov.uk/assets/uploads/2021/05/11.-Adult-Services-Annual-Complaints-Report-Nov-2021.pdf",
-   "writes": [],
+   "writes": [
+    "metric-reading"
+   ],
    "contents": [
     {
      "item": "How satisfied complainants were with the handling, with how many answered",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "metric-reading.value, .count and .as_of hold the score, the answers behind it and its date, and metric.measurement_function holds how it is worked out",
-     "fields": [],
-     "holder": "metric-reading"
+     "fields": [
+      "metric-reading.value",
+      "metric-reading.count",
+      "metric-reading.as_of"
+     ],
+     "holder": null
     },
     {
      "item": "Complaints in the period by category, such as speed, accuracy, courtesy or price, against the last period",
@@ -3698,7 +3900,10 @@
    "alternative": "Top issues page of the monthly complaints report",
    "basis": "sourced",
    "source": "https://files.consumerfinance.gov/f/documents/201704_cfpb_Monthly-Complaint-Report.pdf",
-   "writes": [],
+   "writes": [
+    "metric-reading",
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "Each common issue in one line, with what customers say goes wrong",
@@ -3710,10 +3915,13 @@
     },
     {
      "item": "How many complaints share the issue, its share of all complaints and the change since last time",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "metric-reading.value with .entity naming the issue and .period_start and .as_of naming the window; it is counted, never typed on a case. Part of this is not in the source of this row (number of complaints per issue and its change since last time): our own addition.",
-     "fields": [],
+     "note": "the number is kept by reason, and the share of all complaints is not; metric-reading.value with .entity naming the issue and .period_start and .as_of naming the window; it is counted, never typed on a case. Part of this is not in the source of this row (number of complaints per issue and its change since last time): our own addition.",
+     "fields": [
+      "metric-reading.value",
+      "metric-reading.entity"
+     ],
      "holder": "metric-reading"
     },
     {
@@ -4016,14 +4224,20 @@
    "alternative": "Importance against satisfaction grid, one point per aspect",
    "basis": "sourced",
    "source": "https://www.gw.govt.nz/assets/Uploads/2017-274.pdf",
-   "writes": [],
+   "writes": [
+    "metric-reading"
+   ],
    "contents": [
     {
      "item": "Overall satisfaction and likelihood to recommend, against the last survey",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "metric-reading.value, .count and .as_of hold each reading, and the readings in order are the trend. Part of this is not in the source of this row (last year's figure for likelihood to recommend): our own addition.",
-     "fields": [],
+     "note": "satisfaction is kept by product, and likelihood to recommend is not; metric-reading.value, .count and .as_of hold each reading, and the readings in order are the trend. Part of this is not in the source of this row (last year's figure for likelihood to recommend): our own addition.",
+     "fields": [
+      "metric-reading.value",
+      "metric-reading.count",
+      "metric-reading.as_of"
+     ],
      "holder": "metric-reading"
     },
     {
@@ -4084,7 +4298,9 @@
    "alternative": "Feedback review meeting notes",
    "basis": "sourced",
    "source": "https://coda.io/@codatemplates/voice-of-customer-report",
-   "writes": [],
+   "writes": [
+    "request"
+   ],
    "contents": [
     {
      "item": "The themes customers raised most, with counts and the change over the last months",
@@ -4096,10 +4312,12 @@
     },
     {
      "item": "What customers said in their own words, and how it ended for them",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "survey-response.answers[].text holds the words; support-case holds only a summary by design, with the conversation left in the helpdesk under .external_id",
-     "fields": [],
+     "note": "the words are quoted, and how it ended is not; survey-response.answers[].text holds the words; support-case holds only a summary by design, with the conversation left in the helpdesk under .external_id",
+     "fields": [
+      "request.about"
+     ],
      "holder": "survey-response"
     },
     {
@@ -4120,11 +4338,16 @@
     },
     {
      "item": "Which team is asked to act and what is asked of them",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "request.wants names the record type wanted, whose owner is the team, and .about, .basis and .from hold what is asked, the records behind it and who raised it. Not in the source of this row: our own addition.",
-     "fields": [],
-     "holder": "request"
+     "fields": [
+      "request.wants",
+      "request.about",
+      "request.basis[]",
+      "request.from"
+     ],
+     "holder": null
     },
     {
      "item": "What the team decided and why, so customers can be told",
@@ -4211,11 +4434,12 @@
     {
      "item": "Satisfaction of customers whose claim was paid against those refused",
      "state": "partly",
-     "fix": "add-field",
-     "note": "survey-response.case holds part of it; warranty-claim, a record type drafted on December 23 and not on main, holds it in cover.covered. Not in the source of this row: our own addition.",
+     "fix": "other-record",
+     "note": "survey-response.case holds part of it; warranty-claim.cover.covered and warranty-claim.done.what hold it. Not in the source of this row: our own addition.",
      "fields": [
       "survey-response.case"
-     ]
+     ],
+     "holder": "warranty-claim"
     }
    ]
   },
@@ -4227,44 +4451,56 @@
    "alternative": "Warranty dashboard, one page a month",
    "basis": "sourced",
    "source": "https://www.toronto.ca/legdocs/mmis/2014/au/bgrd/backgroundfile-67395.pdf",
-   "writes": [],
+   "writes": [
+    "metric-reading"
+   ],
    "contents": [
     {
      "item": "The number and share of units sold that came back under warranty, for each product and part",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "metric-reading.value and .count hold the figure and .entity the product or part; metric.measurement_function says what it is divided by. Part of this is not in the source of this row (the share of the units sold, for each product and part): our own addition.",
-     "fields": [],
-     "holder": "metric-reading"
+     "fields": [
+      "metric-reading.value",
+      "metric-reading.count",
+      "metric-reading.entity"
+     ],
+     "holder": null
     },
     {
      "item": "How the figures moved since the last report",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "the readings of one metric in date order, by metric-reading.as_of, are the trend; the report repeats none of them. Not in the source of this row: our own addition.",
-     "fields": [],
-     "holder": "metric-reading"
+     "fields": [
+      "metric-reading.as_of",
+      "metric-reading.value"
+     ],
+     "holder": null
     },
     {
      "item": "Claims approved, refused and still waiting",
      "state": "absent",
-     "fix": "add-field",
-     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in cover.covered",
-     "fields": []
+     "fix": "other-record",
+     "note": "warranty-claim.decision and warranty-claim.cover.covered hold it",
+     "fields": [],
+     "holder": "warranty-claim"
     },
     {
      "item": "Why claims were refused, and how much each reason accounts for",
      "state": "absent",
-     "fix": "add-field",
-     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in cover.why",
-     "fields": []
+     "fix": "other-record",
+     "note": "warranty-claim.cover.why holds it",
+     "fields": [],
+     "holder": "warranty-claim"
     },
     {
      "item": "What claims cost and how much was recovered from suppliers",
      "state": "absent",
-     "fix": "add-field",
-     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in done.amount; supplier-recovery-claim, a record type drafted on December 23 and not on main, holds it in agreed and would have to gain the sum the supplier paid back. Part of this is not in the source of this row (what the claims cost): our own addition.",
-     "fields": []
+     "fix": "other-record",
+     "note": "supplier-recovery-claim.recovered[].sum holds it. Part of this is not in the source of this row (what the claims cost): our own addition.",
+     "fields": [],
+     "holder": "supplier-recovery-claim"
     },
     {
      "item": "How long claims took to settle and how many are overdue",
@@ -4292,7 +4528,9 @@
    "alternative": "Internal audit of warranty administration",
    "basis": "sourced",
    "source": "https://www.uspsoig.gov/sites/default/files/reports/2023-01/DR-AR-09-004.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "How many claims were examined and how many were handled wrongly",
@@ -4328,11 +4566,14 @@
     },
     {
      "item": "Whether whoever runs warranties agrees, and their reasons",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.answer and .reasons hold the agreement or refusal with the arguments for and against",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.answer",
+      "decision-record.reasons[]"
+     ],
+     "holder": null
     },
     {
      "item": "Who does it by when, and what proves it worked",
@@ -4352,7 +4593,9 @@
    "alternative": "Warranty retirement proposal",
    "basis": "sourced",
    "source": "https://govinfo.gov/content/pkg/GAOREPORTS-NSIAD-96-88/pdf/GAOREPORTS-NSIAD-96-88.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "Every warranty offered: the product, what it covers, how long and what it is priced at",
@@ -4380,9 +4623,10 @@
     {
      "item": "What it costs to run, claims and handling together, against what it brings in",
      "state": "absent",
-     "fix": "add-field",
-     "note": "warranty-claim, a record type drafted on December 23 and not on main, holds it in done.amount. Part of this is not in the source of this row (claims and handling added together as the seller's cost): our own addition.",
-     "fields": []
+     "fix": "other-record",
+     "note": "warranty-claim.cost holds it. Part of this is not in the source of this row (claims and handling added together as the seller's cost): our own addition.",
+     "fields": [],
+     "holder": "warranty-claim"
     },
     {
      "item": "Which terms are worth keeping and which to change or drop",
@@ -4394,11 +4638,15 @@
     },
     {
      "item": "The decision to keep, change or end each warranty, with the reason",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.answer, .reasons and .decided_by hold it, and .outcomes[].projected what it should save. Part of this is not in the source of this row (the decision to change or end a warranty already in place): our own addition.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.answer",
+      "decision-record.reasons[]",
+      "decision-record.decided_by"
+     ],
+     "holder": null
     },
     {
      "item": "The last day an ended warranty is offered, and that customers already covered keep it",
@@ -4507,15 +4755,20 @@
    "alternative": "Gap analysis of the recall against the product safety incident plan",
    "basis": "sourced",
    "source": "https://www.businesscompanion.info/sites/default/files/PAS-7100-self-assessment-questionnaire-template-Jan-2026.docx",
-   "writes": [],
+   "writes": [
+    "metric-reading",
+    "request"
+   ],
    "contents": [
     {
      "item": "How well it worked: the share of units accounted for against a normal share",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "metric-reading.value holds the share for the recall and metric.target.value what was expected",
-     "fields": [],
-     "holder": "metric-reading"
+     "fields": [
+      "metric-reading.value"
+     ],
+     "holder": null
     },
     {
      "item": "Where what was done departed from the recall plan",

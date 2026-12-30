@@ -4,10 +4,11 @@ import { readersOfWhatItWrites, readsAndWritesExist, servesItsParent } from "../
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { CommunicationTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { ConsentControl, CustomerServiceAgent, PressReleaseRequest, ProductRegistration, RecallNoticeDocument } from "../../../shared/owed.ts";
+import { ConsentControl, CustomerServiceAgent, PressReleaseRequest, RecallNoticeDocument } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { MarketingBrand } from "../../../../records/types/marketing-brand.record.ts";
+import { ProductRegistration } from "../../../../records/types/product-registration.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
 import { Recall } from "../../../../records/types/recall.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";

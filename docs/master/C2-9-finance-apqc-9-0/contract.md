@@ -18,7 +18,7 @@ A file the table names for a process group ([EE-641](../../decisions/EE-641.json
 | payment | 9.2.3.2, 9.2.3.3, 9.5.2.5, 9.5.2.6, 9.5.3.3, 9.6.1.4, 9.6.1.8, 9.6.2.4, 9.7.2.3, 9.7.3.3, 9.7.3.4, 9.10.2, 9.11.6, 9.11.9 | 9.0 | 9.0 | finance/payment/, one file per entry | synced (bank rail) once a bank is connected; until then a person records each payment as paid ([EE-613](../../decisions/EE-613.json)); Naive never moves money |
 | expense-claim | 9.6.2.2, 9.6.2.3, 9.6.2.4, 9.6.2.5, 9.6.3.4 | 9.6 | 9.6 | payables-and-expenses/expense-claim/, one file per entry | synced (expense or card rail) |
 | exchange-rate | 9.10.1 | 9.10.1 | 9.10 (lifted) | international-funds/exchange-rate/, one file per entry | external source, synced |
-| forecast | 9.1.1, 9.1.2.4, 9.7.2.4 | 9.0 | 9.0 | finance/forecast/, one file per entry | naive |
+| forecast | 9.1.1, 9.1.2.4, 9.7.2.4; Supply Chain's 4.1.2.1 and 4.1.2.5 (EE-658); 6.2.1.1 for customer contacts | the business | the business | finance/forecasts/, one file per entry | naive |
 | financial-instrument | 9.6.3.3, 9.6.3.5, 9.6.3.6, 9.7.2.2, 9.7.4.5, 9.7.5.5, 9.11.10 | 9.0 | 9.0 | finance.json, section financial-instrument | naive until a cap table or lending rail exists |
 | tax-registration | 9.9.1.3 | 9.9.1.3 | 9.9 (lifted) | taxes.json, section tax-registration | naive (mirror of the authority's register) |
 | fraud-case | 9.7.6 | 9.7.6 | 9.7 (lifted) | treasury/fraud-case/, one file per entry | naive |
@@ -101,7 +101,7 @@ A person signs every instrument. Human capital never writes a grant: it raises a
 | Input | board | venture (0) | 1 | 9.3.4, 9.8.1, 9.8.3 |
 | Input | customer-account | the business | 10 | 9.1.3, 9.1.5, 9.2.1, 9.2.2, 9.2.3, 9.2.4, 9.2.5, 9.7.6, 9.9.1, 9.11.1, 9.11.2, 9.11.6, 9.11.10 |
 | Control | decision rights, delegation (approval limits), founder agreement, publication policy, venture phase | venture (0) | 0 for the first four | see the process contracts |
-| Output | budget, forecast, money-summary (computed), invoice, payment, journal-entry, financial-statement, financial-instrument, ownership (cap table), raise, pay-run, tax-registration | Finance | | read by every function that plans or spends |
+| Output | budget, forecast (the business owns the type), money-summary (computed), invoice, payment, journal-entry, financial-statement, financial-instrument, ownership (cap table), raise, pay-run, tax-registration | Finance | | read by every function that plans or spends |
 | Output (key documents, Compiled at 9.0) | budget, financial-projections, cap-table, bank-accounts, spend-vs-budget (functions/documents.json) | Finance | | B9 |
 | Mechanism | finance agent, code, outside rails by sync, the founder (person-only acts: approve, sign, file) | | | |
 
@@ -199,7 +199,7 @@ Neither workflow runs today: both were deleted on 2026-12-15 (commit 97832cd667)
 
 | Process | Trigger | Primary output | Outputs | Inputs | Owner of primary output |
 |---|---|---|---|---|---|
-| 9.1.1 | intake, or a goal or the long-term strategy changes | forecast | forecast, policy, decision: funding strategy | goal, constraints, money-summary, budget, financial-instrument, ownership | 9.0 |
+| 9.1.1 | intake, or a goal or the long-term strategy changes | forecast | forecast, policy, decision: funding strategy | goal, constraints, money-summary, budget, financial-instrument, ownership | venture |
 | 9.1.2 | intake, a period ends, or the goals change | budget | budget, forecast, policy, budget-variance, variance-explanation | goal, strategic-initiative, product, opportunity, validation-pricing, people, journal-entry, forecast, money-summary | 9.0 |
 | 9.1.3 | a period closes | profitability | profitability, cost-variance, journal-entry, profitability report, variance-explanation | journal-entry, ledger-account, product, service-offer, purchase-order, budget, customer-account | computed |
 | 9.1.4 | intake, the monthly spend review, or a new recurring charge appears on a money account | spend-register | spend-register, ledger-account, cost-driver-measures | connection, fixed-asset, lease, invoice, payment, journal-entry, budget, spend-register | 9.1 |
@@ -252,7 +252,7 @@ Neither workflow runs today: both were deleted on 2026-12-15 (commit 97832cd667)
 - C3 section 3 (role table) says an investor's instrument is "entered in governance/ownership.json". Under this draft it is a financial-instrument record (9.7.4.5) that the cap table cites by id, in treasury.json. The SAFE holder's relationship role is investor; lender is only for a signed facility (a loan instrument).
 - The financial-instrument schema's kind enum has no SAFE or convertible note, while ownership.instruments holds them inline (safe-post-money, safe-pre-money, convertible-note). The schema change (add the kinds, turn ownership.instruments into references) is not built.
 - raise's schema carries targets with pipeline status and meetings. With investor folded into relationship (12.0) and meetings in C4, those fields duplicate state another owner keeps; the raise should cite relationships and meetings (not built).
-- T8 puts 13 of the 33 Stored Finance types at the function (9.0): journal-entry, invoice, payment, ledger-account, financial-statement, financial-instrument, money-account, budget, forecast, credit-review, payment-application, account-reconciliation, variance-explanation. Most Finance records therefore sit under the function; 9.2, 9.4 and 9.8 own no record of their own.
+- T8 puts 12 of the 33 Stored Finance types at the function (9.0): journal-entry, invoice, payment, ledger-account, financial-statement, financial-instrument, money-account, budget, credit-review, payment-application, account-reconciliation, variance-explanation. The forecast belongs to the business, because Supply Chain and Customer Service write one too (EE-658). Most Finance records therefore sit under the function; 9.2, 9.4 and 9.8 own no record of their own.
 - Many functions establish policies (APQC "establish ... policies"). If they all write the policy record, the placement rule puts policy at the venture (decision FND-1). C2.11 should settle this when Risk and compliance is re-derived.
 - documents.json lists five Finance key documents (budget, financial-projections, cap-table, bank-accounts, spend-vs-budget); the cap-table document should bind ownership and financial-instrument, and bank-accounts should bind money-account only, never the transaction stream (check-private, EE-070).
 - fund-thesis and fund-terms apply only to a fund-kind business (EE-082). They are bound here (9.7.4.1, 9.7.4.5) so they keep a writer; whether a fund business needs its own template is outside this view.

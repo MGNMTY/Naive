@@ -11,6 +11,7 @@ import { E5_1_2 } from "../../../service-delivery/handles.ts";
 import { AnswerClusterDecision, ComplaintAnalysis, ComplaintSatisfaction, ComplaintSatisfactionComputation, CustomerServiceAgent, OneDecisionPerClusterPerRoundControl, QuestionCluster, QuestionClusterComputation, ReviewWindowRolled } from "../../../shared/owed.ts";
 import { E1_2_8, E1_3_1 } from "../../../strategy/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
 import { Metric } from "../../../../records/types/metric.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
@@ -23,7 +24,7 @@ const ComplaintClosed = owed("complaint-closed", "trigger", "an event with no mo
 // APQC PCF 8.0, element 10402, name: "Measure customer satisfaction with customer- complaint handling and resolution"
 // APQC PCF 8.0, element 10402, definition: "Measuring the satisfaction level of customers as pertains to how their complaints are handled and resolved. This process element requires the organization to estimate the customers level of fulfillment with the process reconciling their complaints and towards the objective of ensuring customer retention. The feedback received can be used to develop concepts for new opportunities to boost the level of customer satisfaction."
 // Ours, printed from the slots below, name: "Track each metric of satisfaction with the way complaints are handled"
-// Ours, printed from the slots below, definition: "Track each metric of satisfaction with the way complaints are handled, so that how satisfaction with the way complaints are handled is doing is seen in a figure that means the same thing each time and asks someone to act. The question it answers is stated by the metric record. What is measured is stated by the survey response record and the support case record. It is worked out by the metric record. The latest reading is complaint satisfaction, which activity 6.5.2.2 computes. Later readings are compared with the metric reading record. The target, and the bands around it, are stated by the metric record. Who answers for it is stated by the metric record. It starts when a complaint closes or the review window rolls over. It reads the support case, survey response, support policy and complaint analysis records. It is held to the support policy record and the rule that a cluster gets one decision in a round. The customer service agent performs it. It writes the survey and survey response records. It records the answer cluster decision. It computes complaint satisfaction and question cluster."
+// Ours, printed from the slots below, definition: "Track each metric of satisfaction with the way complaints are handled, so that how satisfaction with the way complaints are handled is doing is seen in a figure that means the same thing each time and asks someone to act. The question it answers is stated by the metric record. What is measured is stated by the survey response record and the support case record. It is worked out by the metric record. The latest reading is complaint satisfaction, which activity 6.5.2.2 computes. Later readings are compared with the metric reading record. The target, and the bands around it, are stated by the metric record. Who answers for it is stated by the metric record. It starts when a complaint closes or the review window rolls over. It reads the support case, survey response, support policy, complaint analysis and metric records. It is held to the support policy record and the rule that a cluster gets one decision in a round. The customer service agent performs it. It writes the survey, survey response, metric reading and decision record records. It records the answer cluster decision. It computes complaint satisfaction and question cluster."
 export const e6_5_2: Element = {
   id: "6.5.2", level: 3, parent: E6_5,
   pcf_id: 10402,
@@ -43,6 +44,8 @@ export const e6_5_2: Element = {
     { record: ComplaintSatisfaction, type: "computed", place: "inside", by: ComplaintSatisfactionComputation },
     { record: QuestionCluster, type: "computed", place: "inside", by: QuestionClusterComputation },
     { record: AnswerClusterDecision, type: "stored", place: "inside" },
+    { record: MetricReading, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
@@ -50,6 +53,7 @@ export const e6_5_2: Element = {
     { record: SurveyResponse, place: "inside" },
     { record: SupportPolicy, place: "inside" },
     { record: ComplaintAnalysis, place: "inside" },
+    { record: Metric, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: SupportPolicy, source: E6 },

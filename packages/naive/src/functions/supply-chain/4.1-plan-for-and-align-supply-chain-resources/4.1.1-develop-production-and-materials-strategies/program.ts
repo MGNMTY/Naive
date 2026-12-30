@@ -2,10 +2,12 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e4_1_1 } from "./element.ts";
+import { create } from "../../../../engine/program/acts.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { PurchaseOrder } from "../../../../records/types/purchase-order.record.ts";
-import { Supplier } from "../../../../records/types/supplier.record.ts";
+import { defineStandardOperatingProceduresRule } from "./4.1.1.8-define-standard-operating-procedures/define-standard-operating-procedures.ts";
+import { raises } from "../../raise.ts";
+import { BillOfMaterials } from "../../../../records/types/bill-of-materials.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 
 export const program = process(e4_1_1, {
   title: "Develop production and materials strategies",
@@ -56,9 +58,7 @@ export const program = process(e4_1_1, {
     }),
     "4.1.1.8": activity({
       title: "Define standard operating procedures",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
+      ...raises("4.1.1.8", "Ask for a written procedure for each product", create(Request, "id", { ids: ["wants-process--product--"] }), [BillOfMaterials], defineStandardOperatingProceduresRule),
     }),
     "4.1.1.9": activity({
       title: "Define production workplace layout and infrastructure",
@@ -68,5 +68,4 @@ export const program = process(e4_1_1, {
     }),
   },
   triggers: [{ kind: "schedule", every: "once" }, { kind: "request" }],
-  writes: [DecisionRecord, PurchaseOrder, Supplier],
 });
