@@ -31,7 +31,8 @@
     }
   ],
   "enforcer": {
-    "kind": "test",
-    "target": "packages/daedalus/src/ports/package-test.ts"
+    "kind": "needs-judgment",
+    "breaks": "A command of the package that starts only in Naive's own repository, a repository's settings read from Naive's folders, or a version published before Torian was asked.",
+    "owner": "F-master"
   }
 }
