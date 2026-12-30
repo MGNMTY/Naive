@@ -1,0 +1,81 @@
+[
+  {
+    "id": "model-version-pin-vp-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "version-pin",
+      "cfg": "vp-design.cfg"
+    },
+    "args": [
+      "docs/master/B1-levels-0-to-6/models/version-pin",
+      "vp-design.cfg"
+    ],
+    "about": "version-pin/vp-design.cfg holds. docs/master/B1-levels-0-to-6/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-version-pin-vp-nocachekey",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "version-pin",
+      "cfg": "vp-nocachekey.cfg"
+    },
+    "args": [
+      "docs/master/B1-levels-0-to-6/models/version-pin",
+      "vp-nocachekey.cfg"
+    ],
+    "about": "version-pin/vp-nocachekey.cfg breaks DerivedFresh. docs/master/B1-levels-0-to-6/README.md names it.",
+    "expect": "fail",
+    "says": "breaks DerivedFresh"
+  },
+  {
+    "id": "model-version-pin-vp-noguard",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "version-pin",
+      "cfg": "vp-noguard.cfg"
+    },
+    "args": [
+      "docs/master/B1-levels-0-to-6/models/version-pin",
+      "vp-noguard.cfg"
+    ],
+    "about": "version-pin/vp-noguard.cfg breaks RunVersionLoaded. docs/master/B1-levels-0-to-6/README.md names it.",
+    "expect": "fail",
+    "says": "breaks RunVersionLoaded"
+  },
+  {
+    "id": "model-version-pin-vp-nomigration",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "version-pin",
+      "cfg": "vp-nomigration.cfg"
+    },
+    "args": [
+      "docs/master/B1-levels-0-to-6/models/version-pin",
+      "vp-nomigration.cfg"
+    ],
+    "about": "version-pin/vp-nomigration.cfg breaks RecordReadable. docs/master/B1-levels-0-to-6/README.md names it.",
+    "expect": "fail",
+    "says": "breaks RecordReadable"
+  },
+  {
+    "id": "model-version-pin-vp-noupcast",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "version-pin",
+      "cfg": "vp-noupcast.cfg"
+    },
+    "args": [
+      "docs/master/B1-levels-0-to-6/models/version-pin",
+      "vp-noupcast.cfg"
+    ],
+    "about": "version-pin/vp-noupcast.cfg breaks RecordReadable. docs/master/B1-levels-0-to-6/README.md names it.",
+    "expect": "fail",
+    "says": "breaks RecordReadable"
+  }
+]

@@ -60,7 +60,7 @@
   {
     "id": "daedalus:tlc",
     "file": "packages/daedalus/scripts/tla.ts",
-    "about": "TLC on one config of one model in a view's models folder, read as the rule it broke.",
+    "about": "TLC on one config of one model, read as the rule it broke.",
     "run": {
       "_tag": "tlc"
     }

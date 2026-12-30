@@ -1,0 +1,15 @@
+[
+  {
+    "id": "model-write-chain-write-chain",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "packages/naive/test/verification/write-chain",
+      "WriteChain.cfg"
+    ],
+    "about": "write-chain/WriteChain.cfg holds. packages/naive/test/verification/write-chain/README.md names it.",
+    "expect": "pass"
+  }
+]

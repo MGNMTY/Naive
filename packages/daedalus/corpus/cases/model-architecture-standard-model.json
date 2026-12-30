@@ -1,0 +1,43 @@
+[
+  {
+    "id": "model-architecture-standard-model-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/daedalus/architecture-standard/model",
+      "design.cfg"
+    ],
+    "about": "model/design.cfg holds. docs/master/daedalus/architecture-standard/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-architecture-standard-model-dupsource",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/daedalus/architecture-standard/model",
+      "dupsource.cfg"
+    ],
+    "about": "model/dupsource.cfg breaks Invariants. docs/master/daedalus/architecture-standard/README.md names it.",
+    "expect": "fail",
+    "says": "breaks Invariants"
+  },
+  {
+    "id": "model-architecture-standard-model-skipverify",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/daedalus/architecture-standard/model",
+      "skipverify.cfg"
+    ],
+    "about": "model/skipverify.cfg breaks Invariants. docs/master/daedalus/architecture-standard/README.md names it.",
+    "expect": "fail",
+    "says": "breaks Invariants"
+  }
+]

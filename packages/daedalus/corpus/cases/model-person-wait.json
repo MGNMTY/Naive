@@ -1,0 +1,80 @@
+[
+  {
+    "id": "model-person-wait-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "person-wait",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/person-wait",
+      "design.cfg"
+    ],
+    "about": "person-wait/design.cfg holds. docs/master/B15-programs/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-person-wait-modelanswers",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "person-wait",
+      "cfg": "modelanswers.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/person-wait",
+      "modelanswers.cfg"
+    ],
+    "about": "person-wait/modelanswers.cfg breaks OnlyPeopleAnswer. docs/master/B15-programs/README.md names it.",
+    "expect": "fail",
+    "says": "breaks OnlyPeopleAnswer"
+  },
+  {
+    "id": "model-person-wait-nodeadline",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "person-wait",
+      "cfg": "nodeadline.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/person-wait",
+      "nodeadline.cfg"
+    ],
+    "about": "person-wait/nodeadline.cfg breaks NeverStuck. docs/master/B15-programs/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NeverStuck"
+  },
+  {
+    "id": "model-person-wait-nodelegate",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "person-wait",
+      "cfg": "nodelegate.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/person-wait",
+      "nodelegate.cfg"
+    ],
+    "about": "person-wait/nodelegate.cfg holds. docs/master/B15-programs/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-person-wait-nolatch",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "person-wait",
+      "cfg": "nolatch.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/person-wait",
+      "nolatch.cfg"
+    ],
+    "about": "person-wait/nolatch.cfg breaks AnsweredOnce. docs/master/B15-programs/README.md names it.",
+    "expect": "fail",
+    "says": "breaks AnsweredOnce"
+  }
+]

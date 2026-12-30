@@ -1,0 +1,81 @@
+[
+  {
+    "id": "model-system-of-record-sor-agent-moves",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "system-of-record",
+      "cfg": "SorAgentMoves.cfg"
+    },
+    "args": [
+      "docs/master/A3-the-outside-boundary-roles-system-of-record-capabi/models/system-of-record",
+      "SorAgentMoves.cfg"
+    ],
+    "about": "system-of-record/SorAgentMoves.cfg breaks OnlyPersonMoves. docs/master/A3-the-outside-boundary-roles-system-of-record-capabi/README.md names it.",
+    "expect": "fail",
+    "says": "breaks OnlyPersonMoves"
+  },
+  {
+    "id": "model-system-of-record-sor-no-drain",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "system-of-record",
+      "cfg": "SorNoDrain.cfg"
+    },
+    "args": [
+      "docs/master/A3-the-outside-boundary-roles-system-of-record-capabi/models/system-of-record",
+      "SorNoDrain.cfg"
+    ],
+    "about": "system-of-record/SorNoDrain.cfg breaks NoLostWrite. docs/master/A3-the-outside-boundary-roles-system-of-record-capabi/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoLostWrite"
+  },
+  {
+    "id": "model-system-of-record-sor-no-freeze",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "system-of-record",
+      "cfg": "SorNoFreeze.cfg"
+    },
+    "args": [
+      "docs/master/A3-the-outside-boundary-roles-system-of-record-capabi/models/system-of-record",
+      "SorNoFreeze.cfg"
+    ],
+    "about": "system-of-record/SorNoFreeze.cfg breaks OneWriterInNaive. docs/master/A3-the-outside-boundary-roles-system-of-record-capabi/README.md names it.",
+    "expect": "fail",
+    "says": "breaks OneWriterInNaive"
+  },
+  {
+    "id": "model-system-of-record-sor-no-freeze-loss",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "system-of-record",
+      "cfg": "SorNoFreezeLoss.cfg"
+    },
+    "args": [
+      "docs/master/A3-the-outside-boundary-roles-system-of-record-capabi/models/system-of-record",
+      "SorNoFreezeLoss.cfg"
+    ],
+    "about": "system-of-record/SorNoFreezeLoss.cfg breaks NoLostWrite. docs/master/A3-the-outside-boundary-roles-system-of-record-capabi/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoLostWrite"
+  },
+  {
+    "id": "model-system-of-record-system-of-record",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "system-of-record",
+      "cfg": "SystemOfRecord.cfg"
+    },
+    "args": [
+      "docs/master/A3-the-outside-boundary-roles-system-of-record-capabi/models/system-of-record",
+      "SystemOfRecord.cfg"
+    ],
+    "about": "system-of-record/SystemOfRecord.cfg holds. docs/master/A3-the-outside-boundary-roles-system-of-record-capabi/README.md names it.",
+    "expect": "pass"
+  }
+]

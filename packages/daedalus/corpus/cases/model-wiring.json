@@ -1,0 +1,33 @@
+[
+  {
+    "id": "model-wiring-durable",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "wiring",
+      "cfg": "durable.cfg"
+    },
+    "args": [
+      "docs/master/B10-wiring-hand-off-and-resource-lifetime/models/wiring",
+      "durable.cfg"
+    ],
+    "about": "wiring/durable.cfg holds. docs/master/B10-wiring-hand-off-and-resource-lifetime/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-wiring-memory",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "wiring",
+      "cfg": "memory.cfg"
+    },
+    "args": [
+      "docs/master/B10-wiring-hand-off-and-resource-lifetime/models/wiring",
+      "memory.cfg"
+    ],
+    "about": "wiring/memory.cfg breaks SawWhatWasKept. docs/master/B10-wiring-hand-off-and-resource-lifetime/README.md names it.",
+    "expect": "fail",
+    "says": "breaks SawWhatWasKept"
+  }
+]

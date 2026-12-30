@@ -56,7 +56,10 @@ const common = {
   base: Schema.optional(Schema.Array(Edit)),
   /** Committed on top of the base, as the change the check reads. */
   edits: Schema.optional(Schema.Array(Edit)),
-  /** Appended to the check's argv: `{args}` for a command, the model folder and config for TLC. */
+  /**
+   * Appended to the check's argv: `{args}` for a command. For TLC the model folder and the config, then the module when the
+   * config's name does not say which of the folder's modules it checks.
+   */
   args: Schema.optional(Schema.Array(Schema.String)),
 };
 

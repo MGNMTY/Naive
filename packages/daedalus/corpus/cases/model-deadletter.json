@@ -1,0 +1,33 @@
+[
+  {
+    "id": "model-deadletter-deadline",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "deadletter",
+      "cfg": "deadline.cfg"
+    },
+    "args": [
+      "docs/master/D1-the-levels-in-effect/models/deadletter",
+      "deadline.cfg"
+    ],
+    "about": "deadletter/deadline.cfg holds. docs/master/D1-the-levels-in-effect/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-deadletter-nodeadline",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "deadletter",
+      "cfg": "nodeadline.cfg"
+    },
+    "args": [
+      "docs/master/D1-the-levels-in-effect/models/deadletter",
+      "nodeadline.cfg"
+    ],
+    "about": "deadletter/nodeadline.cfg breaks NoDeadlock. docs/master/D1-the-levels-in-effect/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoDeadlock"
+  }
+]

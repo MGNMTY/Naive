@@ -1,0 +1,49 @@
+[
+  {
+    "id": "model-scope-attempt",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "scope",
+      "cfg": "attempt.cfg"
+    },
+    "args": [
+      "docs/master/D1-the-levels-in-effect/models/scope",
+      "attempt.cfg"
+    ],
+    "about": "scope/attempt.cfg breaks UsedOpen. docs/master/D1-the-levels-in-effect/README.md names it.",
+    "expect": "fail",
+    "says": "breaks UsedOpen"
+  },
+  {
+    "id": "model-scope-once",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "scope",
+      "cfg": "once.cfg"
+    },
+    "args": [
+      "docs/master/D1-the-levels-in-effect/models/scope",
+      "once.cfg"
+    ],
+    "about": "scope/once.cfg breaks UsedOpen. docs/master/D1-the-levels-in-effect/README.md names it.",
+    "expect": "fail",
+    "says": "breaks UsedOpen"
+  },
+  {
+    "id": "model-scope-replay",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "scope",
+      "cfg": "replay.cfg"
+    },
+    "args": [
+      "docs/master/D1-the-levels-in-effect/models/scope",
+      "replay.cfg"
+    ],
+    "about": "scope/replay.cfg holds. docs/master/D1-the-levels-in-effect/README.md names it.",
+    "expect": "pass"
+  }
+]

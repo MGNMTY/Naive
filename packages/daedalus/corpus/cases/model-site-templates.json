@@ -1,0 +1,15 @@
+[
+  {
+    "id": "model-site-templates-templates",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "company/site/verification/site-templates",
+      "Templates.cfg"
+    ],
+    "about": "site-templates/Templates.cfg holds. company/site/verification/site-templates/README.md names it.",
+    "expect": "pass"
+  }
+]

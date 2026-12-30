@@ -282,11 +282,11 @@ export const RULES: readonly Rule[] = [
   },
   {
     id: "daedalus:draft",
-    about: "A design draft in any file, or one page of a view, meets the rules its view must meet before a person reads it.",
+    about: "Every page of the master design this change writes, or a design draft in any file by name, meets the rules its view must meet before a person reads it.",
     subject: "tree",
     move: "in-kit",
     file: "packages/daedalus/src/checks/check-draft.ts",
-    run: cmd("node", "packages/daedalus/src/checks/check-draft.ts"),
+    run: cmd("node", "packages/daedalus/src/checks/check-draft.ts", "--all", "--findings"),
     says: "no running code, or a missing section, header row, gap table or walked run in the draft",
     lands: "advisory",
     severity: "advisory",
@@ -793,7 +793,7 @@ export const RULES: readonly Rule[] = [
   },
   {
     id: "daedalus:tlc",
-    about: "TLC on one config of one model in a view's models folder, read as the rule it broke.",
+    about: "TLC on every config of every model, each held to the verdict its case in the corpus gives: it holds, or it breaks the rule it names.",
     subject: "kit",
     move: "in-kit",
     file: "packages/daedalus/scripts/tla.ts",

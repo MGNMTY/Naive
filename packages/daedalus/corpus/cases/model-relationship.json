@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-relationship-relationship",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "relationship",
+      "cfg": "Relationship.cfg"
+    },
+    "args": [
+      "docs/master/C3-relationships-stakeholder-profiles-and-the-engagem/models/relationship",
+      "Relationship.cfg"
+    ],
+    "about": "relationship/Relationship.cfg holds. docs/master/C3-relationships-stakeholder-profiles-and-the-engagem/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-relationship-relationship-agent-commits",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "relationship",
+      "cfg": "RelationshipAgentCommits.cfg"
+    },
+    "args": [
+      "docs/master/C3-relationships-stakeholder-profiles-and-the-engagem/models/relationship",
+      "RelationshipAgentCommits.cfg"
+    ],
+    "about": "relationship/RelationshipAgentCommits.cfg breaks OnlyPersonCommits. docs/master/C3-relationships-stakeholder-profiles-and-the-engagem/README.md names it.",
+    "expect": "fail",
+    "says": "breaks OnlyPersonCommits"
+  },
+  {
+    "id": "model-relationship-relationship-lapse-committed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "relationship",
+      "cfg": "RelationshipLapseCommitted.cfg"
+    },
+    "args": [
+      "docs/master/C3-relationships-stakeholder-profiles-and-the-engagem/models/relationship",
+      "RelationshipLapseCommitted.cfg"
+    ],
+    "about": "relationship/RelationshipLapseCommitted.cfg breaks NoLapseAfterCommit. docs/master/C3-relationships-stakeholder-profiles-and-the-engagem/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoLapseAfterCommit"
+  },
+  {
+    "id": "model-relationship-relationship-stale-coverage",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "relationship",
+      "cfg": "RelationshipStaleCoverage.cfg"
+    },
+    "args": [
+      "docs/master/C3-relationships-stakeholder-profiles-and-the-engagem/models/relationship",
+      "RelationshipStaleCoverage.cfg"
+    ],
+    "about": "relationship/RelationshipStaleCoverage.cfg breaks CoverageHonest. docs/master/C3-relationships-stakeholder-profiles-and-the-engagem/README.md names it.",
+    "expect": "fail",
+    "says": "breaks CoverageHonest"
+  }
+]

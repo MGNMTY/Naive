@@ -1,0 +1,33 @@
+[
+  {
+    "id": "model-goal-goal-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "goal",
+      "cfg": "Goal-anyone.cfg"
+    },
+    "args": [
+      "docs/master/C2-1-strategy-apqc-1-0/models/goal",
+      "Goal-anyone.cfg"
+    ],
+    "about": "goal/Goal-anyone.cfg breaks AgentNeverMoves. docs/master/C2-1-strategy-apqc-1-0/models/goal/README.md names it.",
+    "expect": "fail",
+    "says": "breaks AgentNeverMoves"
+  },
+  {
+    "id": "model-goal-goal-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "goal",
+      "cfg": "Goal-design.cfg"
+    },
+    "args": [
+      "docs/master/C2-1-strategy-apqc-1-0/models/goal",
+      "Goal-design.cfg"
+    ],
+    "about": "goal/Goal-design.cfg holds. docs/master/C2-1-strategy-apqc-1-0/models/goal/README.md names it.",
+    "expect": "pass"
+  }
+]

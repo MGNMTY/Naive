@@ -1,0 +1,112 @@
+[
+  {
+    "id": "model-operators-cached-route",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "operators",
+      "cfg": "cachedRoute.cfg"
+    },
+    "args": [
+      "docs/master/B14-operators/models/operators",
+      "cachedRoute.cfg"
+    ],
+    "about": "operators/cachedRoute.cfg breaks DecidedByHolder. docs/master/B14-operators/README.md names it.",
+    "expect": "fail",
+    "says": "breaks DecidedByHolder"
+  },
+  {
+    "id": "model-operators-chart",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "operators",
+      "cfg": "chart.cfg"
+    },
+    "args": [
+      "docs/master/B14-operators/models/operators",
+      "chart.cfg"
+    ],
+    "about": "operators/chart.cfg holds. docs/master/B14-operators/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-operators-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "operators",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/B14-operators/models/operators",
+      "design.cfg"
+    ],
+    "about": "operators/design.cfg holds. docs/master/B14-operators/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-operators-no-cascade",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "operators",
+      "cfg": "noCascade.cfg"
+    },
+    "args": [
+      "docs/master/B14-operators/models/operators",
+      "noCascade.cfg"
+    ],
+    "about": "operators/noCascade.cfg breaks DelegationCovered. docs/master/B14-operators/README.md names it.",
+    "expect": "fail",
+    "says": "breaks DelegationCovered"
+  },
+  {
+    "id": "model-operators-no-narrow",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "operators",
+      "cfg": "noNarrow.cfg"
+    },
+    "args": [
+      "docs/master/B14-operators/models/operators",
+      "noNarrow.cfg"
+    ],
+    "about": "operators/noNarrow.cfg breaks HoldingWithinRole. docs/master/B14-operators/README.md names it.",
+    "expect": "fail",
+    "says": "breaks HoldingWithinRole"
+  },
+  {
+    "id": "model-operators-no-pin-guard",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "operators",
+      "cfg": "noPinGuard.cfg"
+    },
+    "args": [
+      "docs/master/B14-operators/models/operators",
+      "noPinGuard.cfg"
+    ],
+    "about": "operators/noPinGuard.cfg breaks PinnedLoaded. docs/master/B14-operators/README.md names it.",
+    "expect": "fail",
+    "says": "breaks PinnedLoaded"
+  },
+  {
+    "id": "model-operators-role-only",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "operators",
+      "cfg": "roleOnly.cfg"
+    },
+    "args": [
+      "docs/master/B14-operators/models/operators",
+      "roleOnly.cfg"
+    ],
+    "about": "operators/roleOnly.cfg breaks DecidedByHolder. docs/master/B14-operators/README.md names it.",
+    "expect": "fail",
+    "says": "breaks DecidedByHolder"
+  }
+]

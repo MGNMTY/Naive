@@ -1,0 +1,195 @@
+[
+  {
+    "id": "model-meetings-meeting",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "meetings",
+      "cfg": "Meeting.cfg"
+    },
+    "args": [
+      "docs/master/C4-meetings-and-scheduling/models/meetings",
+      "Meeting.cfg"
+    ],
+    "about": "meetings/Meeting.cfg holds. docs/master/C4-meetings-and-scheduling/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-meetings-meeting-bug-agent-proposes",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "meetings",
+      "cfg": "MeetingBugAgentProposes.cfg"
+    },
+    "args": [
+      "docs/master/C4-meetings-and-scheduling/models/meetings",
+      "MeetingBugAgentProposes.cfg"
+    ],
+    "about": "meetings/MeetingBugAgentProposes.cfg breaks OnlyPersonProposes. docs/master/C4-meetings-and-scheduling/README.md names it.",
+    "expect": "fail",
+    "says": "breaks OnlyPersonProposes"
+  },
+  {
+    "id": "model-meetings-meeting-bug-check-any-booking",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "meetings",
+      "cfg": "MeetingBugCheckAnyBooking.cfg"
+    },
+    "args": [
+      "docs/master/C4-meetings-and-scheduling/models/meetings",
+      "MeetingBugCheckAnyBooking.cfg"
+    ],
+    "about": "meetings/MeetingBugCheckAnyBooking.cfg breaks SentToTheMeetingApproved. docs/master/C4-meetings-and-scheduling/README.md names it.",
+    "expect": "fail",
+    "says": "breaks SentToTheMeetingApproved"
+  },
+  {
+    "id": "model-meetings-meeting-bug-silent-miss",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "meetings",
+      "cfg": "MeetingBugSilentMiss.cfg"
+    },
+    "args": [
+      "docs/master/C4-meetings-and-scheduling/models/meetings",
+      "MeetingBugSilentMiss.cfg"
+    ],
+    "about": "meetings/MeetingBugSilentMiss.cfg breaks NoSilentMiss. docs/master/C4-meetings-and-scheduling/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoSilentMiss"
+  },
+  {
+    "id": "model-meetings-meeting-send",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "meetings",
+      "cfg": "MeetingSend.cfg"
+    },
+    "args": [
+      "docs/master/C4-meetings-and-scheduling/models/meetings",
+      "MeetingSend.cfg"
+    ],
+    "about": "meetings/MeetingSend.cfg holds. docs/master/C4-meetings-and-scheduling/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-meetings-meeting-walk",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "meetings",
+      "cfg": "MeetingWalk.cfg"
+    },
+    "args": [
+      "docs/master/C4-meetings-and-scheduling/models/meetings",
+      "MeetingWalk.cfg"
+    ],
+    "about": "meetings/MeetingWalk.cfg holds. docs/master/C4-meetings-and-scheduling/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-meetings-meeting-walk-bug-agent-moves",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "meetings",
+      "cfg": "MeetingWalkBugAgentMoves.cfg"
+    },
+    "args": [
+      "docs/master/C4-meetings-and-scheduling/models/meetings",
+      "MeetingWalkBugAgentMoves.cfg"
+    ],
+    "about": "meetings/MeetingWalkBugAgentMoves.cfg breaks OnlyPersonMovesTheMeeting. docs/master/C4-meetings-and-scheduling/README.md names it.",
+    "expect": "fail",
+    "says": "breaks OnlyPersonMovesTheMeeting"
+  },
+  {
+    "id": "model-meetings-meeting-walk-bug-pending-at-close",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "meetings",
+      "cfg": "MeetingWalkBugPendingAtClose.cfg"
+    },
+    "args": [
+      "docs/master/C4-meetings-and-scheduling/models/meetings",
+      "MeetingWalkBugPendingAtClose.cfg"
+    ],
+    "about": "meetings/MeetingWalkBugPendingAtClose.cfg breaks ClosedLeavesNoPendingItem. docs/master/C4-meetings-and-scheduling/README.md names it.",
+    "expect": "fail",
+    "says": "breaks ClosedLeavesNoPendingItem"
+  },
+  {
+    "id": "model-meetings-send-agent-approves",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "meetings",
+      "cfg": "SendAgentApproves.cfg"
+    },
+    "args": [
+      "docs/master/C4-meetings-and-scheduling/models/meetings",
+      "SendAgentApproves.cfg",
+      "MeetingSend.tla"
+    ],
+    "about": "meetings/SendAgentApproves.cfg breaks OnlyPersonApproves. docs/master/C4-meetings-and-scheduling/README.md names it.",
+    "expect": "fail",
+    "says": "breaks OnlyPersonApproves"
+  },
+  {
+    "id": "model-meetings-send-cancelled",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "meetings",
+      "cfg": "SendCancelled.cfg"
+    },
+    "args": [
+      "docs/master/C4-meetings-and-scheduling/models/meetings",
+      "SendCancelled.cfg",
+      "MeetingSend.tla"
+    ],
+    "about": "meetings/SendCancelled.cfg breaks SentWhatWasApproved. docs/master/C4-meetings-and-scheduling/README.md names it.",
+    "expect": "fail",
+    "says": "breaks SentWhatWasApproved"
+  },
+  {
+    "id": "model-meetings-send-log-after",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "meetings",
+      "cfg": "SendLogAfter.cfg"
+    },
+    "args": [
+      "docs/master/C4-meetings-and-scheduling/models/meetings",
+      "SendLogAfter.cfg",
+      "MeetingSend.tla"
+    ],
+    "about": "meetings/SendLogAfter.cfg breaks SentOnce. docs/master/C4-meetings-and-scheduling/README.md names it.",
+    "expect": "fail",
+    "says": "breaks SentOnce"
+  },
+  {
+    "id": "model-meetings-send-stale",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "meetings",
+      "cfg": "SendStale.cfg"
+    },
+    "args": [
+      "docs/master/C4-meetings-and-scheduling/models/meetings",
+      "SendStale.cfg",
+      "MeetingSend.tla"
+    ],
+    "about": "meetings/SendStale.cfg breaks SentWhatWasApproved. docs/master/C4-meetings-and-scheduling/README.md names it.",
+    "expect": "fail",
+    "says": "breaks SentWhatWasApproved"
+  }
+]

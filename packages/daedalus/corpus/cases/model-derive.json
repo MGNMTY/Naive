@@ -1,0 +1,33 @@
+[
+  {
+    "id": "model-derive-derive",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "derive",
+      "cfg": "Derive.cfg"
+    },
+    "args": [
+      "docs/master/B4-output-types-and-derivation/models/derive",
+      "Derive.cfg"
+    ],
+    "about": "derive/Derive.cfg holds. docs/master/B4-output-types-and-derivation/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-derive-derive-key-by-record",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "derive",
+      "cfg": "DeriveKeyByRecord.cfg"
+    },
+    "args": [
+      "docs/master/B4-output-types-and-derivation/models/derive",
+      "DeriveKeyByRecord.cfg"
+    ],
+    "about": "derive/DeriveKeyByRecord.cfg breaks ReadIsCurrent. docs/master/B4-output-types-and-derivation/README.md names it.",
+    "expect": "fail",
+    "says": "breaks ReadIsCurrent"
+  }
+]

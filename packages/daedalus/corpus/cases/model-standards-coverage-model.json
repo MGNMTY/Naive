@@ -1,0 +1,29 @@
+[
+  {
+    "id": "model-standards-coverage-model-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/daedalus/standards-coverage/model",
+      "design.cfg"
+    ],
+    "about": "model/design.cfg holds. docs/master/daedalus/standards-coverage/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-standards-coverage-model-skipread",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/daedalus/standards-coverage/model",
+      "skipread.cfg"
+    ],
+    "about": "model/skipread.cfg breaks SignedMeansTextRead. docs/master/daedalus/standards-coverage/README.md names it.",
+    "expect": "fail",
+    "says": "breaks SignedMeansTextRead"
+  }
+]

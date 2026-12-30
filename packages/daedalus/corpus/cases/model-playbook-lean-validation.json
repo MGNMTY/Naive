@@ -1,0 +1,15 @@
+[
+  {
+    "id": "model-playbook-lean-validation-lean-validation",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "packages/naive/test/verification/playbook-lean-validation",
+      "LeanValidation.cfg"
+    ],
+    "about": "playbook-lean-validation/LeanValidation.cfg holds. packages/naive/test/verification/playbook-lean-validation/README.md names it.",
+    "expect": "pass"
+  }
+]

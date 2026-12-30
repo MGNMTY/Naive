@@ -1,0 +1,30 @@
+[
+  {
+    "id": "model-mdx-everything-public-words-main",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "packages/naive/test/verification/mdx-everything",
+      "PublicWords-main.cfg"
+    ],
+    "about": "mdx-everything/PublicWords-main.cfg breaks NoInternalWords. packages/naive/test/verification/mdx-everything/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoInternalWords"
+  },
+  {
+    "id": "model-mdx-everything-public-words",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "packages/naive/test/verification/mdx-everything",
+      "PublicWords.cfg"
+    ],
+    "about": "mdx-everything/PublicWords.cfg breaks OnlyAPersonApproves. packages/naive/test/verification/mdx-everything/README.md names it.",
+    "expect": "fail",
+    "says": "breaks OnlyAPersonApproves"
+  }
+]

@@ -1,0 +1,15 @@
+[
+  {
+    "id": "model-plugin-setup-setup-setup",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/setup",
+      "Setup.cfg"
+    ],
+    "about": "setup/Setup.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass"
+  }
+]

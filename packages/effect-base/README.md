@@ -12,6 +12,7 @@ The Effect primitives every package shares: the tagged errors, and the services 
 |---|---|
 | [`src/errors.ts`](./src/errors.ts) | The tagged errors: `IoError`, `ParseError`, `NotFound`, `SchemaInvalid`, `Refused`, `CannotRun`, `VersionConflict` |
 | [`src/fs.ts`](./src/fs.ts) | The `Files` service, `NodeFs` over `node:fs/promises`, `MemoryFs` for tests, `readJson` and `writeJson` |
+| [`src/findings.ts`](./src/findings.ts) | What a check started with `--findings` prints, its findings one by one, and how that is read back |
 | [`src/process.ts`](./src/process.ts) | The `Process` service, `NodeProcessLive`, `ProcessFake` and `runProcess` |
 | [`src/tracer.ts`](./src/tracer.ts) | Span attribute helpers (`inSession`, `asKind`) and `memoryTracer` for tests |
 | [`src/run.ts`](./src/run.ts) | `CoreServices`, `CoreLive`, `exitCode`, `describe`, `runIn`, `unwrapExit`, `runPromise`, `runMain` and `runCliEffect`, for entry points only |

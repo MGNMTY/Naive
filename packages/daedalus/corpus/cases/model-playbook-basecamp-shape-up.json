@@ -1,0 +1,15 @@
+[
+  {
+    "id": "model-playbook-basecamp-shape-up-shape-up-cycle",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "packages/naive/test/verification/playbook-basecamp-shape-up",
+      "ShapeUpCycle.cfg"
+    ],
+    "about": "playbook-basecamp-shape-up/ShapeUpCycle.cfg holds. packages/naive/test/verification/playbook-basecamp-shape-up/README.md names it.",
+    "expect": "pass"
+  }
+]

@@ -1,0 +1,15 @@
+[
+  {
+    "id": "model-playbook-hubspot-inbound-hubspot-inbound",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "packages/naive/test/verification/cursor/playbook-hubspot-inbound",
+      "HubspotInbound.cfg"
+    ],
+    "about": "playbook-hubspot-inbound/HubspotInbound.cfg holds. packages/naive/test/verification/cursor/playbook-hubspot-inbound/README.md names it.",
+    "expect": "pass"
+  }
+]

@@ -1,0 +1,98 @@
+[
+  {
+    "id": "model-interfaces-model-caller",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/daedalus/interfaces/model",
+      "caller.cfg"
+    ],
+    "about": "model/caller.cfg breaks CallerNeverPublishes. docs/master/daedalus/interfaces/README.md names it.",
+    "expect": "fail",
+    "says": "breaks CallerNeverPublishes"
+  },
+  {
+    "id": "model-interfaces-model-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/daedalus/interfaces/model",
+      "design.cfg"
+    ],
+    "about": "model/design.cfg holds. docs/master/daedalus/interfaces/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-interfaces-model-never",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/daedalus/interfaces/model",
+      "never.cfg"
+    ],
+    "about": "model/never.cfg breaks WaitBounded. docs/master/daedalus/interfaces/README.md names it.",
+    "expect": "fail",
+    "says": "breaks WaitBounded"
+  },
+  {
+    "id": "model-interfaces-model-nocheck",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/daedalus/interfaces/model",
+      "nocheck.cfg"
+    ],
+    "about": "model/nocheck.cfg breaks NoSilentBreak. docs/master/daedalus/interfaces/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoSilentBreak"
+  },
+  {
+    "id": "model-interfaces-model-rejectkeeps",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/daedalus/interfaces/model",
+      "rejectkeeps.cfg"
+    ],
+    "about": "model/rejectkeeps.cfg breaks RejectedLeavesNoUse. docs/master/daedalus/interfaces/README.md names it.",
+    "expect": "fail",
+    "says": "breaks RejectedLeavesNoUse"
+  },
+  {
+    "id": "model-interfaces-model-removenocheck",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/daedalus/interfaces/model",
+      "removenocheck.cfg"
+    ],
+    "about": "model/removenocheck.cfg breaks NoDanglingUse. docs/master/daedalus/interfaces/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoDanglingUse"
+  },
+  {
+    "id": "model-interfaces-model-removeused",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/daedalus/interfaces/model",
+      "removeused.cfg"
+    ],
+    "about": "model/removeused.cfg holds. docs/master/daedalus/interfaces/README.md names it.",
+    "expect": "pass"
+  }
+]

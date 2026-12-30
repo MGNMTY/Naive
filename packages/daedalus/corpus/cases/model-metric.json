@@ -1,0 +1,49 @@
+[
+  {
+    "id": "model-metric-metric-breach",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "metric",
+      "cfg": "MetricBreach.cfg"
+    },
+    "args": [
+      "docs/master/B17-nouns-definitions-and-metrics/models/metric",
+      "MetricBreach.cfg"
+    ],
+    "about": "metric/MetricBreach.cfg holds. docs/master/B17-nouns-definitions-and-metrics/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-metric-metric-breach-every-reading",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "metric",
+      "cfg": "MetricBreachEveryReading.cfg"
+    },
+    "args": [
+      "docs/master/B17-nouns-definitions-and-metrics/models/metric",
+      "MetricBreachEveryReading.cfg"
+    ],
+    "about": "metric/MetricBreachEveryReading.cfg breaks OneRequest. docs/master/B17-nouns-definitions-and-metrics/README.md names it.",
+    "expect": "fail",
+    "says": "breaks OneRequest"
+  },
+  {
+    "id": "model-metric-metric-breach-stored",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "metric",
+      "cfg": "MetricBreachStored.cfg"
+    },
+    "args": [
+      "docs/master/B17-nouns-definitions-and-metrics/models/metric",
+      "MetricBreachStored.cfg"
+    ],
+    "about": "metric/MetricBreachStored.cfg breaks BreachIsFresh. docs/master/B17-nouns-definitions-and-metrics/README.md names it.",
+    "expect": "fail",
+    "says": "breaks BreachIsFresh"
+  }
+]

@@ -1,0 +1,33 @@
+[
+  {
+    "id": "model-authority-revoke",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "authority",
+      "cfg": "revoke.cfg"
+    },
+    "args": [
+      "docs/master/B12-authority-and-threat-model/models/authority",
+      "revoke.cfg"
+    ],
+    "about": "authority/revoke.cfg holds. docs/master/B12-authority-and-threat-model/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-authority-sync",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "authority",
+      "cfg": "sync.cfg"
+    },
+    "args": [
+      "docs/master/B12-authority-and-threat-model/models/authority",
+      "sync.cfg"
+    ],
+    "about": "authority/sync.cfg breaks NoOutsideReachWithoutReach. docs/master/B12-authority-and-threat-model/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoOutsideReachWithoutReach"
+  }
+]

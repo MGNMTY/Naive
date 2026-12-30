@@ -1,0 +1,49 @@
+[
+  {
+    "id": "model-copy-copy",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "copy",
+      "cfg": "Copy.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/copy",
+      "Copy.cfg"
+    ],
+    "about": "copy/Copy.cfg breaks AdviceWorks. docs/master/B9-documents-and-snapshots/README.md names it.",
+    "expect": "fail",
+    "says": "breaks AdviceWorks"
+  },
+  {
+    "id": "model-copy-copy-fixed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "copy",
+      "cfg": "CopyFixed.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/copy",
+      "CopyFixed.cfg"
+    ],
+    "about": "copy/CopyFixed.cfg holds. docs/master/B9-documents-and-snapshots/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-copy-copy-record",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "copy",
+      "cfg": "CopyRecord.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/copy",
+      "CopyRecord.cfg"
+    ],
+    "about": "copy/CopyRecord.cfg breaks RecordTrue. docs/master/B9-documents-and-snapshots/README.md names it.",
+    "expect": "fail",
+    "says": "breaks RecordTrue"
+  }
+]

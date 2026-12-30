@@ -1,0 +1,15 @@
+[
+  {
+    "id": "model-lint-legal-legal-lint",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "packages/naive/test/verification/lint-legal",
+      "LegalLint.cfg"
+    ],
+    "about": "lint-legal/LegalLint.cfg holds. packages/naive/test/verification/lint-legal/README.md names it.",
+    "expect": "pass"
+  }
+]

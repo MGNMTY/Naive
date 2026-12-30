@@ -1,0 +1,33 @@
+[
+  {
+    "id": "model-phase-phase",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "phase",
+      "cfg": "Phase.cfg"
+    },
+    "args": [
+      "docs/master/C1-the-venture-and-the-13-functions/models/phase",
+      "Phase.cfg"
+    ],
+    "about": "phase/Phase.cfg breaks OneStepMoves. docs/master/C1-the-venture-and-the-13-functions/README.md names it.",
+    "expect": "fail",
+    "says": "breaks OneStepMoves"
+  },
+  {
+    "id": "model-phase-phase-lock",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "phase",
+      "cfg": "PhaseLock.cfg"
+    },
+    "args": [
+      "docs/master/C1-the-venture-and-the-13-functions/models/phase",
+      "PhaseLock.cfg"
+    ],
+    "about": "phase/PhaseLock.cfg holds. docs/master/C1-the-venture-and-the-13-functions/README.md names it.",
+    "expect": "pass"
+  }
+]

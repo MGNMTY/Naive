@@ -1,0 +1,96 @@
+[
+  {
+    "id": "model-idea-slot-agentconfirms",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "idea-slot",
+      "cfg": "agentconfirms.cfg"
+    },
+    "args": [
+      "docs/master/B5-needs-amendments-and-the-membership-test/models/idea-slot",
+      "agentconfirms.cfg"
+    ],
+    "about": "idea-slot/agentconfirms.cfg breaks ConfirmedByPerson. docs/master/B5-needs-amendments-and-the-membership-test/models/idea-slot/README.md names it.",
+    "expect": "fail",
+    "says": "breaks ConfirmedByPerson"
+  },
+  {
+    "id": "model-idea-slot-chart",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "idea-slot",
+      "cfg": "chart.cfg"
+    },
+    "args": [
+      "docs/master/B5-needs-amendments-and-the-membership-test/models/idea-slot",
+      "chart.cfg"
+    ],
+    "about": "idea-slot/chart.cfg holds. docs/master/B5-needs-amendments-and-the-membership-test/models/idea-slot/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-idea-slot-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "idea-slot",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/B5-needs-amendments-and-the-membership-test/models/idea-slot",
+      "design.cfg"
+    ],
+    "about": "idea-slot/design.cfg holds. docs/master/B5-needs-amendments-and-the-membership-test/models/idea-slot/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-idea-slot-overwrite",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "idea-slot",
+      "cfg": "overwrite.cfg"
+    },
+    "args": [
+      "docs/master/B5-needs-amendments-and-the-membership-test/models/idea-slot",
+      "overwrite.cfg"
+    ],
+    "about": "idea-slot/overwrite.cfg breaks PersonSayStands. docs/master/B5-needs-amendments-and-the-membership-test/models/idea-slot/README.md names it.",
+    "expect": "fail",
+    "says": "breaks PersonSayStands"
+  },
+  {
+    "id": "model-idea-slot-unquoted",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "idea-slot",
+      "cfg": "unquoted.cfg"
+    },
+    "args": [
+      "docs/master/B5-needs-amendments-and-the-membership-test/models/idea-slot",
+      "unquoted.cfg"
+    ],
+    "about": "idea-slot/unquoted.cfg breaks InferredQuotesWords. docs/master/B5-needs-amendments-and-the-membership-test/models/idea-slot/README.md names it.",
+    "expect": "fail",
+    "says": "breaks InferredQuotesWords"
+  },
+  {
+    "id": "model-idea-slot-unsure",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "idea-slot",
+      "cfg": "unsure.cfg"
+    },
+    "args": [
+      "docs/master/B5-needs-amendments-and-the-membership-test/models/idea-slot",
+      "unsure.cfg"
+    ],
+    "about": "idea-slot/unsure.cfg breaks KeptReadingSureEnough. docs/master/B5-needs-amendments-and-the-membership-test/models/idea-slot/README.md names it.",
+    "expect": "fail",
+    "says": "breaks KeptReadingSureEnough"
+  }
+]

@@ -1,0 +1,49 @@
+[
+  {
+    "id": "model-master-record-file-lock",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "master-record",
+      "cfg": "fileLock.cfg"
+    },
+    "args": [
+      "docs/master/B7-ownership-and-master-records/models/master-record",
+      "fileLock.cfg"
+    ],
+    "about": "master-record/fileLock.cfg breaks NoCrossBlock. docs/master/B7-ownership-and-master-records/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoCrossBlock"
+  },
+  {
+    "id": "model-master-record-no-base",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "master-record",
+      "cfg": "noBase.cfg"
+    },
+    "args": [
+      "docs/master/B7-ownership-and-master-records/models/master-record",
+      "noBase.cfg"
+    ],
+    "about": "master-record/noBase.cfg breaks NoLostUpdate. docs/master/B7-ownership-and-master-records/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoLostUpdate"
+  },
+  {
+    "id": "model-master-record-section",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "master-record",
+      "cfg": "section.cfg"
+    },
+    "args": [
+      "docs/master/B7-ownership-and-master-records/models/master-record",
+      "section.cfg"
+    ],
+    "about": "master-record/section.cfg holds. docs/master/B7-ownership-and-master-records/README.md names it.",
+    "expect": "pass"
+  }
+]

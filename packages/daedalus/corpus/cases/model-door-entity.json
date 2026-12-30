@@ -1,0 +1,117 @@
+[
+  {
+    "id": "model-door-entity-dedupe",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "door-entity",
+      "cfg": "dedupe.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/door-entity",
+      "dedupe.cfg",
+      "DoorEntity.tla"
+    ],
+    "about": "door-entity/dedupe.cfg holds. docs/master/D4-durability-cluster-and-workers/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-door-entity-nodedupe",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "door-entity",
+      "cfg": "nodedupe.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/door-entity",
+      "nodedupe.cfg",
+      "DoorEntity.tla"
+    ],
+    "about": "door-entity/nodedupe.cfg breaks OnceOnTimeline. docs/master/D4-durability-cluster-and-workers/README.md names it.",
+    "expect": "fail",
+    "says": "breaks OnceOnTimeline"
+  },
+  {
+    "id": "model-door-entity-send-hold",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "door-entity",
+      "cfg": "send-hold.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/door-entity",
+      "send-hold.cfg",
+      "Send.tla"
+    ],
+    "about": "door-entity/send-hold.cfg holds. docs/master/D4-durability-cluster-and-workers/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-door-entity-send-keyed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "door-entity",
+      "cfg": "send-keyed.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/door-entity",
+      "send-keyed.cfg",
+      "Send.tla"
+    ],
+    "about": "door-entity/send-keyed.cfg holds. docs/master/D4-durability-cluster-and-workers/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-door-entity-send-plain",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "door-entity",
+      "cfg": "send-plain.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/door-entity",
+      "send-plain.cfg",
+      "Send.tla"
+    ],
+    "about": "door-entity/send-plain.cfg breaks OnceOutside. docs/master/D4-durability-cluster-and-workers/README.md names it.",
+    "expect": "fail",
+    "says": "breaks OnceOutside"
+  },
+  {
+    "id": "model-door-entity-tick-key",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "door-entity",
+      "cfg": "tick-key.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/door-entity",
+      "tick-key.cfg",
+      "Tick.tla"
+    ],
+    "about": "door-entity/tick-key.cfg holds. docs/master/D4-durability-cluster-and-workers/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-door-entity-tick-nokey",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "door-entity",
+      "cfg": "tick-nokey.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/door-entity",
+      "tick-nokey.cfg",
+      "Tick.tla"
+    ],
+    "about": "door-entity/tick-nokey.cfg breaks OneTickPerSlot. docs/master/D4-durability-cluster-and-workers/README.md names it.",
+    "expect": "fail",
+    "says": "breaks OneTickPerSlot"
+  }
+]

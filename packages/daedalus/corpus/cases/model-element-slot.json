@@ -1,0 +1,95 @@
+[
+  {
+    "id": "model-element-slot-agentlands",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "element-slot",
+      "cfg": "agentlands.cfg"
+    },
+    "args": [
+      "docs/master/B1-levels-0-to-6/models/element-slot",
+      "agentlands.cfg"
+    ],
+    "about": "element-slot/agentlands.cfg breaks DeclaredByPerson. docs/master/B1-levels-0-to-6/README.md names it.",
+    "expect": "fail",
+    "says": "breaks DeclaredByPerson"
+  },
+  {
+    "id": "model-element-slot-chart",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "element-slot",
+      "cfg": "chart.cfg"
+    },
+    "args": [
+      "docs/master/B1-levels-0-to-6/models/element-slot",
+      "chart.cfg"
+    ],
+    "about": "element-slot/chart.cfg holds. docs/master/B1-levels-0-to-6/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-element-slot-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "element-slot",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/B1-levels-0-to-6/models/element-slot",
+      "design.cfg"
+    ],
+    "about": "element-slot/design.cfg holds. docs/master/B1-levels-0-to-6/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-element-slot-level1",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "element-slot",
+      "cfg": "level1.cfg"
+    },
+    "args": [
+      "docs/master/B1-levels-0-to-6/models/element-slot",
+      "level1.cfg"
+    ],
+    "about": "element-slot/level1.cfg holds. docs/master/B1-levels-0-to-6/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-element-slot-noguard",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "element-slot",
+      "cfg": "noguard.cfg"
+    },
+    "args": [
+      "docs/master/B1-levels-0-to-6/models/element-slot",
+      "noguard.cfg"
+    ],
+    "about": "element-slot/noguard.cfg breaks ContractByPerson. docs/master/B1-levels-0-to-6/README.md names it.",
+    "expect": "fail",
+    "says": "breaks ContractByPerson"
+  },
+  {
+    "id": "model-element-slot-proveproposal",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "element-slot",
+      "cfg": "proveproposal.cfg"
+    },
+    "args": [
+      "docs/master/B1-levels-0-to-6/models/element-slot",
+      "proveproposal.cfg"
+    ],
+    "about": "element-slot/proveproposal.cfg breaks DeclaredByPerson. docs/master/B1-levels-0-to-6/README.md names it.",
+    "expect": "fail",
+    "says": "breaks DeclaredByPerson"
+  }
+]

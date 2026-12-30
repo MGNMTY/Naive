@@ -11,6 +11,7 @@ import { dispatchRule, type Range, rangeProblem, type RuleRunReport } from "../r
 import { listRules, RULES, type RuleFilter } from "../rules/registry.ts";
 import { type CouldNotRun, sarifOf } from "../rules/sarif.ts";
 import type { Rule } from "../rules/schema.ts";
+import { checkEveryModel, TLC } from "../testing/every-model.ts";
 import { MANIFEST_PIN, PIN, type ResolvedPin, resolvePinFromObjects } from "../testing/release.ts";
 import pkg from "../../package.json" with { type: "json" };
 import { GitRepoPort } from "./driven.ts";
@@ -98,6 +99,7 @@ export const DaedalusKitLive: Layer.Layer<
         root,
         ...(range === undefined ? {} : { range }),
         inProcess: {
+          [TLC]: (dir) => checkEveryModel(dir).pipe(Effect.provide(repoLayer)),
           "daedalus:config-manifest": (dir) =>
             checkManifestAt(dir).pipe(
               Effect.map((report) => ({

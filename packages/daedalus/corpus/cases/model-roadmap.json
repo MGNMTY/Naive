@@ -1,0 +1,33 @@
+[
+  {
+    "id": "model-roadmap-derived",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "roadmap",
+      "cfg": "derived.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/roadmap",
+      "derived.cfg"
+    ],
+    "about": "roadmap/derived.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-roadmap-stored",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "roadmap",
+      "cfg": "stored.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/roadmap",
+      "stored.cfg"
+    ],
+    "about": "roadmap/stored.cfg breaks Truthful. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks Truthful"
+  }
+]

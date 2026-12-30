@@ -2,6 +2,7 @@
 // Uses only packages/effect-base primitives; zero packages/naive imports.
 import { Effect } from "effect";
 import { CannotRun, Refused } from "../../../effect-base/src/errors.ts";
+import { FINDINGS_FLAG, readFindings } from "../../../effect-base/src/findings.ts";
 import { runProcess } from "../../../effect-base/src/process.ts";
 import { findRule, RULES } from "./registry.ts";
 import type { Lands, Rule, Severity } from "./schema.ts";
@@ -150,6 +151,28 @@ export const dispatchRule = Effect.fn("daedalus.rules.dispatch")(function* (
     args,
     cwd: options.root,
   });
+
+  // A check asked for its findings hands them over as data. One that printed something else, a crash say, keeps its one result for the whole run.
+  const handed = baseArgs.includes(FINDINGS_FLAG) ? readFindings(proc.stdout) : undefined;
+  if (handed !== undefined && (proc.status === 0 || proc.status === 1)) {
+    const { findings } = handed;
+    if ((findings.length > 0) !== (proc.status === 1)) {
+      return yield* Effect.fail(new CannotRun({ message: `rule ${rule.id} exited with ${proc.status} and handed over ${findings.length} finding(s), so its verdict is not clear` }));
+    }
+    const advisory = rule.severity === "advisory";
+    return {
+      id: rule.id,
+      ok: advisory || findings.length === 0,
+      severity: rule.severity,
+      lands: rule.lands,
+      exitCode: proc.status,
+      findingsCount: findings.length,
+      baseline: rule.list ?? null,
+      summary: `${findings.length === 0 ? "OK" : advisory ? "ADVISORY" : "FAIL"}  ${rule.id}${findings.length === 0 ? "" : ` (${findings.length} finding(s))`}${handed.says === undefined ? "" : `: ${handed.says}`}`,
+      output: findings.map((f) => `${f.file === undefined ? "" : `${f.file}${f.line === undefined ? "" : `:${f.line}`}  `}${f.message}`).join("\n"),
+      findings: findings.map((f) => ({ message: f.message, ...(f.file === undefined ? {} : { file: f.file }), ...(f.line === undefined ? {} : { line: f.line }) })),
+    };
+  }
 
   const combined = [proc.stdout.trim(), proc.stderr.trim()].filter(Boolean).join("\n");
   if (proc.status === 0) {

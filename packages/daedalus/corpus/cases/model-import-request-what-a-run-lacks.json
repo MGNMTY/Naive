@@ -1,0 +1,85 @@
+[
+  {
+    "id": "model-import-request-what-a-run-lacks-wrl-agent",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/B8-inputs-import-fail-request/models/import-request/what-a-run-lacks",
+      "wrl-agent.cfg"
+    ],
+    "about": "what-a-run-lacks/wrl-agent.cfg breaks OnlyAPersonAnswers. docs/master/B8-inputs-import-fail-request/README.md names it.",
+    "expect": "fail",
+    "says": "breaks OnlyAPersonAnswers"
+  },
+  {
+    "id": "model-import-request-what-a-run-lacks-wrl-blindcall",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/B8-inputs-import-fail-request/models/import-request/what-a-run-lacks",
+      "wrl-blindcall.cfg"
+    ],
+    "about": "what-a-run-lacks/wrl-blindcall.cfg breaks CallsWithATool. docs/master/B8-inputs-import-fail-request/README.md names it.",
+    "expect": "fail",
+    "says": "breaks CallsWithATool"
+  },
+  {
+    "id": "model-import-request-what-a-run-lacks-wrl-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/B8-inputs-import-fail-request/models/import-request/what-a-run-lacks",
+      "wrl-design.cfg"
+    ],
+    "about": "what-a-run-lacks/wrl-design.cfg holds. docs/master/B8-inputs-import-fail-request/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-import-request-what-a-run-lacks-wrl-silent",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/B8-inputs-import-fail-request/models/import-request/what-a-run-lacks",
+      "wrl-silent.cfg"
+    ],
+    "about": "what-a-run-lacks/wrl-silent.cfg breaks deadlock. docs/master/B8-inputs-import-fail-request/README.md names it.",
+    "expect": "fail",
+    "says": "breaks deadlock"
+  },
+  {
+    "id": "model-import-request-what-a-run-lacks-wrl-stays",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/B8-inputs-import-fail-request/models/import-request/what-a-run-lacks",
+      "wrl-stays.cfg"
+    ],
+    "about": "what-a-run-lacks/wrl-stays.cfg breaks deadlock. docs/master/B8-inputs-import-fail-request/README.md names it.",
+    "expect": "fail",
+    "says": "breaks deadlock"
+  },
+  {
+    "id": "model-import-request-what-a-run-lacks-wrl-twice",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/B8-inputs-import-fail-request/models/import-request/what-a-run-lacks",
+      "wrl-twice.cfg"
+    ],
+    "about": "what-a-run-lacks/wrl-twice.cfg breaks OneQuestion. docs/master/B8-inputs-import-fail-request/README.md names it.",
+    "expect": "fail",
+    "says": "breaks OneQuestion"
+  }
+]

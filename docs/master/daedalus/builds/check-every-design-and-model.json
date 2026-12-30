@@ -1,0 +1,127 @@
+{
+  "id": "check-every-design-and-model",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-30-check-every-design-and-model",
+  "decisions": [
+    "EE-762",
+    "EE-730",
+    "EE-527"
+  ],
+  "no_design": "It gives two rules that were already in force their whole input: the draft check reads each page this branch writes, and the model checker each model config, held to its case in the corpus. It adds no node kind, statechart, record type or layer of a business, so there is no design module to name.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-762",
+        "case": "a config is found wherever its folder is, and not in installed, built or vendored code, nor beside no module",
+        "test": "packages/daedalus/src/testing/every-model-test.ts"
+      },
+      {
+        "source": "EE-762",
+        "case": "every config that reaches its verdict passes the rule: a design config holds and a bug config breaks the rule it names",
+        "test": "packages/daedalus/src/testing/every-model-test.ts"
+      },
+      {
+        "source": "EE-762",
+        "case": "a design config that breaks, a bug config that holds and one that breaks another rule are each a finding that names the config",
+        "test": "packages/daedalus/src/testing/every-model-test.ts"
+      },
+      {
+        "source": "EE-762",
+        "case": "a config no case speaks for is a finding, so a new model cannot go unchecked",
+        "test": "packages/daedalus/src/testing/every-model-test.ts"
+      },
+      {
+        "source": "EE-762",
+        "case": "a config TLC cannot run is a finding with TLC's words, never a pass, and the others are still checked",
+        "test": "packages/daedalus/src/testing/every-model-test.ts"
+      },
+      {
+        "source": "EE-762",
+        "case": "when TLC can run nothing, or the repository holds no model, the rule could not run",
+        "test": "packages/daedalus/src/testing/every-model-test.ts"
+      },
+      {
+        "source": "EE-762",
+        "case": "a case names the module when the config's name does not say which",
+        "test": "packages/daedalus/src/testing/every-model-test.ts"
+      },
+      {
+        "source": "EE-762",
+        "case": "a case of another check speaks for no config",
+        "test": "packages/daedalus/src/testing/every-model-test.ts"
+      },
+      {
+        "source": "EE-762",
+        "case": "every model config of this repository has a case, and no case runs a config that is not there",
+        "test": "packages/daedalus/src/testing/every-model-test.ts"
+      },
+      {
+        "source": "EE-762",
+        "case": "a view's README is a whole view, a page beside it is a page, and a file deeper down or outside a view is neither",
+        "test": "packages/daedalus/src/checks/every-draft-test.ts"
+      },
+      {
+        "source": "EE-762",
+        "case": "every page this branch writes is checked, changed or new, once each, and each finding names its page and its rule",
+        "test": "packages/daedalus/src/checks/every-draft-test.ts"
+      },
+      {
+        "source": "EE-762",
+        "case": "a branch that writes no page has no draft and no finding",
+        "test": "packages/daedalus/src/checks/every-draft-test.ts"
+      },
+      {
+        "source": "EE-762",
+        "case": "where main is not in the checkout, which pages are drafts cannot be told, so the check could not run",
+        "test": "packages/daedalus/src/checks/every-draft-test.ts"
+      },
+      {
+        "source": "EE-730",
+        "case": "what a check prints is read back as the same findings, and anything else is not findings",
+        "test": "packages/daedalus/src/rules/findings-handed-test.ts"
+      },
+      {
+        "source": "EE-730",
+        "case": "each finding handed over is one, with its file and line, and is one result in the log",
+        "test": "packages/daedalus/src/rules/findings-handed-test.ts"
+      },
+      {
+        "source": "EE-730",
+        "case": "no findings and a pass is a pass, and an advisory rule's findings leave the run ok",
+        "test": "packages/daedalus/src/rules/findings-handed-test.ts"
+      },
+      {
+        "source": "EE-730",
+        "case": "findings beside a pass, or a failure that names none, could not run: the verdict is not clear",
+        "test": "packages/daedalus/src/rules/findings-handed-test.ts"
+      },
+      {
+        "source": "EE-730",
+        "case": "a check that exits 1 and prints something else, a crash say, keeps its one failing result for the whole run",
+        "test": "packages/daedalus/src/rules/findings-handed-test.ts"
+      },
+      {
+        "source": "EE-730",
+        "case": "findings from a check that was not asked for them are left as what it printed",
+        "test": "packages/daedalus/src/rules/findings-handed-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/testing/every-model-test.ts",
+      "packages/daedalus/src/checks/every-draft-test.ts",
+      "packages/daedalus/src/rules/findings-handed-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/src/testing/every-model-test.ts",
+      "packages/daedalus/src/checks/every-draft-test.ts",
+      "packages/daedalus/src/rules/findings-handed-test.ts"
+    ],
+    "agreed_by": "EE-762"
+  }
+}

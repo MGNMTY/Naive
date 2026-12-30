@@ -1,0 +1,15 @@
+[
+  {
+    "id": "model-lint-customers-customers-lint",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "packages/naive/test/verification/lint-customers",
+      "CustomersLint.cfg"
+    ],
+    "about": "lint-customers/CustomersLint.cfg holds. packages/naive/test/verification/lint-customers/README.md names it.",
+    "expect": "pass"
+  }
+]

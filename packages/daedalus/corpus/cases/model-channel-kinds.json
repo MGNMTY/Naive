@@ -1,0 +1,270 @@
+[
+  {
+    "id": "model-channel-kinds-consent",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "channel-kinds",
+      "cfg": "Consent.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/channel-kinds",
+      "Consent.cfg"
+    ],
+    "about": "channel-kinds/Consent.cfg holds. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-channel-kinds-consent-bug-agent-grants",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "channel-kinds",
+      "cfg": "ConsentBugAgentGrants.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/channel-kinds",
+      "ConsentBugAgentGrants.cfg"
+    ],
+    "about": "channel-kinds/ConsentBugAgentGrants.cfg breaks GrantFromParty. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
+    "expect": "fail",
+    "says": "breaks GrantFromParty"
+  },
+  {
+    "id": "model-channel-kinds-consent-bug-check-at-intent-only",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "channel-kinds",
+      "cfg": "ConsentBugCheckAtIntentOnly.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/channel-kinds",
+      "ConsentBugCheckAtIntentOnly.cfg"
+    ],
+    "about": "channel-kinds/ConsentBugCheckAtIntentOnly.cfg breaks DeliveredOnlyWithConsent. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
+    "expect": "fail",
+    "says": "breaks DeliveredOnlyWithConsent"
+  },
+  {
+    "id": "model-channel-kinds-consent-bug-regrant",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "channel-kinds",
+      "cfg": "ConsentBugRegrant.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/channel-kinds",
+      "ConsentBugRegrant.cfg"
+    ],
+    "about": "channel-kinds/ConsentBugRegrant.cfg breaks WithdrawnAbsorbing. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
+    "expect": "fail",
+    "says": "breaks WithdrawnAbsorbing"
+  },
+  {
+    "id": "model-channel-kinds-handle-link",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "channel-kinds",
+      "cfg": "HandleLink.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/channel-kinds",
+      "HandleLink.cfg"
+    ],
+    "about": "channel-kinds/HandleLink.cfg holds. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-channel-kinds-handle-link-bug-auto-verify-guess",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "channel-kinds",
+      "cfg": "HandleLinkBugAutoVerifyGuess.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/channel-kinds",
+      "HandleLinkBugAutoVerifyGuess.cfg"
+    ],
+    "about": "channel-kinds/HandleLinkBugAutoVerifyGuess.cfg breaks GuessNeedsPerson. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
+    "expect": "fail",
+    "says": "breaks GuessNeedsPerson"
+  },
+  {
+    "id": "model-channel-kinds-handle-link-bug-no-one-party",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "channel-kinds",
+      "cfg": "HandleLinkBugNoOneParty.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/channel-kinds",
+      "HandleLinkBugNoOneParty.cfg"
+    ],
+    "about": "channel-kinds/HandleLinkBugNoOneParty.cfg breaks OneParty. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
+    "expect": "fail",
+    "says": "breaks OneParty"
+  },
+  {
+    "id": "model-channel-kinds-handle-link-bug-repropose",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "channel-kinds",
+      "cfg": "HandleLinkBugRepropose.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/channel-kinds",
+      "HandleLinkBugRepropose.cfg"
+    ],
+    "about": "channel-kinds/HandleLinkBugRepropose.cfg breaks NoRepropose. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoRepropose"
+  },
+  {
+    "id": "model-channel-kinds-obligation",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "channel-kinds",
+      "cfg": "Obligation.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/channel-kinds",
+      "Obligation.cfg"
+    ],
+    "about": "channel-kinds/Obligation.cfg holds. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-channel-kinds-obligation-bug-agent-renegotiates",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "channel-kinds",
+      "cfg": "ObligationBugAgentRenegotiates.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/channel-kinds",
+      "ObligationBugAgentRenegotiates.cfg"
+    ],
+    "about": "channel-kinds/ObligationBugAgentRenegotiates.cfg breaks OnlyPersonMovesDue. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
+    "expect": "fail",
+    "says": "breaks OnlyPersonMovesDue"
+  },
+  {
+    "id": "model-channel-kinds-obligation-bug-keep-on-intent",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "channel-kinds",
+      "cfg": "ObligationBugKeepOnIntent.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/channel-kinds",
+      "ObligationBugKeepOnIntent.cfg"
+    ],
+    "about": "channel-kinds/ObligationBugKeepOnIntent.cfg breaks KeptNeedsDelivered. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
+    "expect": "fail",
+    "says": "breaks KeptNeedsDelivered"
+  },
+  {
+    "id": "model-channel-kinds-obligation-bug-timer-after-keep",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "channel-kinds",
+      "cfg": "ObligationBugTimerAfterKeep.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/channel-kinds",
+      "ObligationBugTimerAfterKeep.cfg"
+    ],
+    "about": "channel-kinds/ObligationBugTimerAfterKeep.cfg breaks Absorbing. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
+    "expect": "fail",
+    "says": "breaks Absorbing"
+  },
+  {
+    "id": "model-channel-kinds-question-cluster",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "channel-kinds",
+      "cfg": "QuestionCluster.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/channel-kinds",
+      "QuestionCluster.cfg"
+    ],
+    "about": "channel-kinds/QuestionCluster.cfg holds. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-channel-kinds-question-cluster-bug-agent-decides",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "channel-kinds",
+      "cfg": "QuestionClusterBugAgentDecides.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/channel-kinds",
+      "QuestionClusterBugAgentDecides.cfg"
+    ],
+    "about": "channel-kinds/QuestionClusterBugAgentDecides.cfg breaks PersonDecides. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
+    "expect": "fail",
+    "says": "breaks PersonDecides"
+  },
+  {
+    "id": "model-channel-kinds-question-cluster-bug-answer-before-publish",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "channel-kinds",
+      "cfg": "QuestionClusterBugAnswerBeforePublish.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/channel-kinds",
+      "QuestionClusterBugAnswerBeforePublish.cfg"
+    ],
+    "about": "channel-kinds/QuestionClusterBugAnswerBeforePublish.cfg breaks AnsweredWithApprovedArticle. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
+    "expect": "fail",
+    "says": "breaks AnsweredWithApprovedArticle"
+  },
+  {
+    "id": "model-channel-kinds-question-cluster-bug-raise-again",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "channel-kinds",
+      "cfg": "QuestionClusterBugRaiseAgain.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/channel-kinds",
+      "QuestionClusterBugRaiseAgain.cfg"
+    ],
+    "about": "channel-kinds/QuestionClusterBugRaiseAgain.cfg breaks OneOpenDecision. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
+    "expect": "fail",
+    "says": "breaks OneOpenDecision"
+  },
+  {
+    "id": "model-channel-kinds-question-cluster-bug-stale-answer",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "channel-kinds",
+      "cfg": "QuestionClusterBugStaleAnswer.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/channel-kinds",
+      "QuestionClusterBugStaleAnswer.cfg"
+    ],
+    "about": "channel-kinds/QuestionClusterBugStaleAnswer.cfg breaks OneOpenDecision. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
+    "expect": "fail",
+    "says": "breaks OneOpenDecision"
+  }
+]

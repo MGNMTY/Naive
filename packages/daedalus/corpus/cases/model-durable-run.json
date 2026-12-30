@@ -1,0 +1,49 @@
+[
+  {
+    "id": "model-durable-run-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "durable-run",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/durable-run",
+      "design.cfg"
+    ],
+    "about": "durable-run/design.cfg holds. docs/master/D4-durability-cluster-and-workers/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-durable-run-memory",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "durable-run",
+      "cfg": "memory.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/durable-run",
+      "memory.cfg"
+    ],
+    "about": "durable-run/memory.cfg breaks AskedOnce. docs/master/D4-durability-cluster-and-workers/README.md names it.",
+    "expect": "fail",
+    "says": "breaks AskedOnce"
+  },
+  {
+    "id": "model-durable-run-onewait",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "durable-run",
+      "cfg": "onewait.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/durable-run",
+      "onewait.cfg"
+    ],
+    "about": "durable-run/onewait.cfg breaks RetryOnlyWhenAsked. docs/master/D4-durability-cluster-and-workers/README.md names it.",
+    "expect": "fail",
+    "says": "breaks RetryOnlyWhenAsked"
+  }
+]

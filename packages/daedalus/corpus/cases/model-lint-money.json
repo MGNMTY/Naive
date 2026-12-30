@@ -1,0 +1,15 @@
+[
+  {
+    "id": "model-lint-money-money-lint",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "packages/naive/test/verification/cursor/lint-money",
+      "MoneyLint.cfg"
+    ],
+    "about": "lint-money/MoneyLint.cfg holds. packages/naive/test/verification/cursor/lint-money/README.md names it.",
+    "expect": "pass"
+  }
+]

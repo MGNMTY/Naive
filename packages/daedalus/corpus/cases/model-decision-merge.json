@@ -1,0 +1,192 @@
+[
+  {
+    "id": "model-decision-merge-absorbing",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "decision-merge",
+      "cfg": "Absorbing.cfg"
+    },
+    "args": [
+      "docs/master/B6-decisions/models/decision-merge",
+      "Absorbing.cfg",
+      "Decision.tla"
+    ],
+    "about": "decision-merge/Absorbing.cfg breaks WithdrawnAbsorbing. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks WithdrawnAbsorbing"
+  },
+  {
+    "id": "model-decision-merge-decision",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "decision-merge",
+      "cfg": "Decision.cfg"
+    },
+    "args": [
+      "docs/master/B6-decisions/models/decision-merge",
+      "Decision.cfg"
+    ],
+    "about": "decision-merge/Decision.cfg breaks AnswerLive. docs/master/B6-decisions/README.md names it.",
+    "expect": "fail",
+    "says": "breaks AnswerLive"
+  },
+  {
+    "id": "model-decision-merge-decision-race",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "decision-merge",
+      "cfg": "DecisionRace.cfg"
+    },
+    "args": [
+      "docs/master/B6-decisions/models/decision-merge",
+      "DecisionRace.cfg"
+    ],
+    "about": "decision-merge/DecisionRace.cfg breaks NoLostDecision. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks NoLostDecision"
+  },
+  {
+    "id": "model-decision-merge-decision-race-fixed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "decision-merge",
+      "cfg": "DecisionRaceFixed.cfg"
+    },
+    "args": [
+      "docs/master/B6-decisions/models/decision-merge",
+      "DecisionRaceFixed.cfg"
+    ],
+    "about": "decision-merge/DecisionRaceFixed.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-decision-merge-decision-race-merge",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "decision-merge",
+      "cfg": "DecisionRaceMerge.cfg"
+    },
+    "args": [
+      "docs/master/B6-decisions/models/decision-merge",
+      "DecisionRaceMerge.cfg"
+    ],
+    "about": "decision-merge/DecisionRaceMerge.cfg breaks NoLostDecision. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks NoLostDecision"
+  },
+  {
+    "id": "model-decision-merge-decision-race-router",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "decision-merge",
+      "cfg": "DecisionRaceRouter.cfg"
+    },
+    "args": [
+      "docs/master/B6-decisions/models/decision-merge",
+      "DecisionRaceRouter.cfg"
+    ],
+    "about": "decision-merge/DecisionRaceRouter.cfg breaks NoLostDecision. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks NoLostDecision"
+  },
+  {
+    "id": "model-decision-merge-decision-race-router-fixed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "decision-merge",
+      "cfg": "DecisionRaceRouterFixed.cfg"
+    },
+    "args": [
+      "docs/master/B6-decisions/models/decision-merge",
+      "DecisionRaceRouterFixed.cfg"
+    ],
+    "about": "decision-merge/DecisionRaceRouterFixed.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-decision-merge-decision-race-router-merge",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "decision-merge",
+      "cfg": "DecisionRaceRouterMerge.cfg"
+    },
+    "args": [
+      "docs/master/B6-decisions/models/decision-merge",
+      "DecisionRaceRouterMerge.cfg"
+    ],
+    "about": "decision-merge/DecisionRaceRouterMerge.cfg breaks NoLostDecision. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks NoLostDecision"
+  },
+  {
+    "id": "model-decision-merge-decision-race-shared",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "decision-merge",
+      "cfg": "DecisionRaceShared.cfg"
+    },
+    "args": [
+      "docs/master/B6-decisions/models/decision-merge",
+      "DecisionRaceShared.cfg"
+    ],
+    "about": "decision-merge/DecisionRaceShared.cfg breaks MergedMeansWritten. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks MergedMeansWritten"
+  },
+  {
+    "id": "model-decision-merge-decision-race-shared-fixed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "decision-merge",
+      "cfg": "DecisionRaceSharedFixed.cfg"
+    },
+    "args": [
+      "docs/master/B6-decisions/models/decision-merge",
+      "DecisionRaceSharedFixed.cfg"
+    ],
+    "about": "decision-merge/DecisionRaceSharedFixed.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-decision-merge-decision-race-stale",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "decision-merge",
+      "cfg": "DecisionRaceStale.cfg"
+    },
+    "args": [
+      "docs/master/B6-decisions/models/decision-merge",
+      "DecisionRaceStale.cfg"
+    ],
+    "about": "decision-merge/DecisionRaceStale.cfg breaks MergedMeansWritten. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks MergedMeansWritten"
+  },
+  {
+    "id": "model-decision-merge-fixed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "decision-merge",
+      "cfg": "Fixed.cfg"
+    },
+    "args": [
+      "docs/master/B6-decisions/models/decision-merge",
+      "Fixed.cfg",
+      "Decision.tla"
+    ],
+    "about": "decision-merge/Fixed.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass"
+  }
+]

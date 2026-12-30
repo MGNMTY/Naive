@@ -1,0 +1,147 @@
+[
+  {
+    "id": "model-graph-propagation-ahead",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "graph-propagation",
+      "cfg": "Ahead.cfg"
+    },
+    "args": [
+      "docs/master/A1-the-box-and-its-zones/models/graph-propagation",
+      "Ahead.cfg",
+      "Cache.tla"
+    ],
+    "about": "graph-propagation/Ahead.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-graph-propagation-cache",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "graph-propagation",
+      "cfg": "Cache.cfg"
+    },
+    "args": [
+      "docs/master/A1-the-box-and-its-zones/models/graph-propagation",
+      "Cache.cfg"
+    ],
+    "about": "graph-propagation/Cache.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-graph-propagation-chain",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "graph-propagation",
+      "cfg": "Chain.cfg"
+    },
+    "args": [
+      "docs/master/A1-the-box-and-its-zones/models/graph-propagation",
+      "Chain.cfg",
+      "Propagate.tla"
+    ],
+    "about": "graph-propagation/Chain.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-graph-propagation-diamond",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "graph-propagation",
+      "cfg": "Diamond.cfg"
+    },
+    "args": [
+      "docs/master/A1-the-box-and-its-zones/models/graph-propagation",
+      "Diamond.cfg",
+      "Propagate.tla"
+    ],
+    "about": "graph-propagation/Diamond.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-graph-propagation-no-clock",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "graph-propagation",
+      "cfg": "NoClock.cfg"
+    },
+    "args": [
+      "docs/master/A1-the-box-and-its-zones/models/graph-propagation",
+      "NoClock.cfg",
+      "Cache.tla"
+    ],
+    "about": "graph-propagation/NoClock.cfg breaks CacheEqualsReplay. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks CacheEqualsReplay"
+  },
+  {
+    "id": "model-graph-propagation-no-head",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "graph-propagation",
+      "cfg": "NoHead.cfg"
+    },
+    "args": [
+      "docs/master/A1-the-box-and-its-zones/models/graph-propagation",
+      "NoHead.cfg",
+      "Cache.tla"
+    ],
+    "about": "graph-propagation/NoHead.cfg breaks CacheEqualsReplay. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks CacheEqualsReplay"
+  },
+  {
+    "id": "model-graph-propagation-no-machine",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "graph-propagation",
+      "cfg": "NoMachine.cfg"
+    },
+    "args": [
+      "docs/master/A1-the-box-and-its-zones/models/graph-propagation",
+      "NoMachine.cfg",
+      "Cache.tla"
+    ],
+    "about": "graph-propagation/NoMachine.cfg breaks CacheEqualsReplay. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks CacheEqualsReplay"
+  },
+  {
+    "id": "model-graph-propagation-propagate",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "graph-propagation",
+      "cfg": "Propagate.cfg"
+    },
+    "args": [
+      "docs/master/A1-the-box-and-its-zones/models/graph-propagation",
+      "Propagate.cfg"
+    ],
+    "about": "graph-propagation/Propagate.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-graph-propagation-two-cycle",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "graph-propagation",
+      "cfg": "TwoCycle.cfg"
+    },
+    "args": [
+      "docs/master/A1-the-box-and-its-zones/models/graph-propagation",
+      "TwoCycle.cfg",
+      "Propagate.tla"
+    ],
+    "about": "graph-propagation/TwoCycle.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass"
+  }
+]

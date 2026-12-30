@@ -1,0 +1,82 @@
+[
+  {
+    "id": "model-disclosure-agent-approves",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "disclosure",
+      "cfg": "AgentApproves.cfg"
+    },
+    "args": [
+      "docs/master/C2-11-risk-and-compliance-apqc-11-0/models/disclosure",
+      "AgentApproves.cfg"
+    ],
+    "about": "disclosure/AgentApproves.cfg breaks OnlyPersonApproves. docs/master/C2-11-risk-and-compliance-apqc-11-0/models/disclosure/README.md names it.",
+    "expect": "fail",
+    "says": "breaks OnlyPersonApproves"
+  },
+  {
+    "id": "model-disclosure-deliver-first",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "disclosure",
+      "cfg": "DeliverFirst.cfg"
+    },
+    "args": [
+      "docs/master/C2-11-risk-and-compliance-apqc-11-0/models/disclosure",
+      "DeliverFirst.cfg"
+    ],
+    "about": "disclosure/DeliverFirst.cfg breaks NeverUnlogged. docs/master/C2-11-risk-and-compliance-apqc-11-0/models/disclosure/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NeverUnlogged"
+  },
+  {
+    "id": "model-disclosure-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "disclosure",
+      "cfg": "Design.cfg"
+    },
+    "args": [
+      "docs/master/C2-11-risk-and-compliance-apqc-11-0/models/disclosure",
+      "Design.cfg"
+    ],
+    "about": "disclosure/Design.cfg breaks deadlock. docs/master/C2-11-risk-and-compliance-apqc-11-0/models/disclosure/README.md names it.",
+    "expect": "fail",
+    "says": "breaks deadlock"
+  },
+  {
+    "id": "model-disclosure-no-filter",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "disclosure",
+      "cfg": "NoFilter.cfg"
+    },
+    "args": [
+      "docs/master/C2-11-risk-and-compliance-apqc-11-0/models/disclosure",
+      "NoFilter.cfg"
+    ],
+    "about": "disclosure/NoFilter.cfg breaks deadlock. docs/master/C2-11-risk-and-compliance-apqc-11-0/models/disclosure/README.md names it.",
+    "expect": "fail",
+    "says": "breaks deadlock"
+  },
+  {
+    "id": "model-disclosure-no-hash-check",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "disclosure",
+      "cfg": "NoHashCheck.cfg"
+    },
+    "args": [
+      "docs/master/C2-11-risk-and-compliance-apqc-11-0/models/disclosure",
+      "NoHashCheck.cfg"
+    ],
+    "about": "disclosure/NoHashCheck.cfg breaks SentIsApproved. docs/master/C2-11-risk-and-compliance-apqc-11-0/models/disclosure/README.md names it.",
+    "expect": "fail",
+    "says": "breaks SentIsApproved"
+  }
+]

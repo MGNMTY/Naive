@@ -1,0 +1,49 @@
+[
+  {
+    "id": "model-customer-interactions-customer-interactions",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "customer-interactions",
+      "cfg": "CustomerInteractions.cfg"
+    },
+    "args": [
+      "docs/master/B17-nouns-definitions-and-metrics/models/customer-interactions",
+      "CustomerInteractions.cfg"
+    ],
+    "about": "customer-interactions/CustomerInteractions.cfg holds. docs/master/B17-nouns-definitions-and-metrics/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-customer-interactions-customer-interactions-current-only",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "customer-interactions",
+      "cfg": "CustomerInteractionsCurrentOnly.cfg"
+    },
+    "args": [
+      "docs/master/B17-nouns-definitions-and-metrics/models/customer-interactions",
+      "CustomerInteractionsCurrentOnly.cfg"
+    ],
+    "about": "customer-interactions/CustomerInteractionsCurrentOnly.cfg breaks EveryInteractionOwned. docs/master/B17-nouns-definitions-and-metrics/README.md names it.",
+    "expect": "fail",
+    "says": "breaks EveryInteractionOwned"
+  },
+  {
+    "id": "model-customer-interactions-customer-interactions-no-win-back",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "customer-interactions",
+      "cfg": "CustomerInteractionsNoWinBack.cfg"
+    },
+    "args": [
+      "docs/master/B17-nouns-definitions-and-metrics/models/customer-interactions",
+      "CustomerInteractionsNoWinBack.cfg"
+    ],
+    "about": "customer-interactions/CustomerInteractionsNoWinBack.cfg breaks EveryInteractionOwned. docs/master/B17-nouns-definitions-and-metrics/README.md names it.",
+    "expect": "fail",
+    "says": "breaks EveryInteractionOwned"
+  }
+]

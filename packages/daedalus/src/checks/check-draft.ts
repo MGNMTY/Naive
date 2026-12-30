@@ -3,7 +3,11 @@
 // no rule of its own: it hands the draft's text to the rules those checks already use.
 //
 //   node packages/daedalus/src/checks/check-draft.ts <file> [--as <view>] [--page] [--json]
+//   node packages/daedalus/src/checks/check-draft.ts --all [--findings]
 //
+//   --all        every design draft in the repository (EE-762): each page of docs/master that differs from the commit
+//                this branch left main at. A page main already holds has had its reading, and the checks on
+//                docs/master go on holding it. The output says how many pages that was.
 //   --as <view>  the view the draft lands in: its id (B9), its folder of docs/master, or daedalus/<folder>. A new
 //                view's folder name works too. Links are read from there. Without it, links are not checked, and the
 //                output says so.
@@ -27,6 +31,7 @@ import { Effect } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { Files } from "../../../effect-base/src/fs.ts";
 import { Process } from "../../../effect-base/src/process.ts";
+import { FINDINGS_FLAG, findingsLine, type Found } from "../../../effect-base/src/findings.ts";
 import { describe, runMain } from "../../../effect-base/src/run.ts";
 import { checkDesign, designsIn, loadDesign } from "./check-groundwork.ts";
 import { PARTITIONS } from "../manifest.ts";
@@ -205,7 +210,37 @@ export const checkDraft = Effect.fn("checkDraft")(function* (file: string, optio
   return { draft, report: draftReport(draft, ground) };
 });
 
-const USAGE = "usage: node packages/daedalus/src/checks/check-draft.ts <file> [--as <view>] [--page] [--json]";
+/** Where a page of docs/master lands: its view, and whether it is a page beside that view's README. Null for a file that is no page of a view. Pure. */
+export function pageAt(path: string, folders: readonly string[]): { readonly as: string; readonly page: boolean } | null {
+  const inside = path.startsWith(`${MASTER}/`) && path.endsWith(".md") ? path.slice(MASTER.length + 1) : null;
+  const as = inside === null ? undefined : folders.find((f) => inside.startsWith(`${f}/`));
+  if (inside === null || as === undefined) return null;
+  const file = inside.slice(as.length + 1);
+  // A page sits right beside its view's README. What lies deeper is a model's or a build's own note.
+  return file.includes("/") ? null : { as, page: file !== "README.md" };
+}
+
+/** Every design draft in the repository, checked: the pages of docs/master this branch writes. */
+export const checkEveryDraft = Effect.fn("checkEveryDraft")(function* () {
+  const p = yield* Process;
+  const git = (...args: string[]) => p.run({ feature: "draft", command: "git", args: ["-C", root, ...args] }).pipe(
+    Effect.flatMap((r) => (r.status === 0 ? Effect.succeed(r.stdout.trim()) : Effect.fail(new CannotRun({ message: `git ${args.join(" ")}: ${r.stderr.trim()}, so which pages are drafts cannot be told` })))));
+  const left = yield* git("merge-base", "origin/main", "HEAD");
+  const names = `${yield* git("diff", "--name-only", "--diff-filter=d", left, "--", MASTER)}\n${yield* git("ls-files", "--others", "--exclude-standard", "--", MASTER)}`;
+  const folders = [...yield* readViews(), ...yield* readAllPartitionViews()].map((v) => v.folder);
+  const findings: Found[] = [];
+  let drafts = 0;
+  for (const path of [...new Set(names.split("\n"))].filter((n) => n !== "").sort()) {
+    const at = pageAt(path, folders);
+    if (at === null) continue;
+    drafts++;
+    const { report } = yield* checkDraft(join(root, path), at);
+    findings.push(...report.findings.map((f) => ({ message: `${f.rule}: ${inDraft(f.message, [join(root, path)])}`, file: path })));
+  }
+  return { drafts, findings };
+});
+
+const USAGE = "usage: node packages/daedalus/src/checks/check-draft.ts <file> [--as <view>] [--page] [--json], or --all [--findings]";
 
 /** The command line as options, or null when it is not one this command takes. Pure. */
 export function parseArgs(argv: readonly string[]): { readonly file: string; readonly as: string | undefined; readonly page: boolean; readonly json: boolean } | null {
@@ -222,7 +257,14 @@ export function parseArgs(argv: readonly string[]): { readonly file: string; rea
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  await runMain(Effect.gen(function* () {
+  const all = Effect.gen(function* () {
+    const { drafts, findings } = yield* checkEveryDraft();
+    const says = `${drafts} design draft${drafts === 1 ? "" : "s"} checked: the pages of ${MASTER} that differ from main`;
+    if (process.argv.includes(FINDINGS_FLAG)) console.log(findingsLine(findings, says));
+    else for (const line of [...findings.map((f) => `${f.file}: ${f.message}`), says]) console.log(line);
+    process.exitCode = findings.length ? 1 : 0;
+  });
+  await runMain(process.argv.slice(2).every((a) => a === "--all" || a === FINDINGS_FLAG) && process.argv.includes("--all") ? all : Effect.gen(function* () {
     const args = parseArgs(process.argv.slice(2));
     if (args === null) return yield* new CannotRun({ message: USAGE });
     const { draft, report } = yield* checkDraft(args.file, args);

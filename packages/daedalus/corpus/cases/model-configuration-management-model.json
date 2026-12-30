@@ -1,0 +1,43 @@
+[
+  {
+    "id": "model-configuration-management-model-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/daedalus/configuration-management/model",
+      "design.cfg"
+    ],
+    "about": "model/design.cfg holds. docs/master/daedalus/configuration-management/README.md names it.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-configuration-management-model-drift",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/daedalus/configuration-management/model",
+      "drift.cfg"
+    ],
+    "about": "model/drift.cfg breaks Invariants. docs/master/daedalus/configuration-management/README.md names it.",
+    "expect": "fail",
+    "says": "breaks Invariants"
+  },
+  {
+    "id": "model-configuration-management-model-dupsource",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/daedalus/configuration-management/model",
+      "dupsource.cfg"
+    ],
+    "about": "model/dupsource.cfg breaks Invariants. docs/master/daedalus/configuration-management/README.md names it.",
+    "expect": "fail",
+    "says": "breaks Invariants"
+  }
+]

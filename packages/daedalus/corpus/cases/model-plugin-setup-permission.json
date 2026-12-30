@@ -1,0 +1,29 @@
+[
+  {
+    "id": "model-plugin-setup-permission-agent-widens",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/permission",
+      "AgentWidens.cfg"
+    ],
+    "about": "permission/AgentWidens.cfg breaks OnlyWhatWasGranted. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks OnlyWhatWasGranted"
+  },
+  {
+    "id": "model-plugin-setup-permission-permission",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/permission",
+      "Permission.cfg"
+    ],
+    "about": "permission/Permission.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass"
+  }
+]

@@ -1,0 +1,15 @@
+[
+  {
+    "id": "model-playbook-stripe-docs-stripe-docs",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "packages/naive/test/verification/cursor/playbook-stripe-docs",
+      "StripeDocs.cfg"
+    ],
+    "about": "playbook-stripe-docs/StripeDocs.cfg holds. packages/naive/test/verification/cursor/playbook-stripe-docs/README.md names it.",
+    "expect": "pass"
+  }
+]
