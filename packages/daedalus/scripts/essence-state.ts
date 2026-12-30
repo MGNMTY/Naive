@@ -16,7 +16,8 @@ import { BUILD_DIRS } from "../src/builds.ts";
 import { thingsOf } from "../src/essence/build-things.ts";
 import { factsOf, linesOf } from "../src/essence/facts.ts";
 import { onGitHub, out, read, run } from "../src/essence/state.ts";
-import { mainRef, repository } from "../src/where.ts";
+import { mainRef } from "../../effect-base/src/main-ref.ts";
+import { repository } from "../src/where.ts";
 
 if (import.meta.url === startedAs()) {
   const args = process.argv.slice(2);

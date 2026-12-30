@@ -39,7 +39,8 @@ import {
   CLAIM_REF_PREFIX, Claim, claimGate, claimLines, claimState, isLive, mayRelease, refusalMessage, refuseTake,
   type ChecksState, type CommitClaims, type LiveClaim, type OtherClaim, type PullState, type Releaser,
 } from "../../../packages/naive/src/engine/kinds/claim.ts";
-import { mainRef, repository } from "../src/where.ts";
+import { mainRef } from "../../effect-base/src/main-ref.ts";
+import { repository } from "../src/where.ts";
 
 /** The ref exists: another agent holds the build. */
 export class ClaimTaken extends Data.TaggedError("ClaimTaken")<{ build: string; by: string; message: string }> {}
