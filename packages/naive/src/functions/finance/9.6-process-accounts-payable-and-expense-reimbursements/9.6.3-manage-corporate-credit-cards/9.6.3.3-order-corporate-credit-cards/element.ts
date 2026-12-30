@@ -14,7 +14,7 @@ import { SpendRegister } from "../../../../../records/types/spend-register.recor
 // APQC PCF 8.0, element 20932, name: "Order corporate credit cards"
 // APQC PCF 8.0, element 20932, definition: "Obtaining credit cards for business-related expenses."
 // Ours, printed from the slots below, name: "Place each order for approved company cards"
-// Ours, printed from the slots below, definition: "Place each order for approved company cards, so that what was ordered of approved company cards arrives, complete and on time, and is paid for once. Who orders, and from whom, is stated by the financial instrument record. What is ordered, and how much, is stated by the card request decision and the financial instrument record. What it costs is stated by the spend register record. Where and by when it arrives is stated by nothing, because no record says where or when a card arrives. Its progress is stated by the financial instrument record. What happens when it is late, wrong or sent back is stated by nothing, because no record says what happens when a card does not arrive. It starts when the card request decision is taken. It reads the card request, people, connection and money account records. It is held to the card policy and decision rights records. The founder performs it. It writes the financial instrument and money account records."
+// Ours, printed from the slots below, definition: "Place each order for approved company cards, so that what was ordered of approved company cards arrives, complete and on time, and is paid for once. Who orders, and from whom, is stated by the financial instrument record. What is ordered, and how much, is stated by the card request decision and the financial instrument record. What it costs is stated by the spend register record. Where and by when it arrives is stated by nothing, because no record says where a card is sent or the day it is due. Its progress is stated by the financial instrument record. What happens when it is late, wrong or sent back is stated by nothing, because no record says what happens when a card does not arrive. It starts when the card request decision is taken. It reads the card request, people, connection and money account records. It is held to the card policy and decision rights records. The founder performs it. It writes the financial instrument and money account records."
 export const e9_6_3_3: Element = {
   id: "9.6.3.3", level: 4, parent: E9_6_3,
   pcf_id: 20932,
@@ -23,7 +23,7 @@ export const e9_6_3_3: Element = {
     parties: proposed({ record: FinancialInstrument }, TEMPLATE_DRAFT),
     items: proposed([{ decision: CardRequestDecision }, { record: FinancialInstrument }], TEMPLATE_DRAFT),
     price: proposed({ record: SpendRegister }, TEMPLATE_DRAFT),
-    delivery: proposed({ none: "no record says where or when a card arrives" }, TEMPLATE_DRAFT),
+    delivery: proposed({ none: "no record says where a card is sent or the day it is due" }, TEMPLATE_DRAFT),
     state: proposed({ record: FinancialInstrument }, TEMPLATE_DRAFT),
     short: proposed({ none: "no record says what happens when a card does not arrive" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),

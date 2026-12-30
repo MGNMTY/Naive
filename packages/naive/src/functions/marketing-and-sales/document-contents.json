@@ -11528,7 +11528,7 @@
      "item": "The credit limit and the usual payment terms",
      "state": "absent",
      "fix": "add-field",
-     "note": "sales-order.payment_terms and invoice.payment_terms are set for one document. customer-account holds neither, because Finance answers for both. The drafted credit-review type holds the credit limit, and nothing holds the usual payment terms yet. Not in the source of this row: our own addition.",
+     "note": "sales-order.payment_terms and invoice.payment_terms are set for one document. customer-account holds neither, because Finance answers for both. credit-review holds the limit advised, and nothing holds the usual payment terms yet. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     },
@@ -12283,7 +12283,7 @@
      "item": "The cash in the till at the start of the day",
      "state": "absent",
      "fix": "add-field",
-     "note": "sales-order.point_of_sale names the till and holds no balance, and payment.amount is money moving and not money sitting in a till. The drafted account-reconciliation type holds the cash counted on a day, so the count that closed the day before is the opening cash.",
+     "note": "sales-order.point_of_sale names the till and holds no balance, and payment.amount is money moving and not money sitting in a till. The account-reconciliation type holds the cash counted on a day, so the count that closed the day before is the opening cash.",
      "fields": [],
      "holder": null
     },
@@ -12322,7 +12322,7 @@
      "item": "The amount over or short against the record, and the reason",
      "state": "absent",
      "fix": "add-field",
-     "note": "Recorded sales can be added up from sales-order.total, but no field in use holds the money counted. stock-count.quantity counts goods only. The drafted account-reconciliation type sets the count beside the books, with each difference and its cause.",
+     "note": "Recorded sales can be added up from sales-order.total, but no field in use holds the money counted. stock-count.quantity counts goods only. The account-reconciliation type sets the count beside the books, with each difference and its cause.",
      "fields": [],
      "holder": null
     },
@@ -12330,7 +12330,7 @@
      "item": "The sign-off by the person on the till and by a reviewer",
      "state": "absent",
      "fix": "add-field",
-     "note": "sales-order.point_of_sale.by names who served on one sale, and neither sales-order nor interaction names a reviewer of the whole day. The drafted account-reconciliation type names who prepared the count and who reviewed it.",
+     "note": "sales-order.point_of_sale.by names who served on one sale, and neither sales-order nor interaction names a reviewer of the whole day. The account-reconciliation type names who prepared the count and who reviewed it.",
      "fields": [],
      "holder": null
     }

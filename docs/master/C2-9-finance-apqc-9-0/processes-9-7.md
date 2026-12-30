@@ -43,9 +43,9 @@ Definition: Knows how much cash there is and will be, moves it as a person appro
 
 | Activity | What it adds |
 |---|---|
-| 9.7.2.1 Manage and reconcile cash positions | balances reconciled to the bank sync, and the computed money summary |
+| 9.7.2.1 Manage and reconcile cash positions | balances reconciled to the bank sync, and the computed money summary; an account reconciliation with the bank |
 | 9.7.2.2 Manage cash equivalents | cash equivalents as investment instruments |
-| 9.7.2.3 Process and oversee electronic fund transfers (EFTs) | transfers as payments |
+| 9.7.2.3 Process and oversee electronic fund transfers (EFTs) | transfers as payments; a payee account check when bank details are new or changed |
 | 9.7.2.4 Develop cash flow forecasts | cash flow forecasts |
 | 9.7.2.5 Manage cash flows | decisions on the timing of payments |
 | 9.7.2.6 Produce cash management accounting transactions and reports | cash management entries |
@@ -57,7 +57,7 @@ Definition: Knows how much cash there is and will be, moves it as a person appro
 | Trigger | the bank sync runs, intake, or a cash line crosses a threshold |
 | End state | balances reconciled, the money summary current and the cash forecast updated |
 | Primary output | money-account |
-| Outputs | money-account (Stored); financial-instrument (Stored); payment (Stored); forecast (Stored); journal-entry (Stored); money-summary (Computed); decision: cash timing (Decision) |
+| Outputs | money-account (Stored); financial-instrument (Stored); payment (Stored); forecast (Stored); journal-entry (Stored); money-summary (Computed); decision: cash timing (Decision); account-reconciliation (Stored); payee-account-check (Stored) |
 | Inputs | connection (boundary); invoice (function); payment (function); payables (computed); receivables (computed); budget (function); relationship (boundary) |
 | Controls | treasury policy; spend-money decision class |
 | Mechanisms | code (store, compute, compile, sync); outside rail (bank, card, billing, accounting or payroll sync); finance agent (generate, judge); founder (decide, approve, sign) |
@@ -75,7 +75,7 @@ Definition: Runs internal accounts for subsidiaries and the payments and loans b
 | 9.7.3.1 Manage in-house bank accounts for subsidiaries | in-house money accounts per subsidiary |
 | 9.7.3.2 Manage and facilitate inter-company borrowing transactions | intercompany loan entries |
 | 9.7.3.3 Manage centralized outgoing payments on behalf of subsidiaries | outgoing payments made centrally |
-| 9.7.3.4 Manage central incoming payments on behalf of subsidiaries | incoming payments received centrally |
+| 9.7.3.4 Manage central incoming payments on behalf of subsidiaries | incoming payments received centrally; a payment application for each sum laid against bills |
 | 9.7.3.5 Manage internal payments and netting transactions | netting entries |
 | 9.7.3.6 Calculate interest and fees for in-house bank accounts | interest and fee entries |
 | 9.7.3.7 Provide account statements for in-house bank accounts | compiled in-house account statements |
@@ -85,7 +85,7 @@ Definition: Runs internal accounts for subsidiaries and the payments and loans b
 | Trigger | a second legal entity is added, or a period closes |
 | End state | in-house accounts reconciled and statements compiled |
 | Primary output | money-account |
-| Outputs | money-account (Stored); payment (Stored); journal-entry (Stored); in-house account statement (Compiled) |
+| Outputs | money-account (Stored); payment (Stored); journal-entry (Stored); in-house account statement (Compiled); payment-application (Stored) |
 | Inputs | money-account (function); ledger-account (function); payment (function) |
 | Controls | treasury policy |
 | Mechanisms | code (store, compute, compile, sync); finance agent (generate, judge) |
@@ -101,20 +101,20 @@ Definition: Manages what the business borrows, invests and raises: loans and inv
 | Activity | What it adds |
 |---|---|
 | 9.7.4.1 Establish investment policy | the investment policy (and, for a fund, its fund thesis) |
-| 9.7.4.2 Manage financial intermediary relationships | a request to External relationships, owner of relationships, for lenders and intermediaries |
+| 9.7.4.2 Manage financial intermediary relationships | a request to External relationships, owner of relationships, for lenders and intermediaries; a credit review of the bank or broker |
 | 9.7.4.3 Manage liquidity | liquidity read from the money summary and forecast |
 | 9.7.4.4 Manage issuer exposure | the computed issuer exposure |
 | 9.7.4.5 Process and oversee debt and investment transactions (widened to equity issuances, SAFEs and notes) | loans, investments, equity issuances, grants, SAFEs and notes as instruments, the raise they belong to, and a fund's terms |
 | 9.7.4.6 Process and oversee foreign currency transactions | foreign currency entries for instruments |
 | 9.7.4.7 Produce debt and investment accounting transaction reports (widened to the capitalization table) | instrument entries, the compiled debt and investment report, and the capitalization table, which cites every instrument by id |
-| 9.7.4.8 Process and oversee interest rate transactions | interest entries |
+| 9.7.4.8 Process and oversee interest rate transactions | interest entries; the market rates used |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | intake, a raise opens, an instrument is signed, or a restructuring decision is made in Strategy (RO2 from C2.1) |
 | End state | each signed instrument recorded, the cap table live and the raise up to date |
 | Primary output | financial-instrument |
-| Outputs | financial-instrument (Stored); ownership (Stored); raise (Stored); fund-thesis (Stored); fund-terms (Stored); policy (Stored); journal-entry (Stored); issuer-exposure (Computed); debt and investment report (Compiled); request: commit relationship (Request) |
+| Outputs | financial-instrument (Stored); ownership (Stored); raise (Stored); fund-thesis (Stored); fund-terms (Stored); policy (Stored); journal-entry (Stored); issuer-exposure (Computed); debt and investment report (Compiled); request: commit relationship (Request); credit-review (Stored); market-rate (Stored) |
 | Inputs | money-summary (computed); forecast (venture); financial-instrument (function); ownership (own); raise (own); relationship (boundary); goal (boundary); exit (boundary); people (boundary); risk (boundary); obligation (boundary) |
 | Controls | ownership-or-control decision class; legal-or-terms decision class; founder agreement; investment policy |
 | Mechanisms | finance agent (generate, judge); code (store, compute, compile, sync); founder (decide, approve, sign) |
@@ -133,15 +133,15 @@ Definition: Decides how to limit interest rate, currency and other exposure, exe
 | 9.7.5.2 Manage interest rate risk | interest rate exposure, in the computed exposure |
 | 9.7.5.3 Manage foreign exchange risk | foreign exchange exposure, read from the computed currency exposure |
 | 9.7.5.4 Manage exposure risk | the computed exposure per risk |
-| 9.7.5.5 Execute hedging transactions | hedges as instruments |
-| 9.7.5.6 Produce hedge accounting transactions and reports | hedge entries and the compiled hedge report |
+| 9.7.5.5 Execute hedging transactions | hedges as instruments; a hedge designation for each hedge |
+| 9.7.5.6 Produce hedge accounting transactions and reports | hedge entries and the compiled hedge report; the later tests of each hedge designation |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | exposure crosses the policy's line, or a hedge matures |
 | End state | exposure within the policy, or a hedge decided and recorded |
 | Primary output | financial-instrument |
-| Outputs | financial-instrument (Stored); policy (Stored); exposure (Computed); journal-entry (Stored); hedge report (Compiled) |
+| Outputs | financial-instrument (Stored); policy (Stored); exposure (Computed); journal-entry (Stored); hedge report (Compiled); hedge-designation (Stored) |
 | Inputs | financial-instrument (function); exchange-rate (function); currency-exposure (computed); forecast (venture); risk (boundary) |
 | Controls | hedging policy; legal-or-terms decision class |
 | Mechanisms | code (store, compute, compile, sync); finance agent (generate, judge); founder (decide, approve, sign) |

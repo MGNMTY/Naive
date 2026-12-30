@@ -2989,6 +2989,116 @@
       },
       "why": "Work in another place brings another country's permits, taxes and work law with it, and a person who moves without knowing what they come back to may not come back"
     },
+    "credit-review": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.5,
+        "platform": 0.6
+      },
+      "why": "A customer or a bank that was sound last year may not be now, and the limit does not lower itself"
+    },
+    "payment-application": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.5,
+        "scale": 0.7,
+        "platform": 0.7
+      },
+      "why": "One payment for three invoices, a little short, is where the list of who owes what starts to go wrong"
+    },
+    "account-reconciliation": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.6,
+        "scale": 0.8,
+        "platform": 0.8
+      },
+      "why": "Books that are never held against the bank drift from it, and the first sign is a payment that fails"
+    },
+    "payee-account-check": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.5,
+        "scale": 0.7,
+        "platform": 0.8
+      },
+      "why": "The most common way a small business loses a large sum is one email that changes a supplier's bank account"
+    },
+    "variance-explanation": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.4,
+        "scale": 0.6,
+        "platform": 0.7
+      },
+      "why": "A budget that is missed without a reason teaches nothing, and the next one is missed the same way"
+    },
+    "pay-deduction": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.4,
+        "scale": 0.6,
+        "platform": 0.7
+      },
+      "why": "Nothing may be taken from a person's pay without something that allows it, and the business must show what that was"
+    },
+    "withholding-statement": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.4,
+        "scale": 0.6,
+        "platform": 0.7
+      },
+      "why": "The first person on payroll must hand one in before the first pay, and the business must show which one a pay run followed"
+    },
+    "group-company": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.3,
+        "platform": 0.6
+      },
+      "why": "The second legal entity makes one set of accounts out of two, and somebody has to say which count and from when"
+    },
+    "hedge-designation": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0,
+        "scale": 0.2,
+        "platform": 0.4
+      },
+      "why": "A hedge that is not written down on the day it is made is counted as a bet, in the books and in tax"
+    },
+    "market-rate": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0,
+        "scale": 0.3,
+        "platform": 0.4
+      },
+      "why": "What a loan costs or a hedge is worth can only be shown again if the rate it was judged on that day was kept"
+    },
+    "origin-certificate": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.2,
+        "platform": 0.3
+      },
+      "why": "A lower tariff claimed without a signed certificate is paid back later with a penalty"
+    },
     "warranty-claim-code": {
       "base": {
         "discovery": 0,

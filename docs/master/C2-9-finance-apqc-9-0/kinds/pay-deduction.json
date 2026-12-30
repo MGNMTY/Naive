@@ -1,0 +1,221 @@
+{
+  "kind": "pay-deduction",
+  "machine": {
+    "from_schema": "pay-deduction"
+  },
+  "events": [
+    {
+      "kind": "create",
+      "payload": "pay-deduction",
+      "sender": "code"
+    },
+    {
+      "kind": "accept",
+      "payload": "pay-deduction",
+      "sender": "code"
+    },
+    {
+      "kind": "refuse",
+      "payload": "pay-deduction",
+      "sender": "code"
+    },
+    {
+      "kind": "appeal",
+      "payload": "pay-deduction",
+      "sender": "code"
+    },
+    {
+      "kind": "end",
+      "payload": "pay-deduction",
+      "sender": "code"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a state only the outside system's report reaches was reached by that report",
+      "tla": "SystemOnly",
+      "predicate": "mayFire's system case in packages/statechart/src/machine.ts (models/record-types/Mirror.tla)"
+    },
+    {
+      "name": "a model never moves it",
+      "tla": "AgentNeverMoves",
+      "predicate": "the agent column (refuse) of each event in the pay-deduction transitions block (models/record-types/Mirror.tla)"
+    }
+  ],
+  "operations": [
+    {
+      "name": "write pay-deduction",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the actor may not fire the event and its agent column refuses it",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the record changed after the writer read it",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the file cannot be written",
+          "error": "IoError",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "finance/pay-deductions/<id>.json with the version the writer read",
+      "span": "door.write",
+      "attributes": [
+        "venture",
+        "route",
+        "id",
+        "event",
+        "actor",
+        "held"
+      ]
+    },
+    {
+      "name": "read pay-deduction",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "no record at the route",
+          "error": "NotFound",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the bytes are not JSON",
+          "error": "ParseError",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "door.read",
+      "attributes": [
+        "venture",
+        "route",
+        "id",
+        "as_of"
+      ]
+    },
+    {
+      "name": "sync pay-deduction from the payroll rail",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "the payroll rail cannot be reached",
+          "error": "CannotRun",
+          "recovery": "retry"
+        },
+        {
+          "failure": "what the payroll rail sends does not match the schema",
+          "error": "SchemaInvalid",
+          "recovery": "park"
+        }
+      ],
+      "idempotency_key": "the id the payroll rail gives the record",
+      "span": "sync.pay-deduction",
+      "attributes": [
+        "venture",
+        "connection",
+        "outside_id",
+        "id"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "RecordValidator",
+      "methods": [
+        "validate"
+      ],
+      "test_layer": "RecordValidatorOver"
+    },
+    {
+      "service": "Gate",
+      "methods": [
+        "evaluate"
+      ],
+      "test_layer": "rulesGate"
+    },
+    {
+      "service": "Provenance",
+      "methods": [
+        "record"
+      ],
+      "test_layer": "ProvenanceLog over MemoryFs"
+    },
+    {
+      "service": "Connection (the one connection port, not built)",
+      "methods": [
+        "pull"
+      ],
+      "test_layer": "a recorded-responses connection (not built)"
+    }
+  ],
+  "records": [
+    {
+      "type": "pay-deduction",
+      "route": "finance/pay-deductions/<id>.json",
+      "writer": "9.5.2",
+      "owner": "9.5",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/pay-deduction-test.ts",
+      "scenario": "an agent fires accept on a pay-deduction itself",
+      "end_state": "the event is refused as the wrong party and the status does not move"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the event's place on the venture's one timeline",
+    "concurrent_writes": "the door re-reads the record before it writes; when the bytes changed since the base the writer read, nothing is written and the writer reads again and retries (writeRecordInner in packages/naive/src/router/router.ts)"
+  },
+  "terms": [
+    "pay deduction",
+    "pay run"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/pay-deduction.schema.json",
+      "packages/naive/src/engine/generators/pay-deduction.ts",
+      "packages/naive/src/engine/kinds/blocks.ts"
+    ],
+    "non_goals": [
+      "what was held back in a run: the pay run holds it",
+      "changing it here: the payroll system holds it, and a request asks for a change"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 7,
+      "reason": "the agreed specification names no value that is worked out from this record"
+    },
+    {
+      "item": 9,
+      "reason": "no model step is designed: only the payroll rail's report writes this record and an agent's write is refused, so no model output moves the kind"
+    }
+  ]
+}

@@ -56,7 +56,18 @@
     "fraud-case",
     "pay-run",
     "trade-screening",
-    "customs-declaration"
+    "customs-declaration",
+    "credit-review",
+    "payment-application",
+    "account-reconciliation",
+    "payee-account-check",
+    "variance-explanation",
+    "pay-deduction",
+    "withholding-statement",
+    "group-company",
+    "hedge-designation",
+    "market-rate",
+    "origin-certificate"
   ],
   "schemas": [
     "packages/naive/src/records/spend-register.schema.json",
@@ -74,7 +85,18 @@
     "packages/naive/src/records/fraud-case.schema.json",
     "packages/naive/src/records/pay-run.schema.json",
     "packages/naive/src/records/trade-screening.schema.json",
-    "packages/naive/src/records/customs-declaration.schema.json"
+    "packages/naive/src/records/customs-declaration.schema.json",
+    "packages/naive/src/records/credit-review.schema.json",
+    "packages/naive/src/records/payment-application.schema.json",
+    "packages/naive/src/records/account-reconciliation.schema.json",
+    "packages/naive/src/records/payee-account-check.schema.json",
+    "packages/naive/src/records/variance-explanation.schema.json",
+    "packages/naive/src/records/pay-deduction.schema.json",
+    "packages/naive/src/records/withholding-statement.schema.json",
+    "packages/naive/src/records/group-company.schema.json",
+    "packages/naive/src/records/hedge-designation.schema.json",
+    "packages/naive/src/records/market-rate.schema.json",
+    "packages/naive/src/records/origin-certificate.schema.json"
   ],
   "templates": [],
   "checks": [
