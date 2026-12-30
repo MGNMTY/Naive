@@ -51,7 +51,7 @@ Definition: Accounts for each approved capital project from its first cost to it
 | End state | the project capitalized and its return measured |
 | Primary output | journal-entry |
 | Outputs | journal-entry (Stored); ledger-account (Stored); capital-project-spend (Computed); capital-project-return (Computed); decision-record (Decision, its results); request: register asset (Request); variance-explanation (Stored) |
-| Inputs | project (boundary); purchase-order (boundary); fixed-asset (boundary); invoice (function); payment (function); budget (function); decision-record (function); forecast (function); metric-reading (boundary) |
+| Inputs | project (boundary); purchase-order (boundary); fixed-asset (boundary); invoice (function); payment (function); budget (function); decision-record (function); forecast (venture); metric-reading (venture) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile, sync); finance agent (generate, judge) |
 | Measures | projects over budget |

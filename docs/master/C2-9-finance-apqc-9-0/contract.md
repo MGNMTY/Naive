@@ -141,7 +141,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 | RO14 | 9.4.2 | register capitalized asset | Assets (10.0), owner of fixed-asset |
 | RO15 | 9.6.1 | supplier e-invoicing connection | IT (8.0), owner of connection |
 | RO16 | 9.7.1 | security requirements on bank connections | IT (8.0), owner of connection |
-| RO17 | 9.7.4 | commit relationship (investor or lender) when an instrument is signed; intermediaries | External relationships (12.0), owner of relationship |
+| RO17 | 9.7.4 | commit relationship (investor or lender) when an instrument is signed; intermediaries | External relationships (12.0), which keeps the relationships |
 | RO18 | 9.7.6 | legal matter for a fraud case | Risk and compliance (11.0), which opens the legal matter (EE-602) |
 | RO19 | 9.8.1 | establish board and audit committee | venture (0), owner of board (person-only) |
 | RO20 | 9.8.1 | process objectives and risks; risk tolerances | Capabilities (13.0), owner of process; Risk and compliance (11.0), owner of risk |
@@ -173,7 +173,7 @@ Answered for C2.1 Strategy: RO2 (1.1.5, carry out deal) is answered by 9.7.4: a 
 | venture-goal | 9.1.1, 9.8.1 | goals (1.2) and values (1.2) carry what Finance needs |
 | validation-team | 9.1.2, 9.2.4, 9.5.1 to 9.5.3, 9.6.2, 9.6.3, 9.7.1, 9.8.1, 9.11.1 | 0 producers, no owner; people (7.0) replaces it |
 | founder | 9.5.1, 9.5.2, 9.6.2, 9.8.1 | founder folds into people |
-| investor | 9.3.4, 9.7.4, 9.8.3, 9.11.1 | investor folds into relationship (12.0) |
+| investor | 9.3.4, 9.7.4, 9.8.3, 9.11.1 | investor folds into relationship (0) |
 | stakeholder-update | 9.3.4, 9.8.3, 9.10.4 | Finance compiles what goes out; delivery is a request to 12.0, so it does not read the update |
 | detector, provenance | 9.8.2 | platform internals, 0 producers; a control test's evidence is its own record plus the timeline |
 | pillar | 9.8.1 | deleted 15:12Z (unchanged) |

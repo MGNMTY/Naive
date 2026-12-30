@@ -146,8 +146,8 @@ Outbound: what a process asks of another function's owner when its result needs 
 | RO6 | 11.2.1 | controls tool | IT (8.0), owner of connection |
 | RO7 | 11.2.2 | tighten connection | IT (8.0): IT decides it (functions/it/decisions.json) |
 | RO8 | 11.2.2 | pay filing fee | Finance (9.0), owner of payments and money accounts |
-| RO9 | 11.2.2 | regulator relationship | External Relationships (12.0), owner of relationship (role regulator) and the in and out log |
-| RO10 | 11.3.2, 11.3.4 | engage expert or counsel | External Relationships (12.0), owner of relationship and party |
+| RO9 | 11.2.2 | regulator relationship | External Relationships (12.0), which keeps the relationships with regulators and owns the in and out log |
+| RO10 | 11.3.2, 11.3.4 | engage expert or counsel | External Relationships (12.0), which keeps relationships and parties |
 | RO11 | 11.3.3 | fund and staff remediation | Finance (9.0) for budget and spend; Human Capital (7.0) for people |
 | RO12 | 11.4.5 | adopt control set | each function's level 1 (and the venture) |
 | RO13 | 11.4.2 | recovery prerequisites (backup, second way in) | IT (8.0), owner of connection |

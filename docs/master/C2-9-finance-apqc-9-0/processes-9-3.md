@@ -115,7 +115,7 @@ Definition: Issues the financial statements for each period and compiles the rep
 | End state | statements issued for the period, and each report compiled and requested |
 | Primary output | financial-statement |
 | Outputs | financial-statement (Stored); management report (Compiled); board financial pack (Compiled); shareholder report (Compiled); regulatory report (Compiled); request (Request, to hold the board review, deliver a report or file it); variance-explanation (Stored); group-company (Stored) |
-| Inputs | journal-entry (function); ledger-account (function); trial-balance (computed); exchange-rate (function); ownership (function); board (venture); goal (boundary); obligation (boundary); budget (function); forecast (function); policy (function); board-meeting (venture); risk (boundary); tax-registration (function) |
+| Inputs | journal-entry (function); ledger-account (function); trial-balance (computed); exchange-rate (function); ownership (function); board (venture); goal (boundary); obligation (boundary); budget (function); forecast (venture); policy (function); board-meeting (venture); risk (boundary); tax-registration (function) |
 | Controls | publication policy; accounting policies |
 | Mechanisms | code (store, compute, compile, sync); finance agent (generate, judge); founder (decide, approve, sign) |
 | Measures | days from period end to issued statements |

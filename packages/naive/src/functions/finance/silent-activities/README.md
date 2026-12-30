@@ -85,7 +85,7 @@ A decision is only opened here, with `answer` saying what its answer rests on.
 Today a person settles every decision.
 Naive answers inside the business's own limits once those limits exist (EE-542).
 
-One function owns each record type, so where a fact belongs on another function's record, such as a contract, a policy or a customer call, the activity asks its owner with a request.
+Where a fact belongs on another function's record, such as a contract, a policy or a customer call, the activity asks that function with a request.
 Each one about a record is named after it ([`request-id.ts`](../../../engine/program/request-id.ts), EE-609, EE-600), and one for a period carries the period's last day, so a filing day that moves names no second request.
 The router refuses a direct write of an audit finding, a policy or an authority's notice from Finance.
 
