@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "content-review.schema.json",
+  "title": "Content review",
+  "description": "One dated reading of one article by one reader or program: what was checked and against what, what should be put right, and the advice to use it, change it, merge it or retire it. It is never edited, and a second look is a second review. A person who says no to an article leaves one, with the reason in their own words. At <business>/capabilities/content-reviews/<id>.json (ISO/IEC/IEEE 26513:2017 testing and reviewing of information for users).",
+  "type": "object",
+  "required": [
+    "id",
+    "article",
+    "reviewed_on",
+    "reviewer",
+    "advice"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "article": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The knowledge article that was read"
+    },
+    "reviewed_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it was read"
+    },
+    "reviewer": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The person, role or program that read it"
+    },
+    "read_as": {
+      "enum": [
+        "editor",
+        "expert",
+        "reader",
+        "program"
+      ],
+      "description": "What the reader stood for: an editor, somebody who knows the subject, one of the people it is written for, or a program"
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "what",
+          "result"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "enum": [
+              "true",
+              "current",
+              "complete",
+              "duplicate",
+              "useful",
+              "plain",
+              "findable",
+              "faithful",
+              "brand",
+              "accessible",
+              "links",
+              "rights"
+            ],
+            "description": "What was checked, where findable covers its order, title and headings and faithful compares it with its original"
+          },
+          "against": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The rule or source it was held to, as type/id where it is a record"
+          },
+          "result": {
+            "enum": [
+              "pass",
+              "fail",
+              "not-checked"
+            ],
+            "description": "How it came out"
+          },
+          "found": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What was seen"
+          }
+        }
+      },
+      "description": "Each thing checked and how it came out"
+    },
+    "fixes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "what",
+          "must"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The change"
+          },
+          "must": {
+            "type": "boolean",
+            "description": "True when it has to be made, false when it is only suggested"
+          }
+        }
+      },
+      "description": "What should be put right"
+    },
+    "advice": {
+      "enum": [
+        "use",
+        "change",
+        "merge",
+        "retire"
+      ],
+      "description": "What the reader advises, which a person then decides on"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why, in the reader's own words"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  }
+}

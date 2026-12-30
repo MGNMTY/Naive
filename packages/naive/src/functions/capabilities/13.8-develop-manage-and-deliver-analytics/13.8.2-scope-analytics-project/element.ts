@@ -19,7 +19,7 @@ const AnalyticsProjectAccepted = owed("analytics-project-accepted", "trigger", "
 // APQC PCF 8.0, element 21460, name: "Scope analytics project"
 // APQC PCF 8.0, element 21460, definition: "Determining the size and scale of the project based upon the collected information and analytics."
 // Ours, printed from the slots below, name: "Scope the project for answering one question with data"
-// Ours, printed from the slots below, definition: "Scope the project for answering one question with data, so that answering one question with data is finished once, on time, for what was agreed. What it makes is stated by an analytics project request that process 13.8.1 raises. What is in it and out of it is stated by a project scope request that process 13.8.2 raises. When it starts and ends is stated by the project record. The money and hours it may use are stated by the project record. Who works on it is stated by the project record. What could stop it is stated by nothing, because the project has no field for what could stop it. The result is accepted only by the model accepted decision. It starts when the analytics project is accepted. It reads the project, connection and venture data model records. The capabilities agent performs it. It raises a project scope request."
+// Ours, printed from the slots below, definition: "Scope the project for answering one question with data, so that answering one question with data is finished once, on time, for what was agreed. What it makes is stated by an analytics project request that process 13.8.1 raises. What is in it and out of it is stated by a project scope request that process 13.8.2 raises. When it starts and ends is stated by the project record. The money and hours it may use are stated by the project record. Who works on it is stated by the project record. What could stop it is stated by nothing, because the project has no field for what could stop it. The result is accepted only by the model accepted decision. It starts when the analytics project is accepted. It reads the project, connection and venture data model records. The capabilities agent performs it. It writes the project record. It raises a project scope request."
 export const e13_8_2: Element = {
   id: "13.8.2", level: 3, parent: E13_8,
   pcf_id: 21460,
@@ -33,7 +33,7 @@ export const e13_8_2: Element = {
     risks: proposed({ none: "the project has no field for what could stop it" }, TEMPLATE_DRAFT),
     accepted_by: proposed({ decision: ModelAcceptedDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ProjectScopeRequest, type: "stored", place: "inside" }], VIEW_DRAFT),
+  outputs: proposed([{ record: ProjectScopeRequest, type: "stored", place: "inside" }, { record: Project, type: "stored", place: "inside" }], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: Project, place: "inside" },

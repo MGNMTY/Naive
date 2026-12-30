@@ -9,16 +9,22 @@
 //   MENTURA_WORKSPACE=<dir> sets the workspace; the default is the current directory.
 
 import { createInterface } from "node:readline";
-import { call, lockRoutes, routes, routesMd, ventureDir, ventures, type CallArgs } from "../../router/router.ts";
+import { computedStore } from "../../router/computed.ts";
+import { call, lockRoutes, registerComputed, routes, routesMd, ventureDir, ventures, type CallArgs } from "../../router/router.ts";
 import { runStreaming } from "../../router/context.ts";
 import { propose, type ProposeInput } from "../../engine/decisions.ts";
 import { refusal as capabilityRefusal } from "../../engine/capabilities.ts";
+import { abilitiesOf, putOpen, type Window, windowOver } from "./ask-person.ts";
 
 // The route lock (packages/naive/src/router/router.ts): the capability registry, which refuses the doing of a
 // capability no checkpoint has unlocked yet (packages/naive/src/engine/capabilities.ts).
 lockRoutes(capabilityRefusal);
+// What works out the records that are kept nowhere (packages/naive/src/router/computed.ts, EE-639).
+registerComputed(computedStore);
 
 const PROTOCOL = "2025-06-18";
+/** The version that lets a server put a link to a person. A client that asks for it gets it, and any other gets PROTOCOL. */
+const WITH_LINKS = "2025-11-25";
 const venture = { type: "string", description: "The venture's id, or its folder path for a nested venture (see mentura_ventures)" };
 const route = { type: "string", description: "A route from mentura_routes, such as purpose/validation/problem" };
 export const TOOLS = [
@@ -98,6 +104,7 @@ export const TOOLS = [
 ];
 
 let client: string | null = null; // the harness, as it named itself at initialize
+let atWindow: ReturnType<typeof windowOver> | null = null; // the harness's window over stdio, once initialize said what it can show
 
 /** A tool call's arguments as the client sent them. The router and the engine check each one. */
 type Args = {
@@ -111,7 +118,7 @@ type Args = {
 /** A JSON-RPC 2.0 message from the client: only the fields this server reads. */
 export type Message = {
   jsonrpc?: string, id?: number | string | null, method?: string,
-  params?: { clientInfo?: { name?: string, version?: string }, arguments?: Args, _meta?: { progressToken?: number | string, "claudecode/toolUseId"?: unknown }, name?: string, uri?: string },
+  params?: { protocolVersion?: string, capabilities?: unknown, clientInfo?: { name?: string, version?: string }, arguments?: Args, _meta?: { progressToken?: number | string, "claudecode/toolUseId"?: unknown }, name?: string, uri?: string },
 };
 /** What a tool call returns before it is sent back: the router's answer or one made here. */
 type Reply = { ok: boolean, result?: unknown, error?: unknown, fix?: unknown, [k: string]: unknown };
@@ -142,16 +149,24 @@ export async function handle(msg: Message, notify: (m: unknown) => void = () => 
   const asWorker = ctx?.actor ? { actor_id: ctx.actor.id } : {};
   // Provenance names the stdio harness only. HTTP passes ctx so one request cannot change, or borrow, that name.
   const harness = ctx === undefined ? client : undefined;
+  // Read here and not at the top, because only a server beside a database needs the Postgres client.
+  const onPostgres = process.env["NAIVE_DATABASE_URL"] ? await import("./on-postgres.ts") : null;
   switch (method) {
     case "initialize":
       if (ctx === undefined) client = params.clientInfo ? [params.clientInfo.name, params.clientInfo.version].filter(Boolean).join(" ") : null;
-      return reply({ protocolVersion: PROTOCOL, capabilities: { tools: {}, resources: {} }, serverInfo: { name: "mentura", version: "0.1.0" },
-        instructions: "Start with mentura_decisions to see which decisions are due and what is held, then mentura_run on system/need-now to see what a venture needs now, so you build only that. Start a process with mentura_process and show the person what it asks: only they answer. Read before you write. Gated records are drafts until a person accepts them." });
+      if (ctx === undefined) atWindow = windowOver(abilitiesOf(params.capabilities), notify);
+      return reply({ protocolVersion: ctx === undefined && params.protocolVersion === WITH_LINKS ? WITH_LINKS : PROTOCOL, capabilities: { tools: {}, resources: {} }, serverInfo: { name: "mentura", version: "0.1.0" },
+        instructions: onPostgres?.starts(ctx !== undefined) ?? "Start with mentura_decisions to see which decisions are due and what is held, then mentura_run on system/need-now to see what a venture needs now, so you build only that. Start a process with mentura_process and show the person what it asks: only they answer. Read before you write. Gated records are drafts until a person accepts them." });
     case "notifications/initialized": case "notifications/cancelled": return null;
     case "ping": return reply({});
-    case "tools/list": return reply({ tools: TOOLS });
+    case "tools/list": return reply({ tools: onPostgres === null ? TOOLS : onPostgres.offered(TOOLS, ctx !== undefined) });
     case "tools/call": {
       const a = params.arguments ?? {};
+      if (onPostgres !== null) {
+        const { runPromise } = await import("../../core/effect/run.ts");
+        const answer = await runPromise(onPostgres.answers(params.name ?? "", a, ctx !== undefined));
+        if (answer !== null) return reply({ content: [{ type: "text", text: answer.text }], isError: !answer.ok });
+      }
       const token = params._meta?.progressToken;
       let step = 0;
       const progress: Progress | null = token === undefined ? null : (({ progress: p, total, message }) => notify({ jsonrpc: "2.0", method: "notifications/progress", params: { progressToken: token, progress: Math.max(p ?? 0, ++step), ...(total ? { total } : {}), message } }));
@@ -218,15 +233,26 @@ export async function handle(msg: Message, notify: (m: unknown) => void = () => 
           break;
         }
         case "mentura_process": {
-          const dir = ventureDir(a.venture);
-          if (!dir) { r = { ok: false, error: `no venture ${a.venture}` }; break; }
+          const { isOnPostgres, signedIn } = await import("../signed-in.ts");
+          const folder = isOnPostgres() ? null : ventureDir(a.venture);
+          if (!folder && !isOnPostgres()) { r = { ok: false, error: `no venture ${a.venture}` }; break; }
           const { processForAssistant } = await import("../cli/process.ts");
           const { HarnessCall } = await import("../../engine/program/search.ts");
           const { Effect } = await import("effect");
           // Over stdio this id is all that joins the harness's own trace to ours (WS-11).
           const call = params._meta?.["claudecode/toolUseId"], harness = typeof call === "string" && /^[\w-]{1,100}$/.test(call) ? call : null;
           const { runPromise } = await import("../../core/effect/run.ts");
-          try { r = { ok: true, result: await runPromise(processForAssistant(dir, { process: a.process, for: a.for }).pipe(Effect.provideService(HarnessCall, harness))) }; }
+          const window: Window | null = ctx === undefined ? atWindow?.window ?? null : null;
+          try {
+            const work = Effect.fnUntraced(function* (dir: string) {
+              const said = yield* processForAssistant(dir, { process: a.process, for: a.for }).pipe(Effect.provideService(HarnessCall, harness));
+              const put = window === null ? null : yield* putOpen(dir, window, a.process);
+              return put === null ? said : `${said}\n\n${put}`;
+            });
+            const { CannotRun } = await import("../../core/effect/errors.ts");
+            r = { ok: true, result: await runPromise(folder ? work(folder) : signedIn((dir, who) => a.venture !== undefined && a.venture !== who.business
+              ? Effect.fail(new CannotRun({ message: `your key opens ${who.business}, not ${a.venture}` })) : work(dir))) };
+          }
           catch (e) { r = { ok: false, error: (e as Error).message }; }
           break;
         }
@@ -266,6 +292,7 @@ export async function handle(msg: Message, notify: (m: unknown) => void = () => 
       return reply({ content: [{ type: "text", text }], isError: !r.ok });
     }
     case "resources/list":
+      if (onPostgres !== null) return reply({ resources: [{ uri: "mentura://routes", name: "Route table", mimeType: "text/markdown" }] });
       return reply({ resources: [
         { uri: "mentura://routes", name: "Route table", mimeType: "text/markdown" },
         ...ventures().map((v: { id: string }) => ({ uri: `mentura://${v.id}`, name: `${v.id}: overview`, mimeType: "text/markdown" })),
@@ -274,6 +301,7 @@ export async function handle(msg: Message, notify: (m: unknown) => void = () => 
     case "resources/read": {
       const uri = params.uri ?? "";
       if (uri === "mentura://routes") return reply({ contents: [{ uri, mimeType: "text/markdown", text: routesMd() }] });
+      if (onPostgres !== null) return fail(-32602, `${uri} is read with mentura_read here`);
       const o = uri.match(/^mentura:\/\/([^/]+)$/);
       if (o) { const r = await call({ venture: o[1], route: "system/overview", action: "view", ...asWorker }); return r.ok ? reply({ contents: [{ uri, mimeType: "text/markdown", text: r.result }] }) : fail(-32602, r.error); }
       const m = uri.match(/^mentura:\/\/([^/]+)\/(.+)$/);
@@ -289,10 +317,12 @@ export async function handle(msg: Message, notify: (m: unknown) => void = () => 
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const rl = createInterface({ input: process.stdin });
+  // What the harness says to a question of ours may arrive while the call that asked it still runs, so it does not queue.
+  const answersUs = (line: string): boolean => { try { return atWindow?.heard(JSON.parse(line)) ?? false; } catch { return false; } };
   // Answers go out in the order requests came in: each line waits for the one before.
   let queue = Promise.resolve();
   rl.on("line", (line) => {
-    if (!line.trim()) return;
+    if (!line.trim() || answersUs(line)) return;
     queue = queue.then(async () => {
       let msg: Message;
       try { msg = JSON.parse(line) as Message; } catch { process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "parse error" } }) + "\n"); return; }
@@ -301,4 +331,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       if (res) process.stdout.write(JSON.stringify(res) + "\n");
     });
   });
+  // The harness went away. What it asked is finished first, and a link still open in its window keeps nothing running.
+  rl.on("close", () => { void queue.then(() => { process.exit(); }); });
 }

@@ -2,16 +2,27 @@
 // configs). Build spec typed-triggers, written before the bodies.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readSchema } from "../records/index.ts";
 import { elementId } from "../core/element-id.ts";
 import { activity, process, task, unchecked, unwritten, type Program, type ProgramTrigger } from "../engine/program/program.ts";
 import { allPrograms } from "../functions/programs.ts";
 import type { RecordHandle } from "../records/record-type.ts";
 import { routes } from "../records/routes/routes.ts";
 import { Bet } from "../records/types/bet.record.ts";
+import { Campaign } from "../records/types/campaign.record.ts";
 import { Budget } from "../records/types/budget.record.ts";
 import { Forecast } from "../records/types/forecast.record.ts";
 import { Goal } from "../records/types/goal.record.ts";
 import { Handoff } from "../records/types/handoff.record.ts";
+import { Connection } from "../records/types/connection.record.ts";
+import { FixedAsset } from "../records/types/fixed-asset.record.ts";
+import { Lease } from "../records/types/lease.record.ts";
+import { Request } from "../records/types/request.record.ts";
+import { ServiceEngagement } from "../records/types/service-engagement.record.ts";
+import { ServiceOffer } from "../records/types/service-offer.record.ts";
+import { ServiceRun } from "../records/types/service-run.record.ts";
+import { ServiceSystem } from "../records/types/service-system.record.ts";
+import { Supplier } from "../records/types/supplier.record.ts";
 import { SupportCase } from "../records/types/support-case.record.ts";
 import { triggerCycles, typeOfPlace } from "./check-programs.ts";
 
@@ -64,10 +75,54 @@ test("a task's write named by place counts through typeOf, the same as a carried
   const b = prog("9.1.2", [listens(Bet)], [Goal]);
   assert.deepEqual(triggerCycles([a, b], (place) => typeOfPlace(table, place)), [["9.1.1", "9.1.2"]]);
 });
-test("the three shipped record-state triggers name their record types by handle", () => {
+test("the shipped record-state triggers, each listed here, name their record types by handle", () => {
   const found = allPrograms.flatMap((p) => (p.triggers ?? []).flatMap((t) => t.kind === "record-state" ? [[p.id, t.type, t.state] as const] : []));
-  assert.deepEqual(found.map(([id, type, state]) => [id, type.id, state]).toSorted(), [["1.3.2", "bet", "registered"], ["13.3.3", "handoff", "failed"], ["6.2.2", "support-case", "created"]]);
-  for (const [, type] of found) assert.equal(type, [Bet, Handoff, SupportCase].find((h) => h.id === type.id));
+  assert.deepEqual(found.map(([id, type, state]) => [id, type.id, state]).toSorted(), [
+    ["1.3.2", "bet", "registered"],
+    ["10.1.1", "goal", undefined], ["10.1.1", "lease", undefined], ["10.1.1", "requirement", undefined], ["10.1.1", "strategic-initiative", undefined], ["10.1.1", "team-plan", undefined],
+    ["10.2.1", "budget", undefined], ["10.2.1", "decision-record", undefined], ["10.2.1", "fixed-asset", undefined], ["10.2.1", "goal", undefined], ["10.2.1", "maintenance-plan", undefined],
+    ["10.2.2", "lease", undefined], ["10.2.2", "maintenance-plan", undefined], ["10.2.2", "risk", undefined], ["10.2.2", "supplier", undefined],
+    ["10.3.1", "fixed-asset", undefined], ["10.3.1", "maintenance-plan", undefined], ["10.3.1", "work-order", undefined],
+    ["10.3.2", "contract", undefined], ["10.3.2", "maintenance-plan", undefined], ["10.3.2", "metric", undefined], ["10.3.2", "metric-reading", undefined], ["10.3.2", "work-order", undefined],
+    ["10.4.1", "decision-record", undefined], ["10.4.1", "fixed-asset", undefined], ["10.4.1", "maintenance-plan", undefined], ["10.4.1", "work-order", undefined],
+    ["10.4.10", "lease", undefined], ["10.4.10", "obligation", undefined], ["10.4.10", "permit", undefined],
+    ["10.4.11", "hazardous-substance", undefined], ["10.4.11", "obligation", undefined], ["10.4.11", "supplier", undefined], ["10.4.11", "waste-manifest", undefined], ["10.4.11", "work-order", undefined],
+    ["10.4.9", "fixed-asset", undefined], ["10.4.9", "lease", undefined], ["10.4.9", "obligation", undefined], ["10.4.9", "waste-manifest", undefined],
+    ["13.3.3", "handoff", "failed"],
+    ["3.2.6", "campaign", undefined], ["3.2.6", "campaign", "proposed"], ["3.2.7", "channel", undefined], ["3.4.2", "campaign", undefined], ["3.4.2", "campaign", "active"],
+    ["5.3.1", "connection", "connected"], ["5.3.1", "fixed-asset", "created"], ["5.3.1", "lease", "active"], ["5.3.1", "request", "rejected"], ["5.3.1", "service-offer", undefined], ["5.3.1", "service-offer", "offered"], ["5.3.1", "supplier", "approved"],
+    ["5.3.2", "connection", "connected"], ["5.3.2", "connection", "failing"], ["5.3.2", "service-system", "planned"],
+    ["5.3.3", "decision-record", undefined],
+    ["5.3.4", "service-run", "missed"],
+    ["5.4.3", "service-engagement", undefined], ["5.4.3", "service-engagement", "closed"],
+    ["6.2.2", "support-case", "created"],
+    ["7.1.1", "budget", undefined], ["7.1.1", "constraints", undefined], ["7.1.1", "goal", undefined], ["7.1.1", "team-plan", undefined],
+    ["7.1.2", "budget", undefined], ["7.1.2", "goal", undefined], ["7.1.2", "people", undefined], ["7.1.2", "policy", undefined], ["7.1.2", "team-plan", undefined],
+    ["7.1.3", "team-plan", undefined],
+    ["7.2.2", "budget", undefined], ["7.2.2", "people", undefined], ["7.2.2", "team-plan", undefined],
+    ["7.3.1", "training-plan", undefined], ["7.3.1", "training-record", undefined],
+    ["7.3.2", "meeting", undefined], ["7.3.2", "org-unit", undefined], ["7.3.2", "people", undefined],
+    ["7.3.4", "goal", undefined], ["7.3.4", "people", undefined], ["7.3.4", "skill", undefined], ["7.3.4", "training-plan", undefined], ["7.3.4", "training-record", undefined],
+    ["7.4.1", "obligation", undefined], ["7.4.1", "people", undefined],
+    ["7.4.3", "contract", undefined], ["7.4.3", "meeting", undefined],
+    ["7.4.5", "obligation", undefined], ["7.4.5", "people", undefined],
+    ["7.5.4", "obligation", undefined], ["7.5.4", "people", undefined], ["7.5.4", "timesheet", undefined],
+    ["7.7.4", "connection", undefined],
+    ["7.7.5", "goal", undefined], ["7.7.5", "metric", undefined],
+    ["7.7.7", "goal", undefined],
+    ["7.7.8", "research-synthesis", undefined],
+  ]);
+  for (const [, type, state] of found) if (state !== undefined) assert.equal(type, [Bet, Campaign, Connection, FixedAsset, Handoff, Lease, Request, ServiceEngagement, ServiceOffer, ServiceRun, ServiceSystem, Supplier, SupportCase].find((h) => h.id === type.id));
+});
+test("every shipped record-state trigger names its record type by handle, and each field it waits for is one the schema has", async () => {
+  const found = allPrograms.flatMap((p) => (p.triggers ?? []).flatMap((t) => t.kind === "record-state" ? [{ id: p.id, type: t.type, state: t.state, fields: t.fields }] : []));
+  for (const { id, type, state, fields } of found) {
+    const module: Record<string, unknown> = await import(`../records/types/${type.id}.record.ts`);
+    assert.ok(Object.values(module).includes(type), `${id} waits for ${type.id} by its handle`);
+    const { properties } = readSchema(type.id) as { readonly properties: Record<string, unknown> };
+    assert.ok(state !== undefined || fields?.length, `${id} says which state or field of ${type.id} it waits for`);
+    for (const field of fields ?? []) assert.ok(field in properties, `${id} waits for ${type.id}.${field}`);
+  }
 });
 test("the shipped programs have no trigger cycle", () => {
   const table = routes();

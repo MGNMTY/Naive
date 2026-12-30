@@ -5,12 +5,13 @@ import { PlanTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { CapabilitiesAgent, ChangeAdoptionComputation, ChangeBudgetRequest, ChangePlan } from "../../../../shared/owed.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
+import { OrganizationalChange } from "../../../../../records/types/organizational-change.record.ts";
 import { Project } from "../../../../../records/types/project.record.ts";
 
 // APQC PCF 8.0, element 11153, name: "Develop change management plans"
 // APQC PCF 8.0, element 11153, definition: "Creating a detailed structure summary for the purposes of managing the change. Demonstrate the reasons for the change. Define the type and scope of change. Form a change management team. Create a communication plan."
 // Ours, printed from the slots below, name: "Write the plan for carrying people through a change"
-// Ours, printed from the slots below, definition: "Write the plan for carrying people through a change, so that those who work on carrying people through a change reach one result by a date, and each knows their part. The result it is meant to reach is stated by the change plan record. The work that gets there is stated by the change plan record. Who does each part is stated by the change plan record. By when each part is done is stated by the change plan record. The money and hours it may use are stated by a change budget request that activity 13.4.2.9 raises. What it takes for granted is stated by the change plan record. Whether it is on course is seen from change adoption, which activity 13.4.3.4 computes. It is approved only by the decision rights record. It starts when the change plan is accepted. It reads the change plan and project records. It is held to the decision rights record. The capabilities agent performs it. It writes the change plan record."
+// Ours, printed from the slots below, definition: "Write the plan for carrying people through a change, so that those who work on carrying people through a change reach one result by a date, and each knows their part. The result it is meant to reach is stated by the change plan record. The work that gets there is stated by the change plan record. Who does each part is stated by the change plan record. By when each part is done is stated by the change plan record. The money and hours it may use are stated by a change budget request that activity 13.4.2.9 raises. What it takes for granted is stated by the change plan record. Whether it is on course is seen from change adoption, which activity 13.4.3.4 computes. It is approved only by the decision rights record. It starts when the change plan record is written. It reads the organizational change, change plan and project records. It is held to the decision rights record. The capabilities agent performs it. It writes the organizational change and project records."
 export const e13_4_2_2: Element = {
   id: "13.4.2.2", level: 4, parent: E13_4_2,
   pcf_id: 11153,
@@ -25,9 +26,10 @@ export const e13_4_2_2: Element = {
     progress: proposed({ computed: ChangeAdoptionComputation, from: E13_4_3_4 }, TEMPLATE_DRAFT),
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ChangePlan, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([{ record: OrganizationalChange, type: "stored", place: "inside" }, { record: Project, type: "stored", place: "inside" }], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
+    { record: OrganizationalChange, place: "inside" },
     { record: ChangePlan, place: "inside" },
     { record: Project, place: "inside" },
   ], CONTRACT_CHOICE),

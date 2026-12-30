@@ -1,0 +1,1551 @@
+{
+  "function": "shared",
+  "types": [
+    {
+      "id": "advice-given",
+      "title": "Advice given",
+      "description": "One piece of advice the business asked for: the question, who was asked and what they know of it, what they were told, what they stand to gain, what they said, and what was done with it. It is open when the question is put, resolved when the advice is in writing and closed when a person has said what came of it.",
+      "folder": "business/advice-given",
+      "data": "transactional",
+      "lifecycle": "case",
+      "standard": "ISO 37000:2021 stakeholder engagement",
+      "required": [
+        "question",
+        "advisor",
+        "stake"
+      ],
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The question put to them"
+        },
+        "relationship": {
+          "type": "string",
+          "description": "The relationship id: one party in one role, where the question bears on one"
+        },
+        "advisor": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The person id, or the party id of someone outside"
+        },
+        "knows": {
+          "type": "string",
+          "description": "What they know of the matter"
+        },
+        "told": {
+          "type": "string",
+          "description": "What they were told"
+        },
+        "keep_private": {
+          "type": "string",
+          "description": "What they were asked to keep to themselves"
+        },
+        "stake": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What they stand to gain from the answer, or that they stand to gain nothing"
+        },
+        "said": {
+          "type": "string",
+          "description": "What they advised, in writing"
+        },
+        "differs": {
+          "type": "array",
+          "description": "Where another advisor said something else",
+          "items": {
+            "type": "object",
+            "required": [
+              "advice",
+              "how"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "advice": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The id of the other advice"
+              },
+              "how": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Where the two differ"
+              }
+            }
+          }
+        },
+        "heard_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they gave it"
+        },
+        "heard_in": {
+          "type": "string",
+          "description": "The route of the meeting or interaction it was given in"
+        },
+        "ask_again_on": {
+          "type": "string",
+          "format": "date",
+          "description": "When they are asked again"
+        },
+        "done": {
+          "type": "string",
+          "description": "What was done with the advice, and why where it was not followed"
+        }
+      },
+      "refs": [
+        {
+          "field": "differs[].advice",
+          "to": "advice-given"
+        }
+      ],
+      "source_role": "of-record",
+      "need_now": {
+        "discovery": 0.2,
+        "validation": 0.3,
+        "beachhead": 0.4,
+        "scale": 0.5,
+        "platform": 0.5
+      },
+      "why": "A founder asks many people for advice, and without the question, the stake and the outcome beside each answer the loudest advisor wins"
+    },
+    {
+      "id": "customer-requirement",
+      "title": "Customer requirement",
+      "description": "One thing a customer asks the business to meet, in clear words the customer agreed to: what is to be delivered and what is not, by when, what it must be like, whether it is a must or a wish, how it will be judged, the terms on it and what is still open. Approving it says the business has checked that it can meet it.",
+      "folder": "business/customer-requirements",
+      "data": "transactional",
+      "lifecycle": "document",
+      "person_events": ["revise"],
+      "standard": "ISO 9001:2015 8.2.2 and 8.2.3 (settle what the customer requires, what they did not say and what the law asks, and check it can be met before promising it); ISO/IEC/IEEE 29148:2018 (each need is recorded with its source); APQC PCF 8.0 3.5.3.2, 5.4.1.2 and 5.4.2.1",
+      "source_role": "of-record",
+      "required": ["statement", "party", "strength", "origin"],
+      "properties": {
+        "statement": { "type": "string", "description": "What the customer needs, in one clear sentence", "minLength": 1 },
+        "voice": { "type": "string", "description": "Who speaks for those who have the need, by party record id", "pattern": "^[a-z0-9-]+$" },
+        "opportunity": { "type": "string", "description": "The opportunity id, when it is asked in a bid", "pattern": "^[a-z0-9-]+$" },
+        "engagement": { "type": "string", "description": "The service engagement id, when work is under way", "pattern": "^[a-z0-9-]+$" },
+        "kind": { "enum": ["what-it-does", "how-well", "with-what", "rule"], "description": "What sort of need it is: what the result must do, how well, with what means, or which rule it must follow" },
+        "strength": { "enum": ["must", "wish"], "description": "Whether it has to be met or would be liked" },
+        "origin": { "enum": ["stated", "unsaid", "law"], "description": "Whether the customer said it, left it unsaid though the use needs it, or the law asks it" },
+        "source": {
+          "type": "object",
+          "required": ["from"],
+          "additionalProperties": false,
+          "description": "Where the need and its figures come from",
+          "properties": {
+            "from": { "type": "string", "description": "Who said it, or which document and place in it", "minLength": 1 },
+            "interaction": { "type": "string", "description": "The interaction id in which it was said", "pattern": "^[a-z0-9-]+$" },
+            "document": { "type": "string", "description": "The artifact id of the customer's paper", "pattern": "^[a-z0-9-]+$" },
+            "number": { "type": "string", "minLength": 1, "description": "The number the need has in the customer's own paper, such as 4.2.1" },
+            "on": { "type": "string", "description": "The day it was said or received", "format": "date" }
+          }
+        },
+        "delivers": {
+          "type": "object",
+          "required": ["includes"],
+          "additionalProperties": false,
+          "description": "What is to be delivered to meet it",
+          "properties": {
+            "type": { "enum": ["goods", "service", "both"], "description": "What is delivered" },
+            "includes": {
+              "type": "array",
+              "description": "What is to be delivered, and how much of it",
+              "items": {
+                "type": "object",
+                "required": ["what"],
+                "additionalProperties": false,
+                "properties": {
+                  "what": { "type": "string", "minLength": 1, "description": "One thing to be delivered" },
+                  "quantity": { "type": "number", "minimum": 0 },
+                  "unit": { "type": "string", "minLength": 1, "description": "What the quantity counts, such as sessions or pages" }
+                }
+              }
+            },
+            "leaves_out": { "type": "array", "description": "What is not to be delivered", "items": {"type": "string", "description": "One thing left out", "minLength": 1} }
+          }
+        },
+        "qualities": {
+          "type": "array",
+          "description": "What it must be like",
+          "items": {
+            "type": "object",
+            "required": ["what"],
+            "additionalProperties": false,
+            "properties": {
+              "what": { "type": "string", "description": "One quality, such as size, speed or finish", "minLength": 1 },
+              "figure": { "type": "number", "description": "The figure to meet, where there is one" },
+              "unit": { "type": "string", "description": "What the figure counts", "minLength": 1 },
+              "line": { "enum": ["at-least", "at-most", "exactly"], "description": "On which side of the figure it must be" }
+            }
+          }
+        },
+        "due": { "type": "string", "description": "The day by which it is needed", "format": "date" },
+        "steps": {
+          "type": "array",
+          "description": "What is needed on the way there",
+          "items": {
+            "type": "object",
+            "required": ["what", "due"],
+            "additionalProperties": false,
+            "properties": { "what": {"type": "string", "description": "One step or part", "minLength": 1}, "due": {"type": "string", "description": "The day by which it is needed", "format": "date"} }
+          }
+        },
+        "met_when": { "type": "string", "description": "What would show both sides that it is met", "minLength": 1 },
+        "judged_by": {
+          "type": "object",
+          "required": ["how"],
+          "additionalProperties": false,
+          "description": "How the customer weighs this need when they judge the bids",
+          "properties": {
+            "how": { "type": "string", "description": "What they will look at", "minLength": 1 },
+            "weight_percent": { "type": "number", "description": "Its share of the judgment, when the customer gave one", "minimum": 0, "maximum": 100 }
+          }
+        },
+        "terms": { "type": "array", "description": "The terms, conditions and special needs that come with it", "items": {"type": "string", "description": "One term", "minLength": 1} },
+        "questions": {
+          "type": "array",
+          "description": "What was unclear, and what the customer answered",
+          "items": {
+            "type": "object",
+            "required": ["question"],
+            "additionalProperties": false,
+            "properties": {
+              "question": { "type": "string", "description": "What was asked", "minLength": 1 },
+              "asked_on": { "type": "string", "description": "The day it was asked", "format": "date" },
+              "answer": { "type": "string", "description": "What the customer answered; without one it is still open", "minLength": 1 },
+              "answered_on": { "type": "string", "description": "The day they answered", "format": "date" },
+              "interaction": { "type": "string", "description": "The interaction id of the answer", "pattern": "^[a-z0-9-]+$" }
+            }
+          }
+        },
+        "rewordings": {
+          "type": "array",
+          "description": "How the wording changed since it was first asked",
+          "items": {
+            "type": "object",
+            "required": ["was", "on"],
+            "additionalProperties": false,
+            "properties": {
+              "was": { "type": "string", "description": "The wording before", "minLength": 1 },
+              "on": { "type": "string", "description": "The day it was changed", "format": "date" },
+              "why": { "type": "string", "description": "What was made clearer or settled", "minLength": 1 }
+            }
+          }
+        },
+        "agreed": {
+          "type": "object",
+          "required": ["on"],
+          "additionalProperties": false,
+          "description": "That the customer agrees with this wording",
+          "properties": {
+            "on": { "type": "string", "description": "The day they agreed", "format": "date" },
+            "by": { "type": "string", "description": "Who agreed, by party record id", "pattern": "^[a-z0-9-]+$" },
+            "interaction": { "type": "string", "description": "The interaction id in which they agreed", "pattern": "^[a-z0-9-]+$" }
+          }
+        },
+        "replaces": { "type": "string", "description": "The customer requirement id this one takes the place of; that one is then superseded", "pattern": "^[a-z0-9-]+$" },
+        "party": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The party id of the customer whose need it is, before or after they buy" },
+        "starts": { "type": "string", "format": "date", "description": "The day the customer wants the work to begin" },
+        "budget": {
+          "type": "object",
+          "required": ["value", "currency"],
+          "additionalProperties": false,
+          "description": "What the customer can spend on it, when they said",
+          "properties": { "value": {"type": "number", "minimum": 0}, "currency": {"type": "string", "pattern": "^[A-Z]{3}$"} }
+        },
+        "worth": {
+          "type": "object",
+          "required": ["statement"],
+          "additionalProperties": false,
+          "description": "What the need costs the customer today, or what meeting it is worth to them",
+          "properties": {
+            "statement": { "type": "string", "minLength": 1, "description": "In the customer's own words" },
+            "amount": {
+              "type": "object",
+              "required": ["value", "currency"],
+              "additionalProperties": false,
+              "description": "The sum, when there is one",
+              "properties": { "value": {"type": "number", "minimum": 0}, "currency": {"type": "string", "pattern": "^[A-Z]{3}$"} }
+            }
+          }
+        },
+        "objective": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The id of the objective on the service engagement that this need serves" }
+      },
+      "refs": [
+        { "field": "voice", "to": "party" },
+        { "field": "opportunity", "to": "opportunity" },
+        { "field": "engagement", "to": "service-engagement" },
+        { "field": "source.interaction", "to": "interaction" },
+        { "field": "source.document", "to": "artifact" },
+        { "field": "questions[].interaction", "to": "interaction" },
+        { "field": "agreed.by", "to": "party" },
+        { "field": "agreed.interaction", "to": "interaction" },
+        { "field": "replaces", "to": "customer-requirement" },
+        { "field": "party", "to": "party" }
+      ],
+      "need_now": { "discovery": 0.1, "validation": 0.3, "beachhead": 0.6, "scale": 0.7, "platform": 0.7 },
+      "why": "Before a business promises one customer something made for them, both sides must mean the same thing by it and know how it will be judged"
+    },
+    {
+      "id": "service-solution",
+      "title": "Service solution",
+      "description": "One version of the solution worked out for one customer, or for the business's own staff when the customer is inside: what it must work within, what it does and does not do, its parts and how far each has come, the steps, cost, people and time it takes, and what fell short and is to be changed. A new version replaces the old one.",
+      "folder": "business/service-solutions",
+      "data": "transactional",
+      "lifecycle": "document",
+      "person_events": ["submit", "revise"],
+      "standard": "ISO/IEC 20000-1:2018 (a new or changed service is planned and designed from its requirements); ISO/IEC/IEEE 29148:2018 (the setting a solution works in and its limits); ISO 9001:2015 6.2.2, 8.3.6 and 10 (a plan, a change to a design, and correcting what fell short); APQC PCF 8.0 3.5.3.7, 5.4.2, 8.5.4.1.2 and 8.5.5.1.2",
+      "source_role": "of-record",
+      "required": ["title", "version", "does"],
+      "properties": {
+        "title": { "type": "string", "description": "What the solution is called", "minLength": 1 },
+        "version": { "type": "integer", "description": "Which version this is, counted from 1", "minimum": 1 },
+        "replaces": { "type": "string", "description": "The service solution id of the version it replaces", "pattern": "^[a-z0-9-]+$" },
+        "opportunity": { "type": "string", "description": "The opportunity id, when it is worked out for a bid", "pattern": "^[a-z0-9-]+$" },
+        "engagement": { "type": "string", "description": "The service engagement id it is delivered in", "pattern": "^[a-z0-9-]+$" },
+        "meets": {
+          "type": "array",
+          "description": "Which needs it answers",
+          "items": {
+            "type": "object",
+            "required": ["requirement"],
+            "additionalProperties": false,
+            "properties": {
+              "requirement": { "type": "string", "description": "The customer requirement id", "pattern": "^[a-z0-9-]+$" },
+              "how": { "type": "string", "description": "What in the solution answers it", "minLength": 1 },
+              "deliverable": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The id of the deliverable on the service engagement that answers the need" },
+              "met": { "enum": ["yes", "partly", "no"], "description": "Whether the solution as designed meets the need. A need with no answer has not been judged" },
+              "missing": { "type": "string", "minLength": 1, "description": "What the need asks for that the solution does not give, when it is met partly or not" },
+              "passage": { "type": "string", "minLength": 1, "description": "The passage of the customer's document the judgment rests on, with the document's name and the place in it" },
+              "capability": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The product capability id that meets the need" }
+            }
+          }
+        },
+        "today": { "type": "string", "description": "Where things stand now, and why that is not good enough", "minLength": 1 },
+        "setting": {
+          "type": "array",
+          "description": "What it must work within",
+          "items": {
+            "type": "object",
+            "required": ["kind", "what"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "enum": ["place", "people", "system", "rule"], "description": "What sort of thing it is" },
+              "what": { "type": "string", "description": "The place, people, system or rule, and what it asks of the solution", "minLength": 1 },
+              "obligation": { "type": "string", "description": "The obligation id, when it is a legal rule", "pattern": "^[a-z0-9-]+$" },
+              "passes": { "type": "string", "minLength": 1, "description": "What passes between it and the solution, when it is a system of the customer's" }
+            }
+          }
+        },
+        "does": { "type": "array", "description": "What the solution does, and the work, places and people it covers", "items": {"type": "string", "description": "One thing it does", "minLength": 1} },
+        "does_not": { "type": "array", "description": "What it does not do or leaves out", "items": {"type": "string", "description": "One thing left out", "minLength": 1} },
+        "parts": {
+          "type": "array",
+          "description": "What it is made of",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "got"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "description": "A short name for the part", "pattern": "^[a-z0-9-]+$" },
+              "name": { "type": "string", "description": "What the part is", "minLength": 1 },
+              "kind": { "enum": ["process", "software", "equipment", "document", "people", "other"], "description": "What sort of part it is" },
+              "got": { "enum": ["built", "bought", "in-hand"], "description": "Whether it is made, bought or already there" },
+              "joins": { "type": "string", "description": "How it fits with the other parts, and what passes between them", "minLength": 1 },
+              "needed_by": { "type": "string", "description": "The day by which it is needed", "format": "date" },
+              "started_on": { "type": "string", "format": "date", "description": "The day work on it began, once it has" },
+              "ready_on": { "type": "string", "format": "date", "description": "The day it was ready, once it is" },
+              "process": { "type": "string", "description": "The process id that says how the work runs, when the part is a process", "pattern": "^[a-z0-9-]+$" },
+              "configuration_item": { "type": "string", "description": "The configuration item id, once an IT part exists", "pattern": "^[a-z0-9-]+$" },
+              "does": { "type": "string", "minLength": 1, "description": "What this part does" },
+              "deliverable": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The id of the deliverable on the service engagement that it belongs to" },
+              "why": { "type": "string", "minLength": 1, "description": "Why it is made, bought or taken from what is in hand" },
+              "requisition": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The requisition id that asks for it, when it is bought. The order and its price are reached through it" },
+              "handoff": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The handoff id of the work that makes it, when it is made" }
+            }
+          }
+        },
+        "approach": {
+          "type": "object", "required": ["how", "suits"], "additionalProperties": false,
+          "description": "The way the work will be done",
+          "properties": { "how": { "type": "string", "minLength": 1, "description": "The way, in a few sentences" }, "suits": { "type": "string", "minLength": 1, "description": "Why it suits this customer's job" } }
+        },
+        "hands_over": {
+          "type": "array",
+          "description": "What the customer receives. Once there is an engagement, each becomes a deliverable on it",
+          "items": {
+            "type": "object", "required": ["id", "what", "approves"], "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "A short name for it" },
+              "what": { "type": "string", "minLength": 1, "description": "What they receive" },
+              "approves": { "type": "boolean", "description": "Whether the customer has to approve it" }
+            }
+          }
+        },
+        "steps": {
+          "type": "array",
+          "description": "How it is put in place, or how the old gives way to the new",
+          "items": {
+            "type": "object",
+            "required": ["id", "what"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "description": "A short name for the step", "pattern": "^[a-z0-9-]+$" },
+              "what": { "type": "string", "description": "What is done", "minLength": 1 },
+              "role": { "type": "string", "description": "The role id that does it", "pattern": "^[a-z0-9-]+$" },
+              "person": { "type": "string", "description": "Who does it, by people record id", "pattern": "^[a-z0-9-]+$" },
+              "skill": { "type": "string", "description": "The skill id it takes", "pattern": "^[a-z0-9-]+$" },
+              "due": { "type": "string", "description": "By when", "format": "date" },
+              "after": { "type": "array", "description": "The steps that must be finished first", "items": {"type": "string", "description": "A step id of this solution", "pattern": "^[a-z0-9-]+$"} },
+              "done_on": { "type": "string", "description": "The day it was done", "format": "date" },
+              "days": { "type": "number", "minimum": 0, "description": "How many days it takes" },
+              "deliverable": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The id of the deliverable on the service engagement that the step belongs to" }
+            }
+          }
+        },
+        "takes": {
+          "type": "object",
+          "required": [],
+          "additionalProperties": false,
+          "description": "What it takes",
+          "properties": {
+            "cost": {
+              "type": "object",
+              "required": ["value", "currency"],
+              "additionalProperties": false,
+              "description": "What it is expected to cost",
+              "properties": { "value": {"type": "number"}, "currency": {"type": "string", "pattern": "^[A-Z]{3}$"} }
+            },
+            "people": {
+              "type": "array",
+              "description": "The people it takes",
+              "items": {
+                "type": "object",
+                "required": ["role", "count"],
+                "additionalProperties": false,
+                "properties": {
+                  "role": { "type": "string", "description": "The role id", "pattern": "^[a-z0-9-]+$" },
+                  "count": { "type": "number", "description": "How many people", "minimum": 0 },
+                  "days": { "type": "number", "description": "How many days of work from them all", "minimum": 0 },
+                  "skill": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The skill id the work takes" },
+                  "hours": { "type": "number", "minimum": 0, "description": "How many hours of work from them all" },
+                  "spread": {
+                    "type": "array",
+                    "description": "The hours by week or by month, in order",
+                    "items": {
+                      "type": "object", "required": ["starts", "per", "hours"], "additionalProperties": false,
+                      "properties": { "starts": { "type": "string", "format": "date", "description": "The first day of the week or month" }, "per": { "enum": ["week", "month"] }, "hours": { "type": "number", "minimum": 0 } }
+                    }
+                  }
+                }
+              }
+            },
+            "tools": { "type": "array", "description": "The tools and systems it uses", "items": {"type": "string", "description": "One tool or system", "minLength": 1} },
+            "suppliers": { "type": "array", "description": "The suppliers it relies on", "items": {"type": "string", "description": "A supplier id", "pattern": "^[a-z0-9-]+$"} },
+            "days": { "type": "integer", "description": "How many days it takes from start to finish", "minimum": 0 },
+            "agreed": {
+              "type": "array",
+              "description": "Who agreed that these people and this time can be promised",
+              "items": {
+                "type": "object", "required": ["by", "on"], "additionalProperties": false,
+                "properties": { "by": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The people record id of who agreed" }, "on": { "type": "string", "format": "date" } }
+              }
+            }
+          }
+        },
+        "assumptions": {
+          "type": "array",
+          "description": "What it takes for granted, the staffing included",
+          "items": {
+            "type": "object",
+            "required": ["what"],
+            "additionalProperties": false,
+            "properties": {
+              "what": { "type": "string", "description": "What is assumed", "minLength": 1 },
+              "sign": { "type": "string", "description": "What would show that it is no longer true", "minLength": 1 },
+              "owner": { "type": "string", "description": "Who changes the plan then, by people record id", "pattern": "^[a-z0-9-]+$" },
+              "if_wrong": { "type": "string", "minLength": 1, "description": "What changes if it proves wrong" },
+              "objective": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The id of the objective on the service engagement that rests on it" }
+            }
+          }
+        },
+        "previews": {
+          "type": "array",
+          "description": "What lets people see it before they have it",
+          "items": {
+            "type": "object",
+            "required": ["kind", "what"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "enum": ["name", "sample", "written-promise", "demonstration"], "description": "What sort of preview it is" },
+              "what": { "type": "string", "description": "What they are shown", "minLength": 1 },
+              "artifact": { "type": "string", "description": "The artifact id of what they are shown", "pattern": "^[a-z0-9-]+$" }
+            }
+          }
+        },
+        "shortfalls": {
+          "type": "array",
+          "description": "What falls short in it, and what should be different",
+          "items": {
+            "type": "object",
+            "required": ["id", "short"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "description": "A short name for it", "pattern": "^[a-z0-9-]+$" },
+              "short": { "type": "string", "description": "What falls short, or what a new choice asks", "minLength": 1 },
+              "evidence": { "type": "string", "description": "The evidence id that shows it", "pattern": "^[a-z0-9-]+$" },
+              "touches": { "enum": ["people", "skills", "policy", "technology", "market", "solution"], "description": "Which part of the business or the solution must change" },
+              "from": { "type": "string", "description": "How it is now", "minLength": 1 },
+              "to": { "type": "string", "description": "How it should be", "minLength": 1 },
+              "rank": { "type": "integer", "description": "Its place in the order, 1 being first", "minimum": 1 },
+              "why_then": { "type": "string", "description": "Why it comes at that place", "minLength": 1 },
+              "owner": { "type": "string", "description": "Who takes it on, by people record id", "pattern": "^[a-z0-9-]+$" },
+              "decision": { "type": "string", "description": "The decision record id of the person who agreed to the change", "pattern": "^[a-z0-9-]+$" },
+              "answer": { "type": "string", "minLength": 1, "description": "What was done about it" },
+              "closed_on": { "type": "string", "format": "date", "description": "The day it was settled" }
+            }
+          }
+        },
+        "party": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The party id of the customer it is for; left out when it serves the business's own staff" },
+        "scenarios": {
+          "type": "array",
+          "description": "How it works in use, one short walk-through each",
+          "items": {
+            "type": "object",
+            "required": ["id", "when", "goes"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "A short name for it" },
+              "when": { "enum": ["normal", "failure"], "description": "Whether it is an ordinary day or one on which something fails" },
+              "goes": { "type": "string", "minLength": 1, "description": "What happens, from the first act to the end" }
+            }
+          }
+        },
+        "rests_on": {
+          "type": "array",
+          "description": "What the judgment that it meets the needs rests on",
+          "items": {
+            "type": "object",
+            "required": ["kind", "shows"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "enum": ["calculation", "prototype", "trial", "experience"] },
+              "shows": { "type": "string", "minLength": 1, "description": "What it showed" },
+              "artifact": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The artifact id of the calculation, the prototype or the result" }
+            }
+          }
+        }
+      },
+      "refs": [
+        { "field": "replaces", "to": "service-solution" },
+        { "field": "opportunity", "to": "opportunity" },
+        { "field": "engagement", "to": "service-engagement" },
+        { "field": "meets[].requirement", "to": "customer-requirement" },
+        { "field": "meets[].capability", "to": "product-capability" },
+        { "field": "setting[].obligation", "to": "obligation" },
+        { "field": "parts[].process", "to": "process" },
+        { "field": "parts[].configuration_item", "to": "configuration-item" },
+        { "field": "steps[].role", "to": "role" },
+        { "field": "steps[].person", "to": "people" },
+        { "field": "steps[].skill", "to": "skill" },
+        { "field": "takes.people[].role", "to": "role" },
+        { "field": "takes.agreed[].by", "to": "people" },
+        { "field": "takes.suppliers[]", "to": "supplier" },
+        { "field": "assumptions[].owner", "to": "people" },
+        { "field": "previews[].artifact", "to": "artifact" },
+        { "field": "shortfalls[].evidence", "to": "evidence" },
+        { "field": "shortfalls[].owner", "to": "people" },
+        { "field": "shortfalls[].decision", "to": "decision-record" },
+        { "field": "party", "to": "party" },
+        { "field": "parts[].requisition", "to": "requisition" },
+        { "field": "parts[].handoff", "to": "handoff" },
+        { "field": "rests_on[].artifact", "to": "artifact" },
+        { "field": "takes.people[].skill", "to": "skill" }
+      ],
+      "need_now": { "discovery": 0, "validation": 0.2, "beachhead": 0.5, "scale": 0.6, "platform": 0.7 },
+      "why": "When each customer gets something worked out for them, the people who price, build and check it need one agreed account of what it is and what it takes"
+    },
+    {
+      "id": "service-level",
+      "title": "Service level",
+      "description": "One promise about how well a service is delivered: the targets it is measured against, the hours they hold in, what is left out and what the customer gets when a target is missed. One record is the standard promise for an offer, or the promise made to one customer.",
+      "folder": "business/service-levels",
+      "data": "transactional",
+      "lifecycle": "document",
+      "standard": "ISO/IEC 20000-1:2018 8.3.3 service level management",
+      "required": ["name", "targets"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["customer", "internal", "supplier"], "description": "Who the promise is made to: a customer, the business itself, or a supplier who promises it to the business" },
+        "offer": { "type": "string", "description": "The service offer id it covers" },
+        "customer": { "type": "string", "description": "The customer id, when the promise is made to one customer rather than to everyone on the offer" },
+        "service": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The IT service id, when the promise is about a service that IT runs for the business" },
+        "targets": {
+          "type": "array", "minItems": 1,
+          "description": "What is promised, each measurable and each with the way it is measured",
+          "items": {
+            "type": "object", "required": ["id", "measures"],
+            "oneOf": [{ "required": ["target"] }, { "required": ["threshold"] }], "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+              "measures": { "type": "string", "minLength": 1, "description": "What is measured, in plain words (uptime, time to first answer, time to fix)" },
+              "target": { "type": "string", "minLength": 1, "description": "The line it must meet, as it is written to the customer (99.5 percent, 4 working hours), when no figure can stand for it" },
+              "window": { "enum": ["day", "week", "month", "quarter", "year"], "description": "The period the target is read over" },
+              "method": { "type": "string", "description": "How it is measured and from which record or tool" },
+              "metric": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The metric that reads it, by id. Its readings are what was delivered, and its bands say how near a miss is" },
+              "threshold": {
+                "type": "object", "required": ["comparison", "value", "unit"], "additionalProperties": false,
+                "description": "The line as figures, for code to compare a reading with; the sentence the customer reads is written from it. Give this or target, never both. Whether it was met is worked out and never stored",
+                "properties": {
+                  "comparison": { "enum": ["at-least", "at-most"] },
+                  "value": { "type": "number" },
+                  "unit": { "type": "string", "minLength": 1, "description": "The unit the reading is in (percent, working hours)" }
+                }
+              },
+              "remedy": {
+                "type": "object", "required": ["kind"], "additionalProperties": false,
+                "dependentRequired": { "value": ["unit"], "unit": ["value"] },
+                "description": "What one miss of this target is worth to whoever it was promised to",
+                "properties": {
+                  "kind": { "enum": ["credit", "repeat", "extension", "other"], "description": "Money back, the work done again, more time, or something else" },
+                  "value": { "type": "number", "minimum": 0 },
+                  "unit": { "type": "string", "minLength": 1, "description": "What value counts (percent of the month's fee, days)" }
+                }
+              }
+            }
+          }
+        },
+        "service_hours": { "type": "string", "description": "When the targets hold, with the time zone (Monday to Friday, 9 to 5 Central)" },
+        "exclusions": { "type": "array", "items": { "type": "string" }, "description": "What does not count against a target (planned maintenance, an outage the customer caused, a third party down)" },
+        "remedy": { "type": "string", "description": "How a remedy is claimed and what holds for every target; what one miss of one target is worth is on the target" },
+        "review_cycle": { "enum": ["monthly", "quarterly", "half-yearly", "yearly"], "description": "How often performance against the targets is reviewed with whoever it was promised to" },
+        "effective_from": { "type": "string", "format": "date" },
+        "effective_to": { "type": "string", "format": "date" },
+        "user_duties": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "What the people who use the service must do for the promise to hold (report a fault by the help page, keep a device up to date)" },
+        "agreed": {
+          "type": "array", "description": "Who said yes to it, one line for each side",
+          "items": {
+            "type": "object", "required": ["side", "by", "on"], "additionalProperties": false,
+            "properties": {
+              "side": { "enum": ["gives", "gets"], "description": "The side that gives the service, or the side that gets it" },
+              "by": { "type": "string", "minLength": 1, "description": "Who said yes" },
+              "on": { "type": "string", "format": "date", "description": "The day they said it" }
+            }
+          }
+        },
+        "owner": { "type": "string", "description": "The person or role who answers for it" }
+      },
+      "refs": [{ "field": "offer", "to": "service-offer" }, { "field": "customer", "to": "customer" }, { "field": "service", "to": "service" }],
+      "decision_class": "legal-or-terms",
+      "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.4, "scale": 0.7, "platform": 0.8 },
+      "why": "Once the business delivers a service for money, what it promised has to be written somewhere other than a sales conversation, because that is what a missed target is read against"
+    },
+    {
+      "id": "customer-account",
+      "title": "Customer account",
+      "description": "What the business keeps in order to look after one customer: how closely it is looked after, whom to deal with there, where its contact details are kept, the goals and actions planned with it and its loyalty memberships. Who the customer is, who holds the relationship and where it stands are on the relationship it names. While a customer merge that nobody has taken back names an account as joined, that account keeps its state and is not worked: its planned contacts, reviews, goals, actions and memberships are looked after on the account that stays, so the customer is visited once. Customer Service writes its contact points too, when a customer registers a product (6.3.1), and nothing else on it. Billing terms and the credit limit are Finance's.",
+      "folder": "customers/customer-accounts",
+      "data": "master",
+      "lifecycle": "register",
+      "standard": "APQC PCF 8.0 3.4.2, 3.5.2 and 3.5.4.2 (key accounts, customer plans and account details); schema.org ProgramMembership (program, membershipNumber); DAMA-DMBOK2 (one agreed record for each customer)",
+      "source_role": "of-record",
+      "required": [
+        "relationship"
+      ],
+      "properties": {
+        "relationship": {
+          "type": "string",
+          "description": "The relationship id of this customer, which says who it is, who holds it on our side and where it stands",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "care": {
+          "type": "object",
+          "required": [
+            "level",
+            "reason"
+          ],
+          "additionalProperties": false,
+          "description": "How much care the business chose to give this customer; left out while nobody has chosen",
+          "properties": {
+            "level": {
+              "enum": [
+                "key",
+                "standard"
+              ],
+              "description": "key: one of the few customers given the closest care. standard: looked at and given the same care as others"
+            },
+            "reason": {
+              "type": "string",
+              "description": "Why the customer was put at this level, in one line, with no personal details",
+              "minLength": 1
+            },
+            "sponsor": {
+              "type": "string",
+              "description": "Who in the leadership stands behind a key customer, by people record id",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "review_on": {
+              "type": "string",
+              "description": "The day the choice is looked at again",
+              "format": "date"
+            },
+            "ends_if": {
+              "type": "string",
+              "description": "What would make the business stop giving this care, such as two years without an order",
+              "minLength": 1
+            }
+          }
+        },
+        "planning": {
+          "type": "object",
+          "required": [
+            "depth",
+            "reason"
+          ],
+          "additionalProperties": false,
+          "description": "How deeply the business plans together with a customer that resells or buys in volume",
+          "properties": {
+            "depth": {
+              "enum": [
+                "basics",
+                "shared-plan",
+                "joint-investment"
+              ],
+              "description": "basics: orders and terms only. shared-plan: both sides agree goals and actions. joint-investment: both sides also put in money or people"
+            },
+            "reason": {
+              "type": "string",
+              "description": "Why this depth suits the customer",
+              "minLength": 1
+            }
+          }
+        },
+        "customer_business": {
+          "type": "object",
+          "required": [
+            "does"
+          ],
+          "additionalProperties": false,
+          "description": "What the business has learned about how a business customer works and what matters to it",
+          "properties": {
+            "does": {
+              "type": "string",
+              "description": "What the customer's business does and whom it serves, in one or two sentences",
+              "minLength": 1
+            },
+            "earns_by": {
+              "type": "string",
+              "description": "How the customer makes its money",
+              "minLength": 1
+            },
+            "goals": {
+              "type": "array",
+              "description": "What the customer itself wants to reach with its business, which its purchases serve. What is planned together with it is in the goals of the account",
+              "items": {
+                "type": "string",
+                "description": "One goal of the customer's own, in its own terms",
+                "minLength": 1
+              }
+            },
+            "issues": {
+              "type": "array",
+              "description": "The issues that matter most to the customer, the most important first",
+              "items": {
+                "type": "string",
+                "description": "One issue, in the customer's terms",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "joint_view": {
+          "type": "array",
+          "description": "Where the two businesses stand together, one entry for each point and each side that sees it",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "seen_by",
+              "point"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "strength",
+                  "weakness",
+                  "opening",
+                  "threat"
+                ],
+                "description": "What sort of point it is for the two working together"
+              },
+              "seen_by": {
+                "enum": [
+                  "us",
+                  "them"
+                ],
+                "description": "Which side sees it so"
+              },
+              "point": {
+                "type": "string",
+                "description": "The point, in one sentence",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "category_roles": {
+          "type": "array",
+          "description": "The part each product category plays for a customer that resells",
+          "items": {
+            "type": "object",
+            "required": [
+              "category",
+              "role"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "category": {
+                "type": "string",
+                "description": "The product category, in the customer's own words",
+                "minLength": 1
+              },
+              "role": {
+                "type": "string",
+                "description": "What the category does for the customer, such as drawing visits or earning margin",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "contacts": {
+          "type": "array",
+          "description": "The people to deal with at the customer. A person is named by party id, never by contact details",
+          "items": {
+            "type": "object",
+            "required": [
+              "party"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "party": {
+                "type": "string",
+                "description": "The person, by party id; a private customer who speaks for themselves is named here too",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "about": {
+                "type": "array",
+                "description": "The subjects this person is the one to speak to or tell about",
+                "items": {
+                  "type": "string",
+                  "description": "One subject, such as deliveries, invoices or the shared promotion plan, with no personal details",
+                  "minLength": 1
+                }
+              },
+              "buying_role": {
+                "enum": [
+                  "initiator",
+                  "user",
+                  "influencer",
+                  "decider",
+                  "buyer",
+                  "gatekeeper",
+                  "affected"
+                ],
+                "description": "The part they play when the customer decides what to buy, across every sale and not only one"
+              },
+              "known_by": {
+                "type": "array",
+                "description": "Who on our side knows them",
+                "items": {
+                  "type": "string",
+                  "description": "One of our people, by people record id",
+                  "pattern": "^[a-z0-9-]+$"
+                }
+              },
+              "reach": {
+                "type": "object",
+                "required": [
+                  "ways"
+                ],
+                "additionalProperties": false,
+                "description": "How this person asked to be reached; what they agreed to receive is a consent and not kept here",
+                "properties": {
+                  "ways": {
+                    "type": "array",
+                    "minItems": 1,
+                    "description": "The ways they like, the best first",
+                    "items": {
+                      "enum": [
+                        "email",
+                        "phone-call",
+                        "text-message",
+                        "messaging-app",
+                        "post",
+                        "in-person"
+                      ],
+                      "description": "One way of reaching them"
+                    }
+                  },
+                  "when": {
+                    "type": "string",
+                    "description": "The days and hours that suit them, with the time zone and no other personal details",
+                    "minLength": 1
+                  },
+                  "language": {
+                    "type": "string",
+                    "description": "The language they want, as a code such as en or es",
+                    "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)*$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "contact_points": {
+          "type": "array",
+          "description": "Where each address, phone number and email of the customer is kept. The detail itself stays in the outside system. Customer Service may write these too, when a customer registers a product",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "system",
+              "reference"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "post-address",
+                  "delivery-place",
+                  "phone",
+                  "email",
+                  "messaging-app"
+                ],
+                "description": "What sort of detail it is"
+              },
+              "system": {
+                "type": "string",
+                "description": "The connection id of the outside system that holds the detail",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "reference": {
+                "type": "string",
+                "description": "That system's own id for the detail or for the customer, never the detail itself",
+                "minLength": 1
+              },
+              "person": {
+                "type": "string",
+                "description": "Whose detail it is, by party id, when it belongs to one person",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "uses": {
+                "type": "array",
+                "description": "What the detail is used for",
+                "items": {
+                  "enum": [
+                    "billing",
+                    "delivery",
+                    "questions"
+                  ],
+                  "description": "One use"
+                }
+              }
+            }
+          }
+        },
+        "contact_rhythm": {
+          "type": "array",
+          "description": "The visits and calls planned with this customer; each one that took place is an interaction. It is emptied when the relationship ends",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "every_days",
+              "by"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "visit",
+                  "call",
+                  "meeting",
+                  "message"
+                ],
+                "description": "What sort of contact is planned"
+              },
+              "every_days": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "How many days there are from one to the next"
+              },
+              "by": {
+                "type": "string",
+                "description": "Who makes the contact, by people record id",
+                "pattern": "^[a-z0-9-]+$"
+              }
+            }
+          }
+        },
+        "goals": {
+          "type": "array",
+          "description": "What is to be sold, won or kept with this customer. Left out while nobody has planned for it. Each activity that plans changes only the goals of its own plan",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "plan",
+              "statement",
+              "measure",
+              "by"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "A short name for the goal, unique in this account",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "plan": {
+                "enum": [
+                  "long-term",
+                  "period",
+                  "key-account"
+                ],
+                "description": "Which plan the goal belongs to. long-term: the strategy of several years with a reseller. period: the sales plan of one period. key-account: the plan for keeping and growing a key customer"
+              },
+              "statement": {
+                "type": "string",
+                "description": "The goal, in one sentence",
+                "minLength": 1
+              },
+              "measure": {
+                "type": "string",
+                "description": "What is counted to see whether it is reached",
+                "minLength": 1
+              },
+              "target": {
+                "type": "number",
+                "description": "The figure to reach, when what is counted is not money"
+              },
+              "target_amount": {
+                "type": "object",
+                "description": "The figure to reach, when what is counted is money",
+                "required": [
+                  "value",
+                  "currency"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  }
+                }
+              },
+              "by": {
+                "type": "string",
+                "description": "The day by which it is to be reached",
+                "format": "date"
+              },
+              "metric": {
+                "type": "string",
+                "description": "The metric id that reads the measure, when there is one",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "good_for_customer": {
+                "type": "string",
+                "description": "What the customer gains when the goal is reached",
+                "minLength": 1
+              },
+              "strategy": {
+                "type": "string",
+                "description": "The way chosen to reach the goal",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "not_doing": {
+          "type": "array",
+          "description": "What was considered for this customer over the coming years and will not be done",
+          "items": {
+            "type": "string",
+            "description": "One thing that will not be done, with the reason",
+            "minLength": 1
+          }
+        },
+        "actions": {
+          "type": "array",
+          "description": "The actions agreed for the customer as a whole, with or without a goal behind them; the actions of one sale stay on its opportunity",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "from",
+              "what",
+              "side",
+              "due"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "A short name for the action, unique in this account",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "from": {
+                "enum": [
+                  "joint-session",
+                  "period",
+                  "key-account",
+                  "review"
+                ],
+                "description": "Where the action was agreed. joint-session: with the customer, planning together. period: in the plan for the sales of one period. key-account: in the plan for a key customer. review: when the plans were gone through"
+              },
+              "what": {
+                "type": "string",
+                "description": "What is to be done, with no personal details",
+                "minLength": 1
+              },
+              "side": {
+                "enum": [
+                  "us",
+                  "them"
+                ],
+                "description": "Which side does it"
+              },
+              "owner": {
+                "type": "string",
+                "description": "Who does it on our side, by people record id",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "contact": {
+                "type": "string",
+                "description": "Who does it on the customer's side, by party id",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "due": {
+                "type": "string",
+                "description": "The day it is due",
+                "format": "date"
+              },
+              "done_on": {
+                "type": "string",
+                "description": "The day it was done; left out while it is open",
+                "format": "date"
+              },
+              "result": {
+                "type": "string",
+                "description": "What became of it, with no personal details",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "changes": {
+          "type": "array",
+          "description": "What was changed in a plan after a person agreed it, the oldest first. Left out while there is no plan",
+          "items": {
+            "type": "object",
+            "required": [
+              "on",
+              "plan",
+              "what",
+              "why"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "on": {
+                "type": "string",
+                "description": "The day the change holds from",
+                "format": "date"
+              },
+              "plan": {
+                "enum": [
+                  "long-term",
+                  "period",
+                  "key-account"
+                ],
+                "description": "Which plan was changed. long-term: the strategy of several years with a reseller. period: the sales plan of one period. key-account: the plan for keeping and growing a key customer"
+              },
+              "what": {
+                "type": "string",
+                "description": "What is different now",
+                "minLength": 1
+              },
+              "why": {
+                "type": "string",
+                "description": "What called for the change",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "next_review": {
+          "type": "string",
+          "description": "The day the goals and actions for this customer are next gone through",
+          "format": "date"
+        },
+        "memberships": {
+          "type": "array",
+          "description": "The loyalty programs the customer belongs or belonged to; the credit earned and used is on the loyalty entries",
+          "items": {
+            "type": "object",
+            "required": [
+              "program",
+              "joined_on"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "program": {
+                "type": "string",
+                "description": "The loyalty program id",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "number": {
+                "type": "string",
+                "description": "The member number that is theirs alone, given when they buy; left out when the program gives none, such as a stamp card",
+                "minLength": 1
+              },
+              "joined_on": {
+                "type": "string",
+                "description": "The day they joined",
+                "format": "date"
+              },
+              "joined_through": {
+                "type": "string",
+                "description": "The channel id through which they joined",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "joined_at": {
+                "type": "string",
+                "description": "Where in that channel they signed up, such as the till, the order page or a named event",
+                "minLength": 1
+              },
+              "left_on": {
+                "type": "string",
+                "description": "The day they left the program; left out while they belong to it",
+                "format": "date"
+              }
+            }
+          }
+        }
+      },
+      "refs": [
+        {
+          "field": "care.sponsor",
+          "to": "people"
+        },
+        {
+          "field": "contacts[].party",
+          "to": "party"
+        },
+        {
+          "field": "contacts[].known_by[]",
+          "to": "people"
+        },
+        {
+          "field": "contact_points[].system",
+          "to": "connection"
+        },
+        {
+          "field": "contact_points[].person",
+          "to": "party"
+        },
+        {
+          "field": "contact_rhythm[].by",
+          "to": "people"
+        },
+        {
+          "field": "goals[].metric",
+          "to": "metric"
+        },
+        {
+          "field": "actions[].owner",
+          "to": "people"
+        },
+        {
+          "field": "actions[].contact",
+          "to": "party"
+        },
+        {
+          "field": "memberships[].program",
+          "to": "loyalty-program"
+        },
+        {
+          "field": "memberships[].joined_through",
+          "to": "channel"
+        }
+      ],
+      "still_open": {
+        "active": [
+          "contacts",
+          "contact_points",
+          "contact_rhythm",
+          "actions",
+          "memberships"
+        ]
+      },
+      "need_now": {
+        "discovery": 0,
+        "validation": 0.2,
+        "beachhead": 0.6,
+        "scale": 0.8,
+        "platform": 0.9
+      },
+      "why": "Once the same customers come back, the business has to know how closely to look after each, whom to speak to there and what was agreed, whoever answers them that day"
+    },
+    {
+      "id": "legal-opinion",
+      "title": "Legal opinion",
+      "description": "On this day, on these facts and these laws, this lawyer or adviser answered this legal question so. It is one answer, given on one day and never edited. A later answer is a new record that replaces it.",
+      "folder": "legal/legal-opinions",
+      "data": "transactional",
+      "lifecycle": null,
+      "standard": "ABA Model Rule 2.1; Federal Rule of Evidence 502; APQC PCF 8.0 elements 11204 and 11051",
+      "source_role": "of-record",
+      "required": ["question", "facts", "laws", "answer", "sureness", "given_by", "given_on", "privileged"],
+      "properties": {
+        "question": { "type": "string", "minLength": 1, "description": "The legal question, in a sentence" },
+        "asked_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who asked" },
+        "matter": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The legal matter it was asked under" },
+        "facts": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1,
+          "description": "The facts it rests on, one in each line. If one is wrong the answer may not hold"
+        },
+        "place": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}(-[A-Z0-9]{1,3})?$",
+          "description": "The country or state whose law applies, as an ISO 3166 code such as US or US-TX."
+        },
+        "laws": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The laws that bear on the question",
+          "items": {
+            "type": "object",
+            "required": ["law"],
+            "additionalProperties": false,
+            "properties": {
+              "law": { "type": "string", "minLength": 1, "description": "A law that bears on it, cited to its section" },
+              "asks": { "type": "string", "minLength": 1, "description": "What it asks for here" },
+              "obligation": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The duty, when it is in the register" }
+            }
+          }
+        },
+        "liable": {
+          "type": "array",
+          "description": "Who may have to answer for it, and what could be said against that",
+          "items": {
+            "type": "object",
+            "required": ["who", "ground"],
+            "additionalProperties": false,
+            "properties": {
+              "who": { "type": "string", "minLength": 1, "description": "Who may have to answer for it: the business, or a firm by name" },
+              "party": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The party, when it is somebody outside" },
+              "ground": { "type": "string", "minLength": 1, "description": "Why they may be liable" },
+              "defense": { "type": "string", "minLength": 1, "description": "What could be said in answer to that ground" }
+            }
+          }
+        },
+        "owed": {
+          "type": "array",
+          "description": "What may have to be paid, each kind by itself",
+          "items": {
+            "type": "object",
+            "required": ["kind"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "enum": ["clean-up", "compensation", "fine", "costs", "other"], "description": "What it would be owed for" },
+              "what": { "type": "string", "minLength": 1, "description": "What it covers" },
+              "least": {
+                "type": "object",
+                "required": ["value", "currency"],
+                "additionalProperties": false,
+                "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } },
+                "description": "The least it may come to"
+              },
+              "most": {
+                "type": "object",
+                "required": ["value", "currency"],
+                "additionalProperties": false,
+                "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } },
+                "description": "The most it may come to"
+              }
+            }
+          }
+        },
+        "choices": {
+          "type": "array",
+          "description": "What the business could do, and which way is advised",
+          "items": {
+            "type": "object",
+            "required": ["choice"],
+            "additionalProperties": false,
+            "properties": {
+              "choice": { "type": "string", "minLength": 1, "description": "One thing the business could do" },
+              "risks": { "type": "string", "minLength": 1, "description": "What it risks" },
+              "advised": { "type": "boolean", "description": "True for the choice that is advised" }
+            }
+          }
+        },
+        "answer": { "type": "string", "minLength": 1, "description": "The answer in plain words, and why" },
+        "against": { "type": "string", "minLength": 1, "description": "The best argument against the answer." },
+        "sureness": { "enum": ["settled", "likely", "open"], "description": "How sure the answer is" },
+        "given_by": { "type": "string", "minLength": 1, "description": "Who gave it: a party id, or a person or firm by name" },
+        "licensed_lawyer": { "type": "boolean", "description": "True when a lawyer licensed to practice there gave it" },
+        "given_on": { "type": "string", "format": "date", "description": "The day it was given" },
+        "privileged": { "type": "boolean", "description": "True when it stays between lawyer and client, so it goes into nothing public" },
+        "supersedes": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The earlier answer to the same question" }
+      },
+      "refs": [
+        { "field": "asked_by", "to": "people" },
+        { "field": "matter", "to": "legal-matter" },
+        { "field": "laws[].obligation", "to": "obligation" },
+        { "field": "liable[].party", "to": "party" },
+        { "field": "supersedes", "to": "legal-opinion" }
+      ],
+      "need_now": { "discovery": 0, "validation": 0.1, "beachhead": 0.3, "scale": 0.5, "platform": 0.6 },
+      "why": "Advice remembered without the question and the facts it rested on gets used for a case it never answered"
+    },
+    {
+      "id": "legal-matter",
+      "title": "Legal matter",
+      "description": "One matter the business opens with outside counsel or carries itself: a dispute, a piece of litigation, a counselling question or a registration. It opens when the business writes the problem down, before a lawyer sees it: the facts, the question and the dates that must not be missed. It then holds who is acting, what is at stake, what it is budgeted at and how it ended. Fees are spend register lines that name this matter.",
+      "folder": "relationships/matters",
+      "data": "transactional",
+      "lifecycle": "case",
+      "standard": "LEDES 1998B matter fields; UTBMS practice areas",
+      "source_role": "of-record",
+      "required": ["name", "matter_type"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "matter_type": {
+          "enum": ["litigation", "dispute", "counselling", "transaction", "regulatory", "employment", "ip-prosecution", "bankruptcy"],
+          "description": "The practice area it falls under, which decides the task codes counsel bills against"
+        },
+        "counsel": { "type": "string", "description": "The party id of the law firm acting, where one is engaged" },
+        "client_matter_id": { "type": "string", "description": "The matter id counsel bills under, so an invoice line can be matched to it" },
+        "counterparty": { "type": "string", "description": "The party id of the other side, where there is one" },
+        "forum": { "type": "string", "description": "The court, tribunal, agency or registry it sits before" },
+        "opened_on": { "type": "string", "format": "date" },
+        "closed_on": { "type": "string", "format": "date" },
+        "exposure": {
+          "type": "object", "required": ["value", "currency"], "additionalProperties": false,
+          "description": "What is at stake if it goes the wrong way",
+          "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
+        },
+        "budget": {
+          "type": "object", "required": ["value", "currency"], "additionalProperties": false,
+          "description": "The fee cap or budget a person approved",
+          "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
+        },
+        "risk": { "type": "string", "description": "The risk id it was opened against, where the register holds one" },
+        "hold": { "type": "string", "description": "Which records must be kept and from what date while the matter is open" },
+        "privileged": { "type": "boolean", "description": "Whether what it holds came from counsel, in which case it stays out of anything public" },
+        "outcome": { "type": "string", "description": "How it ended, and whether that matched what counsel predicted" },
+        "case_number": { "type": "string", "description": "The number the court or agency gave it, which is not counsel's own billing number" },
+        "summary": { "type": "string", "description": "What the matter is about, in a sentence or two" },
+        "contract": { "type": "string", "description": "The contract id of the engagement letter counsel acts under" },
+        "expected_close": { "type": "string", "format": "date", "description": "When the work is expected to end" },
+        "offers": {
+          "type": "array",
+          "description": "What each side has demanded or offered to end it",
+          "items": {
+            "type": "object",
+            "required": ["by", "made_on"],
+            "additionalProperties": false,
+            "properties": {
+              "by": { "enum": ["us", "them"], "description": "Who made it" },
+              "amount": {
+                "type": "object",
+                "required": ["value", "currency"],
+                "additionalProperties": false,
+                "description": "The sum asked or offered",
+                "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
+              },
+              "terms": { "type": "string", "description": "What else it asks for" },
+              "made_on": { "type": "string", "format": "date", "description": "The day it was made" },
+              "lapses_on": { "type": "string", "format": "date", "description": "The day it lapses" },
+              "answer": { "enum": ["open", "accepted", "refused", "lapsed", "withdrawn"], "description": "What came of it" }
+            }
+          }
+        },
+        "facts": {
+          "type": "array",
+          "description": "What happened, as the business knows it, one fact per line",
+          "items": {
+            "type": "object",
+            "required": ["fact"],
+            "additionalProperties": false,
+            "properties": {
+              "fact": { "type": "string", "minLength": 1, "description": "The fact" },
+              "evidence": { "type": "array", "description": "The routes of the records that show it", "items": { "type": "string", "minLength": 1 } }
+            }
+          }
+        },
+        "question": { "type": "string", "minLength": 1, "description": "The legal question the business needs answered" },
+        "turns_on": { "type": "array", "description": "The laws, duties and contracts it turns on, by route where the business holds a record", "items": { "type": "string", "minLength": 1 } },
+        "could_lose": { "type": "string", "description": "What the business could lose. The sum, where there is one, is in exposure" },
+        "could_win": { "type": "string", "description": "What the business could win" },
+        "dates": {
+          "type": "array",
+          "description": "The dates that must not be missed",
+          "items": {
+            "type": "object",
+            "required": ["on", "what"],
+            "additionalProperties": false,
+            "properties": {
+              "on": { "type": "string", "format": "date", "description": "The day" },
+              "what": { "type": "string", "minLength": 1, "description": "What is due" },
+              "from": { "type": "string", "description": "The route of the notice or contract that sets it" }
+            }
+          }
+        },
+        "tasks": {
+          "type": "array",
+          "description": "The pieces of work it breaks into. A piece given to a lawyer is asked for here, and what they did is counsel's own record",
+          "items": {
+            "type": "object",
+            "required": ["id", "what", "done_by"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "A short name for the task, unique in the matter" },
+              "what": { "type": "string", "minLength": 1, "description": "What must be done" },
+              "done_by": { "enum": ["business", "outside-counsel"], "description": "Who does it" },
+              "person": { "type": "string", "description": "The person id, for a task the business does itself" },
+              "knowledge": { "type": "string", "description": "What a lawyer has to know, for a task given to one" },
+              "due": { "type": "string", "format": "date", "description": "The day it has to be done by" },
+              "cost": {
+                "type": "object",
+                "required": ["value", "currency"],
+                "additionalProperties": false,
+                "description": "What it may cost",
+                "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
+              }
+            }
+          }
+        }
+      },
+      "refs": [
+        { "field": "counsel", "to": "party" },
+        { "field": "tasks[].person", "to": "people" },
+        { "field": "counterparty", "to": "party" },
+        { "field": "risk", "to": "risk" },
+        { "field": "contract", "to": "contract" }
+      ],
+      "decision_class": "legal-or-terms",
+      "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.2, "scale": 0.4, "platform": 0.5 },
+      "why": "A dispute or a matter with counsel runs on dates, documents and fees, and a business that keeps them in email pays twice for the same work"
+    }
+  ]
+}

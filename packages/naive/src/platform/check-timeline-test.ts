@@ -59,10 +59,10 @@ test("a draft a person accepted leaves the folder, and a draft that vanished wit
   writeFileSync(blob, text);
   mkdirSync(join(dir, "strategy"));
   writeFileSync(join(dir, "strategy/problem.json"), text);
-  const log = (...acts: readonly (readonly [entity: string, activity: string])[]): readonly string[] => {
+  const log = (...acts: readonly (readonly [entity: string, activity: string, from?: string])[]): readonly string[] => {
     let last = "genesis";
-    const lines = acts.map(([entity, activity], i) => {
-      const line = chainLine(last, { at: `2026-01-01T00:00:0${i}.000Z`, entity, activity, sha256: sha, seq: i + 1, timeline_key: `p${i}` });
+    const lines = acts.map(([entity, activity, from], i) => {
+      const line = chainLine(last, { at: `2026-01-01T00:00:0${i}.000Z`, entity, activity, ...(from ? { derived_from: [from] } : {}), sha256: sha, seq: i + 1, timeline_key: `p${i}` });
       last = String(line.hash);
       return JSON.stringify(line);
     });
@@ -78,6 +78,11 @@ test("a draft a person accepted leaves the folder, and a draft that vanished wit
   assert.equal(log([a, "draft"], [b, "draft"], [a, "withdraw"]).length, 1, "taking one draft back settles no other");
   assert.equal(log([a, "draft"], [a, "withdraw"], [a, "draft"]).length, 1, "a draft written after it was taken back is owed again");
   assert.equal(log(["strategy/icp.json", "write"], ["strategy/icp.json", "withdraw"]).length, 1, "only a draft can be taken back: a live record that vanished is an error");
+  const old = "problems/problem.json";
+  assert.deepEqual(log([old, "write"], [record, "move", old]), [], "a record an upgrade moved is found at its new place");
+  assert.equal(log([old, "write"], [record, "write", old]).length, 1, "a record made from another does not explain why that one is gone");
+  assert.equal(log([record, "write"], ["strategy/gone.json", "move", record], [old, "write"]).length, 2, "a move to a place that holds nothing explains nothing about the new place");
+  assert.equal(log([old, "write"], [record, "move", old], [old, "write"]).length, 1, "a record written at the old place after the move is owed again");
 });
 
 test("older versions of a record are not errors, and a hand edit after the last line is a warning", () => {

@@ -17,7 +17,22 @@
     "verifier-evidence",
     "verifier-settled-by",
     "verifier-evidence-limit",
-    "verifier-bots"
+    "verifier-bots",
+    "verifier-quotes",
+    "verifier-quotes-left",
+    "verifier-builds-history",
+    "verifier-quotes-card",
+    "verifier-quotes-late-read",
+    "before-push",
+    "before-push-repeat",
+    "before-push-blank-lines",
+    "before-push-made-by",
+    "before-push-repairs",
+    "three-checks",
+    "bug-first",
+    "baselines-joined-with-main",
+    "preflight-queue-beside",
+    "new-rules-not-growth"
   ],
   "scope": "Everything an outside builder (Hermes, Cursor, a local model) needs to take checkable work without a person: the queue ranked by uses-edge dependents, claims with their CI and expiry, the gates that refuse incomplete specs and keep builders from designing, the judgment-or-checkable work list, the builder inbox (issue 853), a verifier that passes or fails with no notes (EE-507), and the verifier for outside bots. New builder tooling joins this item.",
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8KExVasXsYNeKJJJCayzSRA"

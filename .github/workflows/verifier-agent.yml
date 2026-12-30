@@ -93,6 +93,17 @@ jobs:
           name: verifier-evidence
           path: .verifier-evidence
 
+      # The branch of a merged build is gone, so a record that says which commit came first could never be checked (EE-743).
+      # The script is main's and runs here, not in the evidence job, so the change can write neither it nor its file.
+      - name: Save the commits of the merged builds a changed record names
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: |
+          rm -rf .verifier-evidence/builds-history.txt
+          base=$(git merge-base "origin/$BASE_REF" "$HEAD")
+          git show origin/main:packages/daedalus/scripts/ship/builds-history.sh | bash -s "$base" "$HEAD" > .verifier-evidence/builds-history.txt
+
       - name: Mark the verifier pending on this head
         env:
           GH_TOKEN: ${{ github.token }}
@@ -126,13 +137,14 @@ jobs:
             --permission-mode default
             --max-turns 40
             --allowedTools "Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git status:*),Bash(git ls-files:*)"
-            --json-schema '{"type":"object","properties":{"checked":{"type":"array","items":{"type":"object","properties":{"claim":{"type":"string"},"evidence":{"type":"string"}},"required":["claim","evidence"],"additionalProperties":false}},"defects":{"type":"array","items":{"type":"object","properties":{"where":{"type":"string"},"problem":{"type":"string"}},"required":["where","problem"],"additionalProperties":false}},"unsettled":{"type":"array","items":{"type":"object","properties":{"claim":{"type":"string"},"needs":{"type":"string"},"settled_by":{"type":"string","enum":["test","docs-required","preflight","nothing"]}},"required":["claim","needs","settled_by"],"additionalProperties":false}}},"required":["checked","defects","unsettled"],"additionalProperties":false}'
+            --json-schema '{"type":"object","properties":{"checked":{"type":"array","items":{"type":"object","properties":{"claim":{"type":"string"},"evidence":{"type":"string"}},"required":["claim","evidence"],"additionalProperties":false}},"defects":{"type":"array","items":{"type":"object","properties":{"where":{"type":"string"},"problem":{"type":"string"}},"required":["where","problem"],"additionalProperties":false}},"unsettled":{"type":"array","items":{"type":"object","properties":{"claim":{"type":"string"},"needs":{"type":"string"},"settled_by":{"type":"string","enum":["test","docs-required","preflight","nothing"]}},"required":["claim","needs","settled_by"],"additionalProperties":false}},"quoted":{"type":"array","items":{"type":"object","properties":{"record":{"type":"string"},"message":{"type":"string"}},"required":["record","message"],"additionalProperties":false}}},"required":["checked","defects","unsettled","quoted"],"additionalProperties":false}'
 
       - name: Post the verdict
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
           OUT: ${{ steps.claude.outputs.structured_output }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
         run: |
           set -eu
           now=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR}" --jq .head.sha)
@@ -142,17 +154,36 @@ jobs:
           fi
           # The verdict: PASS only when something was checked, nothing is wrong, and what is unsettled is settled by a check
           # that is itself required: the pull request cannot merge until that check is green on this head.
-          word=$(printf '%s' "${OUT:-}" | jq -r 'if (.checked | type) != "array" or (.defects | type) != "array" or (.unsettled | type) != "array" then empty elif (.checked | length) > 0 and (.defects | length) == 0 and ([.unsettled[] | select(.settled_by as $by | ["test", "docs-required", "preflight"] | index($by) | not)] | length) == 0 then "PASS" else "FAIL" end' 2>/dev/null || true)
+          # QUOTES is a PASS that waits: all that is left is whether a decision record quotes a person's message word for word,
+          # which the `quotes` status of this head settles (EE-661).
+          word=$(printf '%s' "${OUT:-}" | jq -r 'if (.checked | type) != "array" or (.defects | type) != "array" or (.unsettled | type) != "array" then empty elif (.checked | length) > 0 and (.defects | length) == 0 and ([.unsettled[] | select(.settled_by as $by | ["test", "docs-required", "preflight"] | index($by) | not)] | length) == 0 then (if (.quoted // [] | length) > 0 then "QUOTES" else "PASS" end) else "FAIL" end' 2>/dev/null || true)
+          # Only a decision record this change adds or edits can wait for that check. When this cannot be worked out, the
+          # verifier's own answer stands.
+          notes=
+          case "$word" in
+            PASS | QUOTES)
+              if left=$(git show origin/main:packages/daedalus/scripts/ship/quotes-left.sh 2>/dev/null | bash -s "origin/${BASE_REF:-main}" "$HEAD" "$word" 2>/dev/null) && [ -n "$left" ]; then
+                word=$(printf '%s\n' "$left" | head -n 1)
+                notes=$(printf '%s\n' "$left" | tail -n +2)
+              fi ;;
+          esac
           case "$word" in
             PASS) state=success ;;
             FAIL) state=failure ;;
+            QUOTES) state=pending ;;
             *)
               gh api "repos/${GITHUB_REPOSITORY}/statuses/${HEAD}" -f state=error -f context=verifier \
                 -f description="The verifier agent gave no answer" >/dev/null
               exit 1 ;;
           esac
-          { printf '%s %s\n' "$word" "$HEAD"; printf '%s' "$OUT" | jq -r '(.defects[] | "- Defect, \(.where): \(.problem)"), (.unsettled[] | if .settled_by == "nothing" then "- Unsettled: \(.claim) Needs: \(.needs)" else "- Left to the required \(.settled_by) check: \(.claim)" end), (.checked[] | "- Checked: \(.claim) (\(.evidence))")' | sed '1s/^/\n/'; printf '\n---\n_Generated by [Claude Code](https://claude.ai/code) in the verifier-agent workflow_\n'; } > comment.md
+          { printf '%s %s\n' "$word" "$HEAD"; printf '%s' "$OUT" | jq -r '(.defects[] | "- Defect, \(.where): \(.problem)"), (.unsettled[] | if .settled_by == "nothing" then "- Unsettled: \(.claim) Needs: \(.needs)" else "- Left to the required \(.settled_by) check: \(.claim)" end), (.quoted // [] | .[] | if .record | test("^(docs/decisions/)?EE-[0-9]") then "- Left to the quotes check: \(.record) quotes \(.message)" elif .record | test("^docs/master/(daedalus/)?builds/[a-z0-9-]+\\.json") then "- Names a message and quotes nothing from it: \(.record), \(.message)" else "- Quoted outside a decision record, where nothing compares the words: \(.record) quotes \(.message)" end), (.checked[] | "- Checked: \(.claim) (\(.evidence))")' | sed '1s/^/\n/'; [ -z "$notes" ] || printf '%s\n' "$notes"; printf '\n---\n_Generated by [Claude Code](https://claude.ai/code) in the verifier-agent workflow_\n'; } > comment.md
           gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" -F body=@comment.md >/dev/null
+          if [ "$word" = QUOTES ]; then
+            gh api "repos/${GITHUB_REPOSITORY}/statuses/${HEAD}" -f state=pending -f context=verifier \
+              -f description="verifier agent: PASS once the quotes check passes" >/dev/null
+            git show origin/main:packages/daedalus/scripts/ship/settle-quotes.sh | bash -s "$HEAD"
+            exit 0
+          fi
           gh api "repos/${GITHUB_REPOSITORY}/statuses/${HEAD}" -f state="$state" -f context=verifier \
             -f description="verifier agent: $word" >/dev/null
           [ "$state" = success ]

@@ -2,7 +2,7 @@
 
 Up: [C5 Channels, activities, conversations, identity and connections](README.md)
 
-State: decided by [EE-555](../../decisions/EE-555.json) on 2026-12-25. Naive's own sign-up mail through Cloudflare is live. The rest of this page is not built, and no founder's mailbox has been connected.
+State: decided by [EE-555](../../decisions/EE-555.json) on 2026-12-25. Naive's own sign-up mail through Cloudflare is live. One mail from a founder's own Gmail is [built](../../../packages/naive/src/engine/connections/README.md): the sign-in, the draft, the yes, the one send, reading the replies when a step asks, and deleting a draft that never left. Its tests run against a stand-in for Gmail, and no run on a real account has left a receipt. The rest of this page is not built.
 
 Naive has no email service of its own. A founder connects the mailbox or the email service they already use, through Nango. This page says which mail leaves from where, what a new business with no email does, who says yes, and what can go wrong. How a call reaches the mailbox is [reaching an outside tool](reaching-an-outside-tool.md). How the founder is asked to connect it is [talking with a harness](../A4-how-people-reach-the-box-channels-and-harnesses/talking-with-a-harness.md).
 
@@ -90,6 +90,7 @@ The weak place is the link. Whoever can read the invitation can answer it, and t
 ## 4. What Naive may read
 
 - Only conversations it started, found by the conversation's id. The mailbox's permission is wider than that, because Gmail has none so narrow. The page says this before the founder signs in, and the port refuses every other read.
+- Two reads go further, and both are built. At the sign-in Naive reads the addresses the mailbox can send as. And when Gmail's answer to making a draft was lost, Naive looks for that draft. It lists the drafts made since then whose subject holds the same words, whoever wrote them, and reads one header of each to find its own mark. It keeps nothing of the others.
 - A reply is kept as the guest's words, with who and when. Attachments stay in the mailbox, and Naive opens none.
 - A reply is information. If it asks for money, a password or a change, the founder sees it, and nothing is done because of it.
 
@@ -122,7 +123,7 @@ Every invitation says who writes, why this person, and that a no is enough. It s
 | Id | Condition | Test kind | Binding |
 |---|---|---|---|
 | EM-1 | If a mail leaves, then one row of the table in part 1 let it, and the record names the row. | code predicate | `none: not built` |
-| EM-2 | If a mail goes to more than one person, then it never leaves from a personal mailbox. | code predicate | `none: not built` |
+| EM-2 | If a mail goes to more than one person, then it never leaves from a personal mailbox. | code predicate | [`gmail.ts`](../../../packages/naive/src/engine/connections/gmail.ts) `sendMail` |
 | EM-3 | If an invitation was sent, then its address and its words are the ones the founder said yes to. | model invariant `SentAsApproved` | [`FounderEmail.tla`](models/founder-email/FounderEmail.tla) |
 | EM-4 | If a person said no to any sender of the business, then none of its senders writes to them. | code predicate | `none: not built` |
 | EM-5 | If the guest answered, or the founder wrote by hand, then Naive sends nothing more in that conversation. | model invariant `NothingAfterAnAnswer` | [`FounderEmail.tla`](models/founder-email/FounderEmail.tla) |

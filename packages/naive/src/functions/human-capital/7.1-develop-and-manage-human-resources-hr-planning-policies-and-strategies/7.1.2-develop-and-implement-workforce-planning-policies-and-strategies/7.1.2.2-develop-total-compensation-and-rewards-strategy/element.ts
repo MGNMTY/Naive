@@ -3,13 +3,14 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { StrategyTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CompensationPlan, EngagementAndRetentionIndicatorsComputation, Founder, PayComparisonComputation, WorkforceProgramsDecision } from "../../../../shared/owed.ts";
+import { EngagementAndRetentionIndicatorsComputation, Founder, PayComparisonComputation, WorkforceProgramsDecision } from "../../../../shared/owed.ts";
 import { Budget } from "../../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Delegation } from "../../../../../records/types/delegation.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
 import { MoneySummary } from "../../../../../records/types/money-summary.record.ts";
 import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
+import { CompensationPlan } from "../../../../../records/types/compensation-plan.record.ts";
 
 // APQC PCF 8.0, element 10425, name: "Develop total compensation and rewards strategy"
 // APQC PCF 8.0, element 10425, definition: "Designing a plan that specifies the combination of wages, salaries, and benefits the employees receive in exchange for work. Define the total amount of compensation, in addition to the manner in which the compensation is paid and the purposes for which employees can receive bonuses, salary increases, incentives and non-monetary rewards."

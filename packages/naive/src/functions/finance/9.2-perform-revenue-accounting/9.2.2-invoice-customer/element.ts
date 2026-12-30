@@ -6,8 +6,9 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { ProcessTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E11_2_2 } from "../../../risk-and-compliance/handles.ts";
-import { CustomerAccount, FinanceAgent, FixBillingDataRequest } from "../../../shared/owed.ts";
+import { FinanceAgent, FixBillingDataRequest } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { CustomerAccount } from "../../../../records/types/customer-account.record.ts";
 import { ElementOwners } from "../../../../records/types/element-owners.record.ts";
 import { ExchangeRate } from "../../../../records/types/exchange-rate.record.ts";
 import { Invoice } from "../../../../records/types/invoice.record.ts";

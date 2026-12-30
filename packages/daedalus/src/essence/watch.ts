@@ -8,7 +8,7 @@
 import { isAbsolute, join } from "node:path";
 import { Effect, Schema } from "effect";
 import { Files } from "../../../effect-base/src/fs.ts";
-import { git } from "../../scripts/runs.ts";
+import { out } from "./state.ts";
 import { BEFORE } from "../../../statechart/src/alpha.ts";
 
 /** One thing of a build moving from one state to another, and when that was seen. */
@@ -33,7 +33,7 @@ export const lastSeen = (changes: readonly Change[], build: string): Seen | null
 
 /** The one place that names the log: beside the recorded runs, in the git folder every worktree shares. */
 export const statesLog = Effect.fn("essence.statesLog")(function* (root: string) {
-  const dir = (yield* git(root, ["rev-parse", "--git-common-dir"])).trim();
+  const dir = (yield* out(root, "git", ["rev-parse", "--git-common-dir"])).trim();
   return join(isAbsolute(dir) ? dir : join(root, dir), "daedalus", "states.jsonl");
 });
 

@@ -5,13 +5,13 @@
 
 import { createHash } from "node:crypto";
 import { Effect } from "effect";
-import { openRuns } from "../../core/effect/durable.ts";
+import type { OpenRun } from "../../core/effect/durable.ts";
 import { validateValue } from "../../records/validate.ts";
 import type { ProgramFact } from "./facts.ts";
-import { plainOf, theirs, toolId, toolText } from "./lacks.ts";
-import { freedBy, PROGRAMS } from "./open-runs.ts";
+import { Keeper } from "./keeper.ts";
+import { plainOf, type StateAsk, theirs, toolId, toolText } from "./lacks.ts";
+import { bothCheck, type Checks } from "./looked-at.ts";
 import { readProgramFacts } from "./read-facts.ts";
-import { readType } from "./records.ts";
 import type { AskedRecord, Question, Said, TraceLine, WaitAnswer } from "./run.ts";
 
 /** One question put to a person: a yes or a no to one record, or whether a run out of tries should try again. */
@@ -19,7 +19,7 @@ export type Asked =
   | (Omit<Extract<Question, { kind: "confirm" }>, "records"> & { readonly record: AskedRecord })
   | Extract<Question, { kind: "retry" }>;
 /** On a question about something a run lacks: which processes' activities wait on it, and the day a person said they do not have it yet. */
-export type Lacking = { readonly waits: readonly string[]; readonly later: string | null; readonly tool: boolean; /** Whether nobody here can do anything about it, so it is told and not asked. */ readonly told?: true };
+export type Lacking = { readonly waits: readonly string[]; readonly later: string | null; readonly tool: boolean; /** Whether nobody here can do anything about it, so it is told and not asked. */ readonly told?: true; /** The one question about a missing record this belongs to. */ readonly state?: Wanted; /** Whether the record is there and only lacks something. */ readonly there?: true };
 
 /** A question that waits, with the process and the record its run is for, and since when. `freed` names a record written since that lets it go on unanswered. */
 export type OpenQuestion = {
@@ -37,32 +37,66 @@ const codeOf = (parts: readonly unknown[]): string => {
 
 const capital = (s: string): string => s.replace(/^./, (c) => c.toUpperCase());
 
+/** What a question about a record says first: that the first one is not there yet, that one more is needed, or which one lacks something. */
+const saysOf = (s: StateAsk): string => {
+  const type = plainOf(s.type).replace(/^the /, "");
+  if (s.there === undefined) return `${capital(plainOf(s.type))} is not written down yet, and only a person can give the first one.`;
+  if (s.there === null) return `Another ${type} is needed beside what is there.`;
+  const named = ["title", "name", "statement", "who"].map((k) => s.value[k]).find((v): v is string => typeof v === "string");
+  return `The ${type} ${named === undefined ? s.there : `"${named}" (${s.there})`} is there, and does not say yet what the waiting work needs.`;
+};
+const checked = (s: Checks): readonly string[] => (s.checks ?? []).map((x) => x.field);
+/** What the waiting work wants of a missing record besides that it is there, or nothing (./looked-at.ts). */
+const goesOnOnce = (s: Checks): string => [
+  ...(s.until?.length ? [` The work that waits goes on once ${s.until.join(", and once ")}.`] : []),
+  ...(s.checks ?? []).flatMap((x) => (x.has ? [` Its ${x.field} has to be ${x.has.join(" or ")}.`] : [])),
+].join("");
+
+/** One question about a missing record: what every run that shares it checks in it, and those runs' own asks. One about a record that is there is one run's own. */
+type Wanted = { readonly asks: Checks; readonly of: ReadonlySet<StateAsk>; readonly place: string; readonly there: StateAsk["there"] };
+/** Puts one run's ask with the first question about that record that both can be answered by, or makes it a question of its own. */
+const want = (wanted: Wanted[], s: StateAsk): void => {
+  for (const [i, w] of wanted.entries()) {
+    const asks = w.place === s.place && w.there === undefined && s.there === undefined ? bothCheck(w.asks, s) : null;
+    if (asks) { wanted[i] = { ...w, asks, of: new Set([...w.of, s]) }; return; }
+  }
+  wanted.push({ place: s.place, there: s.there, asks: bothCheck({}, s)!, of: new Set([s]) });
+};
+/** The line of a run's trace that holds the question it waits on. Pure. */
+const lineOf = ({ waits }: OpenRun): TraceLine | undefined => (waits?.lines as readonly TraceLine[] | undefined)?.findLast((l) => l.wait === waits?.wait);
+
 /** Every question that waits on a person, in the order of the processes, or those of one process. */
 export const openQuestions = Effect.fnUntraced(function* (dir: string, only: { readonly process?: string | undefined; readonly subject?: string | undefined } = {}) {
-  const { programs } = yield* readProgramFacts(), out: OpenQuestion[] = [];
-  for (const r of yield* openRuns(dir, PROGRAMS)) {
+  const { programs } = yield* readProgramFacts(), keeper = (yield* Keeper)(dir), out: OpenQuestion[] = [], open = yield* keeper.runs.list();
+  // Read over every open run, so one process's own question asks for all that another one checks in the same record too.
+  const wanted: Wanted[] = [];
+  for (const r of open) {
+    const q = lineOf(r)?.question;
+    // A record another run's answer has written since is not asked for again, so a second answer never writes over the first.
+    if (q?.kind === "lacks") for (const s of q.records) if (s.there !== undefined || !(yield* keeper.read(s.place)).length) want(wanted, s);
+  }
+  for (const r of open) {
     const cut = r.name.indexOf("#"), subject = r.name.slice(cut + 1) || null;
     const program = programs.find((p) => p.process === r.name.slice(0, cut));
     if (!program || !r.waits || (only.process ?? program.process) !== program.process || (only.subject ?? subject) !== subject) continue;
-    const { wait, since } = r.waits, line = (r.waits.lines as readonly TraceLine[]).findLast((l) => l.wait === wait), q = line?.question;
+    const { wait, since } = r.waits, line = lineOf(r), q = line?.question;
     if (!line || !q) continue;
-    const at = { program, subject, activity: line.activity, task: line.task ?? null, run: r.id, wait, since, freed: yield* freedBy(dir, r.waits) };
+    const at = { program, subject, activity: line.activity, task: line.task ?? null, run: r.id, wait, since, freed: yield* keeper.runs.freed(r.waits) };
     if (q.kind === "retry") { out.push({ ...at, code: codeOf([r.id, wait]), asks: q }); continue; }
     if (q.kind === "lacks") {
-      const add = (id: string, code: readonly unknown[], lacks: Lacking, asks: Asked): void => {
-        // Several runs may wait on one record. It is asked for once, and the question names all of them and keeps each one's own.
-        const had = out.findIndex((x) => x.lacks && !x.lacks.tool && x.asks.kind === "confirm" && x.asks.record.id === id), first = out[had];
-        const own = { ...at, code: codeOf([r.id, ...code]), asks, lacks };
-        if (first?.lacks && !lacks.tool) out[had] = { ...first, lacks: { ...first.lacks, later: first.lacks.later ?? lacks.later, waits: [...new Set([...first.lacks.waits, ...lacks.waits])] }, also: [...(first.also ?? []), own] };
-        else out.push(own);
-      };
       const back = (x: { readonly back?: string }) => (x.back === undefined ? {} : { back: x.back });
-      // A record another run's answer has written since is not asked for again, so a second answer never writes over the first.
-      const lacking = yield* Effect.filter(q.records, (s) => Effect.map(readType(dir, s.place), (live) => !live.length));
-      for (const s of lacking) add(s.place, [s.place, s.value, s.back ?? null], { waits: s.waits, later: s.later ?? null, tool: false },
-        { kind: "confirm", text: `${capital(plainOf(s.type))} is not written down yet, and only a person can give the first one.`, type: s.type, schema: s.schema, fill: s.fill, why: false, record: { id: s.place, value: s.value, ...back(s) } });
-      for (const t of q.tools) add(toolId(t.lack.tool), [t.lack, t.back ?? null, t.seen], { waits: t.waits, later: t.later ?? null, tool: true, ...(theirs(t.lack) ? {} : { told: true as const }) },
-        { kind: "confirm", text: toolText(t.lack), type: "tool", schema: null, ...(t.lack.tool === "search" && theirs(t.lack) ? { fill: ["service"], mayFill: ["service"] } : { fill: [] }), why: false, record: { id: toolId(t.lack.tool), value: {}, ...back(t) } });
+      for (const s of q.records) {
+        const w = wanted.find((x) => x.of.has(s)), had = out.findIndex((x) => w !== undefined && x.lacks?.state === w), first = out[had];
+        if (!w) continue;
+        const fill = [...s.fill, ...checked(w.asks)], text = `${saysOf(s)}${goesOnOnce(w.asks)}`;
+        const own: OpenQuestion = { ...at, code: codeOf([r.id, s.place, s.value, s.back ?? null]), lacks: { waits: s.waits, later: s.later ?? null, tool: false, state: w, ...(s.there ? { there: true as const } : {}) },
+          asks: { kind: "confirm", text, type: s.type, schema: s.schema, fill, ...(w.asks.checks ? { mayFill: checked(w.asks) } : {}), why: false, record: { id: s.place, value: s.value, ...back(s) } } };
+        // Several runs may wait on one record. It is asked for once, and the question names all of them and keeps each one's own.
+        if (first?.lacks) out[had] = { ...first, lacks: { ...first.lacks, later: first.lacks.later ?? s.later ?? null, waits: [...new Set([...first.lacks.waits, ...s.waits])] }, also: [...(first.also ?? []), own] };
+        else out.push(own);
+      }
+      for (const t of q.tools) out.push({ ...at, code: codeOf([r.id, t.lack, t.back ?? null, t.seen]), lacks: { waits: t.waits, later: t.later ?? null, tool: true, ...(theirs(t.lack) ? {} : { told: true as const }) }, asks:
+        { kind: "confirm", text: toolText(t.lack), type: "tool", schema: null, ...(t.lack.tool === "search" && theirs(t.lack) ? { fill: ["service"], mayFill: ["service"] } : { fill: [] }), why: false, record: { id: toolId(t.lack.tool), value: {}, ...back(t) } } });
       continue;
     }
     const { records, ...rest } = q;

@@ -6,10 +6,11 @@
   "five_step": "2026-12-28-essence-build-things",
   "decisions": [
     "EE-731",
-    "EE-736"
+    "EE-736",
+    "EE-750"
   ],
   "design": "packages/daedalus/src/essence/build-things.design.ts",
-  "history": "The first failing test of this build was committed on 2026-12-28 at 08:05Z, before the rule that a failing test is pushed alone first (EE-703, in force from 08:19Z). Before the first push the unpushed commits were made again twice, so that one commit of tests stands before one commit of code; the pushed test commit is therefore dated 08:25Z, and the tests and the code went up in one push. The tests did fail before the code existed, but the dates of the pushed commits do not show when the build began.",
+  "history": "This build's commits were made in the order tests, code, record. The first failing test was committed on 2026-12-28 at 08:05Z, before the rule that a failing test is pushed alone first (EE-703, in force from 08:19Z); before the first push the unpushed commits were made again twice, so the pushed test commit is dated 08:25Z, and the tests and the code went up in one push. The commit this record names as its skeleton was made afterwards, on 2026-12-28 after 16:50Z: it puts this record beside the tests on the tests' own commit, where nothing is built, and was merged into the branch with no code taken out. Nothing outside the author's word shows that the tests came before the code. EE-750 lets this count.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -49,12 +50,37 @@
       "packages/daedalus/src/essence/facts-test.ts",
       "packages/daedalus/src/essence/state-test.ts"
     ],
-    "skeleton": "aa098ed0c8abd162c11be9850a5871521d1fb72d",
+    "skeleton": "90362e364a6643a25f63cd9c14d8afdd70d2947f",
     "frozen": [
       "packages/daedalus/src/essence/build-things-test.ts",
       "packages/daedalus/src/essence/facts-test.ts",
       "packages/daedalus/src/essence/state-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow",
+    "written_after": [
+      {
+        "file": "packages/daedalus/src/essence/build-things-test.ts",
+        "what": "It asks that a build is read as Essence's Requirement Item, Software System Element, Task and Bug, with Daedalus's gates as their checklist items. The test and the code that passes it went up in one push, in commits one second apart that were made again before the push, so GitHub cannot show that the test came first.",
+        "agreed_by": "EE-750"
+      },
+      {
+        "file": "packages/daedalus/src/essence/facts-test.ts",
+        "what": "It asks that a build's facts are gathered from its record and the checks, and that nobody is asked for a fact its record has no field for. The test and the code that passes it went up in one push, in commits one second apart that were made again before the push, so GitHub cannot show that the test came first.",
+        "agreed_by": "EE-750"
+      },
+      {
+        "file": "packages/daedalus/src/essence/state-test.ts",
+        "what": "It asks that the command prints each thing's state for a real pull request from what GitHub answers. The test and the code that passes it went up in one push, in commits one second apart that were made again before the push, so GitHub cannot show that the test came first.",
+        "agreed_by": "EE-750"
+      }
+    ],
+    "corrections": [
+      {
+        "file": "packages/daedalus/src/essence/facts-test.ts",
+        "at": "b6729c94bb1205283d01e9e0c7ea125d5c6a4593",
+        "what": "Housekeeping. A build record has fields for the two answers now (EE-742), so the case that said no day is set asks for the day, 2026-12-29, and that a build planned from it is asked and one planned earlier is not. The date is the plan line's, where it was the record's first commit, because EE-742 says so. The case that both answers are open when a record says nothing keeps its assertion and also asks that a record which answers is read as it stands. No case is removed, so nothing is asked less.",
+        "agreed_by": "EE-689"
+      }
+    ]
   }
 }

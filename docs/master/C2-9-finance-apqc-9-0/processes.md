@@ -124,7 +124,7 @@ APQC note (verbatim): "Comparing revenue targets to reality. Review all transact
 
 ### 9.3 Perform general accounting and reporting (APQC 10730)
 
-Definition: Keeps the books and reports them: sets the accounting policies, keeps the chart of accounts and the journal, accounts for fixed assets and issues the financial statements. Owns no record of its own; it writes the function's ledger accounts, journal entries and statements. (drafted, person confirms)
+Definition: Keeps the books and reports them: sets the accounting policies, keeps the chart of accounts and the journal, accounts for fixed assets and issues the financial statements. Owns the group companies; it also writes the function's ledger accounts, journal entries and statements. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -148,7 +148,7 @@ APQC note (verbatim): "Managing accounts for large funds-invested projects. Mana
 
 ### 9.5 Process payroll (APQC 10732)
 
-Definition: Pays the people: records time, runs payroll and pays payroll taxes, through the payroll rail. Owns the payroll records: time entries and pay runs. (drafted, person confirms)
+Definition: Pays the people: records time, runs payroll and pays payroll taxes, through the payroll rail. Owns the payroll records: time entries, pay runs, pay deductions and withholding statements. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -172,7 +172,7 @@ APQC note (verbatim): "Handling bills and reimbursements to be made. Make paymen
 
 ### 9.7 Manage treasury operations (APQC 10734)
 
-Definition: Keeps the money safe and available: cash and bank accounts, the cap table, raises, debt and investment, hedges and fraud cases. Owns the treasury records (cap table, fund thesis and terms) and the raises and fraud cases. (drafted, person confirms)
+Definition: Keeps the money safe and available: cash and bank accounts, the cap table, raises, debt and investment, hedges and fraud cases. Owns the treasury records (cap table, fund thesis and terms), the raises, fraud cases, hedge designations, market rates and payee account checks. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -223,7 +223,7 @@ APQC note (verbatim): "Managing cash collections and disbursements made by opera
 
 ### 9.11 Perform global trade services (APQC 17059)
 
-Definition: Keeps cross-border trade lawful and paid: screens parties, controls exports, classifies goods, calculates duty, declares to customs and prepares trade documents and letters of credit. Owns trade screenings and customs declarations. (drafted, person confirms)
+Definition: Keeps cross-border trade lawful and paid: screens parties, controls exports, classifies goods, calculates duty, declares to customs and prepares trade documents and letters of credit. Owns trade screenings, customs declarations and origin certificates. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|

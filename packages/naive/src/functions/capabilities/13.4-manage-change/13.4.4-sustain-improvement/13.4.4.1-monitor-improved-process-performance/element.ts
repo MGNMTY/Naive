@@ -6,12 +6,13 @@ import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } fro
 import { CapabilitiesAgent, ChangePlan, SustainedPerformance, SustainedPerformanceComputation } from "../../../../shared/owed.ts";
 import { MetricReading } from "../../../../../records/types/metric-reading.record.ts";
 import { Metric } from "../../../../../records/types/metric.record.ts";
+import { OrganizationalChange } from "../../../../../records/types/organizational-change.record.ts";
 import { Postmortem } from "../../../../../records/types/postmortem.record.ts";
 
 // APQC PCF 8.0, element 11164, name: "Monitor improved process performance"
 // APQC PCF 8.0, element 11164, definition: "Monitoring the performance of improved business processes. Track the key performance indicators of the upgraded processes in order to gauge its contribution to the desired change. Expedite through the use of business process management software."
 // Ours, printed from the slots below, name: "Watch the performance of a process after it has been improved"
-// Ours, printed from the slots below, definition: "Watch the performance of a process after it has been improved, so that where a process after it has been improved falls short is seen while there is still time to act. What was expected is stated by the metric record and the change plan record. What happened is stated by the metric reading record. How far apart the two are is sustained performance, which activity 13.4.4.1 computes. Why they differ is stated by the postmortem record. What is done about it is stated by the change plan record and the postmortem record. It starts when adoption of a change is reached or a review date in the change plan arrives. It reads the change plan and metric reading records. The capabilities agent performs it. It computes sustained performance."
+// Ours, printed from the slots below, definition: "Watch the performance of a process after it has been improved, so that where a process after it has been improved falls short is seen while there is still time to act. What was expected is stated by the metric record and the change plan record. What happened is stated by the metric reading record. How far apart the two are is sustained performance, which activity 13.4.4.1 computes. Why they differ is stated by the postmortem record. What is done about it is stated by the change plan record and the postmortem record. It starts when adoption of a change is reached or a review date in the change plan arrives. It reads the organizational change, change plan and metric reading records. The capabilities agent performs it. It computes sustained performance."
 export const e13_4_4_1: Element = {
   id: "13.4.4.1", level: 4, parent: E13_4_4,
   pcf_id: 11164,
@@ -26,6 +27,7 @@ export const e13_4_4_1: Element = {
   outputs: proposed([{ record: SustainedPerformance, type: "computed", place: "inside", by: SustainedPerformanceComputation }], CONTRACT_CHOICE),
   output_types: proposed(["computed"], CONTRACT_CHOICE),
   inputs: proposed([
+    { record: OrganizationalChange, place: "inside" },
     { record: ChangePlan, place: "inside" },
     { record: MetricReading, place: "inside" },
   ], CONTRACT_CHOICE),

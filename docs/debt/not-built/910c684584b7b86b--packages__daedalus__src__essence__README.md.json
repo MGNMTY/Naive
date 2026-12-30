@@ -1,6 +1,0 @@
-{
-  "file": "packages/daedalus/src/essence/README.md",
-  "anchor": "910c684584b7b86b",
-  "owner": "F-standards",
-  "text": "- A build record has no field for buy or build, or for the outside systems it talks to (not built). Its rank is worked out in `rank.ts` from the views it realizes, and `state.ts` prints it (EE-742, `rank-test.ts`)."
-}

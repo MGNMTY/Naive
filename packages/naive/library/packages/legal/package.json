@@ -68,7 +68,13 @@
     "exercise",
     "legal-hold",
     "filing",
-    "authority-notice"
+    "authority-notice",
+    "insurance-review",
+    "damage-study",
+    "risk-activity-review",
+    "obligation-assessment",
+    "rule-watch",
+    "legal-opinion"
   ],
   "schemas": [
     "packages/naive/src/records/ownership.schema.json",
@@ -89,7 +95,13 @@
     "packages/naive/src/records/exercise.schema.json",
     "packages/naive/src/records/legal-hold.schema.json",
     "packages/naive/src/records/filing.schema.json",
-    "packages/naive/src/records/authority-notice.schema.json"
+    "packages/naive/src/records/authority-notice.schema.json",
+    "packages/naive/src/records/insurance-review.schema.json",
+    "packages/naive/src/records/damage-study.schema.json",
+    "packages/naive/src/records/risk-activity-review.schema.json",
+    "packages/naive/src/records/obligation-assessment.schema.json",
+    "packages/naive/src/records/rule-watch.schema.json",
+    "packages/naive/src/records/legal-opinion.schema.json"
   ],
   "templates": [],
   "checks": [

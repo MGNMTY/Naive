@@ -1,5 +1,5 @@
 ---- MODULE Document ----
-\* The shared document lifecycle of these schema-generated kinds: customer-journey, market-study, marketing-plan, price-list, bill-of-materials, procurement-plan, venture-data-model.
+\* The shared document lifecycle of these schema-generated kinds: customer-journey, market-study, marketing-plan, price-list, bill-of-materials, procurement-plan, venture-data-model, emergency-plan.
 \* Written from their transitions blocks, one row per move. who: person, system (code), draft (an `anyone` event that
 \* writes a draft), act (an `anyone` event that commits or records something).
 EXTENDS Naturals, Sequences

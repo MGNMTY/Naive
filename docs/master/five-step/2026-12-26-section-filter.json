@@ -157,6 +157,31 @@
       "paths": "packages/naive/src/interfaces/render-sections-test.ts",
       "verdict": "keep",
       "why": "A gathered record withheld whole reads as if it was never recorded."
+    },
+    {
+      "paths": "packages/daedalus/corpus/checks.json",
+      "verdict": "keep",
+      "why": "Gains the entry for the exposure check, so the canary has a rule to hold its cases against."
+    },
+    {
+      "paths": "packages/daedalus/corpus/cases/seed-document-exposure.json",
+      "verdict": "add",
+      "why": "The known-good and the known-bad case of the exposure check: the catalog as it stands, and the partner program's referrals with their tie to the subject taken away."
+    },
+    {
+      "paths": "packages/daedalus/corpus/cases/model-subject.json",
+      "verdict": "add",
+      "why": "One case per config of the Subject model, so the canary runs the design and each bug path."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/registry.ts",
+      "verdict": "keep",
+      "why": "Registers the exposure check as a rule, beside the document fetching rule."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/sarif-whole-run.json",
+      "verdict": "add",
+      "why": "The exposure check gives one result for a whole run, so its rule joins the list of rules that do (EE-784)."
     }
   ]
 }

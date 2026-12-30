@@ -108,7 +108,7 @@ Definition: Finds and treats the risks each function faces, ranks them by expect
 | Trigger | a function's processes or records change, a function's owner asks, or a review date falls due |
 | End state | each function's risks ranked by expected loss, each treated or accepted by a person |
 | Primary output | risk |
-| Outputs | risk (Stored, control); control (Stored, control, its own only); risks-due (Computed); risk-register document (Compiled); request: control for a treatment (Request) |
+| Outputs | risk (Stored, control); insurance-review (Stored); risk-activity-review (Stored); control (Stored, control, its own only); risks-due (Computed); risk-register document (Compiled); request: control for a treatment (Request) |
 | Inputs | policy (venture); process (boundary); money-summary (computed); control (venture) |
 | Controls | the risk policy's tolerance limits; decision rights |
 | Mechanisms | risk and compliance agent (generate, judge); code (store, compute, compile, check); founder (decide, sign, file, pay, answer an authority) |

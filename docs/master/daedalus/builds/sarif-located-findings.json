@@ -1,0 +1,62 @@
+{
+ "id": "sarif-located-findings",
+ "realizes": [
+  "D11"
+ ],
+ "five_step": "2026-12-28-sarif-located-findings",
+ "no_design": "It lets the dispatch's report carry findings one by one and has the one mapping write a result for each, and it gives the manifest checker's findings their line. It adds no node kind, statechart, record type or layer of a business, so there is no design module to name.",
+ "decisions": [
+  "EE-730",
+  "EE-734",
+  "EE-409",
+  "EE-703"
+ ],
+ "spec": {
+  "version": 1,
+  "kinds": [],
+  "effect": [],
+  "edge_cases": [
+   {
+    "source": "EE-730",
+    "case": "a rule whose runner hands over its findings is written one result per finding: the finding's message, its file as a relative address under SRCROOT, its line as the start of the region; a finding with no line has no region and one about no file has no location",
+    "test": "packages/daedalus/src/rules/sarif-findings-test.ts"
+   },
+   {
+    "source": "EE-730",
+    "case": "an advisory rule's findings, and an advisory rule that exited 1 with no findings handed over, are results of kind fail at warning although the dispatch calls the run ok",
+    "test": "packages/daedalus/src/rules/sarif-findings-test.ts"
+   },
+   {
+    "source": "EE-734",
+    "case": "a file that is absolute, climbs out, uses a backslash or names a scheme, a line that is not a whole number from 1 up, and a line with no file are refused by the rule's name",
+    "test": "packages/daedalus/src/rules/sarif-findings-test.ts"
+   },
+   {
+    "source": "EE-409",
+    "case": "the rules that still give one result for a whole run are on a list that may only shrink, and it is every rule of the registry but those that hand over their findings",
+    "test": "packages/daedalus/src/rules/sarif-findings-test.ts"
+   },
+   {
+    "source": "EE-730",
+    "case": "the kit's manifest rule is the first to hand over its findings, each with a file inside the repository",
+    "test": "packages/daedalus/src/rules/sarif-findings-test.ts"
+   }
+  ],
+  "acceptance": [
+   "packages/daedalus/src/rules/sarif-findings-test.ts"
+  ],
+  "skeleton": "9b87ee99ca2fdcd6a121330b6fe25f98f936bedf",
+  "frozen": [
+   "packages/daedalus/src/rules/sarif-findings-test.ts"
+  ],
+  "agreed_by": "EE-730",
+  "corrections": [
+   {
+    "file": "packages/daedalus/src/rules/sarif-findings-test.ts",
+    "at": "e8ed05f25aa015d7b319a6d446fb7fd19ebf6177",
+    "what": "Housekeeping: the head comment said the list of rules with one result for a whole run may only shrink. It names the exception of EE-784 now, a rule new in a change. No case and no assertion changes.",
+    "agreed_by": "EE-689"
+   }
+  ]
+ }
+}

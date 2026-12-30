@@ -7,11 +7,14 @@ import { ItAgent, ItSupportModelDecision, SupportDemandComputation } from "../..
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { SupportPolicy } from "../../../../../records/types/support-policy.record.ts";
 import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
+import { Service } from "../../../../../records/types/service.record.ts";
+import { ServiceRequest } from "../../../../../records/types/service-request.record.ts";
 
 // APQC PCF 8.0, element 20878, name: "Establish support service framework"
 // APQC PCF 8.0, element 20878, definition: "Creating an agenda for the rules and regulations of support service that deal with providing support to users of IT services and solutions."
 // Ours, printed from the slots below, name: "Establish the policy on answering a request for IT help"
-// Ours, printed from the slots below, definition: "Establish the policy on answering a request for IT help, so that every case of answering a request for IT help is decided the same way, without asking each time. The rules are stated by the IT support model decision and the support policy record. Whom and what they bind is stated by the team plan record. The figures it fixes are stated by the support policy record. A departure from a rule is allowed by nothing, because an exception can be asked for only against a policy record, and the support rules are not one. A broken rule is seen from support demand, which activity 8.7.5.10 computes. It is approved, and changed, only by the decision rights record. When it is read again is stated by nothing, because the support policy says when it was last reviewed and not when it is next. It starts when the first service request is made or support load crosses a line. It reads the support policy and team plan records. The IT agent performs it. It records the IT support model decision."
+// Ours, printed from the slots below, definition: "Establish the policy on answering a request for IT help, so that every case of answering a request for IT help is decided the same way, without asking each time. The rules are stated by the IT support model decision and the support policy record. Whom and what they bind is stated by the team plan record. The figures it fixes are stated by the support policy record. A departure from a rule is allowed by nothing, because an exception can be asked for only against a policy record, and the support rules are not one. A broken rule is seen from support demand, which activity 8.7.5.10 computes. It is approved, and changed, only by the decision rights record. When it is read again is stated by nothing, because the support policy says when it was last reviewed and not when it is next. It starts when the service record is written. It reads the support policy, team plan, service and service request records. The IT agent performs it. It writes the request record. It records the IT support model decision."
 export const e8_7_2_5: Element = {
   id: "8.7.2.5", level: 4, parent: E8_7_2,
   pcf_id: 20878,
@@ -25,11 +28,16 @@ export const e8_7_2_5: Element = {
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     review: proposed({ none: "the support policy says when it was last reviewed and not when it is next" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ItSupportModelDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: ItSupportModelDecision, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: SupportPolicy, place: "inside" },
     { record: TeamPlan, place: "inside" },
+    { record: Service, place: "inside" },
+    { record: ServiceRequest, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: ItAgent, place: "inside" }, CONTRACT_CHOICE),

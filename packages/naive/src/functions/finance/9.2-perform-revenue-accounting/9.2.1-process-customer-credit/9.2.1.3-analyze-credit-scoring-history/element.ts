@@ -3,15 +3,17 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { AssessmentTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CreditDecision, CreditScore, CreditScoreComputation, CustomerAccount, FinanceAgent } from "../../../../shared/owed.ts";
+import { CreditDecision, CreditScore, CreditScoreComputation, FinanceAgent } from "../../../../shared/owed.ts";
 import { ActivityAssignments } from "../../../../../records/types/activity-assignments.record.ts";
+import { CreditReview } from "../../../../../records/types/credit-review.record.ts";
+import { CustomerAccount } from "../../../../../records/types/customer-account.record.ts";
 import { Invoice } from "../../../../../records/types/invoice.record.ts";
 import { Payment } from "../../../../../records/types/payment.record.ts";
 
 // APQC PCF 8.0, element 14187, name: "Analyze credit scoring history"
 // APQC PCF 8.0, element 14187, definition: "Reviewing past credit scores to determine the if a line of credit will be extended to potential customers. This could also include extending additional credit to existing accounts."
 // Ours, printed from the slots below, name: "Make the assessment of a customer's record of paying on time"
-// Ours, printed from the slots below, definition: "Make the assessment of a customer's record of paying on time, so that whether a customer's record of paying on time is good enough is known from evidence, and something is done about it. What is looked at is stated by the customer account record. It is held against the invoice record. The evidence is stated by the invoice record and the payment record. What was found is stated by credit score, which activity 9.2.1.3 computes. Who judges is stated by the activity assignments record. What is done about it is stated by the credit decision. It starts when a new customer asks for terms or a scheduled credit review falls due. It reads the invoice, payment and customer account records. It is held to the credit policy and decision rights records. The finance agent performs it. It computes credit score."
+// Ours, printed from the slots below, definition: "Make the assessment of a customer's record of paying on time, so that whether a customer's record of paying on time is good enough is known from evidence, and something is done about it. What is looked at is stated by the customer account record. It is held against the invoice record. The evidence is stated by the invoice record and the payment record. What was found is stated by credit score, which activity 9.2.1.3 computes. Who judges is stated by the activity assignments record. What is done about it is stated by the credit decision. It starts when a new customer asks for terms or a scheduled credit review falls due. It reads the invoice, payment and customer account records. It is held to the credit policy and decision rights records. The finance agent performs it. It writes the credit review record. It computes credit score."
 export const e9_2_1_3: Element = {
   id: "9.2.1.3", level: 4, parent: E9_2_1,
   pcf_id: 14187,
@@ -24,8 +26,11 @@ export const e9_2_1_3: Element = {
     by: proposed({ record: ActivityAssignments }, TEMPLATE_DRAFT),
     next: proposed({ decision: CreditDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: CreditScore, type: "computed", place: "inside", by: CreditScoreComputation }], CONTRACT_CHOICE),
-  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  outputs: [
+    { record: CreditScore, type: "computed", place: "inside", by: CreditScoreComputation },
+    { record: CreditReview, type: "stored", place: "inside" },
+  ],
+  output_types: proposed(["stored","computed"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Invoice, place: "inside" },
     { record: Payment, place: "inside" },

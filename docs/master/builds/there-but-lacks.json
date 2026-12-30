@@ -1,0 +1,88 @@
+{
+  "id": "there-but-lacks",
+  "realizes": [
+    "B8"
+  ],
+  "five_step": "2026-12-25-what-a-run-lacks",
+  "decisions": [
+    "EE-544",
+    "EE-651",
+    "EE-698"
+  ],
+  "no_design": "It adds three rules to the agreed page on what a run lacks: a record that is there but lacks what the work needs is asked about too, found by trying the work's own entry guard. EE-651 settles it. It touches no other layer. The code was first written on 2026-12-27 at 03:31Z on another branch, three minutes after the skeleton commit with the failing tests, and cut out to stand here on 2026-12-28, so the order can't be shown from the commits of this branch; EE-698 allows this.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-16: a record that is there but lacks a field is asked about: which one, and just that part",
+        "test": "packages/naive/src/engine/program/there-but-lacks-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-16: a part that is filled in and holds the work back is shown with what it says now, and changed only by the answer",
+        "test": "packages/naive/src/engine/program/there-but-lacks-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-16: on Postgres it is asked about for just that part, and the answer adds it to the record and sets the work going",
+        "test": "packages/naive/src/interfaces/tests/there-but-lacks-on-postgres-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-15: every part the work stops at is named in one question, however the rule reads the record",
+        "test": "packages/naive/src/engine/program/there-but-lacks-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-17: of several records the one that lacks the least is asked about",
+        "test": "packages/naive/src/engine/program/there-but-lacks-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-17: work that needs a second record of one type asks for that one too",
+        "test": "packages/naive/src/engine/program/there-but-lacks-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-17: work that needs a part on two records asks for the first and then for the second, and sends no good answer back",
+        "test": "packages/naive/src/engine/program/there-but-lacks-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-18: what a step of this process still fills in is not asked of a person",
+        "test": "packages/naive/src/engine/program/there-but-lacks-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-18: a change to that record which waits for a person's yes already is not asked about beside it",
+        "test": "packages/naive/src/engine/program/there-but-lacks-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-18: an answer that would leave the work waiting is sent back once, and the same words again are taken and not asked for again",
+        "test": "packages/naive/src/engine/program/there-but-lacks-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/there-but-lacks-test.ts",
+      "packages/naive/src/interfaces/tests/there-but-lacks-on-postgres-test.ts"
+    ],
+    "skeleton": "9c1f689fe4b9092cda55a7ba26baa2997039385d",
+    "frozen": [
+      "packages/naive/src/engine/program/there-but-lacks-test.ts",
+      "packages/naive/src/interfaces/tests/there-but-lacks-on-postgres-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Kpr9MqxAm7cSnmutaFbUPE",
+    "corrections": [
+      {
+        "file": "packages/naive/src/interfaces/tests/there-but-lacks-on-postgres-test.ts",
+        "at": "5cc30f05365a49d2cdbc9d4d66cc153f6df6ea20",
+        "what": "A wrong example: the last line listed two versions of the product, one without a status and one live. Since EE-660 a product goes from idea to building to live, so the person's answer that marks it live is written as building and then live, and the line now lists all three versions, each by the same person. It asks for more than before, and no other line changes.",
+        "agreed_by": "EE-689"
+      }
+    ]
+  }
+}

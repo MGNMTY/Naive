@@ -1,0 +1,23 @@
+{
+  "id": "EE-708",
+  "date": "2026-12-28",
+  "decision": "The register of relationships shows who looks after each relationship.",
+  "why": "Torian was asked on 2026-12-27 at 21:12Z, as number 30, with a yes recommended: \"**Relationships register:** may it show who looks after each relationship?\" (cmsg_01TRojivaFzywKqAKrsycdv8ShTCpHu4TCBqX5fSbtwPca). Torian answered on 2026-12-28 at 08:19Z: \"Agreed. Continue as you recommended\" (cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow). The question did not name the following, which is the agents' part and not Torian's: the register reads it from the partner record; beside the person it shows what kind of relationship it is, since when they look after it, and when it is next reviewed; and a relationship that is no partner record is not in that section.",
+  "status": "in-force",
+  "related": [
+    "EE-706"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/functions/documents.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "The register of relationships leaves out who looks after a relationship although the partner record says it.",
+    "owner": "F-master"
+  }
+}

@@ -1,0 +1,10 @@
+stateDiagram-v2
+    [*] --> idle: a document kind for someone outside, one section about a party
+    idle --> idle: a person names the subject on the document's record
+    idle --> asked: a reader asks for the document
+    asked --> refused: the section is unbound, or open to everyone with no reason
+    asked --> refused: the section is bound and the document's record names no subject
+    asked --> done: the store selects the subject's records and reads them in one statement
+    asked --> done: the section is open to everyone with a reason, so every record is read
+    done --> idle: the document is delivered
+    refused --> idle: the reader is told why

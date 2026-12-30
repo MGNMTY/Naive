@@ -1,6 +1,0 @@
-{
-  "file": "packages/daedalus/src/essence/README.md",
-  "anchor": "1c80ce476ca75c2c",
-  "owner": "F-standards",
-  "text": "- `watch.ts` records each change of a build's state once, with the time it was seen, in `<git folder>/daedalus/states.jsonl` beside the recorded runs; `state.ts --pr` records what it sees (EE-727, `watch-test.ts`, `watch-log-test.ts`). Each copy of the repository has its own log: a history every copy shares, and anything that starts work when a state is reached, are not built."
-}

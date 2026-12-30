@@ -29,7 +29,7 @@
 // (packages/daedalus/src/checks/gap-table/: a view listed there has no gap table yet, so its 12 rows are open and
 // unowned) and the not-built ledger (an entry's file name carries the doc it owns a line of).
 
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { Effect, Schema } from "effect";
 import { CannotRun, Refused } from "../../effect-base/src/errors.ts";
 import { NodeFs, Files } from "../../effect-base/src/fs.ts";
@@ -52,6 +52,7 @@ import {
   scaffoldRoadmap,
   validateLifecycleFields,
 } from "../src/lifecycle-roadmap.ts";
+import { Recording } from "../src/groundwork/use.ts";
 import * as requirements from "./requirement-state.ts";
 import { phaseRead, type PhaseRead } from "./roadmap-exit.ts";
 import { verified, viewFolder, wellFormedAgreement } from "./preflight.ts";
@@ -183,6 +184,12 @@ export interface Facts {
    * record on the ref by `readFacts`; a test's facts may leave it out.
    */
   readonly untested?: ReadonlySet<string>;
+  /**
+   * The merged builds that name a design, by id, and whether every recorded use of it went as it should (EE-589). A use
+   * is recorded before its build and fails then, so a build merges while this is false, and no item is done until it is
+   * true. Read by `readFacts`; a test's facts may leave it out.
+   */
+  readonly uses?: ReadonlyMap<string, boolean>;
 }
 
 export interface ItemState {
@@ -303,6 +310,7 @@ function requiresOf(i: Item, f: Facts): Effective[] {
   for (const d of list(i.decisions)) out.push(node(`decision/${d}`, f.decisions.get(d) === "in-force"));
   for (const b of list(i.builds)) out.push(node(`build/${b}`, f.builds.has(b)));
   if (list(i.builds).length > 0) out.push(node(`tested/${i.id}`, list(i.builds).some((b) => f.builds.has(b) && f.untested?.has(b) !== true)));
+  for (const b of list(i.builds)) if (f.builds.has(b) && f.uses?.has(b)) out.push(node(`used/${b}`, f.uses.get(b) === true));
   if (i.accepts) out.push(node(`acceptance/${i.accepts.person}`, i.accepts.answered_by !== undefined));
   return out;
 }
@@ -649,7 +657,49 @@ export const readFacts = Effect.fn("roadmap-state.readFacts")(function* (root: s
   for (const { d, text } of texts) {
     if (text._tag === "Some") decisions.set(d, String(((yield* json(`${d}.json`, text.value)) as { status?: unknown }).status ?? ""));
   }
-  return { views, decisions, builds: yield* buildIdsAt(root, ref), untested: yield* untestedAt(root, ref) } satisfies Facts;
+  const records = yield* recordsAt(root, ref);
+  return { views, decisions, builds: yield* buildIdsAt(root, ref), untested: untestedOf(records), uses: yield* usesOf(root, ref, records) } satisfies Facts;
+});
+
+/** One build record on a commit, with the fields read here. */
+interface BuildFile { readonly id: string; readonly record: { readonly design?: string; readonly spec?: { readonly acceptance?: readonly unknown[] } } }
+
+/** Every build record on a commit, from both build folders. */
+const recordsAt = Effect.fn("roadmap-state.recordsAt")(function* (root: string, ref: string) {
+  const paths: { id: string; path: string }[] = [];
+  for (const dir of BUILD_DIRS) {
+    for (const path of lines(yield* git(root, ["ls-tree", "--name-only", ref, `${dir}/`]))) {
+      const id = buildIdOf(path);
+      if (id !== undefined) paths.push({ id, path });
+    }
+  }
+  return yield* Effect.forEach(paths, ({ id, path }) => git(root, ["show", `${ref}:${path}`]).pipe(
+    Effect.flatMap((text) => json(path, text)),
+    Effect.map((record) => ({ id, record: record as BuildFile["record"] })),
+  ), READS);
+});
+
+/**
+ * The builds on a commit whose record names a design, and whether every step of every recording beside that design went
+ * as it should. A design with no recording beside it, or one with no step, reads false: nobody has shown it is used.
+ */
+export const usesAt = Effect.fn("roadmap-state.usesAt")(function* (root: string, ref: string) {
+  return yield* usesOf(root, ref, yield* recordsAt(root, ref));
+});
+
+/** The builds with no acceptance test, from the records. Pure. */
+const untestedOf = (records: readonly BuildFile[]): ReadonlySet<string> =>
+  new Set(records.flatMap(({ id, record }) => (record.spec?.acceptance ?? []).length === 0 ? [id] : []));
+
+/** The recorded uses of the builds in the records that name a design. */
+const usesOf = Effect.fnUntraced(function* (root: string, ref: string, records: readonly BuildFile[]) {
+  const designs = records.flatMap(({ id, record }) => record.design === undefined ? [] : [{ id, design: record.design }]);
+  const uses = yield* Effect.forEach(designs, ({ id, design }) => Effect.gen(function* () {
+    const beside = lines(yield* git(root, ["ls-tree", "--name-only", ref, `${dirname(design)}/`])).filter((p) => p.endsWith(".recording.json"));
+    const played = yield* Effect.forEach(beside, (p) => git(root, ["show", `${ref}:${p}`]).pipe(Effect.flatMap((text) => decode(Recording, p, text))));
+    return [id, played.length > 0 && played.every((r) => r.steps.length > 0 && r.steps.every((s) => s.missing.length === 0))] as const;
+  }), READS);
+  return new Map(uses);
 });
 
 /** The ids of every build record on a commit, from both build folders (D11, EE-361). A folder not on the commit holds none. */
@@ -666,18 +716,7 @@ export const buildIdsAt = Effect.fn("roadmap-state.buildIdsAt")(function* (root:
 
 /** The builds on a commit whose record has no spec or a spec with an empty acceptance list. */
 export const untestedAt = Effect.fn("roadmap-state.untestedAt")(function* (root: string, ref: string) {
-  const records: { id: string; path: string }[] = [];
-  for (const dir of BUILD_DIRS) {
-    for (const path of lines(yield* git(root, ["ls-tree", "--name-only", ref, `${dir}/`]))) {
-      const id = buildIdOf(path);
-      if (id !== undefined) records.push({ id, path });
-    }
-  }
-  const untested = yield* Effect.forEach(records, ({ id, path }) => Effect.gen(function* () {
-    const record = (yield* json(path, yield* git(root, ["show", `${ref}:${path}`]))) as { spec?: { acceptance?: readonly unknown[] } };
-    return (record.spec?.acceptance ?? []).length === 0 ? [id] : [];
-  }), READS);
-  return new Set(untested.flat());
+  return untestedOf(yield* recordsAt(root, ref));
 });
 
 /** Reads the plan at `planRef` and the records at `ref`, and derives every item's state. */
@@ -687,13 +726,18 @@ export const roadmapState = Effect.fn("roadmap-state")(function* (root: string, 
   return { roadmap: r, phases: derive(r, yield* readFacts(root, ref, r), rank), rank };
 });
 
-/** Checks a change to the plan against its base: the head's problems and what the change breaks (EE-360). */
+/**
+ * Checks a change to the plan against its base: the head's problems and what the change breaks (EE-360). The base is the
+ * commit where the head left it, so a build the base gained since then isn't read as one the change took away. The merge
+ * queue runs this on the joined result, where that commit is the base itself.
+ */
 export const checkPlan = Effect.fn("roadmap-state.checkPlan")(function* (root: string, base: string, head: string) {
   const after = yield* readRoadmap(gitReader(root, head));
   if (after === undefined) return [`${PLAN} is missing at ${head}`];
   const bad = problems(after);
   if (bad.length) return bad;
-  const before = yield* readRoadmap(gitReader(root, base)).pipe(Effect.catch(() => Effect.succeed(undefined)));
+  const left = (yield* git(root, ["merge-base", base, head])).trim();
+  const before = yield* readRoadmap(gitReader(root, left)).pipe(Effect.catch(() => Effect.succeed(undefined)));
   // A record the change only moved between the two build folders is added at its new path, so the ids the base already
   // holds come off: a merged build is not asked for a roadmap item again (EE-361).
   const paths = lines(yield* git(root, ["diff", "--name-only", "--diff-filter=A", `${base}...${head}`, "--", ...BUILD_DIRS.map((d) => `${d}/`)]));

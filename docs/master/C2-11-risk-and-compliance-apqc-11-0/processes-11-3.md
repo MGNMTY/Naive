@@ -35,7 +35,7 @@ Definition: Asks an outside expert to check a remediation plan, and records the 
 | Trigger | a corrective action needs a skill the business lacks, or the founder asks |
 | End state | the advice recorded on the corrective action, each point applied or declined with a reason |
 | Primary output | corrective-action |
-| Outputs | corrective-action (Stored); request: engage expert (Request) |
+| Outputs | corrective-action (Stored); request: engage expert (Request); advice-given (Stored) |
 | Inputs | corrective-action (own) |
 | Controls | decision rights; publication policy (what may be shared with the expert) |
 | Mechanisms | risk and compliance agent (generate, judge); founder (decide, sign, file, pay, answer an authority); outside expert or counsel (a party reached through External Relationships) |
@@ -71,7 +71,7 @@ Definition: Works out the legal side of any legal matter the business is party t
 | Trigger | a remediation, a dispute, a claim, an authority notice or another function's request (12.4) opens a legal question |
 | End state | a legal matter open with its exposure and budget, and a hold in force when one is due |
 | Primary output | legal-matter |
-| Outputs | legal-matter (Stored); legal-hold (Stored, control); decision: engage counsel (Decision); request: counsel relationship (Request) |
+| Outputs | legal-matter (Stored); legal-opinion (Stored); legal-hold (Stored, control); decision: engage counsel (Decision); request: counsel relationship (Request) |
 | Inputs | corrective-action (own); authority-notice (function); contracts (boundary); risk (function); obligation (function) |
 | Controls | decision rights; privilege (what came from counsel stays out of anything public) |
 | Mechanisms | risk and compliance agent (generate, judge); code (store, compute, compile, check); founder (decide, sign, file, pay, answer an authority); outside expert or counsel (a party reached through External Relationships) |
@@ -89,7 +89,7 @@ Definition: Finds why the damage happened, so the plan treats the cause and not 
 | Trigger | an incident, a postmortem, a support case or an audit finding shows harm |
 | End state | a cause recorded on the corrective action, citing the records it rests on |
 | Primary output | corrective-action |
-| Outputs | corrective-action (Stored) |
+| Outputs | corrective-action (Stored); damage-study (Stored) |
 | Inputs | incident (boundary); postmortem (boundary); support-case (boundary); audit-finding (function) |
 | Controls | none beyond the function's (risk policy, decision rights) |
 | Mechanisms | risk and compliance agent (generate, judge); code (store, compute, compile, check) |

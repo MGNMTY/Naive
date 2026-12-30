@@ -87,6 +87,12 @@ expect("the portfolio lists every feature of each product in tree order with its
 const row = p.products[0].features.find((x) => x.id === "changelog");
 expect("a portfolio row carries status, owner, open P0 and P1, RICE, proof and sessions", row?.blocking === 1 && row.rice === "not-scored" && row.proof === "proven" && row.sessions === 2 && row.owner === "changelog-agent", row);
 expect("the portfolio counts what is not scored and not proven", p.counts.features === 4 && p.counts.not_scored === 4 && p.counts.unproven === 3, p.counts);
+{
+  const drafted = portfolioReport(facts([located(cap({ id: "idea", parent: null, status: "proposed" })), located(cap({ id: "shipping", parent: null, status: "building" }))]));
+  const c = drafted.counts;
+  expect("a proposed capability is counted as proposed, so the statuses add up to the features", c.features === 2 && c.proposed === 1 && c.building === 1 && c.proposed + c.building + c.live + c.retired === c.features, c);
+  expect("the portfolio line names the proposed ones", renderPortfolio(drafted).split("\n")[0].includes("2 (1 proposed, 1 building, 0 live, 0 retired)"), renderPortfolio(drafted).split("\n")[0]);
+}
 expect("with no telemetry, a row's sessions are null, not zero", portfolioReport(facts([located(cap({ id: "solo", parent: null }))])).products[0].features[0].sessions === null);
 expect("the text renders say where facts came from and name every hole", renderFeature(r).includes("from product/capabilities/changelog.json") && renderFeature(r).includes("hole: goal gone") && renderPortfolio(p).includes("notarize"));
 expect("the Markdown renders use headings and a table", renderFeature(r, true).startsWith("# ") && renderFeature(r, true).includes("## Adoption") && renderPortfolio(p, true).includes("| Feature |"));

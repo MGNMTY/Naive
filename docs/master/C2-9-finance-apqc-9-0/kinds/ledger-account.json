@@ -155,7 +155,7 @@
       "test_layer": "ProvenanceLog over MemoryFs"
     },
     {
-      "service": "Connection (the one connection port, not built)",
+      "service": "Connection (the one connection port, built for Gmail only)",
       "methods": [
         "pull"
       ],

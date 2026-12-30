@@ -3,7 +3,7 @@ import { readsAndWritesExist } from "../../../metamodel/derivations.ts";
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { Governance } from "../../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { BudgetChanged, ContingencyPlanRequest, FunctionSwitchControl, ProductionStrategy, SpendProfile, SpendProfileComputation, SupplierStatusDecision, SupplyChainAgent, SupplyMatch, SupplyMatchComputation } from "../../../shared/owed.ts";
+import { BudgetChanged, ContingencyPlanRequest, FunctionSwitchControl, SpendProfile, SpendProfileComputation, SupplierStatusDecision, SupplyChainAgent, SupplyMatch, SupplyMatchComputation } from "../../../shared/owed.ts";
 import { E4_2, E4_2_1_5, E4_2_3, E4_2_4 } from "../../handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
@@ -14,6 +14,7 @@ import { DecisionRights } from "../../../../records/types/decision-rights.record
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { ProcurementPlan } from "../../../../records/types/procurement-plan.record.ts";
+import { ProductionStrategy } from "../../../../records/types/production-strategy.record.ts";
 import { PurchaseOrder } from "../../../../records/types/purchase-order.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";

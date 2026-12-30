@@ -1,0 +1,127 @@
+{
+  "id": "2026-12-26-service-delivery-document-fields",
+  "date": "2026-12-26",
+  "about": "Plans one build: what each document of Service Delivery must hold, the fields and record types that hold it, and the activities that write them. Question: does each document need a record of its own? No: most are read from records the business already keeps. Delete: nothing of ours. The work came before this plan: the code and its tests were written on pull request 1775, before these lines were on main.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/functions/service-delivery/**",
+      "verdict": "keep",
+      "why": "The register of what each document must hold, the activities that ask, decide and write, and their tests."
+    },
+    {
+      "paths": "packages/naive/src/functions/marketing-and-sales/3.5-develop-and-manage-sales-plans/**",
+      "verdict": "keep",
+      "why": "Developing a bid writes the customer requirement and the service solution, which Service Delivery reads. The elements say so."
+    },
+    {
+      "paths": "packages/naive/src/functions/products/2.1-govern-and-manage-product-service-development-program/**",
+      "verdict": "keep",
+      "why": "The element that keeps how a product is made names the record it writes."
+    },
+    {
+      "paths": "packages/naive/src/functions/shared/**",
+      "verdict": "keep",
+      "why": "The shared record types a bid needs, and the names other functions still owe."
+    },
+    {
+      "paths": "packages/naive/src/functions/metamodel/our-definitions.ts",
+      "verdict": "keep",
+      "why": "Our own words for the elements that APQC names and does not define."
+    },
+    {
+      "paths": "packages/naive/src/functions/documents.json",
+      "verdict": "keep",
+      "why": "The list of documents gains the ones this register describes."
+    },
+    {
+      "paths": "packages/naive/src/functions/programs-*.json",
+      "verdict": "keep",
+      "why": "Generated from the programs, so they move when a program does."
+    },
+    {
+      "paths": "packages/naive/src/records/**",
+      "verdict": "keep",
+      "why": "The fields its documents need on four record types, and four new types a person agreed."
+    },
+    {
+      "paths": "packages/naive/src/engine/generators/**",
+      "verdict": "add",
+      "why": "One generator for each new record type, and the new fields in the others."
+    },
+    {
+      "paths": "packages/naive/src/engine/kinds/blocks.ts",
+      "verdict": "keep",
+      "why": "Generated from the record types, so it gains the new ones."
+    },
+    {
+      "paths": "packages/naive/src/engine/migrations/**",
+      "verdict": "add",
+      "why": "A business that already holds service levels gets them moved to the business's own folder, because IT writes them too."
+    },
+    {
+      "paths": "packages/naive/src/engine/upgrades*",
+      "verdict": "keep",
+      "why": "The upgrade that runs that move, and its test."
+    },
+    {
+      "paths": "packages/naive/src/engine/need-now.json",
+      "verdict": "keep",
+      "why": "Names what a new business needs first; the new types are placed there."
+    },
+    {
+      "paths": "packages/naive/src/engine/anatomy/**",
+      "verdict": "keep",
+      "why": "The rule on overlapping record types reads where a decision is kept as the data model says it."
+    },
+    {
+      "paths": "packages/naive/src/engine/fixtures/**",
+      "verdict": "keep",
+      "why": "A counted example that moves with the anatomy."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/import*.ts",
+      "verdict": "keep",
+      "why": "A request names the process when the activity that needs the record has a number of our own, because APQC names none there."
+    },
+    {
+      "paths": "packages/naive/src/checks/**",
+      "verdict": "keep",
+      "why": "The placement check reads an activity we number as its process. The baselines shrink, and the lists of types, places and sources gain the new types."
+    },
+    {
+      "paths": "packages/naive/src/platform/check-timeline*.ts",
+      "verdict": "keep",
+      "why": "A record an upgrade moved is looked for at its new place, which its line on the timeline names."
+    },
+    {
+      "paths": "packages/naive/src/store/postgres/person-moves.json",
+      "verdict": "keep",
+      "why": "Generated from the record types, so the tables know the new ones."
+    },
+    {
+      "paths": "packages/naive/library/packages/**",
+      "verdict": "keep",
+      "why": "The packages list the record types of the business and of Service Delivery."
+    },
+    {
+      "paths": "packages/naive/lean/Naive/Generated/**",
+      "verdict": "keep",
+      "why": "Generated from the node kinds, so the proofs cover the new ones."
+    },
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "keep",
+      "why": "The lines the docs are pinned to."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Names the tests that hold the change."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/shard-seconds.ts",
+      "verdict": "keep",
+      "why": "The planner that shares the test steps over machines needs a weight for each new step, because a check allows one step in ten without."
+    }
+  ]
+}

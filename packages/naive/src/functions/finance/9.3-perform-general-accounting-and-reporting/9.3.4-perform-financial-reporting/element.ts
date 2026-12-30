@@ -15,16 +15,18 @@ import { DecisionRights } from "../../../../records/types/decision-rights.record
 import { ExchangeRate } from "../../../../records/types/exchange-rate.record.ts";
 import { FinancialStatement } from "../../../../records/types/financial-statement.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
+import { GroupCompany } from "../../../../records/types/group-company.record.ts";
 import { JournalEntry } from "../../../../records/types/journal-entry.record.ts";
 import { LedgerAccount } from "../../../../records/types/ledger-account.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Ownership } from "../../../../records/types/ownership.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { VarianceExplanation } from "../../../../records/types/variance-explanation.record.ts";
 
 // APQC PCF 8.0, element 10750, name: "Perform financial reporting"
 // APQC PCF 8.0, element 10750, definition: "Reporting on the organization's financial status to stakeholders. Include balance sheets, income statements, cash flow statements, and statements of shareholders' equity."
 // Ours, printed from the slots below, name: "Issue the report on the business's financial health"
-// Ours, printed from the slots below, definition: "Issue the report on the business's financial health, so that its readers know how the business's financial health stands, and can trust the figures without asking again. Who reads it is stated by the board record, the ownership record, the obligation record and the publication policy record. What they decide with it is stated by the board record. The period it covers is stated by the financial statement record. What it says is stated by the financial statement record. Its figures come from the journal entry record and trial balance, which activity 9.3.2.8 computes. When it is due is stated by the obligation record and the board meeting record. Who stands behind it is stated by the decision rights record. It starts when a period ends. It reads the journal entry, ledger account, trial balance, exchange rate, ownership, board, goal and obligation records. It is held to the publication policy and accounting policies records. The finance agent performs it. It writes the financial statement record. It raises a request to deliver a report and a request to file a return or report. It compiles management report, board financial pack, shareholder report and regulatory report."
+// Ours, printed from the slots below, definition: "Issue the report on the business's financial health, so that its readers know how the business's financial health stands, and can trust the figures without asking again. Who reads it is stated by the board record, the ownership record, the obligation record and the publication policy record. What they decide with it is stated by the board record. The period it covers is stated by the financial statement record. What it says is stated by the financial statement record. Its figures come from the journal entry record and trial balance, which activity 9.3.2.8 computes. When it is due is stated by the obligation record and the board meeting record. Who stands behind it is stated by the decision rights record. It starts when a period ends. It reads the journal entry, ledger account, trial balance, exchange rate, ownership, board, goal and obligation records. It is held to the publication policy and accounting policies records. The finance agent performs it. It writes the financial statement, variance explanation and group company records. It raises a request to deliver a report and a request to file a return or report. It compiles management report, board financial pack, shareholder report and regulatory report."
 export const e9_3_4: Element = {
   id: "9.3.4", level: 3, parent: E9_3,
   pcf_id: 10750,
@@ -46,6 +48,8 @@ export const e9_3_4: Element = {
     { record: RegulatoryReportDocument, type: "compiled", place: "inside" },
     { record: DeliverReportRequest, type: "stored", place: "inside" },
     { record: FileRequest, type: "stored", place: "inside" },
+    { record: VarianceExplanation, type: "stored", place: "inside" },
+    { record: GroupCompany, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","compiled"], VIEW_DRAFT),
   inputs: proposed([

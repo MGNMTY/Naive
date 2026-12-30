@@ -2210,6 +2210,8 @@
           "id": "funding-request",
           "title": "Funding request",
           "from": "investor-relations/raises/*.json",
+          "everyone": true,
+          "because": "An investor or partner who reads the plan is told what the business is raising, how much and what for, and the table names no investor.",
           "as": "table",
           "columns": [
             {
@@ -3791,6 +3793,36 @@
           "as": "list"
         },
         {
+          "id": "channel-roles",
+          "title": "The part each channel plays",
+          "from": "marketing/plans/*.json",
+          "as": "table",
+          "items": "channels",
+          "columns": [
+            {
+              "title": "Plan",
+              "field": "^period"
+            },
+            {
+              "title": "Status",
+              "field": "^status"
+            },
+            {
+              "title": "Channel",
+              "field": "channel"
+            },
+            {
+              "title": "Role",
+              "field": "role"
+            },
+            {
+              "title": "What it is there to do",
+              "field": "job"
+            }
+          ],
+          "optional": true
+        },
+        {
           "id": "campaigns",
           "title": "Campaigns",
           "from": "operations/time-boxes/*.json",
@@ -3824,9 +3856,75 @@
           "optional": true
         },
         {
+          "id": "campaign-offers",
+          "title": "What each campaign offers",
+          "from": "marketing/campaigns/*.json",
+          "as": "table",
+          "columns": [
+            {
+              "title": "Campaign",
+              "field": "name"
+            },
+            {
+              "title": "Kind",
+              "field": "kind"
+            },
+            {
+              "title": "Offer",
+              "field": "offer"
+            },
+            {
+              "title": "Starts",
+              "field": "starts"
+            },
+            {
+              "title": "Ends",
+              "field": "ends"
+            },
+            {
+              "title": "Most it may cost",
+              "field": "budget.value"
+            },
+            {
+              "title": "Currency",
+              "field": "budget.currency"
+            },
+            {
+              "title": "Status",
+              "field": "status"
+            }
+          ],
+          "optional": true
+        },
+        {
           "id": "budget",
           "title": "Marketing budget",
-          "hole": "The marketing budget by channel and month, which no record type holds apart from the whole budget; a marketing budget record, or budget lines tagged by channel, would hold it."
+          "hole": "The marketing budget by channel and month, which no record type holds; the marketing plan holds only the one sum it asks for, and a line of the finance budget has a category and a month but no channel."
+        },
+        {
+          "id": "budget-request",
+          "title": "What the plan asks finance for",
+          "from": "marketing/plans/*.json",
+          "as": "table",
+          "columns": [
+            {
+              "title": "Plan",
+              "field": "period"
+            },
+            {
+              "title": "Status",
+              "field": "status"
+            },
+            {
+              "title": "Amount",
+              "field": "budget_request.value"
+            },
+            {
+              "title": "Currency",
+              "field": "budget_request.currency"
+            }
+          ],
+          "optional": true
         },
         {
           "id": "measures",
@@ -3856,6 +3954,31 @@
           "id": "controls",
           "title": "How the plan is reviewed",
           "write": "How often the plan is checked against the measures, who checks it and who may change it."
+        },
+        {
+          "id": "plan-reviews",
+          "title": "What each plan says about its review",
+          "from": "marketing/plans/*.json",
+          "as": "table",
+          "columns": [
+            {
+              "title": "Plan",
+              "field": "period"
+            },
+            {
+              "title": "Status",
+              "field": "status"
+            },
+            {
+              "title": "Who answers for it",
+              "field": "owner"
+            },
+            {
+              "title": "How it is checked",
+              "field": "controls"
+            }
+          ],
+          "optional": true
         }
       ]
     },
@@ -3938,6 +4061,15 @@
           "title": "What the brand stands for",
           "from": "marketing/design-system.json",
           "field": "ethos.statement"
+        },
+        {
+          "id": "associations",
+          "title": "What the brand should be known for",
+          "from": "marketing/brand.json",
+          "items": "associations",
+          "field": "statement",
+          "as": "list",
+          "optional": true
         },
         {
           "id": "traits",
@@ -4375,7 +4507,7 @@
         {
           "id": "terms",
           "title": "Taxes, discounts and payment",
-          "hole": "Taxes, discounts and the ways a buyer can pay, which no record type holds; a price list record would hold them."
+          "hole": "Taxes, discounts and the ways a buyer can pay, which no record type holds in full; a price list holds discounts and payment terms, and nothing holds the tax on an offer or the ways to pay."
         }
       ]
     },
@@ -4544,6 +4676,14 @@
           "field": "core.promise"
         },
         {
+          "id": "difference",
+          "title": "What sets us apart",
+          "from": "marketing/message/*.json",
+          "field": "positioning.difference",
+          "as": "list",
+          "optional": true
+        },
+        {
           "id": "promised-to",
           "title": "Who it is for",
           "from": "venture.json",
@@ -4702,6 +4842,28 @@
           "from": "service-delivery/offers/*.json",
           "field": "prerequisites",
           "as": "list",
+          "optional": true
+        },
+        {
+          "id": "limits",
+          "title": "The limits on each offer",
+          "from": "service-delivery/offers/*.json",
+          "as": "table",
+          "items": "constraints",
+          "columns": [
+            {
+              "title": "Offer",
+              "field": "^name"
+            },
+            {
+              "title": "Kind",
+              "field": "kind"
+            },
+            {
+              "title": "Limit",
+              "field": "limit"
+            }
+          ],
           "optional": true
         },
         {
@@ -4971,6 +5133,154 @@
           "optional": true
         },
         {
+          "id": "people",
+          "title": "Who does what",
+          "from": "service-delivery/engagements/*.json",
+          "as": "table",
+          "items": "assignments",
+          "columns": [
+            {
+              "title": "Engagement",
+              "field": "^title"
+            },
+            {
+              "title": "Place",
+              "field": "role"
+            },
+            {
+              "title": "Answers for",
+              "field": "does"
+            },
+            {
+              "title": "Filled by",
+              "field": "holder.id"
+            },
+            {
+              "title": "From",
+              "field": "starts"
+            },
+            {
+              "title": "Hours a week",
+              "field": "hours_per_week"
+            }
+          ],
+          "optional": true
+        },
+        {
+          "id": "readiness",
+          "title": "What must be ready first",
+          "from": "service-delivery/engagements/*.json",
+          "as": "table",
+          "items": "readiness",
+          "columns": [
+            {
+              "title": "Engagement",
+              "field": "^title"
+            },
+            {
+              "title": "What",
+              "field": "what"
+            },
+            {
+              "title": "Whose side",
+              "field": "by"
+            },
+            {
+              "title": "Due",
+              "field": "due"
+            },
+            {
+              "title": "Ready on",
+              "field": "ready_on"
+            },
+            {
+              "title": "Checked by",
+              "field": "checked_by"
+            }
+          ],
+          "optional": true
+        },
+        {
+          "id": "client-rules",
+          "title": "How we deal with our clients",
+          "from": "service-delivery/engagements/*.json",
+          "field": "engagement_rules",
+          "as": "list",
+          "optional": true
+        },
+        {
+          "id": "promises",
+          "title": "What we promised",
+          "from": "business/service-levels/*.json",
+          "as": "table",
+          "items": "targets",
+          "columns": [
+            {
+              "title": "Service level",
+              "field": "^name"
+            },
+            {
+              "title": "What is measured",
+              "field": "measures"
+            },
+            {
+              "title": "Promise in words",
+              "field": "target"
+            },
+            {
+              "title": "Promise in figures",
+              "field": "threshold.comparison"
+            },
+            {
+              "title": "Figure",
+              "field": "threshold.value"
+            },
+            {
+              "title": "Unit",
+              "field": "threshold.unit"
+            },
+            {
+              "title": "Over",
+              "field": "window"
+            },
+            {
+              "title": "If missed",
+              "field": "remedy.kind"
+            }
+          ],
+          "optional": true
+        },
+        {
+          "id": "open-items",
+          "title": "What is still open",
+          "from": "service-delivery/engagements/*.json",
+          "as": "table",
+          "items": "open_items",
+          "columns": [
+            {
+              "title": "Engagement",
+              "field": "^title"
+            },
+            {
+              "title": "Item",
+              "field": "item"
+            },
+            {
+              "title": "Owner",
+              "field": "owner"
+            },
+            {
+              "title": "Due",
+              "field": "due"
+            },
+            {
+              "title": "Done on",
+              "field": "done_on"
+            }
+          ],
+          "optional": true
+        },
+        {
           "id": "safety",
           "title": "When something goes wrong",
           "write": "What a team member does when a client reports pain, an injury or a health change, and who they tell."
@@ -5103,6 +5413,28 @@
           "from": "service-delivery/offers/*.json",
           "field": "prerequisites",
           "as": "list",
+          "optional": true
+        },
+        {
+          "id": "limits",
+          "title": "The limits on the services",
+          "from": "service-delivery/offers/*.json",
+          "as": "table",
+          "items": "constraints",
+          "columns": [
+            {
+              "title": "Service",
+              "field": "^name"
+            },
+            {
+              "title": "Kind",
+              "field": "kind"
+            },
+            {
+              "title": "Limit",
+              "field": "limit"
+            }
+          ],
           "optional": true
         },
         {
@@ -5479,6 +5811,40 @@
           ]
         },
         {
+          "id": "reviews",
+          "title": "How each supplier was judged",
+          "from": "supply-chain/suppliers/*.json",
+          "as": "table",
+          "items": "evaluations",
+          "columns": [
+            {
+              "title": "Supplier",
+              "field": "^name"
+            },
+            {
+              "title": "Judged for",
+              "field": "stage"
+            },
+            {
+              "title": "On",
+              "field": "on"
+            },
+            {
+              "title": "By",
+              "field": "by"
+            },
+            {
+              "title": "Outcome",
+              "field": "outcome"
+            },
+            {
+              "title": "Why",
+              "field": "reason"
+            }
+          ],
+          "optional": true
+        },
+        {
           "id": "orders",
           "title": "Purchase orders",
           "from": "supply-chain/purchase-orders/*.json",
@@ -5493,6 +5859,10 @@
               "field": "supplier"
             },
             {
+              "title": "Contract",
+              "field": "contract"
+            },
+            {
               "title": "Total",
               "field": "total"
             },
@@ -5505,7 +5875,11 @@
               "field": "ordered_on"
             },
             {
-              "title": "Delivered",
+              "title": "First promised",
+              "field": "first_promised_on"
+            },
+            {
+              "title": "Delivery date",
               "field": "delivery_date"
             },
             {
@@ -5527,6 +5901,10 @@
           "items": "lines",
           "columns": [
             {
+              "title": "Order",
+              "field": "^id"
+            },
+            {
               "title": "Item",
               "field": "item"
             },
@@ -5541,6 +5919,60 @@
             {
               "title": "Unit price",
               "field": "unit_price"
+            },
+            {
+              "title": "Category",
+              "field": "category"
+            }
+          ],
+          "optional": true
+        },
+        {
+          "id": "problems",
+          "title": "What went wrong on an order",
+          "from": "supply-chain/purchase-orders/*.json",
+          "as": "table",
+          "items": "exceptions",
+          "columns": [
+            {
+              "title": "Order",
+              "field": "^id"
+            },
+            {
+              "title": "Problem",
+              "field": "kind"
+            },
+            {
+              "title": "Item",
+              "field": "item"
+            },
+            {
+              "title": "Units",
+              "field": "quantity"
+            },
+            {
+              "title": "Found",
+              "field": "found_on"
+            },
+            {
+              "title": "What was found",
+              "field": "description"
+            },
+            {
+              "title": "What was agreed",
+              "field": "action"
+            },
+            {
+              "title": "Agreed by",
+              "field": "agreed_by"
+            },
+            {
+              "title": "Settled",
+              "field": "settled_on"
+            },
+            {
+              "title": "How it ended",
+              "field": "settlement"
             }
           ],
           "optional": true
@@ -5643,12 +6075,12 @@
         {
           "id": "who",
           "title": "Who can be a partner",
-          "hole": "Which kinds of organization or person may join as referral partners and who has joined, which no record type holds; a partner record linked to a party would hold it."
+          "hole": "Which kinds of organization or person may join as referral partners, which no record type holds, and which organizations have joined. The partner record holds those, and a section can pick the referral partners, but this document goes outside the business and the list would show each partner who the others are."
         },
         {
           "id": "terms",
           "title": "Referral fee and payment",
-          "hole": "The referral fee, when it is earned and how it is paid, which no record type holds; a partner agreement record would hold it."
+          "hole": "The referral fee, when it is earned and how it is paid. A contract's charges hold it, and a section can pick the referral agreements, but this document goes outside the business and the list would show each partner the others' terms."
         },
         {
           "id": "offers",
@@ -5689,6 +6121,12 @@
           "id": "referrals",
           "title": "Referrals so far",
           "from": "sales/opportunities/*.json",
+          "where": [
+            {
+              "field": "referring_partner",
+              "subject": true
+            }
+          ],
           "as": "table",
           "columns": [
             {
@@ -5814,7 +6252,31 @@
         {
           "id": "owners",
           "title": "Who looks after each relationship",
-          "hole": "The person who owns each key relationship and when they next speak to it, which no record type holds; an owner and next contact on the party record would hold it."
+          "from": "relationships/partners/*.json",
+          "as": "table",
+          "columns": [
+            {
+              "title": "Relationship",
+              "field": "party"
+            },
+            {
+              "title": "What it is",
+              "field": "kind"
+            },
+            {
+              "title": "Looked after by",
+              "field": "owner"
+            },
+            {
+              "title": "Since",
+              "field": "owner_since"
+            },
+            {
+              "title": "Next review",
+              "field": "review_due"
+            }
+          ],
+          "optional": true
         }
       ]
     },
@@ -5924,6 +6386,18 @@
             {
               "title": "Basis",
               "field": "source"
+            },
+            {
+              "title": "Who may spend it",
+              "field": "owner"
+            },
+            {
+              "title": "Ledger account",
+              "field": "account"
+            },
+            {
+              "title": "Project",
+              "field": "project"
             }
           ]
         },
@@ -6407,6 +6881,18 @@
               "field": "purpose"
             },
             {
+              "title": "Quantity",
+              "field": "quantity.value"
+            },
+            {
+              "title": "Unit",
+              "field": "quantity.unit"
+            },
+            {
+              "title": "Campaign",
+              "field": "campaign"
+            },
+            {
               "title": "Amount",
               "field": "amount"
             },
@@ -6486,6 +6972,14 @@
             {
               "title": "Basis",
               "field": "source"
+            },
+            {
+              "title": "Who may spend it",
+              "field": "owner"
+            },
+            {
+              "title": "Ledger account",
+              "field": "account"
             }
           ]
         },
@@ -6572,6 +7066,63 @@
           ]
         },
         {
+          "id": "units",
+          "title": "When each unit is reviewed",
+          "from": "people/org-units/*.json",
+          "as": "table",
+          "optional": true,
+          "holding": ["review_due"],
+          "columns": [
+            {
+              "title": "Unit",
+              "field": "name"
+            },
+            {
+              "title": "Next review",
+              "field": "review_due"
+            }
+          ]
+        },
+        {
+          "id": "posts",
+          "title": "Seats in each unit",
+          "from": "people/org-units/*.json",
+          "as": "table",
+          "items": "posts",
+          "optional": true,
+          "holding": ["reports_to", "hours_per_week", "backup.person", "backup.role"],
+          "columns": [
+            {
+              "title": "Unit",
+              "field": "^name"
+            },
+            {
+              "title": "Seat",
+              "field": "id"
+            },
+            {
+              "title": "Role",
+              "field": "role"
+            },
+            {
+              "title": "Reports to",
+              "field": "reports_to"
+            },
+            {
+              "title": "Hours a week",
+              "field": "hours_per_week"
+            },
+            {
+              "title": "Person who stands in",
+              "field": "backup.person"
+            },
+            {
+              "title": "Role that stands in",
+              "field": "backup.role"
+            }
+          ]
+        },
+        {
           "id": "teams",
           "title": "Teams",
           "from": "operations/teams/*.json",
@@ -6621,6 +7172,44 @@
             {
               "title": "What they do",
               "field": "why"
+            }
+          ]
+        },
+        {
+          "id": "committees",
+          "title": "What each group may decide",
+          "from": "people/org-units/*.json",
+          "as": "table",
+          "optional": true,
+          "holding": ["remit.settles", "remit.recommends", "remit.leaves_out", "meets.how_often", "meets.enough", "meets.chair"],
+          "columns": [
+            {
+              "title": "Group",
+              "field": "name"
+            },
+            {
+              "title": "Settles",
+              "field": "remit.settles"
+            },
+            {
+              "title": "Recommends",
+              "field": "remit.recommends"
+            },
+            {
+              "title": "Leaves out",
+              "field": "remit.leaves_out"
+            },
+            {
+              "title": "Meets",
+              "field": "meets.how_often"
+            },
+            {
+              "title": "Enough to decide",
+              "field": "meets.enough"
+            },
+            {
+              "title": "Chair",
+              "field": "meets.chair"
             }
           ]
         },
@@ -7034,12 +7623,55 @@
               "field": "needed_by"
             },
             {
+              "title": "What has to happen first",
+              "field": "needed_when"
+            },
+            {
               "title": "Status",
               "field": "status"
             },
             {
               "title": "Why",
               "field": "why"
+            }
+          ]
+        },
+        {
+          "id": "gaps",
+          "title": "Gaps and how each is closed",
+          "from": "people/team-plan.json",
+          "as": "table",
+          "items": "roles",
+          "optional": true,
+          "holding": ["gap.found_by", "gap.risk", "gap.close_by", "gap.good_when", "gap.owner", "gap.by"],
+          "columns": [
+            {
+              "title": "Role",
+              "field": "id"
+            },
+            {
+              "title": "Who found it",
+              "field": "gap.found_by"
+            },
+            {
+              "title": "What goes wrong if it stays open",
+              "field": "gap.risk"
+            },
+            {
+              "title": "How it is closed",
+              "field": "gap.close_by"
+            },
+            {
+              "title": "Closed when",
+              "field": "gap.good_when"
+            },
+            {
+              "title": "Who closes it",
+              "field": "gap.owner"
+            },
+            {
+              "title": "By",
+              "field": "gap.by"
             }
           ]
         },
@@ -7122,6 +7754,32 @@
           "from": "people/team-plan.json",
           "field": "note",
           "optional": true
+        },
+        {
+          "id": "reviews",
+          "title": "When the plan was reviewed",
+          "from": "people/team-plan.json",
+          "as": "table",
+          "items": "reviews",
+          "optional": true,
+          "columns": [
+            {
+              "title": "On",
+              "field": "on"
+            },
+            {
+              "title": "By",
+              "field": "by"
+            },
+            {
+              "title": "Around",
+              "field": "around"
+            },
+            {
+              "title": "What changed",
+              "field": "changed"
+            }
+          ]
         }
       ]
     },
@@ -7262,9 +7920,78 @@
           ]
         },
         {
-          "id": "owner",
-          "title": "Owner of each system",
-          "hole": "The person or role who owns each system, which the connection record type does not define; an owner field on connection.schema.json would hold it."
+          "id": "items",
+          "title": "What the business runs on",
+          "from": "it/configuration-items/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Item",
+              "field": "name"
+            },
+            {
+              "title": "Kind",
+              "field": "kind"
+            },
+            {
+              "title": "Owner",
+              "field": "owner"
+            },
+            {
+              "title": "Connection",
+              "field": "connection"
+            },
+            {
+              "title": "Region",
+              "field": "region"
+            },
+            {
+              "title": "Most sensitive data",
+              "field": "data_class"
+            },
+            {
+              "title": "Supplier's fixes end",
+              "field": "support_ends"
+            },
+            {
+              "title": "Switched off on",
+              "field": "planned_retirement.on"
+            },
+            {
+              "title": "Last checked",
+              "field": "verified_on"
+            }
+          ]
+        },
+        {
+          "id": "services",
+          "title": "The services they provide",
+          "from": "it/services/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Service",
+              "field": "name"
+            },
+            {
+              "title": "Owner",
+              "field": "owner"
+            },
+            {
+              "title": "Who may ask",
+              "field": "eligibility"
+            },
+            {
+              "title": "A request takes",
+              "field": "request_time"
+            },
+            {
+              "title": "Does not cover",
+              "field": "excludes"
+            }
+          ]
         }
       ]
     },
@@ -7335,6 +8062,10 @@
             {
               "title": "Status",
               "field": "status"
+            },
+            {
+              "title": "How it is protected",
+              "field": "protection"
             }
           ]
         },
@@ -7369,6 +8100,79 @@
             {
               "title": "Scope",
               "field": "scope"
+            }
+          ]
+        },
+        {
+          "id": "personal-data",
+          "title": "Personal data that leaves the business",
+          "from": "it/connections/*.json",
+          "as": "table",
+          "items": "personal_data",
+          "optional": true,
+          "columns": [
+            {
+              "title": "System",
+              "field": "^title"
+            },
+            {
+              "title": "Data",
+              "field": "what"
+            },
+            {
+              "title": "Why it has to",
+              "field": "why"
+            }
+          ]
+        },
+        {
+          "id": "entities",
+          "title": "How secret each kind of data is",
+          "from": "it/data-models/*.json",
+          "as": "table",
+          "items": "entities",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Data",
+              "field": "name"
+            },
+            {
+              "title": "Meaning",
+              "field": "definition"
+            },
+            {
+              "title": "About people",
+              "field": "personal_data"
+            },
+            {
+              "title": "Secrecy",
+              "field": "confidentiality"
+            }
+          ]
+        },
+        {
+          "id": "sign-in",
+          "title": "What it takes to sign in",
+          "from": "it/configuration-items/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "System",
+              "field": "name"
+            },
+            {
+              "title": "Most sensitive data",
+              "field": "data_class"
+            },
+            {
+              "title": "Sign-in level",
+              "field": "sign_in_level"
+            },
+            {
+              "title": "Encryption",
+              "field": "encryption"
             }
           ]
         },
@@ -7496,6 +8300,39 @@
             {
               "title": "Disconnect",
               "field": "exit.disconnect"
+            }
+          ]
+        },
+        {
+          "id": "access-requests",
+          "title": "Access asked for, and when it ends",
+          "from": "it/service-requests/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Asked for",
+              "field": "title"
+            },
+            {
+              "title": "For",
+              "field": "beneficiary"
+            },
+            {
+              "title": "Change",
+              "field": "access_action"
+            },
+            {
+              "title": "Role",
+              "field": "role"
+            },
+            {
+              "title": "Status",
+              "field": "status"
+            },
+            {
+              "title": "Ends",
+              "field": "access_ends"
             }
           ]
         },
@@ -7756,6 +8593,14 @@
             {
               "title": "Review by",
               "field": "review_date"
+            },
+            {
+              "title": "Functions it touches",
+              "field": "functions"
+            },
+            {
+              "title": "Not yet understood",
+              "field": "emerging"
             }
           ]
         },
@@ -7776,6 +8621,14 @@
             {
               "title": "Consequence",
               "field": "consequence"
+            },
+            {
+              "title": "How fast it strikes",
+              "field": "onset"
+            },
+            {
+              "title": "How it could hurt someone",
+              "field": "safety"
             }
           ]
         },
@@ -7792,13 +8645,101 @@
             {
               "title": "Plan",
               "field": "treatment_plan"
+            },
+            {
+              "title": "Done by",
+              "field": "treatment_due"
+            },
+            {
+              "title": "Cost",
+              "field": "treatment_cost.value"
+            },
+            {
+              "title": "Currency",
+              "field": "treatment_cost.currency"
+            },
+            {
+              "title": "Likelihood low, once done",
+              "field": "after_treatment.likelihood.low"
+            },
+            {
+              "title": "Likelihood high, once done",
+              "field": "after_treatment.likelihood.high"
+            },
+            {
+              "title": "Impact low, once done",
+              "field": "after_treatment.impact.low"
+            },
+            {
+              "title": "Impact high, once done",
+              "field": "after_treatment.impact.high"
+            }
+          ]
+        },
+        {
+          "id": "grounds",
+          "title": "What each figure rests on",
+          "from": "legal/risks/*.json",
+          "as": "table",
+          "columns": [
+            {
+              "title": "Risk",
+              "field": "title"
+            },
+            {
+              "title": "What the likelihood rests on",
+              "field": "likelihood.basis"
+            },
+            {
+              "title": "Who judged it",
+              "field": "likelihood.by"
+            },
+            {
+              "title": "Where the impact comes from",
+              "field": "impact.source"
+            },
+            {
+              "title": "What an estimated impact rests on",
+              "field": "impact.estimate.basis"
+            },
+            {
+              "title": "Who estimated it",
+              "field": "impact.estimate.by"
             }
           ]
         },
         {
           "id": "appetite",
-          "title": "Risk appetite",
-          "write": "A sentence or two on how much risk the founder is willing to carry, and where the line is."
+          "title": "Risk appetite: the limits the business has set",
+          "from": "legal/policies/*.json",
+          "as": "table",
+          "items": "limits",
+          "columns": [
+            {
+              "title": "Limit",
+              "field": "name"
+            },
+            {
+              "title": "Most the business will carry",
+              "field": "amount.value"
+            },
+            {
+              "title": "Currency",
+              "field": "amount.currency"
+            },
+            {
+              "title": "In words",
+              "field": "text"
+            },
+            {
+              "title": "Policy",
+              "field": "^title"
+            },
+            {
+              "title": "Status",
+              "field": "^status"
+            }
+          ]
         }
       ]
     },
@@ -7887,6 +8828,10 @@
             {
               "title": "Last met",
               "field": "last_met"
+            },
+            {
+              "title": "Where it applies",
+              "field": "jurisdiction"
             }
           ]
         },
@@ -7911,6 +8856,44 @@
             {
               "title": "Evidence",
               "field": "evidence"
+            }
+          ]
+        },
+        {
+          "id": "changes",
+          "title": "Changes to the rules",
+          "from": "legal/obligations/*.json",
+          "as": "table",
+          "items": "changes",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Obligation",
+              "field": "^title"
+            },
+            {
+              "title": "What changes",
+              "field": "what"
+            },
+            {
+              "title": "Proposed",
+              "field": "proposed_on"
+            },
+            {
+              "title": "Final",
+              "field": "final_on"
+            },
+            {
+              "title": "Takes effect",
+              "field": "effective_on"
+            },
+            {
+              "title": "Withdrawn",
+              "field": "withdrawn_on"
+            },
+            {
+              "title": "Read in",
+              "field": "source"
             }
           ]
         },
@@ -8008,6 +8991,8 @@
           "id": "recipients",
           "title": "Who else handles it",
           "from": "supply-chain/suppliers/*.json",
+          "everyone": true,
+          "because": "A privacy policy names who else handles people's data, so everyone who reads it may see each supplier and what it provides.",
           "as": "table",
           "columns": [
             {

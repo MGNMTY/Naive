@@ -2,9 +2,10 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ProcessTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ProcedureRequest, ProductionStrategy, SupplyChainAgent } from "../../../../shared/owed.ts";
+import { ProcedureRequest, SupplyChainAgent } from "../../../../shared/owed.ts";
 import { E4_1_1, E4_1_1_8 } from "../../../handles.ts";
 import { Process } from "../../../../../records/types/process.record.ts";
+import { ProductionStrategy } from "../../../../../records/types/production-strategy.record.ts";
 
 // APQC PCF 8.0, element 19551, name: "Define standard operating procedures"
 // APQC PCF 8.0, element 19551, definition: "Establishing or prescribing methods to be followed routinely for the performance of designated operations or in designated situations. This may include step-by- step instructions to help workers carry out complex routine operations. The goal is to improve efficiency, quality, and uniformity of performance, while reducing miscommunication, failure, or rework."

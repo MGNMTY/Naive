@@ -14,9 +14,8 @@ export const describe = () => ({ record, ask: questions(schemaOf(record)).filter
 export function draft(a: Partial<ServiceOffer>) {
   if (!a.name || !a.outcome || !a.includes?.length || !a.price_model) return { ok: false, record, errors: ["a service offer needs a name, an outcome, what it includes and a price model"] };
   const id = slug(a.id ?? a.name);
-  const rec = drop({ id, name: a.name, outcome: a.outcome, includes: a.includes, excludes: a.excludes, price_model: a.price_model, price: a.price,
-    currency: a.currency, duration_days: a.duration_days, prerequisites: a.prerequisites, runbook: a.runbook, product: a.product,
-    status: a.status ?? "draft", note: a.note }) as ServiceOffer;
+  // Every answer is carried, so a field the schema gains is never dropped here, and one it lacks is refused by name.
+  const rec = drop({ ...a, id, status: a.status ?? "draft" }) as ServiceOffer;
   const v = validate(record, rec);
   return { ok: v.ok, record, route: `service-delivery/offers/${id}`, draft: rec, errors: v.errors };
 }

@@ -3,7 +3,7 @@
 import { Effect } from "effect";
 
 const at = (file: string): string => new URL(file, import.meta.url).pathname;
-const state = (...words: readonly string[]): readonly string[] => ["node", at("./state.ts"), ...words];
+const state = (...words: readonly string[]): readonly string[] => ["node", at("../../scripts/essence-state.ts"), ...words];
 
 // The runner checks this shape when it loads the file.
 export const use = {

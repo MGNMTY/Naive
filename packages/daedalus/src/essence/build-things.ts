@@ -8,14 +8,21 @@
 // head, the independent verifier passed the head, it landed) is brought by the caller.
 //
 // Three items had no fact and now ask one of every new build (EE-736): where it ranks against its peers, that buy or
-// build was explored and decided, and that it works with each outside system it talks to. A build recorded before that
+// build was explored and decided, and that it works with each outside system it talks to. A build planned before that
 // rule is not asked them. The items left out are in LEFT_OUT, each with its reason. The standard lets a practice
 // extend these things or leave parts out (A.1.4, A.1.5).
 //
 // Pure. Nothing reads these facts from a real build yet.
 
 import { reached, stateOf, type Alpha, type Checkpoint } from "../../../statechart/src/alpha.ts";
-import { STATUSES, type BuildState } from "../../../naive/src/engine/kinds/build.ts";
+
+/**
+ * The build kind's seven states in the order of its gates, as the Build readiness view names them. Daedalus imports
+ * nothing of Naive (EE-539), so the list is Daedalus's own here. The state command hands the preflight's state to
+ * `factsOf`, so the type gate fails if the build kind gains a state this list lacks.
+ */
+export const STATUSES = ["unplanned", "designed", "passed", "decided", "modeled", "encoded", "ready"] as const;
+export type BuildState = typeof STATUSES[number];
 
 /** One outside system a build talks to, and the run against that system itself that shows it works. A stand-in is no such run. */
 export interface OutsideSystem { readonly system: string; readonly provedBy: string | null }
@@ -34,7 +41,7 @@ export interface BuildFacts {
   readonly acceptance: number;
   /** The build kind's state: the first of the six gates it fails, or ready. */
   readonly readiness: BuildState;
-  /** Its record was on main before the three new facts were asked (EE-736), so it is not asked them. */
+  /** Its plan line is older than the rule that asks the three new facts (EE-736, EE-742), so it is not asked them. */
   readonly recordedBeforeTheRule: boolean;
   /** What was looked at before building, and the decision to build or buy. */
   readonly buildOrBuy: { readonly explored: string; readonly decided: string | null } | null;
@@ -73,7 +80,7 @@ export const REQUIREMENT_ITEM: Alpha<BuildFacts> = { name: "Requirement Item", s
     point("its value is clear", (f) => f.planLine, "the plan line its record names is not on main"),
   ] },
   { name: "Described", description: "It is ready to be implemented.", checkListItem: [
-    gated("it is described clearly and consistently", 1, "a view it realizes is not on main and verified"),
+    gated("it is described clearly and consistently", 1, "a view it realizes is missing or not verified"),
     gated("it is justified as necessary", 2, "a file it changes is covered by no plan line"),
     gated("its impact is understood", 3, "a decision it cites is not in force"),
     gated("it can be tested", 4, "its specification's model does not pass the model checker"),

@@ -1,7 +1,7 @@
 # The preflight (EE-339, docs/master/D11-build-readiness): the state of a pull request's build, derived at the commit
-# being merged. It passes only when the build is ready: every view it realizes is on main and verified, a five-step
-# line on main covers every code path it changes, and every decision it cites is in force. Docs-only and
-# dependency-pin changes pass at once. Every gate reads main at the base, so a change cannot make itself ready.
+# being merged. It passes only when the build is ready: every view it realizes is verified, a five-step line covers every
+# code path it changes, and every decision it cites is in force, each on main or in the change itself (EE-777). Docs-only
+# and dependency-pin changes pass at once.
 #
 # pull_request shows the author the state early. merge_group is the run that counts once main has a merge queue:
 # GitHub builds main plus the queued pull requests and runs this on that commit. Run it locally with
@@ -33,6 +33,10 @@ jobs:
           node-version: "22.19"
           cache: npm
       - run: npm ci --ignore-scripts
+      # With --ignore-scripts no package makes its own program executable. The SARIF validator (EE-735) is a program that a
+      # locked test starts, so it is made executable here. Where it isn't installed the step does nothing.
+      - name: Let the SARIF validator start
+        run: if [ -f node_modules/@microsoft/sarif-multitool-linux/Sarif.Multitool ]; then chmod u+x node_modules/@microsoft/sarif-multitool-linux/Sarif.Multitool; fi
       - name: Derive the build's state
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
@@ -49,19 +53,9 @@ jobs:
             PROOF="--proof-head $(git rev-parse FETCH_HEAD)"
           fi
           node packages/daedalus/scripts/preflight.ts --base "$BASE" --head "$HEAD" $PROOF
-      # The catch-up gate (EE-485, docs/master/D11-build-readiness/gates-before-work.md part 1): every open pull request
-      # whose topic overlaps this one's is answered under the heading Caught up. It runs on every push and every body
-      # edit, and not in a merge group, which has no body. A failed read of GitHub exits 2.
-      - name: Check the catch-up lines
-        if: github.event_name == 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          PR_NUM: ${{ github.event.pull_request.number }}
-        run: node packages/daedalus/scripts/preflight.ts --catch-up "$PR_NUM" --repo "$REPO"
       # The lost sentences gate (docs/master/D11-build-readiness/lost-sentences.md): every sentence this pull request
       # takes out of a view of the master design has a line under the heading Lost sentences. It reads the body too, so
-      # it runs where the catch-up gate runs. A failed read of git or GitHub exits 2.
+      # it runs on every push and every body edit, and not in a merge group, which has no body. A failed read of git or GitHub exits 2.
       - name: Check the lost sentences
         if: github.event_name == 'pull_request'
         env:
@@ -71,6 +65,15 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: node packages/daedalus/scripts/preflight.ts --lost-sentences "$PR_NUM" --repo "$REPO" --base "$BASE" --head "$HEAD"
+      # The only-shrinks check (EE-699): this pull request brings no new open question and no new line that says a thing is
+      # not built. It reads the branch's own commits, so it runs on the pull request and not on the queue's squash of it.
+      # The base is main as it is now, because the base sha GitHub names can be older than the main the branch holds (#1977).
+      - name: Check it adds no open question and no not-built line
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: node packages/daedalus/src/checks/check-only-shrinks.ts --base "origin/$BASE_REF" --head "$HEAD"
       # Shrink-only baselines (D11, EE-409): every baseline is registered, and none grew.
       - name: Check the baselines
         env:

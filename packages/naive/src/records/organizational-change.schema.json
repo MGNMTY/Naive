@@ -1,0 +1,402 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "organizational-change.schema.json",
+  "title": "Organizational change",
+  "description": "One change to how people work: how the work goes today and how it will go, what the change alters and leaves alone, which roles move, who speaks for it, and what helps it or holds it back. The project it points at holds its purpose, people in charge, dates and money, each group's stakeholder entry holds what the change does to that group, and the project's steps hold the work. It is completed when people work the new way, which can be long after the project ends. At <business>/capabilities/changes/<id>.json (ACMP Standard for Change Management (vision of the future state, impact, sponsorship, sustaining the change); Lewin's force field analysis for forces).",
+  "type": "object",
+  "required": [
+    "id",
+    "project"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "on-hold",
+        "completed",
+        "cancelled"
+      ],
+      "description": "Where it stands in the program lifecycle; it starts proposed and moves only along that lifecycle's rows"
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The project that carries it, which holds its purpose, sponsor, manager, dates and money"
+    },
+    "current_state": {
+      "type": "string",
+      "minLength": 1,
+      "description": "How the work goes today, in the words of those who do it"
+    },
+    "future_state": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What is true once people work the new way, in a few sentences they can repeat"
+    },
+    "if_not": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What happens to the business if nothing is done"
+    },
+    "covers": {
+      "type": "array",
+      "description": "Each thing the change alters: a process, unit, place, policy, system or piece of equipment",
+      "items": {
+        "type": "object",
+        "required": [
+          "what"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The record route of the thing, or its name when it has no record"
+          },
+          "how": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What becomes different about it"
+          }
+        }
+      }
+    },
+    "leaves_out": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "What stays as it is, though somebody might expect it to change"
+    },
+    "roles": {
+      "type": "array",
+      "description": "Each role the change alters or ends, never naming the person who holds it",
+      "items": {
+        "type": "object",
+        "required": [
+          "role"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The role as it is today, by id"
+          },
+          "becomes": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The role its holders move to, by id. Left out when the role ends or it is not settled yet"
+          }
+        }
+      }
+    },
+    "approach": {
+      "type": "string",
+      "minLength": 1,
+      "description": "How people are helped through it: the method followed and the principles held to"
+    },
+    "design_team": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What the team that designs the change may settle",
+      "properties": {
+        "decides": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Each kind of choice it may make itself"
+        },
+        "asks_sponsor": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Each kind of choice it must take to the sponsor"
+        }
+      }
+    },
+    "champion_role": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The part champions play in this change, the same for all of them",
+      "properties": {
+        "aim": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the champions together are there to achieve"
+        },
+        "chosen_for": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What makes a good champion here, and how they are chosen"
+        },
+        "does": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Each thing a champion is asked to do"
+        },
+        "may_not_decide": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Each thing a champion does not decide"
+        }
+      }
+    },
+    "champions": {
+      "type": "array",
+      "description": "The people who speak for the change among their own colleagues",
+      "items": {
+        "type": "object",
+        "required": [
+          "person"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "person": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Their id in people/people.json"
+          },
+          "covers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "The stakeholder entries of the groups they speak for, by id"
+          },
+          "leads": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Who leads the new way in that area, by people id, when it is not the champion"
+          },
+          "hours_a_month": {
+            "type": "number",
+            "minimum": 0,
+            "description": "The working hours a month set aside for it"
+          },
+          "agreed_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day they and their manager both agreed"
+          },
+          "stand_in": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Who takes over if they leave, by people id"
+          }
+        }
+      }
+    },
+    "forces": {
+      "type": "array",
+      "description": "Each thing that is true now and helps the change or holds it back. What may yet happen is a risk",
+      "items": {
+        "type": "object",
+        "required": [
+          "what",
+          "side"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The thing in plain words, naming no person"
+          },
+          "side": {
+            "enum": [
+              "helps",
+              "holds-back"
+            ],
+            "description": "Whether it helps the change or holds it back"
+          },
+          "comes_from": {
+            "enum": [
+              "people",
+              "money",
+              "time",
+              "tools",
+              "rules"
+            ],
+            "description": "Where it comes from"
+          },
+          "strength": {
+            "enum": [
+              "weak",
+              "medium",
+              "strong"
+            ],
+            "description": "How strong it is today"
+          },
+          "strength_needed": {
+            "enum": [
+              "weak",
+              "medium",
+              "strong"
+            ],
+            "description": "How strong it has to be for the change to hold"
+          },
+          "ease": {
+            "enum": [
+              "easy",
+              "medium",
+              "hard"
+            ],
+            "description": "How easily it can be moved"
+          },
+          "rank": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Its place in the order they are worked on, 1 first"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "The project steps that strengthen it or lower it, by id"
+          }
+        }
+      }
+    },
+    "next_review": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the forces and the state of the change are next looked at"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Organizational change follows the program lifecycle",
+      "default": "proposed",
+      "states": {
+        "proposed": {
+          "stage": "proposed"
+        },
+        "active": {
+          "stage": "open"
+        },
+        "on-hold": {
+          "stage": "open"
+        },
+        "completed": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "cancelled": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as proposed"
+        },
+        "activate": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person puts {id} in force."
+        },
+        "pause": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person pauses {id}."
+        },
+        "resume": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person resumes {id}."
+        },
+        "complete": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person marks {id} completed."
+        },
+        "cancel": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person cancels {id}."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "proposed"
+        },
+        {
+          "from": "proposed",
+          "on": "activate",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "pause",
+          "to": "on-hold"
+        },
+        {
+          "from": "on-hold",
+          "on": "resume",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "complete",
+          "to": "completed"
+        },
+        {
+          "from": "proposed",
+          "on": "cancel",
+          "to": "cancelled"
+        },
+        {
+          "from": "active",
+          "on": "cancel",
+          "to": "cancelled"
+        },
+        {
+          "from": "on-hold",
+          "on": "cancel",
+          "to": "cancelled"
+        }
+      ]
+    }
+  ]
+}

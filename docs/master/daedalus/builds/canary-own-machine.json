@@ -1,0 +1,43 @@
+{
+  "id": "canary-own-machine",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-ci-pin",
+  "decisions": [
+    "EE-371",
+    "EE-515",
+    "EE-703"
+  ],
+  "no_design": "It changes how the suite's steps are spread over the eight shards and in which order one shard runs them. No step, test, limit or check changes, and every step still runs once. Each round of the merge queue waits for its slowest shard. On 2026-12-28 that was the shard with the build kit's canary, 23.6 minutes while others took 7 to 15: the canary was planned as one step beside others, the plan counted two workers on a machine that runs four, and the times it reads were taken from older runs. No record, state or event of a business changes.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-371",
+        "case": "a canary fills a whole runner, so nothing is planned or run beside it, and the two canaries never share a machine",
+        "test": "packages/daedalus/scripts/shard-wide-test.ts"
+      },
+      {
+        "source": "EE-371",
+        "case": "no step is lost or run twice when a shard runs the canary apart from the rest",
+        "test": "packages/daedalus/scripts/shard-wide-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "on a change to the kit, which runs both canaries, the slowest shard stays near the others",
+        "test": "packages/daedalus/scripts/shard-wide-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/shard-wide-test.ts"
+    ],
+    "skeleton": "175695639595d440e7833a2987097134dbf9484b",
+    "frozen": [
+      "packages/daedalus/scripts/shard-wide-test.ts"
+    ],
+    "agreed_by": "EE-371"
+  }
+}

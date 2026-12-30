@@ -98,6 +98,218 @@
       "minimum": 0,
       "description": "How many times it has been used to answer someone, which is what says whether keeping it pays"
     },
+    "category": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Its place in the business's own list of subjects"
+    },
+    "internal_notes": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What only staff may see, whatever the audience"
+    },
+    "related": {
+      "type": "array",
+      "description": "The articles it overlaps",
+      "items": {
+        "type": "object",
+        "required": [
+          "article",
+          "relation"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "article": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The other article's id"
+          },
+          "relation": {
+            "enum": [
+              "reuses",
+              "updates",
+              "adds-to"
+            ],
+            "description": "What this article does with it"
+          }
+        }
+      }
+    },
+    "expert": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The person or role whose knowledge it rests on"
+    },
+    "needed_by": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it must be ready"
+    },
+    "supersedes": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The article this one replaces"
+    },
+    "retain_until": {
+      "type": "object",
+      "required": [
+        "rule"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rule": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The policy or obligation that sets how long it is kept"
+        },
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The earliest day it may be destroyed, once it is known"
+        }
+      },
+      "description": "How long it must be kept"
+    },
+    "archive_location": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Where the kept copy sits and in what format"
+    },
+    "example": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Where a filled in or worked example is kept"
+    },
+    "readers": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Who it is written for, and what they need or know that others do not"
+    },
+    "language": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+      "description": "The language it is written in, as a BCP 47 tag such as en or es-MX"
+    },
+    "made_from": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The knowledge article it was adapted from"
+    },
+    "must_keep": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The message every article adapted from this one must keep"
+    },
+    "differences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "part",
+          "why"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "part": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The part of the original"
+          },
+          "instead": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What stands in its place, left out when nothing does"
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why it did not carry over"
+          }
+        }
+      },
+      "description": "Each part of the original that did not carry over"
+    },
+    "governed_by": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(obligation|contract|policy)/[a-z0-9-]+$",
+        "description": "One of them, as type/id"
+      },
+      "description": "The laws, contracts and policies it must meet"
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "claim",
+          "source"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "claim": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The claim"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What shows it: a record as type/id, or the address of a published source"
+          }
+        }
+      },
+      "description": "What it states as fact, and what shows each"
+    },
+    "uses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "what",
+          "ground"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What is used, and whose it is"
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The raw source it was taken from, when there is one"
+          },
+          "ground": {
+            "enum": [
+              "open-license",
+              "permission",
+              "public-domain",
+              "quotation"
+            ],
+            "description": "Why it may be used: a license open to all, permission given to the business, no right in force, or a right to quote"
+          },
+          "contract": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The contract that gives the permission, when there is one"
+          },
+          "until": {
+            "type": "string",
+            "format": "date",
+            "description": "The last day it may be used, when no contract says it"
+          },
+          "credit": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The exact credit line that must appear"
+          }
+        }
+      },
+      "description": "The words and pictures of others in it"
+    },
     "updated": {
       "type": "string",
       "format": "date",

@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "environmental-aspect.schema.json",
+  "title": "Environmental aspect",
+  "description": "One activity, product, place or supplier of the business that touches the environment: what it does to air, water, land and the rest, how it scores against each criterion, whether that makes it significant, and who answers for it. At <business>/capabilities/environmental-aspects/<id>.json (ISO 14001 6.1.2 environmental aspects).",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "effects"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "retired"
+      ],
+      "description": "Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The activity, product, place or supplier, and what about it touches the environment, such as heating the workshop"
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The record it comes from, as a route to a process, a product, a lease, an asset or a supplier"
+    },
+    "effects": {
+      "type": "array",
+      "description": "What it does to the environment",
+      "items": {
+        "type": "object",
+        "required": [
+          "on",
+          "what"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "on": {
+            "enum": [
+              "air",
+              "water",
+              "land",
+              "waste",
+              "resources",
+              "noise",
+              "wildlife",
+              "climate"
+            ],
+            "description": "What it touches"
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What it does there, good or bad. How much it amounts to is a metric reading"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "scores": {
+      "type": "array",
+      "description": "How it was judged, one line for each criterion",
+      "items": {
+        "type": "object",
+        "required": [
+          "criterion",
+          "score"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "criterion": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What it is judged by, such as how often it happens or how much harm it does"
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "description": "From 1, the least, to 5, the most"
+          }
+        }
+      }
+    },
+    "significant": {
+      "type": "boolean",
+      "description": "Whether the business treats it as one that matters enough to act on"
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The person, by id, or the role that answers for the entry"
+    },
+    "review_due": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the entry is next read again"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Environmental aspect follows the register lifecycle",
+      "default": "proposed",
+      "states": {
+        "proposed": {
+          "stage": "proposed"
+        },
+        "active": {
+          "stage": "done"
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as proposed"
+        },
+        "activate": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person puts {id} in force."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        },
+        "retire-proposed": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "proposed"
+        },
+        {
+          "from": "proposed",
+          "on": "activate",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "proposed",
+          "on": "retire-proposed",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

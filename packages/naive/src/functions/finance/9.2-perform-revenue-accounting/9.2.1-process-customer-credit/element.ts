@@ -5,8 +5,10 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { DecisionTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { AccountStatusRequest, CreditAndCollectionReportDocument, CreditDecision, CreditPolicyControl, CreditReviewDue, CreditScore, CreditScoreComputation, CustomerAccount, FinanceAgent, Receivables, ReceivablesComputation } from "../../../shared/owed.ts";
+import { AccountStatusRequest, CreditAndCollectionReportDocument, CreditDecision, CreditPolicyControl, CreditReviewDue, CreditScore, CreditScoreComputation, FinanceAgent, Receivables, ReceivablesComputation } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { CreditReview } from "../../../../records/types/credit-review.record.ts";
+import { CustomerAccount } from "../../../../records/types/customer-account.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Invoice } from "../../../../records/types/invoice.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
@@ -18,7 +20,7 @@ const CustomerTermsRequested = owed("customer-terms-requested", "trigger", "a re
 // APQC PCF 8.0, element 10742, name: "Process customer credit"
 // APQC PCF 8.0, element 10742, definition: "Evaluating and processing requests for advances. Evaluate credit requests by customers requiring loans to buy products/services."
 // Ours, printed from the slots below, name: "Make the decision about how much credit a customer gets"
-// Ours, printed from the slots below, definition: "Make the decision about how much credit a customer gets, so that the choice about how much credit a customer gets is made once, by the one who may make it, for reasons that can be read later. The question is stated by the credit decision. What could be chosen is stated by the credit decision. The options are judged by the policy record. What is known about each option is stated by credit score, which activity 9.2.1.3 computes and receivables, which activity 9.2.3.4 computes. Who may decide is stated by the decision rights record. What follows from it is stated by an account status request that activity 9.2.1.7 raises and the invoice record. It starts when a new customer asks for terms or a scheduled credit review falls due. It reads the opportunity, invoice, payment, receivables and customer account records. It is held to the credit policy and decision rights records. The finance agent performs it. It writes the policy record. It records the credit decision. It raises an account status request. It computes credit score. It compiles credit and collection report."
+// Ours, printed from the slots below, definition: "Make the decision about how much credit a customer gets, so that the choice about how much credit a customer gets is made once, by the one who may make it, for reasons that can be read later. The question is stated by the credit decision. What could be chosen is stated by the credit decision. The options are judged by the policy record. What is known about each option is stated by credit score, which activity 9.2.1.3 computes and receivables, which activity 9.2.3.4 computes. Who may decide is stated by the decision rights record. What follows from it is stated by an account status request that activity 9.2.1.7 raises and the invoice record. It starts when a new customer asks for terms or a scheduled credit review falls due. It reads the opportunity, invoice, payment, receivables and customer account records. It is held to the credit policy and decision rights records. The finance agent performs it. It writes the policy and credit review records. It records the credit decision. It raises an account status request. It computes credit score. It compiles credit and collection report."
 export const e9_2_1: Element = {
   id: "9.2.1", level: 3, parent: E9_2,
   pcf_id: 10742,
@@ -37,6 +39,7 @@ export const e9_2_1: Element = {
     { record: CreditScore, type: "computed", place: "inside", by: CreditScoreComputation },
     { record: CreditAndCollectionReportDocument, type: "compiled", place: "inside" },
     { record: AccountStatusRequest, type: "stored", place: "inside" },
+    { record: CreditReview, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed","compiled"], VIEW_DRAFT),
   inputs: proposed([

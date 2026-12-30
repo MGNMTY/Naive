@@ -1,4 +1,4 @@
-// Record generator for a client engagement (APQC PCF 5.3). The agent asks for the client by its customer record id, a
+// Record generator for a client engagement (APQC PCF 5.4). The agent asks for the client by its customer record id, a
 // title and the deliverables, each with the test the client applies to accept it. The generator derives the id from
 // the client and title unless one is given, starts the status at proposed and each deliverable at planned, and refuses
 // a deliverable without acceptance criteria, since no work starts without one. The draft goes to the write chain for
@@ -16,9 +16,9 @@ export function draft(a: Partial<ServiceEngagement>) {
   const missing = a.deliverables.filter((d) => !d.acceptance).map((d) => d.id);
   if (missing.length) return { ok: false, record, errors: [`deliverables ${missing.join(", ")} have no acceptance criteria; no work starts without one`] };
   const id = slug(a.id ?? `${a.client}-${a.title}`);
-  const rec = drop({ id, client: a.client, offer: a.offer, title: a.title, sow_signed: a.sow_signed ?? null, start: a.start, end: a.end,
-    deliverables: a.deliverables.map((d) => ({ ...d, status: d.status ?? "planned" })), changes: a.changes, price_model: a.price_model,
-    budget: a.budget, currency: a.currency, handoffs: a.handoffs, status: a.status ?? "proposed", review: a.review, note: a.note }) as ServiceEngagement;
+  // Every answer is carried, so a field the schema gains is never dropped here, and one it lacks is refused by name.
+  const rec = drop({ ...a, id, sow_signed: a.sow_signed ?? null, status: a.status ?? "proposed",
+    deliverables: a.deliverables.map((d) => ({ ...d, status: d.status ?? "planned" })) }) as ServiceEngagement;
   const v = validate(record, rec);
   return { ok: v.ok, record, route: `service-delivery/engagements/${id}`, draft: rec, errors: v.errors };
 }
