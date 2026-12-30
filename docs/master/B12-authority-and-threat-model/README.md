@@ -178,7 +178,7 @@ Built: [gate-program.ts](../../../packages/naive/src/engine/gate-program.ts), as
 
 A record can say that a person approved a supplier, counted the stock or withdrew an idea. Its schema marks each such field once, with `x-person-act`. An agent's or a program's write that newly fills or changes a marked field is a draft that waits for a person, whatever the record type and whatever its decision class; in a source written in place, where nothing can wait, it is refused. A write that keeps the field, or takes the claim away, is judged by the other rules alone. A field that looks like one and is not marked is listed with the reason, so a new record type cannot forget it.
 
-Built: [person-acts.ts](../../../packages/naive/src/records/person-acts.ts), asked by the router, and [person-acts.json](../../../packages/naive/src/records/person-acts.json), the list. A reason does not say whose it is, so this rule cannot compare one.
+Built: [person-acts.ts](../../../packages/naive/src/records/person-acts.ts), asked by the router, and [person-acts.json](../../../packages/naive/src/records/person-acts.json), the list. Who gave a decision's reason is not compared here, because Naive writes that name itself (`given_by`) and ignores what is sent.
 
 ## 6. Relationships
 
