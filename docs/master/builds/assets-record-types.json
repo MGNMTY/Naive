@@ -1,0 +1,62 @@
+{
+  "id": "assets-record-types",
+  "realizes": [
+    "C2.10"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-633",
+    "EE-648",
+    "EE-679",
+    "EE-689",
+    "EE-698"
+  ],
+  "no_design": "The record types are data that existing generators turn into schemas, modules, node kinds and routes. They add no lifecycle shape: ten of them use a shared shape whose model stands under the element and record type modules view, and four have no lifecycle. The failing test was committed before the types. It was corrected after they were built, as the corrections below say, and this record was written after them and then laid on the test's commit. The commit that adds it is the skeleton named here. So the order of the commits does not show that this record came first; EE-698 allows this.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [
+      "packages/naive/src/functions/assets/needed-types-test.ts"
+    ],
+    "skeleton": "82a21962b49dcf0e7690cf0782dba3d48662cd4a",
+    "frozen": [
+      "packages/naive/src/functions/assets/needed-types-test.ts",
+      "packages/naive/src/functions/assets/needed-types-catalog.ts"
+    ],
+    "agreed_by": "EE-679",
+    "corrections": [
+      {
+        "file": "packages/naive/src/functions/assets/needed-types-test.ts",
+        "at": "9be9d039e08e242da944bf93e1a26933ac690ece",
+        "what": "The cases that ask who writes a type read an activity's outputs when they are declared, and not only while they are a proposal. Each still asks for the same writer and the same type. This is housekeeping, one of the kinds EE-689 names.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/functions/assets/needed-types-test.ts",
+        "at": "35c9b49a7b0e387cd3ece19b3015499bb7444b32",
+        "what": "The file asks the records unit where a schema stands and builds no path itself. This is housekeeping, one of the kinds EE-689 names.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/functions/assets/needed-types-catalog.ts",
+        "at": "9be9d039e08e242da944bf93e1a26933ac690ece",
+        "what": "One field more. Rule 2 says a new version names the one it replaces, so a cost estimate has replaces, the estimate it takes the place of.",
+        "agreed_by": "EE-633"
+      },
+      {
+        "file": "packages/naive/src/functions/assets/needed-types-catalog.ts",
+        "at": "2f215f5d788af397c073ca29617ce331c845760e",
+        "what": "Two descriptions named something their record does not hold: what a workplace layout costs, and the money kept back for a build. Each now names the cost estimate, which holds it. The fields and the cases stay as they were. This is a wrong example, one of the kinds EE-689 names.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/functions/assets/needed-types-catalog.ts",
+        "at": "25157313d6c19ae38a5c7188a3562a33d29e5719",
+        "what": "Four descriptions said that another record holds more than it does: the money of a build, what became of a load of waste, what a recycler made of a part, and an item that went by a route. Each now says what that record holds. The fields and the cases stay as they were. This is a wrong example, one of the kinds EE-689 names.",
+        "agreed_by": "EE-689"
+      }
+    ]
+  }
+}

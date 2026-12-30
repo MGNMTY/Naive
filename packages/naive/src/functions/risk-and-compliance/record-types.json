@@ -507,15 +507,17 @@
     {
       "id": "exercise",
       "title": "Continuity exercise",
-      "description": "One run of a continuity plan, planned against the plan's limits before anything is done: what it had to show, what it actually took, what was lost and which step failed. Anything touching live data, a customer or a production account is approved by a person first.",
+      "description": "One run of a continuity plan or an emergency plan, planned against the plan's limits before anything is done: what it had to show, what it actually took, what was lost and which step failed. Anything touching live data, a customer or a production account is approved by a person first.",
       "folder": "legal/exercises",
       "data": "transactional",
       "lifecycle": "run",
       "standard": "ISO 22301:2019 clause 8.5, exercise programme",
       "writer": "function",
-      "required": ["plan", "kind", "objective"],
+      "required": ["kind", "objective"],
+      "at_least_one_of": ["plan", "emergency_plan"],
       "properties": {
         "plan": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The continuity plan id exercised" },
+        "emergency_plan": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The emergency plan the drill tests" },
         "title": { "type": "string" },
         "kind": { "enum": ["walkthrough", "tabletop", "restore-test", "failover", "full"], "description": "From a discussion to a live run, in order of how much it touches" },
         "objective": { "type": "string", "minLength": 1, "description": "What the exercise must show against the plan's limits, written before anything runs, including what the exercise itself could break" },
@@ -553,6 +555,7 @@
       },
       "refs": [
         { "field": "plan", "to": "continuity-plan" },
+        { "field": "emergency_plan", "to": "emergency-plan" },
         { "field": "raises[]", "to": "risk" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.1, "scale": 0.4, "platform": 0.6 },

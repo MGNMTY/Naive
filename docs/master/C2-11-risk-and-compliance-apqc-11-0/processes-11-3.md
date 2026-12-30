@@ -35,7 +35,7 @@ Definition: Asks an outside expert to check a remediation plan, and records the 
 | Trigger | a corrective action needs a skill the business lacks, or the founder asks |
 | End state | the advice recorded on the corrective action, each point applied or declined with a reason |
 | Primary output | corrective-action |
-| Outputs | corrective-action (Stored); request: engage expert (Request) |
+| Outputs | corrective-action (Stored); request: engage expert (Request); advice-given (Stored) |
 | Inputs | corrective-action (own) |
 | Controls | decision rights; publication policy (what may be shared with the expert) |
 | Mechanisms | risk and compliance agent (generate, judge); founder (decide, sign, file, pay, answer an authority); outside expert or counsel (a party reached through External Relationships) |

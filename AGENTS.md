@@ -18,7 +18,7 @@ In short:
 - People are outside.
   Inside, a person is a pointer, a channel and a role, and a person's input enters only as a signed act through the router.
 - Every stateful thing is a node of a node kind on one machine.
-  On main, 159 kinds are registered (28 hand-written, 131 generated from record schemas) and 143 of 220 stateful things are on the graph; the rest are listed in `packages/naive/src/checks/graph-coverage.json` with reasons.
+  Some kinds are written by hand and the rest are generated from record schemas; the stateful things not on the graph yet are listed in `packages/naive/src/checks/graph-coverage.json` with reasons.
 - Code decides.
   A model only answers questions, at a line a detector sets.
 
@@ -116,7 +116,7 @@ The checks still enforce three older schemes, and none of them names a zone yet 
   `tsconfig.strict.json` holds `.ts` files to strict mode, and no file may carry an `@ts-` suppression.
 - The site builds on its own: `npm ci`, `npm run check:content` and `npm run build` in `company/site/`.
 - Each checker's README says how to run it and its test.
-  `node packages/naive/src/checks/check-graph-coverage.ts` reports the kinds and the coverage counts this file states.
+  `node packages/naive/src/checks/check-graph-coverage.ts` prints how many stateful things there are, how many are on the graph, and their kinds.
 
 ## How every agent works here: pstack and Daedalus
 

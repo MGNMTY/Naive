@@ -3,6 +3,7 @@
 Up: [the Marketing and sales view](README.md)
 
 How the kinds with a lifecycle of their own move, and what happens when two people move one at once.
+How a new price list replaces the old one is here too.
 
 ## The moves
 
@@ -34,6 +35,44 @@ stateDiagram-v2
 ```
 
 Two people moving one of these records at once: the first write lands, and the second is refused because the record moved since it was judged. A process that dies halfway leaves the record in a state the table has, with its timeline line missing and never one too many. [`Write.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Write.tla) holds both rules and [`opportunity-door-test.ts`](../../../packages/naive/src/interfaces/tests/opportunity-door-test.ts) runs them.
+
+### Scenario 2: a new price list replaces the old one (3.3.3, then 3.5.3)
+
+Trigger: the founder takes the pricing strategy decision of 3.2.3. Where: the hosted working copy. Nodes: `decision:PS`, `price-list:PL1` (approved), `price-list:PL2`, `quote:Q` (route sales/quotes).
+
+```mermaid
+sequenceDiagram
+  box Outside
+    participant F as Founder
+  end
+  box Hosted
+    participant R as Workflow run of 3.3.3
+    participant D as Door
+    participant S as Step of 3.5.1
+  end
+  R->>D: create price-list PL2 (code, after the schema check)
+  Note over D: price-list PL2: absent to draft
+  R->>D: submit PL2 (code)
+  Note over D: price-list PL2: draft to in-review
+  F->>D: approve PL2 (a signed act)
+  Note over D: price-list PL2: in-review to approved
+  F->>D: supersede PL1 (a signed act)
+  Note over D: price-list PL1: approved to superseded
+  alt a pipeline review changes a price itself
+    S->>D: revise PL2
+    D-->>S: refused: only elements of 3.3 write the price list
+  end
+```
+
+1. 3.3.3 runs as a workflow run, opened by the decision `decision:PS` (drafted by 3.2.3, decided by the founder). Its model step answers the price list generator's questions from the decision, the products, the offers and the competitors. Code validates the answer against the price-list schema. Node `price-list:PL2`: absent to draft (`create`, code).
+2. Code puts it forward. Node `price-list:PL2`: draft to in-review (`submit`, code).
+3. The founder reads it and approves it. Node `price-list:PL2`: in-review to approved (`approve`, person). A price is a public commitment, so only a person approves it.
+4. The founder retires the old list. Node `price-list:PL1`: approved to superseded (`supersede`, person). Superseded is absorbing.
+5. The next quote of 3.5.3 draws every line from PL2, or marks a line off-list with a reason. Node `quote:Q`: absent to draft (`create`, code). Its issue then follows Scenario 1.
+6. Failure: the weekly pipeline review (a run of 3.5.1.6) finds a competitor's lower price and revises PL2 itself. The door refuses the write, because every writer of the price list is under 3.3; the review raises its finding for 3.3.3.11 instead. Were the write allowed, the price list's owner would rise from 3.3 to 3.0, which is the case the checker's rule test catches. The refusal waits on condition MS-5.
+7. Failure: two runs of 3.3.3 revise PL2 at once. Each write carries the version it read; the second fails with `VersionConflict`, and its run reads again. A write that fails the schema ends with nothing appended.
+8. A quote issued from PL1 before step 4 is not checked again against PL2 (gap table, row 2).
+9. End: PL2 is approved, PL1 is superseded, and new quotes cite PL2.
 
 ### Scenario 3: two people act on one opportunity, and a process dies (3.5.3)
 

@@ -4,10 +4,10 @@
  "function": "external-relationships",
  "baseline": {
   "items": 302,
-  "held": 22,
-  "partly": 23,
-  "absent": 257,
-  "noHolder": 29,
+  "held": 40,
+  "partly": 26,
+  "absent": 236,
+  "noHolder": 2,
   "uncovered": 0
  },
  "rows": [
@@ -21,7 +21,8 @@
    "source": "https://louisianassbci.com/wp-content/uploads/2023/03/3_8_23_SSBCI-SBLGP-Application-Packet.pdf",
    "writes": [
     "meeting",
-    "disclosure"
+    "disclosure",
+    "engagement-program"
    ],
    "contents": [
     {
@@ -179,7 +180,8 @@
    "source": "https://www.skyvern.com/blog/investor-update-templates/",
    "writes": [
     "meeting",
-    "disclosure"
+    "disclosure",
+    "engagement-program"
    ],
    "contents": [
     {
@@ -256,13 +258,15 @@
    "alternative": "Stakeholder map placing each body by influence and interest",
    "basis": "sourced",
    "source": "https://dpc.sa.gov.au/__data/assets/word_doc/0019/1410058/Better-Together-stakeholder-assessment-template.docx",
-   "writes": [],
+   "writes": [
+    "relationship-assessment"
+   ],
    "contents": [
     {
      "item": "Each government body the business deals with, grouped by level of government",
      "state": "absent",
      "fix": "other-record",
-     "note": "no field of partner says the level; relationship-assessment, drafted and not yet on main, holds it in level, one judgement a day per body. Part of this is not in the source of this row (grouping by level of government): from APQC's definition of the activity.",
+     "note": "no field of partner says the level; the shared relationship record is to say it, and an assessment then need not repeat it. Part of this is not in the source of this row (grouping by level of government): from APQC's definition of the activity.",
      "fields": [],
      "holder": null
     },
@@ -284,25 +288,33 @@
     },
     {
      "item": "How much each body can affect the business",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "project-stakeholder-register.influence is low, medium or high, the same scale the template uses",
-     "fields": [],
-     "holder": "project-stakeholder-register"
+     "state": "held",
+     "fix": null,
+     "note": "",
+     "fields": [
+      "relationship-assessment.influence",
+      "relationship-assessment.can_help",
+      "relationship-assessment.can_harm"
+     ],
+     "holder": null
     },
     {
      "item": "How strong the relationship is now",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "partner.tier is how much attention the body is worth, not strength; relationship-assessment, drafted and not yet on main, holds it in standing with shown_by and assessed_on",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "",
+     "fields": [
+      "relationship-assessment.standing",
+      "relationship-assessment.shown_by[]",
+      "relationship-assessment.assessed_on"
+     ],
      "holder": null
     },
     {
      "item": "How strong it needs to be, so the gap shows where to put effort",
      "state": "absent",
      "fix": "other-record",
-     "note": "partner.standing_wanted holds it, on the scale the drafted relationship-assessment reads the tie on, so the gap is worked out and never typed",
+     "note": "partner.standing_wanted holds it, on the scale relationship-assessment.standing reads the tie on, so the gap is worked out and never typed",
      "fields": [],
      "holder": "partner"
     },
@@ -386,7 +398,7 @@
      "item": "Who made the appointment, with their signature and the date",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.decided_by and decided_at hold it; the element names a responsible executive decision that is not built. Part of this is not in the source of this row (the date of the letter): see https://www.archives.gov/files/federal-register/write/handbook/liaison-letter.docx.",
+     "note": "decision-record.decided_by and decided_at hold it; this activity opens the question of who leads as a decision-record. Part of this is not in the source of this row (the date of the letter): see https://www.archives.gov/files/federal-register/write/handbook/liaison-letter.docx.",
      "fields": [],
      "holder": "decision-record"
     }
@@ -430,17 +442,17 @@
      "item": "Whether the relationship is achieving what it is for",
      "state": "absent",
      "fix": "other-record",
-     "note": "partner.purpose holds the aim and no field the verdict on it; relationship-assessment, drafted and not yet on main, is the judgement it belongs to, and its draft has no field for whether the purpose is met",
+     "note": "relationship-assessment.meets_purpose holds it",
      "fields": [],
-     "holder": null
+     "holder": "relationship-assessment"
     },
     {
      "item": "Its strengths and weaknesses",
      "state": "absent",
      "fix": "other-record",
-     "note": "no field of partner holds a judgement; relationship-assessment, drafted and not yet on main, holds the weak points in gaps, and its draft has none for what works",
+     "note": "relationship-assessment.works[] and relationship-assessment.gaps[] hold it",
      "fields": [],
-     "holder": null
+     "holder": "relationship-assessment"
     },
     {
      "item": "What will be done about each weak area, by whom and when",
@@ -468,15 +480,19 @@
    "alternative": "Notes of an internal advisers' meeting",
    "basis": "sourced",
    "source": "https://www.mit.edu.au/sites/default/files/documents/publications/MIT%20Consultation%20and%20Feedback%20Template.pdf",
-   "writes": [],
+   "writes": [
+    "advice-given"
+   ],
    "contents": [
     {
      "item": "What advice is being sought on",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "decision-record.question holds what has to be settled",
-     "fields": [],
-     "holder": "decision-record"
+     "state": "held",
+     "fix": null,
+     "note": "",
+     "fields": [
+      "advice-given.question"
+     ],
+     "holder": null
     },
     {
      "item": "What would change and who it would affect",
@@ -488,35 +504,44 @@
     },
     {
      "item": "Which people inside the business were consulted",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "meeting.attendees[].id holds them when the advice is taken in a meeting",
-     "fields": [],
-     "holder": "meeting"
+     "state": "held",
+     "fix": null,
+     "note": "",
+     "fields": [
+      "advice-given.advisor"
+     ],
+     "holder": null
     },
     {
      "item": "Who gave each piece of advice and when",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "meeting.minutes[].by and at; interaction cannot serve because its definition is an exchange with someone outside the business",
-     "fields": [],
-     "holder": "meeting"
+     "state": "held",
+     "fix": null,
+     "note": "",
+     "fields": [
+      "advice-given.advisor",
+      "advice-given.heard_on"
+     ],
+     "holder": null
     },
     {
      "item": "What each adviser said, with the concerns and changes they raised",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "meeting.minutes[].text holds it in order",
-     "fields": [],
-     "holder": "meeting"
+     "state": "held",
+     "fix": null,
+     "note": "",
+     "fields": [
+      "advice-given.said"
+     ],
+     "holder": null
     },
     {
      "item": "Whether each suggestion was taken up or turned down, and why",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "decision-record.candidates[] holds each suggestion with proposed_by, and withdrawn_why and reasons[] hold why one was not taken",
-     "fields": [],
-     "holder": "decision-record"
+     "state": "held",
+     "fix": null,
+     "note": "",
+     "fields": [
+      "advice-given.done"
+     ],
+     "holder": null
     },
     {
      "item": "Who approved the result and when",
@@ -536,7 +561,9 @@
    "alternative": "Recommendation tracker, one row per piece of advice with its answer",
    "basis": "sourced",
    "source": "https://www.bia.gov/sites/default/files/media_document/%5Braca_template_05.2024%5D_bia_summary_of_consultation_comments_1%29.docx",
-   "writes": [],
+   "writes": [
+    "advice-given"
+   ],
    "contents": [
     {
      "item": "Why outside advice was sought",
@@ -556,11 +583,13 @@
     },
     {
      "item": "The questions put to the advisers",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "meeting.agenda[].title holds each question when it is put in a session",
-     "fields": [],
-     "holder": "meeting"
+     "state": "held",
+     "fix": null,
+     "note": "",
+     "fields": [
+      "advice-given.question"
+     ],
+     "holder": null
     },
     {
      "item": "When each session was held, who led it and how many came",
@@ -580,10 +609,13 @@
     },
     {
      "item": "What the advisers said on each question, and how widely each view was held",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "research-synthesis.findings[].statement with supported_by, over the exact words in interaction.outcome",
-     "fields": [],
+     "note": "advice-given.said holds what each adviser said and advice-given.differs[].how where they disagree; how strongly each view is held, and the answers behind it, are in research-synthesis.findings[].confidence and research-synthesis.findings[].supported_by",
+     "fields": [
+      "advice-given.said",
+      "advice-given.differs[].how"
+     ],
      "holder": "research-synthesis"
     },
     {
@@ -696,7 +728,7 @@
    "document": "Agency coordination plan",
    "alternative": "Request for a first meeting with the agency",
    "basis": "sourced",
-   "source": "https://wisconsindot.gov/Documents/projects/by-region/sw/madisonbeltline/coordinationplanupdated.pdf",
+   "source": "https://hebervalleyeis.udot.utah.gov/wp-content/uploads/2022/03/Heber-Valley-Corridor-EIS-Coordination-Plan-032322.pdf",
    "writes": [],
    "contents": [
     {
@@ -727,31 +759,31 @@
      "item": "The points at which the business and the agency must deal with each other",
      "state": "absent",
      "fix": "other-record",
-     "note": "partner.obligations lists duties, not the points of contact; engagement-program, drafted and not yet on main, holds them in steps",
+     "note": "engagement-program.steps[].id, engagement-program.steps[].means and engagement-program.steps[].purpose hold it",
      "fields": [],
-     "holder": null
+     "holder": "engagement-program"
     },
     {
      "item": "At each point, what the business sends and what the agency gives back",
      "state": "absent",
      "fix": "other-record",
-     "note": "a filing holds one return once it exists, not the exchange as planned; engagement-program, drafted and not yet on main, holds our side in steps[].prepare, and its draft has no field for what comes back",
+     "note": "engagement-program.steps[].prepare[] and engagement-program.steps[].answer hold it",
      "fields": [],
-     "holder": null
+     "holder": "engagement-program"
     },
     {
      "item": "The date each side's part is due",
      "state": "absent",
      "fix": "other-record",
-     "note": "obligation.due_date holds a duty of ours; engagement-program, drafted and not yet on main, dates each step in steps[].planned_for, and its draft has no date for the other side's answer",
+     "note": "engagement-program.steps[].planned_for and engagement-program.steps[].answer_by hold it",
      "fields": [],
-     "holder": null
+     "holder": "engagement-program"
     },
     {
      "item": "Each change to the plan, when, by whom and what changed",
      "state": "absent",
      "fix": "other-record",
-     "note": "provenance.at, agent and entity log every write to the record in order, with a note. Part of this is not in the source of this row (by whom): see https://dot.ca.gov/-/media/dot-media/programs/environmental-analysis/documents/ser/coordination-plan-template-a11y.docx",
+     "note": "provenance.at, agent and entity log every write to the record in order, with a note",
      "fields": [],
      "holder": "provenance"
     }
@@ -917,7 +949,8 @@
    "basis": "sourced",
    "source": "https://doit.maryland.gov/MITDP-Oversight/Documents/Meeting%20Agenda%20and%20Minutes.docx",
    "writes": [
-    "meeting"
+    "meeting",
+    "engagement-program"
    ],
    "contents": [
     {
@@ -943,11 +976,13 @@
     },
     {
      "item": "What people should read beforehand",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "agenda[].writes and outcome.records are what the meeting produced, not what it was given; meeting gains materials[], as board-meeting.materials already has",
-     "fields": [],
-     "holder": "meeting"
+     "state": "held",
+     "fix": null,
+     "note": "",
+     "fields": [
+      "engagement-program.steps[].prepare[]"
+     ],
+     "holder": null
     },
     {
      "item": "Who was invited, whom they represent and whether they came",
@@ -996,7 +1031,7 @@
      "item": "The meetings still to come, with what each is meant to cover",
      "state": "held",
      "fix": null,
-     "note": "each future meeting is its own planned record; how often to meet is not held, because the engagement program the element names is not built",
+     "note": "each future meeting is its own planned record; engagement-program.spacing.wait holds how long to wait between two contacts",
      "fields": [
       "meeting.scheduled_for",
       "meeting.goal",
@@ -1019,7 +1054,7 @@
      "item": "The group, what kind of organization it is and what it exists to do",
      "state": "absent",
      "fix": "other-record",
-     "note": "partner.party, partner.kind (trade-group, standards-body, community) and partner.topics hold it once the group is entered with status proposed; this activity writes no record",
+     "note": "partner.party, partner.kind (trade-group, standards-body, community) and partner.topics hold it once the group is entered with status proposed; this activity reads it",
      "fields": [],
      "holder": "partner"
     },
@@ -1035,9 +1070,9 @@
      "item": "The benefits the business expects from belonging",
      "state": "absent",
      "fix": "other-record",
-     "note": "partner.purpose is one sentence; engagement-program, drafted and not yet on main, holds what the business wants in purpose and what will show it in signs",
+     "note": "engagement-program.purpose and engagement-program.signs[] hold it",
      "fields": [],
-     "holder": null
+     "holder": "engagement-program"
     },
     {
      "item": "Whether the business itself or one named person holds the membership",
@@ -1067,7 +1102,7 @@
      "item": "Approval before the cost is taken on, with who gave it and when",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.answer, decision-record.provenance.approved_by and decision-record.provenance.approved_at hold it; the join, keep or leave decision is owed and has no module yet",
+     "note": "decision-record.answer, decision-record.provenance.approved_by and decision-record.provenance.approved_at hold it; this activity opens the question whether to join as a decision-record",
      "fields": [],
      "holder": "decision-record"
     }
@@ -1095,9 +1130,9 @@
      "item": "The goals set for the partnership and the measure of success for each",
      "state": "absent",
      "fix": "other-record",
-     "note": "partner.purpose carries no measure; engagement-program, drafted and not yet on main, holds the measures in signs",
+     "note": "engagement-program.purpose and engagement-program.signs[] hold it",
      "fields": [],
-     "holder": null
+     "holder": "engagement-program"
     },
     {
      "item": "The tasks each side took on, who does them and by when",
@@ -1119,17 +1154,17 @@
      "item": "Whether each goal was met",
      "state": "absent",
      "fix": "other-record",
-     "note": "no field of partner holds a result; relationship-assessment, drafted and not yet on main, is the dated judgement it belongs to, and its draft has no result for each sign the engagement program set",
+     "note": "relationship-assessment.signs[].sign and relationship-assessment.signs[].seen hold it",
      "fields": [],
-     "holder": null
+     "holder": "relationship-assessment"
     },
     {
      "item": "What got in the way and what has changed since the last review",
      "state": "absent",
      "fix": "other-record",
-     "note": "partner.updated says only that something changed; relationship-assessment, drafted and not yet on main, holds what is weak in gaps, and what changed is read against the judgement before it",
+     "note": "relationship-assessment.gaps[] and relationship-assessment.assessed_on hold it",
      "fields": [],
-     "holder": null
+     "holder": "relationship-assessment"
     },
     {
      "item": "What should change next, and whether to keep, change or leave",
@@ -1163,7 +1198,7 @@
      "item": "The two parties",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.counterparty names the other side and contract.our_role the business's side; this activity writes no record",
+     "note": "contract.counterparty names the other side and contract.our_role the business's side; this activity asks for the contract with a request",
      "fields": [],
      "holder": "contract"
     },
@@ -1469,7 +1504,7 @@
      "item": "The values the code rests on",
      "state": "absent",
      "fix": "other-record",
-     "note": "values.values holds each value with its meaning and the behaviours that show it; this activity reads it and writes nothing",
+     "note": "values.values holds each value with its meaning and the behaviours that show it; this activity reads it and asks for the policy with a request",
      "fields": [],
      "holder": "values"
     },
@@ -1569,9 +1604,9 @@
      "item": "Every deal with a related party, how they are related and who approved it",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.counterparty names the other side and not the connection; interest-declaration, drafted and not yet on main, holds the insider, the interest, the deal in matter and what was done about it. Part of this is not in the source of this row (how the two parties to each deal are related): our own addition.",
+     "note": "interest-declaration.person, interest-declaration.interest, interest-declaration.matter and interest-declaration.answered_by hold it. Part of this is not in the source of this row (how the two parties to each deal are related): our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "interest-declaration"
     },
     {
      "item": "What the owners are told about the business, and how often",
@@ -1737,9 +1772,9 @@
      "item": "When the program will next be reviewed, and by somebody who did not build it",
      "state": "absent",
      "fix": "other-record",
-     "note": "every date on an audit looks back; compliance-program, drafted and not yet on main, holds it in review_on, and its draft does not say who reviews",
+     "note": "policy.review_date holds the day for its rules and audit.auditor who reviews them; the program is read from those records and is none of its own",
      "fields": [],
-     "holder": null
+     "holder": "policy"
     }
    ]
   },
@@ -1887,7 +1922,9 @@
    "alternative": "Decision record on whether to hire outside counsel",
    "basis": "sourced",
    "source": "https://caplaw.org/wp-content/uploads/2024/10/CAPLAW_SampleHeadStartRetainerLetter_2008.pdf",
-   "writes": [],
+   "writes": [
+    "interest-declaration"
+   ],
    "contents": [
     {
      "item": "Who the client is and the work the firm agrees to do",
@@ -1923,10 +1960,15 @@
     },
     {
      "item": "Any conflict of interest the firm disclosed, and whether the business agreed to it",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "no field of legal-matter holds it; interest-declaration, drafted and not yet on main, takes one from outside counsel, with consent in writing as an answer. Part of this is not in the source of this row (disclosure of an actual or particular conflict): see https://www.thebarplan.com/hubfs/Sample%20Forms/Engagement%20Letter%20Basics.pdf?hsLang=en.",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "Part of this is not in the source of this row (disclosure of an actual or particular conflict): see https://www.thebarplan.com/hubfs/Sample%20Forms/Engagement%20Letter%20Basics.pdf?hsLang=en.",
+     "fields": [
+      "interest-declaration.interest",
+      "interest-declaration.whose",
+      "interest-declaration.handled_by",
+      "interest-declaration.answered_by"
+     ],
      "holder": null
     },
     {
@@ -1955,38 +1997,53 @@
    "alternative": "Fixed fee quote for one piece of legal work",
    "basis": "sourced",
    "source": "https://www.fjc.gov/sites/default/files/2012/Hab10C03.pdf",
-   "writes": [],
+   "writes": [
+    "matter-budget"
+   ],
    "contents": [
     {
      "item": "The approach to the matter: how long it needs and the position on each main step",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "legal-matter.exposure is what is at stake; matter-budget, drafted and not yet on main, holds the approach in plan and the time in stages[].by",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "",
+     "fields": [
+      "matter-budget.plan",
+      "matter-budget.stages[].name",
+      "matter-budget.stages[].by"
+     ],
      "holder": null
     },
     {
      "item": "The hourly rate of each person on the work, and why it is fair",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "contract.charges holds the rate for each person or grade, with contract.charges[].basis for why it is fair",
-     "fields": [],
+     "note": "matter-budget.rates[] holds who and at what rate; why it is fair is in contract.charges[].basis",
+     "fields": [
+      "matter-budget.rates[].who",
+      "matter-budget.rates[].rate.value"
+     ],
      "holder": "contract"
     },
     {
      "item": "The work split into stages with the hours expected for each",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "legal-matter.budget is one figure; matter-budget, drafted and not yet on main, holds each stage with its cost, and its draft has no hours",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "",
+     "fields": [
+      "matter-budget.stages[].name",
+      "matter-budget.stages[].hours"
+     ],
      "holder": null
     },
     {
      "item": "Travel, experts, investigators and other costs expected at each stage",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "legal-matter.budget does not tell fees from costs; matter-budget, drafted and not yet on main, holds one cost for each stage, and its draft does not split fees from other costs. Part of this is not in the source of this row (experts and investigators split by stage): see https://legal.nmsu.edu/wp-content/uploads/sites/28/2021/11/NMSU-Outside-Counsel-Guidelines.pdf.",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "Part of this is not in the source of this row (experts and investigators split by stage): see https://legal.nmsu.edu/wp-content/uploads/sites/28/2021/11/NMSU-Outside-Counsel-Guidelines.pdf.",
+     "fields": [
+      "matter-budget.stages[].expenses[].what",
+      "matter-budget.stages[].expenses[].amount.value"
+     ],
      "holder": null
     },
     {
@@ -2015,7 +2072,9 @@
    "alternative": "Matter review note",
    "basis": "sourced",
    "source": "https://www.njsba.org/wp-content/uploads/2024/10/4124E.pdf",
-   "writes": [],
+   "writes": [
+    "counsel-work"
+   ],
    "contents": [
     {
      "item": "Which matter it is and which firm is acting",
@@ -2043,42 +2102,57 @@
     },
     {
      "item": "Work done but not yet billed",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "an invoice holds only what has been billed; counsel-work of kind status-report, drafted and not yet on main, is where the report sits, and its draft has no field for work not yet billed. Not in the source of this row: see https://ohioattorneygeneral.gov/Files/Legal/Outside-Counsel/General-Appointments/Special-Counsel-Quarterly-Status-Report-Template.aspx",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "Not in the source of this row: see https://ohioattorneygeneral.gov/Files/Legal/Outside-Counsel/General-Appointments/Special-Counsel-Quarterly-Status-Report-Template.aspx",
+     "fields": [
+      "counsel-work.unbilled.value",
+      "counsel-work.unbilled.currency"
+     ],
      "holder": null
     },
     {
      "item": "What the next period is expected to cost",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "legal-matter.budget covers the whole matter; counsel-work of kind status-report, drafted and not yet on main, is where the report sits, and its draft has no field for the next period's cost. Part of this is not in the source of this row (the cost of one period; the form asks for the cost still to come of preparation and of trial): see https://ohioattorneygeneral.gov/Files/Legal/Outside-Counsel/General-Appointments/Special-Counsel-Quarterly-Status-Report-Template.aspx",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "Part of this is not in the source of this row (the cost of one period; the form asks for the cost still to come of preparation and of trial): see https://ohioattorneygeneral.gov/Files/Legal/Outside-Counsel/General-Appointments/Special-Counsel-Quarterly-Status-Report-Template.aspx",
+     "fields": [
+      "counsel-work.next_cost.value",
+      "counsel-work.next_cost.currency"
+     ],
      "holder": null
     },
     {
      "item": "Where the matter stands today",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "legal-matter.status says only which state it is in; counsel-work, drafted and not yet on main, holds it in stands",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "",
+     "fields": [
+      "counsel-work.stands"
+     ],
      "holder": null
     },
     {
      "item": "What is coming that matters, and what it could mean",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "legal-matter.exposure names no event; counsel-work, drafted and not yet on main, holds it in next, likely_end and could_cost",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "",
+     "fields": [
+      "counsel-work.next",
+      "counsel-work.likely_end",
+      "counsel-work.could_cost.value"
+     ],
      "holder": null
     },
     {
      "item": "Each piece of finished work counsel delivered, and when it arrived",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "no field of legal-matter holds it; counsel-work, drafted and not yet on main, holds it in document and received_on. Not in the source of this row: APQC's definition of the activity has finished work received and collected, and the list with its days is our own addition.",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "Not in the source of this row: APQC's definition of the activity has finished work received and collected, and the list with its days is our own addition.",
+     "fields": [
+      "counsel-work.document",
+      "counsel-work.received_on"
+     ],
      "holder": null
     }
    ]
@@ -2219,13 +2293,15 @@
    "alternative": "Intellectual property audit report",
    "basis": "sourced",
    "source": "https://intellectual-property-helpdesk.ec.europa.eu/document/download/207f08a6-71c0-4eb4-9b3c-083f822f3cb8_en?filename=india+ip+sme+helpdesk-EA0125071ENN.pdf",
-   "writes": [],
+   "writes": [
+    "ip-use"
+   ],
    "contents": [
     {
      "item": "Each right the business claims, what kind it is and which product it protects",
      "state": "absent",
      "fix": "other-record",
-     "note": "ip-asset.title, ip-asset.right_type and ip-asset.products hold it; the activity reads ip-asset and writes nothing",
+     "note": "ip-asset.title, ip-asset.right_type and ip-asset.products hold it; the activity reads ip-asset and asks for a renewal with a request",
      "fields": [],
      "holder": "ip-asset"
     },
@@ -2271,11 +2347,16 @@
     },
     {
      "item": "Whether someone is infringing it, or it infringes someone else's right, and what is being done",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "legal-matter names no asset; ip-use, drafted and not yet on main, holds the right, who uses it, whether it is allowed, what was done and the matter it became",
-     "fields": [],
-     "holder": null
+     "note": "ip-use holds a use of our right; that the business infringes somebody else's right is a matter of its own, with legal-matter.facts[] and what is being done in legal-matter.tasks[]",
+     "fields": [
+      "ip-use.used_by",
+      "ip-use.allowed",
+      "ip-use.done",
+      "ip-use.matter"
+     ],
+     "holder": "legal-matter"
     }
    ]
   },
@@ -2293,7 +2374,7 @@
      "item": "What the policy is for and which names, marks and works it covers",
      "state": "absent",
      "fix": "other-record",
-     "note": "policy.purpose and policy.scope hold it, with ip-asset as the list of assets; the activity reads policy and writes nothing. Part of this is not in the source of this row (that it covers works (copyright); the source covers marks and logos only): our own addition.",
+     "note": "policy.purpose and policy.scope hold it, with ip-asset as the list of assets; the activity asks for the policy with a request. Part of this is not in the source of this row (that it covers works (copyright); the source covers marks and logos only): our own addition.",
      "fields": [],
      "holder": "policy"
     },
@@ -2353,7 +2434,7 @@
      "item": "Who grants the licence, who receives it and that it is a licence",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.counterparty, contract.our_role (licensor or licensee) and contract.contract_type hold it; the activity's element names contract and it is in neither its reads nor its writes",
+     "note": "contract.counterparty, contract.our_role (licensor or licensee) and contract.contract_type hold it; the activity's element reads the contract",
      "fields": [],
      "holder": "contract"
     },
@@ -2521,9 +2602,9 @@
      "item": "How strong each side's case is, and how likely the business is to lose",
      "state": "absent",
      "fix": "other-record",
-     "note": "legal-matter.outcome is read against a prediction nothing holds; counsel-work, drafted and not yet on main, holds it in likely_end and could_cost. Part of this is not in the source of this row (the chance of losing, given as a number or in words): our own addition.",
+     "note": "counsel-work.likely_end and counsel-work.could_cost.value hold it. Part of this is not in the source of this row (the chance of losing, given as a number or in words): our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "counsel-work"
     },
     {
      "item": "The range a judgment could cost",
@@ -2537,7 +2618,7 @@
      "item": "Whether to settle, defend or do nothing, with the reasons and who approved it",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.options, answer, reasons[] and decided_by hold it; the element's own output, the settle or defend decision, is a kind with no module yet. Part of this is not in the source of this row (defend or do nothing as named choices): our own addition.",
+     "note": "decision-record.options, answer, reasons[] and decided_by hold it; this activity opens the question how the matter is resolved as a decision-record. Part of this is not in the source of this row (defend or do nothing as named choices): our own addition.",
      "fields": [],
      "holder": "decision-record"
     }
@@ -2557,9 +2638,9 @@
      "item": "Who asked, who answers, the date and what it is about",
      "state": "absent",
      "fix": "other-record",
-     "note": "no field of legal-matter says who asked; advice-given, drafted and not yet on main, holds the question, the advisor and heard_on, and its draft does not say who asked",
+     "note": "no field of legal-matter says who asked; legal-opinion.asked_by, given_by, given_on and question hold it",
      "fields": [],
-     "holder": null
+     "holder": "legal-opinion"
     },
     {
      "item": "The question, narrow enough to answer, with the law and the place it turns on",
@@ -2573,9 +2654,9 @@
      "item": "The short answer, and how sure it is",
      "state": "absent",
      "fix": "other-record",
-     "note": "legal-matter.outcome is how a matter ended; advice-given, drafted and not yet on main, holds the answer in said, and its draft does not say how sure the advisor is",
+     "note": "legal-matter.outcome is how a matter ended; legal-opinion.answer and sureness hold it",
      "fields": [],
-     "holder": null
+     "holder": "legal-opinion"
     },
     {
      "item": "The facts the answer rests on",
@@ -2597,9 +2678,9 @@
      "item": "How the rule applies to these facts, with the best argument against the answer",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.reasons holds claims about a choice, not a reading of the law; advice-given, drafted and not yet on main, holds it all in said, and its draft does not keep the argument against apart",
+     "note": "decision-record.reasons holds claims about a choice, not a reading of the law; legal-opinion.answer holds it, and legal-opinion.against the best argument against it",
      "fields": [],
-     "holder": null
+     "holder": "legal-opinion"
     }
    ]
   },
@@ -2657,9 +2738,9 @@
      "item": "Any conflict of interest a side declares",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.terms holds promises, not a declaration; interest-declaration, drafted and not yet on main, holds whose interest it is, the matter and what was done about it",
+     "note": "interest-declaration.interest, interest-declaration.matter and interest-declaration.handled_by hold it",
      "fields": [],
-     "holder": null
+     "holder": "interest-declaration"
     },
     {
      "item": "What was changed from the standard terms to reach agreement",
@@ -2680,7 +2761,8 @@
    "basis": "sourced",
    "source": "https://dpc.sa.gov.au/__data/assets/word_doc/0020/1410068/Better-Together-engagement-plan-template.docx",
    "writes": [
-    "meeting"
+    "meeting",
+    "engagement-program"
    ],
    "contents": [
     {

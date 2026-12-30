@@ -3,8 +3,9 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { PriceTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { MarketingAndSalesAgent, PricingPerformanceComputation, PricingStrategyDecision } from "../../../../shared/owed.ts";
+import { MarketingAndSalesAgent, PricingPerformanceComputation } from "../../../../shared/owed.ts";
 import { Competitor } from "../../../../../records/types/competitor.record.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { PriceList } from "../../../../../records/types/price-list.record.ts";
 import { Segment } from "../../../../../records/types/segment.record.ts";
 import { ValidationPricing } from "../../../../../records/types/validation-pricing.record.ts";
@@ -12,7 +13,7 @@ import { ValidationPricing } from "../../../../../records/types/validation-prici
 // APQC PCF 8.0, element 11494, name: "Determine customer segment specific pricing"
 // APQC PCF 8.0, element 11494, definition: "Defining pricing approaches and price levels for specific customer segments based on value propositions, market conditions, and strategic pricing objectives."
 // Ours, printed from the slots below, name: "Set the price of a product for each customer group"
-// Ours, printed from the slots below, definition: "Set the price of a product for each customer group, so that customers find a product for each customer group worth paying for, and the business earns enough to keep offering it. How much, and for what unit, is stated by the price list record. Which customers it holds for is stated by the segment record and the price list record. The costs it must cover are stated by the validation pricing record. What customers compare it with is stated by the competitor record. A lower price is allowed only by the price list record. How customers answer it is seen from pricing performance, which activity 3.3.3.5 computes. It starts when the pricing strategy decision is taken or pricing performance crosses a line. It reads the price list, segment and validation pricing records. It is held to the pricing strategy record. The marketing and sales agent performs it. It writes the price list record."
+// Ours, printed from the slots below, definition: "Set the price of a product for each customer group, so that customers find a product for each customer group worth paying for, and the business earns enough to keep offering it. How much, and for what unit, is stated by the price list record. Which customers it holds for is stated by the segment record and the price list record. The costs it must cover are stated by the validation pricing record. What customers compare it with is stated by the competitor record. A lower price is allowed only by the price list record. How customers answer it is seen from pricing performance, which activity 3.3.3.5 computes. It starts when the pricing strategy decision is taken or pricing performance crosses a line. It reads the price list, segment and validation pricing records. It is held to the decision record record. The marketing and sales agent performs it. It writes the price list record."
 export const e3_3_3_12: Element = {
   id: "3.3.3.12", level: 4, parent: E3_3_3,
   pcf_id: 11494,
@@ -32,7 +33,7 @@ export const e3_3_3_12: Element = {
     { record: Segment, place: "inside" },
     { record: ValidationPricing, place: "inside" },
   ], CONTRACT_CHOICE),
-  controls: proposed([{ ref: PricingStrategyDecision, source: E3_3_3 }], CONTRACT_CHOICE),
+  controls: proposed([{ ref: DecisionRecord, source: E3_3_3 }], CONTRACT_CHOICE),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),
   trigger: derived(opensOnWhatItReads),
   conditions: derived(readsAndWritesExist),

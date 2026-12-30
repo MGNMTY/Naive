@@ -3,8 +3,9 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { AssessmentTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CollectionDecision, CustomerAccount, DelinquencyPolicyControl, FinanceAgent, Receivables, ReceivablesComputation } from "../../../../shared/owed.ts";
+import { CollectionDecision, DelinquencyPolicyControl, FinanceAgent, Receivables, ReceivablesComputation } from "../../../../shared/owed.ts";
 import { ActivityAssignments } from "../../../../../records/types/activity-assignments.record.ts";
+import { CustomerAccount } from "../../../../../records/types/customer-account.record.ts";
 import { Invoice } from "../../../../../records/types/invoice.record.ts";
 import { Payment } from "../../../../../records/types/payment.record.ts";
 import { Policy } from "../../../../../records/types/policy.record.ts";

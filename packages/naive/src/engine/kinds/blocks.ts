@@ -80,6 +80,111 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "advice-given",
+    "record": "advice-given",
+    "schema": "advice-given.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Advice given follows the case lifecycle",
+    "fallback": "open",
+    "states": {
+      "open": {
+        "stage": "open"
+      },
+      "in-progress": {
+        "stage": "open"
+      },
+      "resolved": {
+        "stage": "done"
+      },
+      "closed": {
+        "stage": "done",
+        "absorbing": true
+      },
+      "withdrawn": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as open"
+      },
+      "start": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person takes {id} on."
+      },
+      "resolve": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person marks {id} resolved once the work is done."
+      },
+      "reopen": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person reopens {id} when the resolution did not hold."
+      },
+      "close": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person closes {id}, confirming the resolution."
+      },
+      "withdraw": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person withdraws {id}."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "open"
+      },
+      {
+        "from": "open",
+        "on": "start",
+        "to": "in-progress"
+      },
+      {
+        "from": "in-progress",
+        "on": "resolve",
+        "to": "resolved"
+      },
+      {
+        "from": "resolved",
+        "on": "reopen",
+        "to": "in-progress"
+      },
+      {
+        "from": "resolved",
+        "on": "close",
+        "to": "closed"
+      },
+      {
+        "from": "open",
+        "on": "withdraw",
+        "to": "withdrawn"
+      },
+      {
+        "from": "in-progress",
+        "on": "withdraw",
+        "to": "withdrawn"
+      }
+    ]
+  },
+  {
     "kind": "advocacy-position",
     "record": "advocacy-position",
     "schema": "advocacy-position.schema.json",
@@ -323,6 +428,121 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "proposed",
         "on": "retire-proposed",
         "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "asset-booking",
+    "record": "asset-booking",
+    "schema": "asset-booking.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Asset booking follows the request lifecycle",
+    "fallback": "draft",
+    "states": {
+      "draft": {
+        "stage": "proposed"
+      },
+      "submitted": {
+        "stage": "open"
+      },
+      "approved": {
+        "stage": "open"
+      },
+      "rejected": {
+        "stage": "gone",
+        "absorbing": true
+      },
+      "fulfilled": {
+        "stage": "done",
+        "absorbing": true
+      },
+      "cancelled": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as draft"
+      },
+      "submit": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
+      },
+      "approve": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person approves {id}, because approving is the business standing behind it."
+      },
+      "reject": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person turns {id} down."
+      },
+      "fulfil": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person records that an approved {id} was carried out."
+      },
+      "cancel": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
+      },
+      "cancel-draft": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "submit",
+        "to": "submitted"
+      },
+      {
+        "from": "submitted",
+        "on": "approve",
+        "to": "approved"
+      },
+      {
+        "from": "submitted",
+        "on": "reject",
+        "to": "rejected"
+      },
+      {
+        "from": "approved",
+        "on": "fulfil",
+        "to": "fulfilled"
+      },
+      {
+        "from": "approved",
+        "on": "cancel",
+        "to": "cancelled"
+      },
+      {
+        "from": "draft",
+        "on": "cancel-draft",
+        "to": "cancelled"
       }
     ]
   },
@@ -1992,6 +2212,187 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "construction-plan",
+    "record": "construction-plan",
+    "schema": "construction-plan.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Construction plan follows the program lifecycle",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "open"
+      },
+      "on-hold": {
+        "stage": "open"
+      },
+      "completed": {
+        "stage": "done",
+        "absorbing": true
+      },
+      "cancelled": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as proposed"
+      },
+      "activate": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} in force."
+      },
+      "pause": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person pauses {id}."
+      },
+      "resume": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person resumes {id}."
+      },
+      "complete": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person marks {id} completed."
+      },
+      "cancel": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person cancels {id}."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "pause",
+        "to": "on-hold"
+      },
+      {
+        "from": "on-hold",
+        "on": "resume",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "complete",
+        "to": "completed"
+      },
+      {
+        "from": "proposed",
+        "on": "cancel",
+        "to": "cancelled"
+      },
+      {
+        "from": "active",
+        "on": "cancel",
+        "to": "cancelled"
+      },
+      {
+        "from": "on-hold",
+        "on": "cancel",
+        "to": "cancelled"
+      }
+    ]
+  },
+  {
+    "kind": "content-group",
+    "record": "content-group",
+    "schema": "content-group.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Content group follows the register lifecycle",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as proposed"
+      },
+      "activate": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} in force."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      },
+      "retire-proposed": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "proposed",
+        "on": "retire-proposed",
+        "to": "retired"
+      }
+    ]
+  },
+  {
     "kind": "continuity-plan",
     "record": "continuity-plan",
     "schema": "continuity-plan.schema.json",
@@ -2509,6 +2910,219 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "cost-estimate",
+    "record": "cost-estimate",
+    "schema": "cost-estimate.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Cost estimate follows the document lifecycle",
+    "fallback": "draft",
+    "states": {
+      "draft": {
+        "stage": "proposed"
+      },
+      "in-review": {
+        "stage": "open"
+      },
+      "approved": {
+        "stage": "done"
+      },
+      "superseded": {
+        "stage": "gone",
+        "absorbing": true
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as draft"
+      },
+      "submit": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
+      },
+      "revise": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person takes {id} back to rework it."
+      },
+      "approve": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person approves {id}, because approving is the business standing behind it."
+      },
+      "supersede": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person replaces an approved {id} with a newer one."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id}, because retiring takes it out of force."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "submit",
+        "to": "in-review"
+      },
+      {
+        "from": "in-review",
+        "on": "revise",
+        "to": "draft"
+      },
+      {
+        "from": "in-review",
+        "on": "approve",
+        "to": "approved"
+      },
+      {
+        "from": "approved",
+        "on": "supersede",
+        "to": "superseded"
+      },
+      {
+        "from": "approved",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "draft",
+        "on": "retire",
+        "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "counsel-work",
+    "record": "counsel-work",
+    "schema": "counsel-work.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Counsel work follows the case lifecycle",
+    "fallback": "open",
+    "states": {
+      "open": {
+        "stage": "open"
+      },
+      "in-progress": {
+        "stage": "open",
+        "still_open": [
+          "due"
+        ]
+      },
+      "resolved": {
+        "stage": "done"
+      },
+      "closed": {
+        "stage": "done",
+        "absorbing": true
+      },
+      "withdrawn": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as open"
+      },
+      "start": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person takes {id} on."
+      },
+      "resolve": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person marks {id} resolved once the work is done."
+      },
+      "reopen": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person reopens {id} when the resolution did not hold."
+      },
+      "close": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person closes {id}, confirming the resolution."
+      },
+      "withdraw": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person withdraws {id}."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "open"
+      },
+      {
+        "from": "open",
+        "on": "start",
+        "to": "in-progress"
+      },
+      {
+        "from": "in-progress",
+        "on": "resolve",
+        "to": "resolved"
+      },
+      {
+        "from": "resolved",
+        "on": "reopen",
+        "to": "in-progress"
+      },
+      {
+        "from": "resolved",
+        "on": "close",
+        "to": "closed"
+      },
+      {
+        "from": "open",
+        "on": "withdraw",
+        "to": "withdrawn"
+      },
+      {
+        "from": "in-progress",
+        "on": "withdraw",
+        "to": "withdrawn"
+      }
+    ]
+  },
+  {
     "kind": "crisis-arrangement",
     "record": "crisis-arrangement",
     "schema": "crisis-arrangement.schema.json",
@@ -2614,6 +3228,84 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "customer-account",
+    "record": "customer-account",
+    "schema": "customer-account.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Customer account follows the register lifecycle",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "done",
+        "still_open": [
+          "contacts",
+          "contact_points",
+          "contact_rhythm",
+          "actions",
+          "memberships"
+        ]
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as proposed"
+      },
+      "activate": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} in force."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      },
+      "retire-proposed": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "proposed",
+        "on": "retire-proposed",
+        "to": "retired"
+      }
+    ]
+  },
+  {
     "kind": "customer-journey",
     "record": "customer-journey",
     "schema": "customer-journey.schema.json",
@@ -2660,6 +3352,111 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "by": "code-or-person",
         "agent": "hold",
         "why": "Naive's code or a person takes {id} back to rework it."
+      },
+      "approve": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person approves {id}, because approving is the business standing behind it."
+      },
+      "supersede": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person replaces an approved {id} with a newer one."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id}, because retiring takes it out of force."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "submit",
+        "to": "in-review"
+      },
+      {
+        "from": "in-review",
+        "on": "revise",
+        "to": "draft"
+      },
+      {
+        "from": "in-review",
+        "on": "approve",
+        "to": "approved"
+      },
+      {
+        "from": "approved",
+        "on": "supersede",
+        "to": "superseded"
+      },
+      {
+        "from": "approved",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "draft",
+        "on": "retire",
+        "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "customer-requirement",
+    "record": "customer-requirement",
+    "schema": "customer-requirement.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Customer requirement follows the document lifecycle",
+    "fallback": "draft",
+    "states": {
+      "draft": {
+        "stage": "proposed"
+      },
+      "in-review": {
+        "stage": "open"
+      },
+      "approved": {
+        "stage": "done"
+      },
+      "superseded": {
+        "stage": "gone",
+        "absorbing": true
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as draft"
+      },
+      "submit": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
+      },
+      "revise": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person takes {id} back to rework it."
       },
       "approve": {
         "class": "act",
@@ -2937,6 +3734,77 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "data-set",
+    "record": "data-set",
+    "schema": "data-set.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Data set follows the register lifecycle",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as proposed"
+      },
+      "activate": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} in force."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      },
+      "retire-proposed": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "proposed",
+        "on": "retire-proposed",
+        "to": "retired"
+      }
+    ]
+  },
+  {
     "kind": "departure",
     "record": "departure",
     "schema": "departure.schema.json",
@@ -3137,6 +4005,182 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "distribution-limit",
+    "record": "distribution-limit",
+    "schema": "distribution-limit.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Distribution limit follows the register lifecycle",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as proposed"
+      },
+      "activate": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} in force."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      },
+      "retire-proposed": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "proposed",
+        "on": "retire-proposed",
+        "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "ehs-event",
+    "record": "ehs-event",
+    "schema": "ehs-event.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Safety or environmental event follows the case lifecycle",
+    "fallback": "open",
+    "states": {
+      "open": {
+        "stage": "open"
+      },
+      "in-progress": {
+        "stage": "open"
+      },
+      "resolved": {
+        "stage": "done"
+      },
+      "closed": {
+        "stage": "done",
+        "absorbing": true
+      },
+      "withdrawn": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as open"
+      },
+      "start": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person takes {id} on."
+      },
+      "resolve": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person marks {id} resolved once the work is done."
+      },
+      "reopen": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person reopens {id} when the resolution did not hold."
+      },
+      "close": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person closes {id}, confirming the resolution."
+      },
+      "withdraw": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person withdraws {id}."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "open"
+      },
+      {
+        "from": "open",
+        "on": "start",
+        "to": "in-progress"
+      },
+      {
+        "from": "in-progress",
+        "on": "resolve",
+        "to": "resolved"
+      },
+      {
+        "from": "resolved",
+        "on": "reopen",
+        "to": "in-progress"
+      },
+      {
+        "from": "resolved",
+        "on": "close",
+        "to": "closed"
+      },
+      {
+        "from": "open",
+        "on": "withdraw",
+        "to": "withdrawn"
+      },
+      {
+        "from": "in-progress",
+        "on": "withdraw",
+        "to": "withdrawn"
+      }
+    ]
+  },
+  {
     "kind": "element-retirement",
     "record": "element-retirement",
     "schema": "element-retirement.schema.json",
@@ -3248,6 +4292,111 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "draft",
         "on": "cancel-draft",
         "to": "cancelled"
+      }
+    ]
+  },
+  {
+    "kind": "emergency-plan",
+    "record": "emergency-plan",
+    "schema": "emergency-plan.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Emergency plan follows the document lifecycle",
+    "fallback": "draft",
+    "states": {
+      "draft": {
+        "stage": "proposed"
+      },
+      "in-review": {
+        "stage": "open"
+      },
+      "approved": {
+        "stage": "done"
+      },
+      "superseded": {
+        "stage": "gone",
+        "absorbing": true
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as draft"
+      },
+      "submit": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
+      },
+      "revise": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person takes {id} back to rework it."
+      },
+      "approve": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person approves {id}, because approving is the business standing behind it."
+      },
+      "supersede": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person replaces an approved {id} with a newer one."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id}, because retiring takes it out of force."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "submit",
+        "to": "in-review"
+      },
+      {
+        "from": "in-review",
+        "on": "revise",
+        "to": "draft"
+      },
+      {
+        "from": "in-review",
+        "on": "approve",
+        "to": "approved"
+      },
+      {
+        "from": "approved",
+        "on": "supersede",
+        "to": "superseded"
+      },
+      {
+        "from": "approved",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "draft",
+        "on": "retire",
+        "to": "retired"
       }
     ]
   },
@@ -3747,6 +4896,182 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "draft",
         "on": "void-draft",
         "to": "void"
+      }
+    ]
+  },
+  {
+    "kind": "engagement-program",
+    "record": "engagement-program",
+    "schema": "engagement-program.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Engagement program follows the document lifecycle",
+    "fallback": "draft",
+    "states": {
+      "draft": {
+        "stage": "proposed"
+      },
+      "in-review": {
+        "stage": "open"
+      },
+      "approved": {
+        "stage": "done"
+      },
+      "superseded": {
+        "stage": "gone",
+        "absorbing": true
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as draft"
+      },
+      "submit": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
+      },
+      "revise": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person takes {id} back to rework it."
+      },
+      "approve": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person approves {id}, because approving is the business standing behind it."
+      },
+      "supersede": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person replaces an approved {id} with a newer one."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id}, because retiring takes it out of force."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "submit",
+        "to": "in-review"
+      },
+      {
+        "from": "in-review",
+        "on": "revise",
+        "to": "draft"
+      },
+      {
+        "from": "in-review",
+        "on": "approve",
+        "to": "approved"
+      },
+      {
+        "from": "approved",
+        "on": "supersede",
+        "to": "superseded"
+      },
+      {
+        "from": "approved",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "draft",
+        "on": "retire",
+        "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "environmental-aspect",
+    "record": "environmental-aspect",
+    "schema": "environmental-aspect.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Environmental aspect follows the register lifecycle",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as proposed"
+      },
+      "activate": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} in force."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      },
+      "retire-proposed": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "proposed",
+        "on": "retire-proposed",
+        "to": "retired"
       }
     ]
   },
@@ -5175,6 +6500,111 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "interest-declaration",
+    "record": "interest-declaration",
+    "schema": "interest-declaration.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Interest declaration follows the case lifecycle",
+    "fallback": "open",
+    "states": {
+      "open": {
+        "stage": "open"
+      },
+      "in-progress": {
+        "stage": "open"
+      },
+      "resolved": {
+        "stage": "done"
+      },
+      "closed": {
+        "stage": "done",
+        "absorbing": true
+      },
+      "withdrawn": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as open"
+      },
+      "start": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person takes {id} on."
+      },
+      "resolve": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person marks {id} resolved once the work is done."
+      },
+      "reopen": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person reopens {id} when the resolution did not hold."
+      },
+      "close": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person closes {id}, confirming the resolution."
+      },
+      "withdraw": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person withdraws {id}."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "open"
+      },
+      {
+        "from": "open",
+        "on": "start",
+        "to": "in-progress"
+      },
+      {
+        "from": "in-progress",
+        "on": "resolve",
+        "to": "resolved"
+      },
+      {
+        "from": "resolved",
+        "on": "reopen",
+        "to": "in-progress"
+      },
+      {
+        "from": "resolved",
+        "on": "close",
+        "to": "closed"
+      },
+      {
+        "from": "open",
+        "on": "withdraw",
+        "to": "withdrawn"
+      },
+      {
+        "from": "in-progress",
+        "on": "withdraw",
+        "to": "withdrawn"
+      }
+    ]
+  },
+  {
     "kind": "inventory-item",
     "record": "inventory-item",
     "schema": "inventory-item.schema.json",
@@ -5426,6 +6856,111 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "proposed",
         "on": "retire-proposed",
         "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "ip-use",
+    "record": "ip-use",
+    "schema": "ip-use.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Use of intellectual property follows the case lifecycle",
+    "fallback": "open",
+    "states": {
+      "open": {
+        "stage": "open"
+      },
+      "in-progress": {
+        "stage": "open"
+      },
+      "resolved": {
+        "stage": "done"
+      },
+      "closed": {
+        "stage": "done",
+        "absorbing": true
+      },
+      "withdrawn": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as open"
+      },
+      "start": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person takes {id} on."
+      },
+      "resolve": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person marks {id} resolved once the work is done."
+      },
+      "reopen": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person reopens {id} when the resolution did not hold."
+      },
+      "close": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person closes {id}, confirming the resolution."
+      },
+      "withdraw": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person withdraws {id}."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "open"
+      },
+      {
+        "from": "open",
+        "on": "start",
+        "to": "in-progress"
+      },
+      {
+        "from": "in-progress",
+        "on": "resolve",
+        "to": "resolved"
+      },
+      {
+        "from": "resolved",
+        "on": "reopen",
+        "to": "in-progress"
+      },
+      {
+        "from": "resolved",
+        "on": "close",
+        "to": "closed"
+      },
+      {
+        "from": "open",
+        "on": "withdraw",
+        "to": "withdrawn"
+      },
+      {
+        "from": "in-progress",
+        "on": "withdraw",
+        "to": "withdrawn"
       }
     ]
   },
@@ -6801,6 +8336,111 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "maintenance-procedure",
+    "record": "maintenance-procedure",
+    "schema": "maintenance-procedure.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Maintenance procedure follows the document lifecycle",
+    "fallback": "draft",
+    "states": {
+      "draft": {
+        "stage": "proposed"
+      },
+      "in-review": {
+        "stage": "open"
+      },
+      "approved": {
+        "stage": "done"
+      },
+      "superseded": {
+        "stage": "gone",
+        "absorbing": true
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as draft"
+      },
+      "submit": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
+      },
+      "revise": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person takes {id} back to rework it."
+      },
+      "approve": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person approves {id}, because approving is the business standing behind it."
+      },
+      "supersede": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person replaces an approved {id} with a newer one."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id}, because retiring takes it out of force."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "submit",
+        "to": "in-review"
+      },
+      {
+        "from": "in-review",
+        "on": "revise",
+        "to": "draft"
+      },
+      {
+        "from": "in-review",
+        "on": "approve",
+        "to": "approved"
+      },
+      {
+        "from": "approved",
+        "on": "supersede",
+        "to": "superseded"
+      },
+      {
+        "from": "approved",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "draft",
+        "on": "retire",
+        "to": "retired"
+      }
+    ]
+  },
+  {
     "kind": "market-study",
     "record": "market-study",
     "schema": "market-study.schema.json",
@@ -6914,6 +8554,182 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "at": "status",
     "part_id": null,
     "says": "Marketing plan follows the document lifecycle",
+    "fallback": "draft",
+    "states": {
+      "draft": {
+        "stage": "proposed"
+      },
+      "in-review": {
+        "stage": "open"
+      },
+      "approved": {
+        "stage": "done"
+      },
+      "superseded": {
+        "stage": "gone",
+        "absorbing": true
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as draft"
+      },
+      "submit": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
+      },
+      "revise": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person takes {id} back to rework it."
+      },
+      "approve": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person approves {id}, because approving is the business standing behind it."
+      },
+      "supersede": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person replaces an approved {id} with a newer one."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id}, because retiring takes it out of force."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "submit",
+        "to": "in-review"
+      },
+      {
+        "from": "in-review",
+        "on": "revise",
+        "to": "draft"
+      },
+      {
+        "from": "in-review",
+        "on": "approve",
+        "to": "approved"
+      },
+      {
+        "from": "approved",
+        "on": "supersede",
+        "to": "superseded"
+      },
+      {
+        "from": "approved",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "draft",
+        "on": "retire",
+        "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "material-topic",
+    "record": "material-topic",
+    "schema": "material-topic.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Material topic follows the register lifecycle",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as proposed"
+      },
+      "activate": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} in force."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      },
+      "retire-proposed": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "proposed",
+        "on": "retire-proposed",
+        "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "matter-budget",
+    "record": "matter-budget",
+    "schema": "matter-budget.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Matter budget follows the document lifecycle",
     "fallback": "draft",
     "states": {
       "draft": {
@@ -7640,6 +9456,221 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "organizational-change",
+    "record": "organizational-change",
+    "schema": "organizational-change.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Organizational change follows the program lifecycle",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "open"
+      },
+      "on-hold": {
+        "stage": "open"
+      },
+      "completed": {
+        "stage": "done",
+        "absorbing": true
+      },
+      "cancelled": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as proposed"
+      },
+      "activate": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} in force."
+      },
+      "pause": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person pauses {id}."
+      },
+      "resume": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person resumes {id}."
+      },
+      "complete": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person marks {id} completed."
+      },
+      "cancel": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person cancels {id}."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "pause",
+        "to": "on-hold"
+      },
+      {
+        "from": "on-hold",
+        "on": "resume",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "complete",
+        "to": "completed"
+      },
+      {
+        "from": "proposed",
+        "on": "cancel",
+        "to": "cancelled"
+      },
+      {
+        "from": "active",
+        "on": "cancel",
+        "to": "cancelled"
+      },
+      {
+        "from": "on-hold",
+        "on": "cancel",
+        "to": "cancelled"
+      }
+    ]
+  },
+  {
+    "kind": "part-disposition",
+    "record": "part-disposition",
+    "schema": "part-disposition.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Part disposition follows the case lifecycle",
+    "fallback": "open",
+    "states": {
+      "open": {
+        "stage": "open"
+      },
+      "in-progress": {
+        "stage": "open"
+      },
+      "resolved": {
+        "stage": "done"
+      },
+      "closed": {
+        "stage": "done",
+        "absorbing": true
+      },
+      "withdrawn": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as open"
+      },
+      "start": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person takes {id} on."
+      },
+      "resolve": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person marks {id} resolved once the work is done."
+      },
+      "reopen": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person reopens {id} when the resolution did not hold."
+      },
+      "close": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person closes {id}, confirming the resolution."
+      },
+      "withdraw": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person withdraws {id}."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "open"
+      },
+      {
+        "from": "open",
+        "on": "start",
+        "to": "in-progress"
+      },
+      {
+        "from": "in-progress",
+        "on": "resolve",
+        "to": "resolved"
+      },
+      {
+        "from": "resolved",
+        "on": "reopen",
+        "to": "in-progress"
+      },
+      {
+        "from": "resolved",
+        "on": "close",
+        "to": "closed"
+      },
+      {
+        "from": "open",
+        "on": "withdraw",
+        "to": "withdrawn"
+      },
+      {
+        "from": "in-progress",
+        "on": "withdraw",
+        "to": "withdrawn"
+      }
+    ]
+  },
+  {
     "kind": "partner",
     "record": "partner",
     "schema": "partner.schema.json",
@@ -7707,6 +9738,120 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "proposed",
         "on": "retire-proposed",
         "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "partner-course",
+    "record": "partner-course",
+    "schema": "partner-course.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Partner course follows the program lifecycle",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "open",
+        "still_open": [
+          "sessions",
+          "finished"
+        ]
+      },
+      "on-hold": {
+        "stage": "open"
+      },
+      "completed": {
+        "stage": "done",
+        "absorbing": true
+      },
+      "cancelled": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as proposed"
+      },
+      "activate": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} in force."
+      },
+      "pause": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person pauses {id}."
+      },
+      "resume": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person resumes {id}."
+      },
+      "complete": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person marks {id} completed."
+      },
+      "cancel": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person cancels {id}."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "pause",
+        "to": "on-hold"
+      },
+      {
+        "from": "on-hold",
+        "on": "resume",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "complete",
+        "to": "completed"
+      },
+      {
+        "from": "proposed",
+        "on": "cancel",
+        "to": "cancelled"
+      },
+      {
+        "from": "active",
+        "on": "cancel",
+        "to": "cancelled"
+      },
+      {
+        "from": "on-hold",
+        "on": "cancel",
+        "to": "cancelled"
       }
     ]
   },
@@ -8271,6 +10416,182 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "plant-alarm",
+    "record": "plant-alarm",
+    "schema": "plant-alarm.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Plant alarm follows the register lifecycle",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as proposed"
+      },
+      "activate": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} in force."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      },
+      "retire-proposed": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "proposed",
+        "on": "retire-proposed",
+        "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "plant-event",
+    "record": "plant-event",
+    "schema": "plant-event.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Plant event follows the case lifecycle",
+    "fallback": "open",
+    "states": {
+      "open": {
+        "stage": "open"
+      },
+      "in-progress": {
+        "stage": "open"
+      },
+      "resolved": {
+        "stage": "done"
+      },
+      "closed": {
+        "stage": "done",
+        "absorbing": true
+      },
+      "withdrawn": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as open"
+      },
+      "start": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person takes {id} on."
+      },
+      "resolve": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person marks {id} resolved once the work is done."
+      },
+      "reopen": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person reopens {id} when the resolution did not hold."
+      },
+      "close": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person closes {id}, confirming the resolution."
+      },
+      "withdraw": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person withdraws {id}."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "open"
+      },
+      {
+        "from": "open",
+        "on": "start",
+        "to": "in-progress"
+      },
+      {
+        "from": "in-progress",
+        "on": "resolve",
+        "to": "resolved"
+      },
+      {
+        "from": "resolved",
+        "on": "reopen",
+        "to": "in-progress"
+      },
+      {
+        "from": "resolved",
+        "on": "close",
+        "to": "closed"
+      },
+      {
+        "from": "open",
+        "on": "withdraw",
+        "to": "withdrawn"
+      },
+      {
+        "from": "in-progress",
+        "on": "withdraw",
+        "to": "withdrawn"
+      }
+    ]
+  },
+  {
     "kind": "policy",
     "record": "policy",
     "schema": "policy.schema.json",
@@ -8780,6 +11101,77 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "prioritization-model",
+    "record": "prioritization-model",
+    "schema": "prioritization-model.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Prioritization model follows the register lifecycle",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as proposed"
+      },
+      "activate": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} in force."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      },
+      "retire-proposed": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "proposed",
+        "on": "retire-proposed",
+        "to": "retired"
+      }
+    ]
+  },
+  {
     "kind": "process",
     "record": "process",
     "schema": "process.schema.json",
@@ -8847,6 +11239,105 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "draft",
         "on": "drop-draft",
         "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "process-improvement",
+    "record": "process-improvement",
+    "schema": "process-improvement.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Process improvement follows the improvement lifecycle",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "applied": {
+        "stage": "open"
+      },
+      "measured": {
+        "stage": "open"
+      },
+      "kept": {
+        "stage": "done",
+        "absorbing": true
+      },
+      "reverted": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as proposed"
+      },
+      "apply": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} into the way the work is done."
+      },
+      "measure": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person marks {id} measured, once the days to compare have passed. An agent's try waits for a person."
+      },
+      "keep": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person decides that {id} is kept."
+      },
+      "revert": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person marks {id} put back, because it made a figure worse or twice moved nothing. An agent's try waits for a person."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "apply",
+        "to": "applied"
+      },
+      {
+        "from": "applied",
+        "on": "measure",
+        "to": "measured"
+      },
+      {
+        "from": "measured",
+        "on": "measure",
+        "to": "measured"
+      },
+      {
+        "from": "measured",
+        "on": "keep",
+        "to": "kept"
+      },
+      {
+        "from": "applied",
+        "on": "revert",
+        "to": "reverted"
+      },
+      {
+        "from": "measured",
+        "on": "revert",
+        "to": "reverted"
       }
     ]
   },
@@ -8952,6 +11443,245 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "draft",
         "on": "retire",
         "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "product",
+    "record": "product",
+    "schema": "product.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "A product is an idea, is built, is offered and is withdrawn, in that order. Only a person offers it or withdraws it (EE-610). An agent's draft and its move to building are written at once, and its edit of a live or retired one waits for a person (EE-660)",
+    "fallback": "idea",
+    "states": {
+      "idea": {
+        "stage": "proposed"
+      },
+      "building": {
+        "stage": "open"
+      },
+      "live": {
+        "stage": "done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "propose": {
+        "class": "act",
+        "by": "anyone",
+        "why": "anyone writes {id} first, an agent included, because a draft commits the business to nothing"
+      },
+      "build": {
+        "class": "act",
+        "by": "anyone",
+        "why": "anyone moves {id} to building, an agent included, because nothing is offered yet"
+      },
+      "launch": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person marks {id} live, because what the business offers commits it"
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person retires {id}, because what the business stops offering commits it too"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "propose",
+        "to": "idea"
+      },
+      {
+        "from": "idea",
+        "on": "build",
+        "to": "building"
+      },
+      {
+        "from": "building",
+        "on": "launch",
+        "to": "live"
+      },
+      {
+        "from": "live",
+        "on": "retire",
+        "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "product-capability",
+    "record": "product-capability",
+    "schema": "product-capability.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "A capability is proposed, is built, is live and is retired, in that order. Only a person makes it live or retires it (EE-610). An agent's draft and its move to building are written at once, and its edit of a live or retired one waits for a person (EE-660)",
+    "fallback": null,
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "building": {
+        "stage": "open"
+      },
+      "live": {
+        "stage": "done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "propose": {
+        "class": "act",
+        "by": "anyone",
+        "why": "anyone writes {id} first, an agent included, because a draft commits the business to nothing"
+      },
+      "build": {
+        "class": "act",
+        "by": "anyone",
+        "why": "anyone moves {id} to building, an agent included, because nothing is offered yet"
+      },
+      "launch": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person marks {id} live, because what the business offers commits it"
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person retires {id}, because what the business stops offering commits it too"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "propose",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "build",
+        "to": "building"
+      },
+      {
+        "from": "building",
+        "on": "launch",
+        "to": "live"
+      },
+      {
+        "from": "live",
+        "on": "retire",
+        "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "product-phase",
+    "record": "product",
+    "schema": "product.schema.json",
+    "field": "phase",
+    "list": null,
+    "at": "phase",
+    "part_id": null,
+    "own_field_only": true,
+    "says": "One offering's own phase, moved by a person one step at a time",
+    "fallback": "discovery",
+    "states": {
+      "discovery": {
+        "stage": "open"
+      },
+      "validation": {
+        "stage": "open"
+      },
+      "beachhead": {
+        "stage": "open"
+      },
+      "scale": {
+        "stage": "open"
+      },
+      "platform": {
+        "stage": "open"
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "anyone",
+        "why": "anyone adds {id} in Discovery, an agent included, because a draft commits the business to nothing"
+      },
+      "advance": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person moves {id} to its next phase."
+      },
+      "recycle": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person sends {id} back a phase."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "discovery"
+      },
+      {
+        "from": "discovery",
+        "on": "advance",
+        "to": "validation"
+      },
+      {
+        "from": "validation",
+        "on": "advance",
+        "to": "beachhead"
+      },
+      {
+        "from": "beachhead",
+        "on": "advance",
+        "to": "scale"
+      },
+      {
+        "from": "scale",
+        "on": "advance",
+        "to": "platform"
+      },
+      {
+        "from": "validation",
+        "on": "recycle",
+        "to": "discovery"
+      },
+      {
+        "from": "beachhead",
+        "on": "recycle",
+        "to": "validation"
+      },
+      {
+        "from": "scale",
+        "on": "recycle",
+        "to": "beachhead"
+      },
+      {
+        "from": "platform",
+        "on": "recycle",
+        "to": "scale"
       }
     ]
   },
@@ -9067,6 +11797,111 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "approved",
         "on": "cancel",
         "to": "cancelled"
+      }
+    ]
+  },
+  {
+    "kind": "production-strategy",
+    "record": "production-strategy",
+    "schema": "production-strategy.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Production strategy follows the document lifecycle",
+    "fallback": "draft",
+    "states": {
+      "draft": {
+        "stage": "proposed"
+      },
+      "in-review": {
+        "stage": "open"
+      },
+      "approved": {
+        "stage": "done"
+      },
+      "superseded": {
+        "stage": "gone",
+        "absorbing": true
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as draft"
+      },
+      "submit": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
+      },
+      "revise": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person takes {id} back to rework it."
+      },
+      "approve": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person approves {id}, because approving is the business standing behind it."
+      },
+      "supersede": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person replaces an approved {id} with a newer one."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id}, because retiring takes it out of force."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "submit",
+        "to": "in-review"
+      },
+      {
+        "from": "in-review",
+        "on": "revise",
+        "to": "draft"
+      },
+      {
+        "from": "in-review",
+        "on": "approve",
+        "to": "approved"
+      },
+      {
+        "from": "approved",
+        "on": "supersede",
+        "to": "superseded"
+      },
+      {
+        "from": "approved",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "draft",
+        "on": "retire",
+        "to": "retired"
       }
     ]
   },
@@ -9248,6 +12083,116 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "proposed",
         "on": "retire-proposed",
         "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "project-step",
+    "record": "project-step",
+    "schema": "project-step.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Project step follows the program lifecycle",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "open"
+      },
+      "on-hold": {
+        "stage": "open"
+      },
+      "completed": {
+        "stage": "done",
+        "absorbing": true
+      },
+      "cancelled": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as proposed"
+      },
+      "activate": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} in force."
+      },
+      "pause": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person pauses {id}."
+      },
+      "resume": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person resumes {id}."
+      },
+      "complete": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person marks {id} completed."
+      },
+      "cancel": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person cancels {id}."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "pause",
+        "to": "on-hold"
+      },
+      {
+        "from": "on-hold",
+        "on": "resume",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "complete",
+        "to": "completed"
+      },
+      {
+        "from": "proposed",
+        "on": "cancel",
+        "to": "cancelled"
+      },
+      {
+        "from": "active",
+        "on": "cancel",
+        "to": "cancelled"
+      },
+      {
+        "from": "on-hold",
+        "on": "cancel",
+        "to": "cancelled"
       }
     ]
   },
@@ -9454,6 +12399,182 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         ],
         "on": "cancel",
         "to": "cancelled"
+      }
+    ]
+  },
+  {
+    "kind": "quality-characteristic",
+    "record": "quality-characteristic",
+    "schema": "quality-characteristic.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Quality characteristic follows the register lifecycle",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as proposed"
+      },
+      "activate": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} in force."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      },
+      "retire-proposed": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "proposed",
+        "on": "retire-proposed",
+        "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "quality-standard",
+    "record": "quality-standard",
+    "schema": "quality-standard.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Quality standard follows the document lifecycle",
+    "fallback": "draft",
+    "states": {
+      "draft": {
+        "stage": "proposed"
+      },
+      "in-review": {
+        "stage": "open"
+      },
+      "approved": {
+        "stage": "done"
+      },
+      "superseded": {
+        "stage": "gone",
+        "absorbing": true
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as draft"
+      },
+      "submit": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
+      },
+      "revise": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person takes {id} back to rework it."
+      },
+      "approve": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person approves {id}, because approving is the business standing behind it."
+      },
+      "supersede": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person replaces an approved {id} with a newer one."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id}, because retiring takes it out of force."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "submit",
+        "to": "in-review"
+      },
+      {
+        "from": "in-review",
+        "on": "revise",
+        "to": "draft"
+      },
+      {
+        "from": "in-review",
+        "on": "approve",
+        "to": "approved"
+      },
+      {
+        "from": "approved",
+        "on": "supersede",
+        "to": "superseded"
+      },
+      {
+        "from": "approved",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "draft",
+        "on": "retire",
+        "to": "retired"
       }
     ]
   },
@@ -9861,6 +12982,121 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "requested",
         "on": "withdraw",
         "to": "withdrawn"
+      }
+    ]
+  },
+  {
+    "kind": "request-for-quotation",
+    "record": "request-for-quotation",
+    "schema": "request-for-quotation.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Request for quotation follows the request lifecycle",
+    "fallback": "draft",
+    "states": {
+      "draft": {
+        "stage": "proposed"
+      },
+      "submitted": {
+        "stage": "open"
+      },
+      "approved": {
+        "stage": "open"
+      },
+      "rejected": {
+        "stage": "gone",
+        "absorbing": true
+      },
+      "fulfilled": {
+        "stage": "done",
+        "absorbing": true
+      },
+      "cancelled": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as draft"
+      },
+      "submit": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
+      },
+      "approve": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person approves {id}, because approving is the business standing behind it."
+      },
+      "reject": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person turns {id} down."
+      },
+      "fulfil": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person records that an approved {id} was carried out."
+      },
+      "cancel": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
+      },
+      "cancel-draft": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "submit",
+        "to": "submitted"
+      },
+      {
+        "from": "submitted",
+        "on": "approve",
+        "to": "approved"
+      },
+      {
+        "from": "submitted",
+        "on": "reject",
+        "to": "rejected"
+      },
+      {
+        "from": "approved",
+        "on": "fulfil",
+        "to": "fulfilled"
+      },
+      {
+        "from": "approved",
+        "on": "cancel",
+        "to": "cancelled"
+      },
+      {
+        "from": "draft",
+        "on": "cancel-draft",
+        "to": "cancelled"
       }
     ]
   },
@@ -10343,6 +13579,121 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "proposed",
         "on": "retire-proposed",
         "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "safe-work-permit",
+    "record": "safe-work-permit",
+    "schema": "safe-work-permit.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Safe work permit follows the request lifecycle",
+    "fallback": "draft",
+    "states": {
+      "draft": {
+        "stage": "proposed"
+      },
+      "submitted": {
+        "stage": "open"
+      },
+      "approved": {
+        "stage": "open"
+      },
+      "rejected": {
+        "stage": "gone",
+        "absorbing": true
+      },
+      "fulfilled": {
+        "stage": "done",
+        "absorbing": true
+      },
+      "cancelled": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as draft"
+      },
+      "submit": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
+      },
+      "approve": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person approves {id}, because approving is the business standing behind it."
+      },
+      "reject": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person turns {id} down."
+      },
+      "fulfil": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person records that an approved {id} was carried out."
+      },
+      "cancel": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
+      },
+      "cancel-draft": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "submit",
+        "to": "submitted"
+      },
+      {
+        "from": "submitted",
+        "on": "approve",
+        "to": "approved"
+      },
+      {
+        "from": "submitted",
+        "on": "reject",
+        "to": "rejected"
+      },
+      {
+        "from": "approved",
+        "on": "fulfil",
+        "to": "fulfilled"
+      },
+      {
+        "from": "approved",
+        "on": "cancel",
+        "to": "cancelled"
+      },
+      {
+        "from": "draft",
+        "on": "cancel-draft",
+        "to": "cancelled"
       }
     ]
   },
@@ -11254,6 +14605,381 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "service-run",
+    "record": "service-run",
+    "schema": "service-run.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Service run follows the service-run lifecycle",
+    "fallback": "due",
+    "states": {
+      "due": {
+        "stage": "open"
+      },
+      "done": {
+        "stage": "done",
+        "absorbing": true
+      },
+      "missed": {
+        "stage": "gone",
+        "absorbing": true
+      },
+      "interrupted": {
+        "stage": "open"
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as due"
+      },
+      "finish": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Only code or a person records that {id} was delivered, from what its performer reports. An agent's try waits for a person."
+      },
+      "miss": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Only code or a person records that {id} was not delivered. The cause is written on it, and an agent's try waits for a person."
+      },
+      "interrupt": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Only code or a person records that {id} was stopped part way. An agent's try waits for a person."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "due"
+      },
+      {
+        "from": "due",
+        "on": "finish",
+        "to": "done"
+      },
+      {
+        "from": "due",
+        "on": "miss",
+        "to": "missed"
+      },
+      {
+        "from": "due",
+        "on": "interrupt",
+        "to": "interrupted"
+      },
+      {
+        "from": "interrupted",
+        "on": "finish",
+        "to": "done"
+      },
+      {
+        "from": "interrupted",
+        "on": "miss",
+        "to": "missed"
+      }
+    ]
+  },
+  {
+    "kind": "service-solution",
+    "record": "service-solution",
+    "schema": "service-solution.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Service solution follows the document lifecycle",
+    "fallback": "draft",
+    "states": {
+      "draft": {
+        "stage": "proposed"
+      },
+      "in-review": {
+        "stage": "open"
+      },
+      "approved": {
+        "stage": "done"
+      },
+      "superseded": {
+        "stage": "gone",
+        "absorbing": true
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as draft"
+      },
+      "submit": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} forward for a person to look at."
+      },
+      "revise": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person takes {id} back to rework it."
+      },
+      "approve": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person approves {id}, because approving is the business standing behind it."
+      },
+      "supersede": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person replaces an approved {id} with a newer one."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id}, because retiring takes it out of force."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "submit",
+        "to": "in-review"
+      },
+      {
+        "from": "in-review",
+        "on": "revise",
+        "to": "draft"
+      },
+      {
+        "from": "in-review",
+        "on": "approve",
+        "to": "approved"
+      },
+      {
+        "from": "approved",
+        "on": "supersede",
+        "to": "superseded"
+      },
+      {
+        "from": "approved",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "draft",
+        "on": "retire",
+        "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "service-system",
+    "record": "service-system",
+    "schema": "service-system.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Service delivery system follows the system lifecycle",
+    "fallback": "draft",
+    "states": {
+      "draft": {
+        "stage": "proposed"
+      },
+      "planned": {
+        "stage": "open",
+        "still_open": [
+          "considered"
+        ]
+      },
+      "turned-down": {
+        "stage": "proposed"
+      },
+      "starting": {
+        "stage": "open",
+        "still_open": [
+          "held_because"
+        ]
+      },
+      "live": {
+        "stage": "done",
+        "still_open": [
+          "held_because"
+        ]
+      },
+      "held": {
+        "stage": "open",
+        "still_open": [
+          "held_because"
+        ]
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as draft"
+      },
+      "agree": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person agrees the plan for {id}, because they answer for its parts and what it can carry."
+      },
+      "turn-down": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person turns the plan for {id} down, and says why."
+      },
+      "revise": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person opens {id} for change again before it is started up: its plan was turned down, or what it must deliver changed. A person then agrees it anew."
+      },
+      "start": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Only code or a person starts {id} up, and an agent's try waits for a person: its parts are checked and it is tried on a test case."
+      },
+      "go-live": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} live, because customers rely on it from then on."
+      },
+      "hold": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Only code or a person holds {id} when a part fails, so nothing more is run on it. An agent's try waits for a person."
+      },
+      "restart": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Only code or a person starts {id} up again once the failing part is put right. It is checked and tried again before a person puts it live."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id}, because retiring takes it out of use for good."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "agree",
+        "to": "planned"
+      },
+      {
+        "from": "draft",
+        "on": "turn-down",
+        "to": "turned-down"
+      },
+      {
+        "from": "turned-down",
+        "on": "revise",
+        "to": "draft"
+      },
+      {
+        "from": "planned",
+        "on": "revise",
+        "to": "draft"
+      },
+      {
+        "from": "planned",
+        "on": "start",
+        "to": "starting"
+      },
+      {
+        "from": "starting",
+        "on": "go-live",
+        "to": "live"
+      },
+      {
+        "from": "starting",
+        "on": "hold",
+        "to": "held"
+      },
+      {
+        "from": "live",
+        "on": "hold",
+        "to": "held"
+      },
+      {
+        "from": "held",
+        "on": "restart",
+        "to": "starting"
+      },
+      {
+        "from": "planned",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "draft",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "turned-down",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "starting",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "live",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "held",
+        "on": "retire",
+        "to": "retired"
+      }
+    ]
+  },
+  {
     "kind": "shift-schedule",
     "record": "shift-schedule",
     "schema": "shift-schedule.schema.json",
@@ -11468,6 +15194,116 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       {
         "from": "approved",
+        "on": "cancel",
+        "to": "cancelled"
+      }
+    ]
+  },
+  {
+    "kind": "site-closure",
+    "record": "site-closure",
+    "schema": "site-closure.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Site closure follows the program lifecycle",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "open"
+      },
+      "on-hold": {
+        "stage": "open"
+      },
+      "completed": {
+        "stage": "done",
+        "absorbing": true
+      },
+      "cancelled": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as proposed"
+      },
+      "activate": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} in force."
+      },
+      "pause": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person pauses {id}."
+      },
+      "resume": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person resumes {id}."
+      },
+      "complete": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person marks {id} completed."
+      },
+      "cancel": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person cancels {id}."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "pause",
+        "to": "on-hold"
+      },
+      {
+        "from": "on-hold",
+        "on": "resume",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "complete",
+        "to": "completed"
+      },
+      {
+        "from": "proposed",
+        "on": "cancel",
+        "to": "cancelled"
+      },
+      {
+        "from": "active",
+        "on": "cancel",
+        "to": "cancelled"
+      },
+      {
+        "from": "on-hold",
         "on": "cancel",
         "to": "cancelled"
       }
@@ -12232,6 +16068,77 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "take-back-route",
+    "record": "take-back-route",
+    "schema": "take-back-route.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Take-back route follows the register lifecycle",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as proposed"
+      },
+      "activate": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} in force."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      },
+      "retire-proposed": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "proposed",
+        "on": "retire-proposed",
+        "to": "retired"
+      }
+    ]
+  },
+  {
     "kind": "tax-registration",
     "record": "tax-registration",
     "schema": "tax-registration.schema.json",
@@ -12699,6 +16606,77 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "warranty-claim-code",
+    "record": "warranty-claim-code",
+    "schema": "warranty-claim-code.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Warranty claim code follows the register lifecycle",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as proposed"
+      },
+      "activate": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} in force."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      },
+      "retire-proposed": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "proposed",
+        "on": "retire-proposed",
+        "to": "retired"
+      }
+    ]
+  },
+  {
     "kind": "waste-manifest",
     "record": "waste-manifest",
     "schema": "waste-manifest.schema.json",
@@ -12808,6 +16786,77 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "draft",
         "on": "void-draft",
         "to": "void"
+      }
+    ]
+  },
+  {
+    "kind": "waste-stream",
+    "record": "waste-stream",
+    "schema": "waste-stream.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Waste stream follows the register lifecycle",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as proposed"
+      },
+      "activate": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} in force."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      },
+      "retire-proposed": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "proposed",
+        "on": "retire-proposed",
+        "to": "retired"
       }
     ]
   },
@@ -13038,6 +17087,111 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "draft",
         "on": "cancel-draft",
         "to": "cancelled"
+      }
+    ]
+  },
+  {
+    "kind": "workplace-layout",
+    "record": "workplace-layout",
+    "schema": "workplace-layout.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Workplace layout follows the document lifecycle",
+    "fallback": "draft",
+    "states": {
+      "draft": {
+        "stage": "proposed"
+      },
+      "in-review": {
+        "stage": "open"
+      },
+      "approved": {
+        "stage": "done"
+      },
+      "superseded": {
+        "stage": "gone",
+        "absorbing": true
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as draft"
+      },
+      "submit": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} forward for a person to look at."
+      },
+      "revise": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person takes {id} back to rework it."
+      },
+      "approve": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person approves {id}, because approving is the business standing behind it."
+      },
+      "supersede": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person replaces an approved {id} with a newer one."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id}, because retiring takes it out of force."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "submit",
+        "to": "in-review"
+      },
+      {
+        "from": "in-review",
+        "on": "revise",
+        "to": "draft"
+      },
+      {
+        "from": "in-review",
+        "on": "approve",
+        "to": "approved"
+      },
+      {
+        "from": "approved",
+        "on": "supersede",
+        "to": "superseded"
+      },
+      {
+        "from": "approved",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "draft",
+        "on": "retire",
+        "to": "retired"
       }
     ]
   }

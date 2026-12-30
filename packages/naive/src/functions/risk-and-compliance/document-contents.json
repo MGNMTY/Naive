@@ -4,10 +4,10 @@
  "function": "risk-and-compliance",
  "baseline": {
   "items": 343,
-  "held": 137,
-  "partly": 30,
-  "absent": 176,
-  "noHolder": 10,
+  "held": 143,
+  "partly": 29,
+  "absent": 171,
+  "noHolder": 1,
   "uncovered": 0
  },
  "rows": [
@@ -1963,7 +1963,7 @@
      "item": "What each tool, AI tools included, may read and change",
      "state": "absent",
      "fix": "other-record",
-     "note": "connection.access.reads and connection.access.writes hold the allowed scopes. Not in the source of this row: our own addition.",
+     "note": "connection.access.reads and connection.access.writes hold the allowed scopes. Our own addition.",
      "fields": [],
      "holder": "connection"
     },
@@ -1971,7 +1971,7 @@
      "item": "Who looks after each tool, and the version in use",
      "state": "absent",
      "fix": "other-record",
-     "note": "configuration-item.owner and configuration-item.version, tied to the tool by configuration-item.connection; control.owner performs the control and need not run the tool. Not in the source of this row: see https://gta.georgia.gov/document/publication/information-system-security-plan-template/download",
+     "note": "configuration-item.owner and configuration-item.version, tied to the tool by configuration-item.connection; control.owner performs the control and need not run the tool. See https://gta.georgia.gov/document/publication/information-system-security-plan-template/download",
      "fields": [],
      "holder": "configuration-item"
     },
@@ -1979,7 +1979,7 @@
      "item": "Whether each tool is working now, and what stops when it is not",
      "state": "absent",
      "fix": "other-record",
-     "note": "connection.status is declared, connected, failing or revoked, and connection.failure lists what goes stale or is blocked. Not in the source of this row: our own addition.",
+     "note": "connection.status is declared, connected, failing or revoked, and connection.failure lists what goes stale or is blocked. Our own addition.",
      "fields": [],
      "holder": "connection"
     },
@@ -1996,7 +1996,7 @@
      "item": "The controls that need a tool and have none, and what was asked for",
      "state": "partly",
      "fix": "other-record",
-     "note": "the gap is computed from control.operation and an empty control.connection; the ask itself is request.about with request.status. Not in the source of this row: our own addition.",
+     "note": "the gap is computed from control.operation and an empty control.connection; the ask itself is request.about with request.status. Our own addition.",
      "fields": [
       "control.operation",
       "control.connection"
@@ -2877,7 +2877,8 @@
    "basis": "sourced",
    "source": "https://www.epa.gov/sites/default/files/2020-08/documents/epa_peer_review_handbook_4th_edition.pdf",
    "writes": [
-    "corrective-action"
+    "corrective-action",
+    "advice-given"
    ],
    "contents": [
     {
@@ -2890,46 +2891,59 @@
     },
     {
      "item": "The questions put to the expert",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No field of corrective-action holds a question to an expert; advice-given.question does (a record type that is not in the data model yet).",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "No field of corrective-action holds a question to an expert; advice-given.question does.",
+     "fields": [
+      "advice-given.question"
+     ]
     },
     {
      "item": "Who the expert is and what qualifies them to answer",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "party.name says who somebody is and not why they are competent; advice-given.advisor and knows hold both (a record type that is not in the data model yet).",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "party.name says who somebody is and not why they are competent; advice-given.advisor and knows hold both.",
+     "fields": [
+      "advice-given.advisor",
+      "advice-given.knows"
+     ]
     },
     {
      "item": "Any interest of the expert that could bend the advice",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "Neither party nor supplier has a field for a conflict of interest; advice-given.stake says what they stand to gain, or that they gain nothing (a record type that is not in the data model yet).",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "Neither party nor supplier has a field for a conflict of interest; advice-given.stake says what they stand to gain, or that they gain nothing.",
+     "fields": [
+      "advice-given.stake"
+     ]
     },
     {
      "item": "What the expert advised, and what the advice rests on",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "corrective-action.timeline[] holds what happened and not advice; advice-given.told and said hold what they were given and what they advised (a record type that is not in the data model yet).",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "corrective-action.timeline[] holds what happened and not advice; advice-given.told and said hold what they were given and what they advised.",
+     "fields": [
+      "advice-given.told",
+      "advice-given.said"
+     ]
     },
     {
      "item": "The answer to each piece of advice: taken, taken in part or refused, with the reason",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "corrective-action.decision settles the whole plan and not one piece of advice; advice-given.done says what was done with it, and why where it was not followed (a record type that is not in the data model yet).",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "corrective-action.decision settles the whole plan and not one piece of advice; advice-given.done says what was done with it, and why where it was not followed.",
+     "fields": [
+      "advice-given.done"
+     ]
     },
     {
      "item": "What changed in the plan because of the advice",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "steps[] holds the plan as revised, and no step says which advice it came from; advice-given.done says what the advice changed (a record type that is not in the data model yet).",
+     "state": "held",
+     "fix": null,
+     "note": "steps[] holds the plan as revised, and no step says which advice it came from; advice-given.done says what the advice changed.",
      "fields": [
-      "corrective-action.steps[].step"
+      "corrective-action.steps[].step",
+      "advice-given.done"
      ]
     },
     {
@@ -2955,9 +2969,10 @@
     {
      "item": "The cost of each piece of the repair",
      "state": "absent",
-     "fix": "add-field",
-     "note": "corrective-action.steps[] has no money on it, and budget.lines[] cannot name a step; cost-estimate.lines[].what and amount hold each piece (a record type that is not in the data model yet).",
-     "fields": []
+     "fix": "other-record",
+     "note": "corrective-action.steps[] has no money on it, and budget.lines[] cannot name a step; cost-estimate.lines[].what and amount hold each piece.",
+     "fields": [],
+     "holder": "cost-estimate"
     },
     {
      "item": "The costs that go on after the repair, year by year",
@@ -2978,16 +2993,18 @@
     {
      "item": "How far the estimate could be out, with the allowance for what is not yet known",
      "state": "absent",
-     "fix": "add-field",
-     "note": "No field holds a range for a repair; cost-estimate.range and reserve hold how far it could go either way and what is set aside (a record type that is not in the data model yet).",
-     "fields": []
+     "fix": "other-record",
+     "note": "No field holds a range for a repair; cost-estimate.range and reserve hold how far it could go either way and what is set aside.",
+     "fields": [],
+     "holder": "cost-estimate"
     },
     {
      "item": "Where each figure comes from, and what it assumes",
      "state": "absent",
-     "fix": "add-field",
-     "note": "budget.lines[].source does this for a budget line only; cost-estimate.lines[].basis, source and assumptions hold it for an estimate (a record type that is not in the data model yet).",
-     "fields": []
+     "fix": "other-record",
+     "note": "budget.lines[].source does this for a budget line only; cost-estimate.lines[].basis, source and assumptions hold it for an estimate.",
+     "fields": [],
+     "holder": "cost-estimate"
     },
     {
      "item": "What cash is there to pay for it",

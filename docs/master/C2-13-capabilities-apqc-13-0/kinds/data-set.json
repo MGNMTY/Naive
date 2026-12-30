@@ -1,0 +1,170 @@
+{
+  "kind": "data-set",
+  "machine": {
+    "from_schema": "data-set"
+  },
+  "events": [
+    {
+      "kind": "create",
+      "payload": "data-set",
+      "sender": "code"
+    },
+    {
+      "kind": "activate",
+      "payload": "data-set",
+      "sender": "person"
+    },
+    {
+      "kind": "retire",
+      "payload": "data-set",
+      "sender": "person"
+    },
+    {
+      "kind": "retire-proposed",
+      "payload": "data-set",
+      "sender": "code"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a model never moves the record",
+      "tla": "AgentNeverMoves",
+      "predicate": "mayFire in packages/statechart/src/machine.ts over the by column of packages/naive/src/records/data-set.schema.json: false for an agent on every event (docs/master/D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla)"
+    },
+    {
+      "name": "a person's state is reached by a person",
+      "tla": "PersonOnly",
+      "predicate": "mayFire: an event by person fires only for a person actor; an agent's attempt is held (docs/master/D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla)"
+    }
+  ],
+  "operations": [
+    {
+      "name": "draft data-set",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "the model cannot be reached or times out",
+          "error": "CannotRun",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the model's answer is not a valid record",
+          "error": "SchemaInvalid",
+          "recovery": "request"
+        }
+      ],
+      "idempotency_key": "the step's Activity id in its workflow run, so a replay never asks twice",
+      "span": "step",
+      "attributes": [
+        "engine",
+        "operation",
+        "record",
+        "run"
+      ]
+    },
+    {
+      "name": "write data-set",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the event has no row from the record's state, or the actor may not fire it and it is refused",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the file changed while the write was checked",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the act id of the signed act; the door writes an act id once",
+      "span": "door.act",
+      "attributes": [
+        "business",
+        "act",
+        "seq",
+        "record",
+        "event"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "Model",
+      "methods": [
+        "ask"
+      ],
+      "test_layer": "ModelFake"
+    }
+  ],
+  "records": [
+    {
+      "type": "data-set",
+      "route": "<business>/capabilities/data-sets/<id>.json",
+      "writer": "13.8.4 and 13.8.5",
+      "owner": "13.8",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/record-acts-test.ts",
+      "scenario": "Register-anyone.cfg, carried to a person's act: an agent fires activate on a data-set that is proposed",
+      "end_state": "the data-set stays proposed: the attempt is held for a person"
+    }
+  ],
+  "model_steps": [
+    {
+      "step": "draft data-set",
+      "prompt": "the questions of packages/naive/src/engine/generators/data-set.ts (describe), answered from the records the writing activity reads and from what the person said",
+      "output": "data-set",
+      "check": "catalogGenerator(\"data-set\").draft validates the answer against packages/naive/src/records/data-set.schema.json; code writes it only when valid",
+      "fixture": "none yet: no program writes this record, and the stand-in for the model comes with the programs"
+    }
+  ],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the timeline seq of each act on the record",
+    "concurrent_writes": "two acts on one record are ordered by timeline seq, and the second is refused when no row leads from the new state; a program's draft names the version it was written from, and the door refuses it with VersionConflict when the record changed; a person's write that names the version it was made from is refused the same way"
+  },
+  "terms": [
+    "data set",
+    "analysis result",
+    "draft",
+    "act"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/data-set.schema.json",
+      "packages/naive/src/engine/generators/data-set.ts"
+    ],
+    "non_goals": [
+      "the data itself, or anything about one person: the record says where the file is",
+      "the timers its dates would start"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 7,
+      "reason": "no field of data-set is computed from its other fields; every field is written"
+    }
+  ]
+}

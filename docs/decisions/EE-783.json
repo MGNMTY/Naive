@@ -1,0 +1,23 @@
+{
+  "id": "EE-783",
+  "date": "2026-12-29",
+  "decision": "A source that a document register cites stops no pull request when the machine that runs the check could not read it. That is a site that gives no answer or a server error, refuses programs, is asked too often, or sends a page that asks a visitor to wait. The check names the source as not opened. Every night a run on main opens the sources again, and keeps one GitHub issue with what fails and what was not opened. A source that is gone, whose address names no site, or that opens without a heading noted from it still stops the pull request.\n\nA pull request opens a source only when the row's address, headings, by-hand mark, document or items changed. It opens none when only record types, fields, states or notes did.\n\nThis changes two parts of EE-746. One is the sentence, agreed by Torian there, that a source which can't be opened goes on a list that may only shrink. The list stays and may still only shrink, but a source that could not be read no longer has to be on it. The other is its fourth point, which the agents added and which opened the sources of every row a pull request changes. The rest of EE-746 stays.\n\nTorian has not answered this question. The project's coordinator, an agent, chose it on 2026-12-29, and Torian can take it back.",
+  "why": "Whether a site answers GitHub's machines does not depend on the pull request. A pull request that only changed which record holds an item was stopped by it all the same.\n\nThe cost: a wrong or dead address can reach main, and is found by the nightly run.\n\nThe coordinator rests the choice on a message by Torian that does not name this question: \"I told you to continue going with your recommendations.\" (cmsg_01TRojivaFzywKqAKrsycdv8Beu26VXWntupFWyHvBWf1Z).",
+  "status": "in-force",
+  "related": [
+    "EE-746"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/checks/check-document-sources.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A source that was not opened is counted as checked, a page that opens without its headings passes, or this decision is cited as Torian's own answer.",
+    "owner": "F-master"
+  }
+}

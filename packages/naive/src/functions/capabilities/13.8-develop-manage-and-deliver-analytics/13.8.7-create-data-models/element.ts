@@ -3,8 +3,9 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { DesignTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { AnalysisResultComputation, AnalyticModel, AnalyticModelComputation, AnalyticsProjectRequest, CapabilitiesAgent, ModelAcceptedDecision, PreparedDataSet } from "../../../shared/owed.ts";
+import { AnalysisResultComputation, AnalyticModel, AnalyticModelComputation, AnalyticsProjectRequest, CapabilitiesAgent, ModelAcceptedDecision } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { DataSet } from "../../../../records/types/data-set.record.ts";
 import { VentureDataModel } from "../../../../records/types/venture-data-model.record.ts";
 
 const AnalysisResultReady = owed("analysis-result-ready", "trigger", "an event with no module yet", "the analysis result is ready");
@@ -12,7 +13,7 @@ const AnalysisResultReady = owed("analysis-result-ready", "trigger", "an event w
 // APQC PCF 8.0, element 21462, name: "Create data models"
 // APQC PCF 8.0, element 21462, definition: "Creation of conceptual and physical data models as an outline for data structure and storage."
 // Ours, printed from the slots below, name: "Create the design of the model that gives a study its answer"
-// Ours, printed from the slots below, definition: "Create the design of the model that gives a study its answer, so that whoever makes the model that gives a study its answer knows what to make, and it does what it is for once made. What it must do is stated by an analytics project request that process 13.8.1 raises. Its parts, and how they fit, are stated by analytic model, which process 13.8.7 computes. How it behaves in use is stated by analytic model, which process 13.8.7 computes. What it must stay within is stated by the venture data model record. Why this was chosen is stated by analysis result, which process 13.8.6 computes. That it works is shown by the model accepted decision. It is approved only by the model accepted decision. It starts when the analysis result is ready. It reads the prepared data set and venture data model records. The capabilities agent performs it. It computes analytic model."
+// Ours, printed from the slots below, definition: "Create the design of the model that gives a study its answer, so that whoever makes the model that gives a study its answer knows what to make, and it does what it is for once made. What it must do is stated by an analytics project request that process 13.8.1 raises. Its parts, and how they fit, are stated by analytic model, which process 13.8.7 computes. How it behaves in use is stated by analytic model, which process 13.8.7 computes. What it must stay within is stated by the venture data model record. Why this was chosen is stated by analysis result, which process 13.8.6 computes. That it works is shown by the model accepted decision. It is approved only by the model accepted decision. It starts when the analysis result is ready. It reads the data set and venture data model records. The capabilities agent performs it. It computes analytic model."
 export const e13_8_7: Element = {
   id: "13.8.7", level: 3, parent: E13_8,
   pcf_id: 21462,
@@ -29,7 +30,7 @@ export const e13_8_7: Element = {
   outputs: proposed([{ record: AnalyticModel, type: "computed", place: "inside", by: AnalyticModelComputation }], VIEW_DRAFT),
   output_types: proposed(["computed"], VIEW_DRAFT),
   inputs: proposed([
-    { record: PreparedDataSet, place: "inside" },
+    { record: DataSet, place: "inside" },
     { record: VentureDataModel, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([], VIEW_DRAFT),

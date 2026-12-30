@@ -4,8 +4,9 @@ import { readersOfWhatItWrites, readsAndWritesExist } from "../../../metamodel/d
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { CommunicationTemplate } from "../../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { CustomerAccount, Founder } from "../../../shared/owed.ts";
+import { Founder } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { CustomerAccount } from "../../../../records/types/customer-account.record.ts";
 import { CustomsDeclaration } from "../../../../records/types/customs-declaration.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Payment } from "../../../../records/types/payment.record.ts";

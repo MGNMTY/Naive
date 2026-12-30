@@ -2,10 +2,11 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { AssessmentTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { QualityStandard, SupplyChainAgent } from "../../../../shared/owed.ts";
+import { SupplyChainAgent } from "../../../../shared/owed.ts";
 import { E4_3_3 } from "../../../handles.ts";
 import { FixedAsset } from "../../../../../records/types/fixed-asset.record.ts";
 import { Inspection } from "../../../../../records/types/inspection.record.ts";
+import { QualityStandard } from "../../../../../records/types/quality-standard.record.ts";
 
 // APQC PCF 8.0, element 10318, name: "Calibrate test equipment"
 // APQC PCF 8.0, element 10318, definition: "Regulating the equipment used for performing quality tests. Assess correspondence between the quality testing equipment and the desired quality standards. Ensure the calibration standard is more accurate than the instrument being tested."

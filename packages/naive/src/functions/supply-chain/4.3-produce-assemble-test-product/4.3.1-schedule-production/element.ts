@@ -4,7 +4,7 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { ScheduleTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { FunctionSwitchControl, MaintenanceRequest, PlantModel, PlantModelComputation, ProductionStrategy, StockPosition, SupplyChainAgent } from "../../../shared/owed.ts";
+import { FunctionSwitchControl, MaintenanceRequest, PlantModel, PlantModelComputation, StockPosition, SupplyChainAgent } from "../../../shared/owed.ts";
 import { E4_3, E4_3_4 } from "../../handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { BillOfMaterials } from "../../../../records/types/bill-of-materials.record.ts";
@@ -13,6 +13,7 @@ import { InventoryItem } from "../../../../records/types/inventory-item.record.t
 import { Lot } from "../../../../records/types/lot.record.ts";
 import { Permission } from "../../../../records/types/permission.record.ts";
 import { ProductionOrder } from "../../../../records/types/production-order.record.ts";
+import { ProductionStrategy } from "../../../../records/types/production-strategy.record.ts";
 
 const ProductionOrderEnteredShortHorizon = owed("production-order-entered-short-horizon", "trigger", "a schedule with no module yet", "planned production orders enter the short horizon");
 const EquipmentAvailabilityChanged = owed("equipment-availability-changed", "trigger", "an event with no module yet", "equipment availability changes");

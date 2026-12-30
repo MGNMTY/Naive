@@ -9,10 +9,20 @@ import { allPrograms } from "../functions/programs.ts";
 import type { RecordHandle } from "../records/record-type.ts";
 import { routes } from "../records/routes/routes.ts";
 import { Bet } from "../records/types/bet.record.ts";
+import { Campaign } from "../records/types/campaign.record.ts";
 import { Budget } from "../records/types/budget.record.ts";
 import { Forecast } from "../records/types/forecast.record.ts";
 import { Goal } from "../records/types/goal.record.ts";
 import { Handoff } from "../records/types/handoff.record.ts";
+import { Connection } from "../records/types/connection.record.ts";
+import { FixedAsset } from "../records/types/fixed-asset.record.ts";
+import { Lease } from "../records/types/lease.record.ts";
+import { Request } from "../records/types/request.record.ts";
+import { ServiceEngagement } from "../records/types/service-engagement.record.ts";
+import { ServiceOffer } from "../records/types/service-offer.record.ts";
+import { ServiceRun } from "../records/types/service-run.record.ts";
+import { ServiceSystem } from "../records/types/service-system.record.ts";
+import { Supplier } from "../records/types/supplier.record.ts";
 import { SupportCase } from "../records/types/support-case.record.ts";
 import { triggerCycles, typeOfPlace } from "./check-programs.ts";
 
@@ -71,6 +81,12 @@ test("the shipped record-state triggers, each listed here, name their record typ
     ["1.3.2", "bet", "registered"],
     ["11.3.3", "decision-record", undefined],
     ["13.3.3", "handoff", "failed"],
+    ["3.2.6", "campaign", undefined], ["3.2.6", "campaign", "proposed"], ["3.2.7", "channel", undefined], ["3.4.2", "campaign", undefined], ["3.4.2", "campaign", "active"],
+    ["5.3.1", "connection", "connected"], ["5.3.1", "fixed-asset", "created"], ["5.3.1", "lease", "active"], ["5.3.1", "request", "rejected"], ["5.3.1", "service-offer", undefined], ["5.3.1", "service-offer", "offered"], ["5.3.1", "supplier", "approved"],
+    ["5.3.2", "connection", "connected"], ["5.3.2", "connection", "failing"], ["5.3.2", "service-system", "planned"],
+    ["5.3.3", "decision-record", undefined],
+    ["5.3.4", "service-run", "missed"],
+    ["5.4.3", "service-engagement", undefined], ["5.4.3", "service-engagement", "closed"],
     ["6.2.2", "support-case", "created"],
     ["7.1.1", "budget", undefined], ["7.1.1", "constraints", undefined], ["7.1.1", "goal", undefined], ["7.1.1", "team-plan", undefined],
     ["7.1.2", "budget", undefined], ["7.1.2", "goal", undefined], ["7.1.2", "people", undefined], ["7.1.2", "policy", undefined], ["7.1.2", "team-plan", undefined],
@@ -88,7 +104,7 @@ test("the shipped record-state triggers, each listed here, name their record typ
     ["7.7.7", "goal", undefined],
     ["7.7.8", "research-synthesis", undefined],
   ]);
-  for (const [, type, state] of found) if (state !== undefined) assert.equal(type, [Bet, Handoff, SupportCase].find((h) => h.id === type.id));
+  for (const [, type, state] of found) if (state !== undefined) assert.equal(type, [Bet, Campaign, Connection, FixedAsset, Handoff, Lease, Request, ServiceEngagement, ServiceOffer, ServiceRun, ServiceSystem, Supplier, SupportCase].find((h) => h.id === type.id));
 });
 test("every shipped record-state trigger names its record type by handle, and each field it waits for is one the schema has", async () => {
   const found = allPrograms.flatMap((p) => (p.triggers ?? []).flatMap((t) => t.kind === "record-state" ? [{ id: p.id, type: t.type, state: t.state, fields: t.fields }] : []));

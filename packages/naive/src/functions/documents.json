@@ -4843,6 +4843,28 @@
           "optional": true
         },
         {
+          "id": "limits",
+          "title": "The limits on each offer",
+          "from": "service-delivery/offers/*.json",
+          "as": "table",
+          "items": "constraints",
+          "columns": [
+            {
+              "title": "Offer",
+              "field": "^name"
+            },
+            {
+              "title": "Kind",
+              "field": "kind"
+            },
+            {
+              "title": "Limit",
+              "field": "limit"
+            }
+          ],
+          "optional": true
+        },
+        {
           "id": "service-levels",
           "title": "Service levels",
           "from": "support/policy.json",
@@ -5109,6 +5131,154 @@
           "optional": true
         },
         {
+          "id": "people",
+          "title": "Who does what",
+          "from": "service-delivery/engagements/*.json",
+          "as": "table",
+          "items": "assignments",
+          "columns": [
+            {
+              "title": "Engagement",
+              "field": "^title"
+            },
+            {
+              "title": "Place",
+              "field": "role"
+            },
+            {
+              "title": "Answers for",
+              "field": "does"
+            },
+            {
+              "title": "Filled by",
+              "field": "holder.id"
+            },
+            {
+              "title": "From",
+              "field": "starts"
+            },
+            {
+              "title": "Hours a week",
+              "field": "hours_per_week"
+            }
+          ],
+          "optional": true
+        },
+        {
+          "id": "readiness",
+          "title": "What must be ready first",
+          "from": "service-delivery/engagements/*.json",
+          "as": "table",
+          "items": "readiness",
+          "columns": [
+            {
+              "title": "Engagement",
+              "field": "^title"
+            },
+            {
+              "title": "What",
+              "field": "what"
+            },
+            {
+              "title": "Whose side",
+              "field": "by"
+            },
+            {
+              "title": "Due",
+              "field": "due"
+            },
+            {
+              "title": "Ready on",
+              "field": "ready_on"
+            },
+            {
+              "title": "Checked by",
+              "field": "checked_by"
+            }
+          ],
+          "optional": true
+        },
+        {
+          "id": "client-rules",
+          "title": "How we deal with our clients",
+          "from": "service-delivery/engagements/*.json",
+          "field": "engagement_rules",
+          "as": "list",
+          "optional": true
+        },
+        {
+          "id": "promises",
+          "title": "What we promised",
+          "from": "business/service-levels/*.json",
+          "as": "table",
+          "items": "targets",
+          "columns": [
+            {
+              "title": "Service level",
+              "field": "^name"
+            },
+            {
+              "title": "What is measured",
+              "field": "measures"
+            },
+            {
+              "title": "Promise in words",
+              "field": "target"
+            },
+            {
+              "title": "Promise in figures",
+              "field": "threshold.comparison"
+            },
+            {
+              "title": "Figure",
+              "field": "threshold.value"
+            },
+            {
+              "title": "Unit",
+              "field": "threshold.unit"
+            },
+            {
+              "title": "Over",
+              "field": "window"
+            },
+            {
+              "title": "If missed",
+              "field": "remedy.kind"
+            }
+          ],
+          "optional": true
+        },
+        {
+          "id": "open-items",
+          "title": "What is still open",
+          "from": "service-delivery/engagements/*.json",
+          "as": "table",
+          "items": "open_items",
+          "columns": [
+            {
+              "title": "Engagement",
+              "field": "^title"
+            },
+            {
+              "title": "Item",
+              "field": "item"
+            },
+            {
+              "title": "Owner",
+              "field": "owner"
+            },
+            {
+              "title": "Due",
+              "field": "due"
+            },
+            {
+              "title": "Done on",
+              "field": "done_on"
+            }
+          ],
+          "optional": true
+        },
+        {
           "id": "safety",
           "title": "When something goes wrong",
           "write": "What a team member does when a client reports pain, an injury or a health change, and who they tell."
@@ -5241,6 +5411,28 @@
           "from": "service-delivery/offers/*.json",
           "field": "prerequisites",
           "as": "list",
+          "optional": true
+        },
+        {
+          "id": "limits",
+          "title": "The limits on the services",
+          "from": "service-delivery/offers/*.json",
+          "as": "table",
+          "items": "constraints",
+          "columns": [
+            {
+              "title": "Service",
+              "field": "^name"
+            },
+            {
+              "title": "Kind",
+              "field": "kind"
+            },
+            {
+              "title": "Limit",
+              "field": "limit"
+            }
+          ],
           "optional": true
         },
         {
@@ -5617,6 +5809,40 @@
           ]
         },
         {
+          "id": "reviews",
+          "title": "How each supplier was judged",
+          "from": "supply-chain/suppliers/*.json",
+          "as": "table",
+          "items": "evaluations",
+          "columns": [
+            {
+              "title": "Supplier",
+              "field": "^name"
+            },
+            {
+              "title": "Judged for",
+              "field": "stage"
+            },
+            {
+              "title": "On",
+              "field": "on"
+            },
+            {
+              "title": "By",
+              "field": "by"
+            },
+            {
+              "title": "Outcome",
+              "field": "outcome"
+            },
+            {
+              "title": "Why",
+              "field": "reason"
+            }
+          ],
+          "optional": true
+        },
+        {
           "id": "orders",
           "title": "Purchase orders",
           "from": "supply-chain/purchase-orders/*.json",
@@ -5631,6 +5857,10 @@
               "field": "supplier"
             },
             {
+              "title": "Contract",
+              "field": "contract"
+            },
+            {
               "title": "Total",
               "field": "total"
             },
@@ -5643,7 +5873,11 @@
               "field": "ordered_on"
             },
             {
-              "title": "Delivered",
+              "title": "First promised",
+              "field": "first_promised_on"
+            },
+            {
+              "title": "Delivery date",
               "field": "delivery_date"
             },
             {
@@ -5665,6 +5899,10 @@
           "items": "lines",
           "columns": [
             {
+              "title": "Order",
+              "field": "^id"
+            },
+            {
               "title": "Item",
               "field": "item"
             },
@@ -5679,6 +5917,60 @@
             {
               "title": "Unit price",
               "field": "unit_price"
+            },
+            {
+              "title": "Category",
+              "field": "category"
+            }
+          ],
+          "optional": true
+        },
+        {
+          "id": "problems",
+          "title": "What went wrong on an order",
+          "from": "supply-chain/purchase-orders/*.json",
+          "as": "table",
+          "items": "exceptions",
+          "columns": [
+            {
+              "title": "Order",
+              "field": "^id"
+            },
+            {
+              "title": "Problem",
+              "field": "kind"
+            },
+            {
+              "title": "Item",
+              "field": "item"
+            },
+            {
+              "title": "Units",
+              "field": "quantity"
+            },
+            {
+              "title": "Found",
+              "field": "found_on"
+            },
+            {
+              "title": "What was found",
+              "field": "description"
+            },
+            {
+              "title": "What was agreed",
+              "field": "action"
+            },
+            {
+              "title": "Agreed by",
+              "field": "agreed_by"
+            },
+            {
+              "title": "Settled",
+              "field": "settled_on"
+            },
+            {
+              "title": "How it ended",
+              "field": "settlement"
             }
           ],
           "optional": true
@@ -8293,6 +8585,14 @@
             {
               "title": "Review by",
               "field": "review_date"
+            },
+            {
+              "title": "Functions it touches",
+              "field": "functions"
+            },
+            {
+              "title": "Not yet understood",
+              "field": "emerging"
             }
           ]
         },
@@ -8313,6 +8613,14 @@
             {
               "title": "Consequence",
               "field": "consequence"
+            },
+            {
+              "title": "How fast it strikes",
+              "field": "onset"
+            },
+            {
+              "title": "How it could hurt someone",
+              "field": "safety"
             }
           ]
         },
@@ -8329,13 +8637,101 @@
             {
               "title": "Plan",
               "field": "treatment_plan"
+            },
+            {
+              "title": "Done by",
+              "field": "treatment_due"
+            },
+            {
+              "title": "Cost",
+              "field": "treatment_cost.value"
+            },
+            {
+              "title": "Currency",
+              "field": "treatment_cost.currency"
+            },
+            {
+              "title": "Likelihood low, once done",
+              "field": "after_treatment.likelihood.low"
+            },
+            {
+              "title": "Likelihood high, once done",
+              "field": "after_treatment.likelihood.high"
+            },
+            {
+              "title": "Impact low, once done",
+              "field": "after_treatment.impact.low"
+            },
+            {
+              "title": "Impact high, once done",
+              "field": "after_treatment.impact.high"
+            }
+          ]
+        },
+        {
+          "id": "grounds",
+          "title": "What each figure rests on",
+          "from": "legal/risks/*.json",
+          "as": "table",
+          "columns": [
+            {
+              "title": "Risk",
+              "field": "title"
+            },
+            {
+              "title": "What the likelihood rests on",
+              "field": "likelihood.basis"
+            },
+            {
+              "title": "Who judged it",
+              "field": "likelihood.by"
+            },
+            {
+              "title": "Where the impact comes from",
+              "field": "impact.source"
+            },
+            {
+              "title": "What an estimated impact rests on",
+              "field": "impact.estimate.basis"
+            },
+            {
+              "title": "Who estimated it",
+              "field": "impact.estimate.by"
             }
           ]
         },
         {
           "id": "appetite",
-          "title": "Risk appetite",
-          "write": "A sentence or two on how much risk the founder is willing to carry, and where the line is."
+          "title": "Risk appetite: the limits the business has set",
+          "from": "legal/policies/*.json",
+          "as": "table",
+          "items": "limits",
+          "columns": [
+            {
+              "title": "Limit",
+              "field": "name"
+            },
+            {
+              "title": "Most the business will carry",
+              "field": "amount.value"
+            },
+            {
+              "title": "Currency",
+              "field": "amount.currency"
+            },
+            {
+              "title": "In words",
+              "field": "text"
+            },
+            {
+              "title": "Policy",
+              "field": "^title"
+            },
+            {
+              "title": "Status",
+              "field": "^status"
+            }
+          ]
         }
       ]
     },
@@ -8424,6 +8820,10 @@
             {
               "title": "Last met",
               "field": "last_met"
+            },
+            {
+              "title": "Where it applies",
+              "field": "jurisdiction"
             }
           ]
         },
@@ -8448,6 +8848,44 @@
             {
               "title": "Evidence",
               "field": "evidence"
+            }
+          ]
+        },
+        {
+          "id": "changes",
+          "title": "Changes to the rules",
+          "from": "legal/obligations/*.json",
+          "as": "table",
+          "items": "changes",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Obligation",
+              "field": "^title"
+            },
+            {
+              "title": "What changes",
+              "field": "what"
+            },
+            {
+              "title": "Proposed",
+              "field": "proposed_on"
+            },
+            {
+              "title": "Final",
+              "field": "final_on"
+            },
+            {
+              "title": "Takes effect",
+              "field": "effective_on"
+            },
+            {
+              "title": "Withdrawn",
+              "field": "withdrawn_on"
+            },
+            {
+              "title": "Read in",
+              "field": "source"
             }
           ]
         },

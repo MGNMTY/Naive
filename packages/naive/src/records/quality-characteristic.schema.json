@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "quality-characteristic.schema.json",
+  "title": "Quality characteristic",
+  "description": "One trait of one product or process that must stay within limits: the need it answers, the lowest and highest value that is still good, the metric that shows it, the sample that is checked and the controls that keep it there. The figure aimed at is the target of that metric. At <business>/capabilities/quality-characteristics/<id>.json (ISO 9000:2015 quality characteristic; ISO 10005:2018 quality plans, which are drawn from these records).",
+  "type": "object",
+  "required": [
+    "id",
+    "trait",
+    "of"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "retired"
+      ],
+      "description": "Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows"
+    },
+    "trait": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The trait, in the customer's terms"
+    },
+    "of": {
+      "type": "string",
+      "pattern": "^(product|process)/[a-z0-9-]+$",
+      "description": "The product or process that must have it, as type/id"
+    },
+    "need": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The need it answers, in the words of whoever has it"
+    },
+    "requirement": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The requirement that need became"
+    },
+    "metric": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The metric that shows it, which also holds its unit and the figure aimed at"
+    },
+    "lowest": {
+      "type": "number",
+      "description": "The lowest value that is still good, in the unit of its metric"
+    },
+    "highest": {
+      "type": "number",
+      "description": "The highest value that is still good, in the unit of its metric"
+    },
+    "accepted_when": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What must be true for it to pass, when it is not a figure"
+    },
+    "sample": {
+      "type": "object",
+      "required": [],
+      "additionalProperties": false,
+      "properties": {
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many are checked each time"
+        },
+        "how": {
+          "type": "string",
+          "minLength": 1,
+          "description": "How they are picked, so that each one had its chance"
+        },
+        "every": {
+          "type": "string",
+          "minLength": 1,
+          "description": "How often a sample is taken, such as once a shift or every fiftieth order"
+        }
+      },
+      "description": "What is checked, when not everything is"
+    },
+    "controls": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$",
+        "description": "A control id"
+      },
+      "description": "The controls that keep it within its limits"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Quality characteristic follows the register lifecycle",
+      "default": "proposed",
+      "states": {
+        "proposed": {
+          "stage": "proposed"
+        },
+        "active": {
+          "stage": "done"
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as proposed"
+        },
+        "activate": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person puts {id} in force."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        },
+        "retire-proposed": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "proposed"
+        },
+        {
+          "from": "proposed",
+          "on": "activate",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "proposed",
+          "on": "retire-proposed",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "external-relationships-record-types",
+  "realizes": [
+    "C2.12"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [],
+  "no_design": "It adds the seven record types and nothing else that runs: the External relationships view, which is accepted, names each one, and packages/naive/src/functions/external-relationships/new-types.ts holds what each contains, as Torian agreed. Its test was committed on 2026-12-26 before its code.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [
+      "packages/naive/src/functions/external-relationships/new-types-acceptance-test.ts"
+    ],
+    "skeleton": "310e3232f6066dcfe68bb967c9b147917c49816c",
+    "frozen": [
+      "packages/naive/src/functions/external-relationships/new-types-acceptance-test.ts",
+      "packages/naive/src/functions/external-relationships/new-types-for-tests.ts",
+      "packages/naive/src/functions/external-relationships/new-types-test.ts",
+      "packages/naive/src/functions/external-relationships/new-types.json",
+      "packages/naive/src/functions/external-relationships/new-types.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+    "corrections": [
+      {
+        "file": "packages/naive/src/functions/external-relationships/new-types-acceptance-test.ts",
+        "at": "823034abed0cd60387b11f2010177eb8ea444ae6",
+        "what": "The test also reads an activity's outputs where its author declares them outright. It read only outputs that are still proposed, so an agreed writer declared outright counted as no writer. Clashed with the agreed specification in new-types.json, which names who writes each type",
+        "agreed_by": "EE-678"
+      },
+      {
+        "file": "packages/naive/src/functions/external-relationships/new-types-for-tests.ts",
+        "at": "4438fd6898a1a9197d51698f1060293f331fc53e",
+        "what": "The comparison leaves out the name of the check that follows a reference, which the importer fills in. The field and the type it points to are still compared. Clashed with EE-680, one shared check follows the references of every record type",
+        "agreed_by": "EE-678"
+      },
+      {
+        "file": "packages/naive/src/functions/external-relationships/new-types-test.ts",
+        "at": "d133c1686738f4b192fc9b22eda1fad9c969cf7e",
+        "what": "Two test records name the version they replace, so the schema's new field is tried. Clashed with EE-648, a new version names the one it replaces",
+        "agreed_by": "EE-678"
+      },
+      {
+        "file": "packages/naive/src/functions/external-relationships/new-types.json",
+        "at": "d133c1686738f4b192fc9b22eda1fad9c969cf7e",
+        "what": "engagement-program and matter-budget gain the field `replaces`. Clashed with EE-648, a new version names the one it replaces",
+        "agreed_by": "EE-678"
+      }
+    ]
+  }
+}

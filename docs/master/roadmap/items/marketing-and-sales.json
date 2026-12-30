@@ -10,7 +10,9 @@
     "C2.3"
   ],
   "builds": [
-    "opportunity-kinds"
+    "opportunity-kinds",
+    "marketing-and-sales-record-types",
+    "marketing-and-sales-activities"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
 }

@@ -3,7 +3,7 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ProjectTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CapabilitiesAgent, PortfolioGovernanceDecision, ProjectActivationDecision, WorkItem } from "../../../../shared/owed.ts";
+import { CapabilitiesAgent, PortfolioGovernanceDecision, ProjectActivationDecision } from "../../../../shared/owed.ts";
 import { Budget } from "../../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
@@ -18,7 +18,7 @@ import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
 // APQC PCF 8.0, element 16411, name: "Establish project scope"
 // APQC PCF 8.0, element 16411, definition: "Establishing the horizons of business projects. Identify the objectives of the program, along with the resource requirements. Assess the readiness for the project management approach. Identify methodologies for project management. Obtain funding. Develop performance measures and indicators."
 // Ours, printed from the slots below, name: "Set up the project for newly proposed work"
-// Ours, printed from the slots below, definition: "Set up the project for newly proposed work, so that newly proposed work is finished once, on time, for what was agreed. What it makes is stated by the project record and the requirement record. What is in it and out of it is stated by the project record. When it starts and ends is stated by the project record. The money and hours it may use are stated by the project record and the budget record. Who works on it is stated by the team plan record and the people record. What could stop it is stated by the risk record. The result is accepted only by the decision rights record. It starts when a request to start a project arrives, a project milestone falls due or a project's end date arrives. It reads the project, requirement, goal, strategic initiative, budget, team plan, people and work item records. It is held to the portfolio governance and decision rights records. The capabilities agent performs it. It writes the project and metric records. It records the project activation decision."
+// Ours, printed from the slots below, definition: "Set up the project for newly proposed work, so that newly proposed work is finished once, on time, for what was agreed. What it makes is stated by the project record and the requirement record. What is in it and out of it is stated by the project record. When it starts and ends is stated by the project record. The money and hours it may use are stated by the project record and the budget record. Who works on it is stated by the team plan record and the people record. What could stop it is stated by the risk record. The result is accepted only by the decision rights record. It starts when a request to start a project arrives, a project milestone falls due or a project's end date arrives. It reads the project, requirement, goal, strategic initiative, budget, team plan and people records. It is held to the portfolio governance and decision rights records. The capabilities agent performs it. It writes the project and metric records. It records the project activation decision."
 export const e13_2_3_1: Element = {
   id: "13.2.3.1", level: 4, parent: E13_2_3,
   pcf_id: 16411,
@@ -46,7 +46,6 @@ export const e13_2_3_1: Element = {
     { record: Budget, place: "inside" },
     { record: TeamPlan, place: "inside" },
     { record: People, place: "inside" },
-    { record: WorkItem, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([
     { ref: PortfolioGovernanceDecision, source: E13_2_3 },

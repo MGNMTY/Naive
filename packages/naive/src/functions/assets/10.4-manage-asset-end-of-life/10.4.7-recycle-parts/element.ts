@@ -5,11 +5,13 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { ProcessTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { AssetDispositionDecision, AssetsAgent, PartDisposition, TakeBackRoute } from "../../../shared/owed.ts";
+import { AssetDispositionDecision, AssetsAgent } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
+import { PartDisposition } from "../../../../records/types/part-disposition.record.ts";
+import { TakeBackRoute } from "../../../../records/types/take-back-route.record.ts";
 
 const RecyclingDecided = owed("recycling-decided", "trigger", "an event with no module yet", "a disposition says recycle");
 
@@ -30,11 +32,11 @@ export const e10_4_7: Element = {
     watched: proposed({ record: PartDisposition }, TEMPLATE_DRAFT),
     owner: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: PartDisposition, type: "stored", place: "inside" },
     { record: FixedAsset, type: "stored", place: "inside" },
-  ], VIEW_DRAFT),
-  output_types: proposed(["stored"], VIEW_DRAFT),
+  ],
+  output_types: ["stored"],
   inputs: proposed([
     { record: PartDisposition, place: "inside" },
     { record: FixedAsset, place: "inside" },

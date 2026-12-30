@@ -128,7 +128,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 | RO9 | 7.2.4 | equity grant | Finance (9.0), owner of ownership |
 | RO10 | 7.2.4 | founder agreement for a cofounder | venture (0); signing it is the person's governance act |
 | RO11 | 7.2.4, 7.3.1 | provision access | IT (8.0), owner of connection; the account itself is the Naive platform's |
-| RO12 | 7.4.4 | legal matter | Risk and compliance (11.0), owner of legal-matter |
+| RO12 | 7.4.4 | legal matter | Risk and compliance (11.0), which opens the legal matter (EE-602) |
 | RO13 | 7.4.5, 7.6.3 | employment obligation | Risk and compliance (11.0), owner of obligation |
 | RO14 | 7.5.2 | pay benefits | Finance (9.0) |
 | RO15 | 7.5.4 | pay run | Finance (9.0), 9.5.2 owns pay-run |

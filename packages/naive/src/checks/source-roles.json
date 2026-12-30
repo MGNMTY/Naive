@@ -127,7 +127,6 @@
     "products": [
       "anatomy-answers",
       "anatomy-framework",
-      "anatomy-input",
       "bug",
       "lifecycle-playbook",
       "product",
@@ -155,7 +154,6 @@
       "activity-summary",
       "handoff",
       "service-engagement",
-      "service-level",
       "service-offer"
     ],
     "shared": [
@@ -244,6 +242,7 @@
       "route-aliases",
       "saved-view",
       "scaffold",
+      "service-level",
       "signal",
       "signal-library",
       "signal-log",

@@ -4,7 +4,7 @@
 // A type has to have the whole
 // schema the specification writes out, so one whose fields are there by name but take anything does not pass.
 // Two cases need another function's type: a drill of an emergency plan, and who may declare a crisis. They are in
-// record-types-that-wait-test.ts, and land with those types (EE-740).
+// record-types-that-wait-test.ts (EE-740).
 
 import { test } from "node:test";
 import assert from "node:assert/strict";

@@ -233,6 +233,8 @@ stateDiagram-v2
   feeding --> stopped: stop (a person)
 ```
 
+The component kind is one passage of a document. Whether Naive may approve one is [`../passage-limit.ts`](../passage-limit.ts), under the limit `passages-that-only-repeat`, a kind of its own ([`limit.ts`](./limit.ts)): in force or off, turned by a person only, and kept in the business's settings. What the door still lacks for this kind is [row 1 of its gap table](../../../../../docs/master/B9-documents-and-snapshots/README.md#121-gap-table-for-the-component-kind).
+
 ## The transitions block
 
 Most record types are not kinds. A record schema declares a status as an enum, and any write may set it to any word in that enum: a bug goes from `open` straight to `wont-fix` and back, a support case is reopened after it was dropped, and nothing says who may do it. Those statuses are the long tail of [`../../checks/graph-coverage.json`](../../checks/README.md), each listed as not built. Beside them sit hand-written rules off the machine, each with its own refusal wording and its own idea of who decides: the bet's and the pre-registration's are still there, and the goal's was, until its block replaced it.
@@ -267,7 +269,7 @@ At the door, a write of a record whose schema has a block is decoded by comparin
 
 To give a record type a lifecycle:
 
-1. Add a `transitions` array to its `*.schema.json`, one block per status field, each block's states exactly the words that field's enum holds.
+1. Add a `transitions` array to its `*.schema.json`, one block per status field, each block's states exactly the words that field's enum holds. A record has one lifecycle of its own, and a second one, such as an offering's phase beside its status, says `own_field_only` and is named after the first.
 2. Run `node packages/naive/importers/record-kinds.ts`. It writes [`blocks.ts`](./blocks.ts) and the record's key in `graph-coverage.json`, and refuses the block rather than writing anything when it breaks a rule.
 3. Run `node packages/daedalus/scripts/graph-lean.ts` so the Lean tables and cases hold the new kind.
 4. Run `node packages/naive/src/checks/check-graph-coverage.ts` and `node packages/naive/importers/record-kinds-test.ts`.
@@ -368,7 +370,6 @@ A kind says in `produces` what its nodes depend on, read off a node's own state 
 - The other blocks of the long tail (`graph-coverage.json`'s not-built class) are not written, and the bet's and the pre-registration's hand-written tables are not moved.
 - Every other kind of the venture graph (EE-300) is not built. Propagation over edges, one replay over every node and the checkpoint cache are built, in [`../../platform/graph/`](../../platform/graph/README.md).
 - The door asks the document kind who may make an artifact write and not its two guards, so [`../../checks/check-documents.ts`](../../checks/README.md) still holds the ladder at rest, and the kind has no `stored.intents`. A `superseded` state, for a rung a newer document replaces, is not built, and nothing reads a section's `requires.status` at a write.
-- The door admits no component write through the component kind, and there is no limit kind, so its `within-its-limit` guard finds no limit and Naive approves no component yet (not built).
 - The worker kind's `timers`, so nothing fires the expiry on its own; the eleventh unit owns it. The connection has no timer either, so a connection that stops answering is failing only once something reports it.
 - The worker kind's `stored.intents`, so its writes are not decoded into events the way the role's, the target part's and the permission configuration's are, and `stored.write` projects the status alone while `movePlan` still stamps who activated or ended a worker and when; the tenth unit owns both. The connection has no `stored.intents` either.
 - The `tooling` field on a role, which is what would say which clusters an agent requires and prefers; until it lands a worker reaches the connections its function owns, and a worker whose role is not a function agent reaches none.

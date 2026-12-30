@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/functions/products/README.md",
+  "anchor": "baf74be7cbfbd0ae",
+  "owner": "F-record-types",
+  "text": "| [record-types-needed.md](./record-types-needed.md) | Why this function has `warranty-claim-code`, agreed by Torian on 2026-12-26: the content of its register ([document-contents.json](./document-contents.json)) no other type could hold, with the type's class, its writer and the content it holds; each field with its shape, whether a record must carry it and where a reference points; the record types drafted on December 23 held against the rule for what a record is; and what was agreed on each choice. [`needed-record-types-products.ts`](../../checks/needed-record-types-products.ts) is the specification as data, `node packages/naive/src/checks/needed-record-types-spec-test.ts` holds it to itself, and `node packages/naive/src/checks/needed-record-types-products-test.ts` is its acceptance test, which the built type passes. Agreed the same day and not built: `warranty-policy`, a master record of the warranty's terms, told to the Risk and Compliance thread first |"
+}

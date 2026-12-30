@@ -1,0 +1,169 @@
+{
+  "id": "version-beside",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-26-runs-again",
+  "decisions": [
+    "EE-543",
+    "EE-597",
+    "EE-698"
+  ],
+  "no_design": "It adds one rule to the agreed design of a rerun (packages/naive/src/engine/program/rerun.design.ts): what a step that runs again does with a record it made before, which EE-597 settles. The rule is held at the doors that write, so it reaches the router and the Postgres store. The code was written before the commit named as the skeleton was made, so the order of the commits does not show that the failing tests came first; EE-698 allows this. The extra cases that the corrections name were committed together with the code they test.",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "workflow-run",
+        "model": "docs/master/B15-programs/models/beside",
+        "design_cfg": "bs-design.cfg",
+        "bug_cfgs": [
+          "bs-overwrites.cfg",
+          "bs-forgets.cfg",
+          "bs-anybodys.cfg",
+          "bs-twice.cfg",
+          "bs-nags.cfg",
+          "bs-stuck.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "bs-overwrites.cfg",
+        "case": "an approved record stays in force while its new version waits, and a yes puts the new one in its place",
+        "test": "packages/naive/src/engine/program/beside-test.ts"
+      },
+      {
+        "source": "bs-overwrites.cfg",
+        "case": "a no leaves the approved record as it was, the run still finishes, and nobody is asked twice",
+        "test": "packages/naive/src/engine/program/beside-test.ts"
+      },
+      {
+        "source": "bs-forgets.cfg",
+        "case": "what a person put into the record since is kept, unless the step now works that field out differently",
+        "test": "packages/naive/src/engine/program/beside-test.ts"
+      },
+      {
+        "source": "bs-forgets.cfg",
+        "case": "their words are kept by a second rerun too, though the version before was the run's own",
+        "test": "packages/naive/src/engine/program/beside-test.ts"
+      },
+      {
+        "source": "bs-stuck.cfg",
+        "case": "a no leaves it as it was, and the run finishes",
+        "test": "packages/naive/src/interfaces/tests/beside-on-postgres-test.ts"
+      },
+      {
+        "source": "bs-twice.cfg",
+        "case": "killed at eight moments, the rerun leaves one waiting version and never touches the approved one",
+        "test": "packages/naive/src/interfaces/tests/beside-on-postgres-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a record nobody approved is replaced at once",
+        "test": "packages/naive/src/engine/program/beside-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a person's own version waits to be replaced though nobody approved the first one",
+        "test": "packages/naive/src/engine/program/beside-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a record changed outside the door is taken for a person's",
+        "test": "packages/naive/src/engine/program/beside-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a change to an approved record waits too, not only a record made again",
+        "test": "packages/naive/src/engine/program/beside-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a record a person completed is made again with what they filled in",
+        "test": "packages/naive/src/engine/program/beside-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a version nobody approved is replaced at once, and one a person wrote waits",
+        "test": "packages/naive/src/interfaces/tests/beside-on-postgres-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/beside-test.ts",
+      "packages/naive/src/interfaces/tests/beside-on-postgres-test.ts"
+    ],
+    "skeleton": "dc2ddf304ea55a7703062011039ada3bdb0e2f2e",
+    "corrections": [
+      {
+        "file": "packages/naive/src/engine/program/beside-test.ts",
+        "at": "68a65f67f36a1cbaf03138571302b566b336e3d4",
+        "what": "A wrong example. The supplier that one case starts with is a candidate and no longer approved. Since suppliers move on the graph, what a program changes on an approved one waits for a person, so the case never saw an ordinary run's own change. What it checks is unchanged. Extra cases: a task that names no act, a no that says something in the record, a draft somebody else left waiting, what a step leaves to a person, and the words a draft gives for why it waits.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/interfaces/tests/beside-on-postgres-test.ts",
+        "at": "68a65f67f36a1cbaf03138571302b566b336e3d4",
+        "what": "Extra cases. One was added: a version somebody's assistant wrote outside a run waits to be replaced too, as in a folder. No case that was there has changed.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/engine/program/beside-test.ts",
+        "at": "a205207360db503855dae1a6c60abce9e3a7cfe3",
+        "what": "Extra cases. Five were added: a step that changes a record keeps a person's words when its work comes out as before, it does not write over somebody else's draft, a no ends a version that an earlier rerun left waiting, over an approved record and over one that is not approved yet, and somebody else's draft still counts after the record itself was changed. The process of one step that a case used has moved to beside-for-tests.ts, and the helper that reads a draft takes the record's name. The case of a record nobody approved now also looks for the old version. No case that was there checks less.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/interfaces/tests/beside-on-postgres-test.ts",
+        "at": "2cbc443deaec6be695705c73aa49f8be360dd7bc",
+        "what": "Extra cases. One was added: a step that changes a record keeps a person's words, and its newer version takes the place of its older one. The helper that makes a business takes the supplier to begin with. No case that was there has changed.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/engine/program/beside-for-tests.ts",
+        "at": "2cbc443deaec6be695705c73aa49f8be360dd7bc",
+        "what": "Extra cases. The process of one step, which beside-test.ts held itself, stands here so that both tests can use it. The process that was there has not changed.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/engine/program/beside-test.ts",
+        "at": "224b23b82e6a256afa81d2bd31be92cc4dd58a54",
+        "what": "Extra cases. Four were added, for a no that says something in the record: over a record nobody approved yet, for a task that names what it changes and for one that names nothing, to a version that another run left waiting, and a no that is kept on the new version itself. No case that was there has changed.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/interfaces/tests/beside-on-postgres-test.ts",
+        "at": "224b23b82e6a256afa81d2bd31be92cc4dd58a54",
+        "what": "Extra cases. One was added: a no that says something in a record nobody approved yet says it in what stands, and the next rerun asks again. The program the test starts can run the process that case uses. No case that was there has changed.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/engine/program/beside-for-tests.ts",
+        "at": "224b23b82e6a256afa81d2bd31be92cc4dd58a54",
+        "what": "Extra cases. A process whose no writes that the project is cancelled was added, so that both tests can use it. The processes that were there have not changed.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/engine/program/beside-test.ts",
+        "at": "794f6fec6272d4b609d573afbe80702b8f1112fc",
+        "what": "Extra cases. Two were added: a no is not written over what somebody else gave that field while the question stood, for a version this run wrote and for one that another run left waiting. No case that was there has changed.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/engine/program/beside-test.ts",
+        "at": "97340ae0786ec8842581dc38c9a399db492e4a20",
+        "what": "Extra cases. One was added: a no that is kept on the new version is written into it also when the version in force is approved. No case that was there has changed.",
+        "agreed_by": "EE-689"
+      }
+    ],
+    "frozen": [
+      "packages/naive/src/engine/program/beside-test.ts",
+      "packages/naive/src/interfaces/tests/beside-on-postgres-test.ts",
+      "packages/naive/src/engine/program/beside-for-tests.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv826McMkjV5nhWv1VsYicSS3"
+  }
+}

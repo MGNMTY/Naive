@@ -3,8 +3,8 @@
 // activity writes it, and every field it has. `record-types-asked-for-test.ts` fails until the types are written.
 //
 // Agreed by Torian on 2026-12-26: the six types, the changes to types that exist, and the recommended way of each choice.
-// Two parts wait for another function's type: `exercise.emergency_plan` for Capabilities' emergency-plan (pull request
-// 1847), and who may declare a crisis for IT's crisis-arrangement (pull request 1789).
+// Two parts stand on types of other functions: `exercise.emergency_plan` names Capabilities' emergency-plan, and who may
+// declare a crisis is held by IT's crisis-arrangement.
 //
 // A record is a fact the business asserts. What can be worked out from records already held is left out and named in
 // `computed`, and a paper drawn from records gets no type.
@@ -348,7 +348,7 @@ export const OWNED_ELSEWHERE: readonly (NotAsked & { readonly owner: string })[]
     contents: [{ activity: "11.3.6", at: 5 }] },
 ];
 
-/** A real choice between two ways, which a person makes. Nothing here is built either way. */
+/** A real choice between two ways, which a person makes. Torian took the recommended way of each. */
 export type Choice = {
   readonly question: string; readonly ways: readonly [string, string]; readonly recommended: 0 | 1; readonly why: string; readonly contents: readonly Content[];
   /** The record type that holds these contents the recommended way, or null when a changed type holds them (CHANGES). */
@@ -393,7 +393,7 @@ export const CHANGES = {
     type: "exercise", asked_by: "capabilities",
     change: "Add `emergency_plan`, and require either it or `plan`",
     fields: { "emergency_plan": [{ id: "emergency-plan" }, "The emergency plan the drill tests"] }, required: [], closes: [],
-    why: "A fire drill tests the emergency plan of a place and not a continuity plan. The catalog cannot say `one of these two` yet, so `record-catalog.ts` has to learn it first. It waits for the emergency-plan type, which Capabilities specifies in pull request 1847.",
+    why: "A fire drill tests the emergency plan of a place and not a continuity plan. The catalog says it with `at_least_one_of`, and the emergency-plan type is Capabilities'.",
   },
   a_policy_on_quality: {
     type: "policy", asked_by: "capabilities",

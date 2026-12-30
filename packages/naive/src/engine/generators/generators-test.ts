@@ -56,6 +56,7 @@ import * as risk from "./risk.ts";
 import { expectedLoss } from "../../functions/risk-and-compliance/11.1-manage-enterprise-risk/11.1.1-establish-the-enterprise-risk-framework-and-policies/11.1.1.5-prepare-and-report-enterprise-risk-to-executive-management-and-board/expected-loss.ts";
 import * as marketingMessage from "./marketing-message.ts";
 import * as stakeholderUpdate from "./stakeholder-update.ts";
+import { catalogGenerator } from "./catalog-record.ts";
 import { readFileSync } from "node:fs";
 
 let fails = 0;
@@ -387,6 +388,19 @@ t("swot: each item cites its evidence", swot.draft({ strengths: [{ item: "Client
 const ini = initiative.draft({ name: "Launch group coaching", serves: ["grow-revenue"], milestones: [{ name: "First cohort of ten", status: "planned" }] });
 t("strategic-initiative: the id comes from the name and the route names it", ini.ok && ini.draft?.id === "launch-group-coaching" && ini.route === "strategy/initiatives/launch-group-coaching");
 t("strategic-initiative: an initiative serving no goal is refused", !initiative.draft({ name: "Launch group coaching" }).ok);
+
+// Catalog record types have no generator file of their own: catalogGenerator drafts them from the generated schema.
+// Each answer below stands in for what a model step returns, and the schema decides.
+const topic = catalogGenerator("material-topic").draft({ name: "Energy use", pillar: "environmental", value_chain: ["own-operations"] });
+t("material-topic: a model's answer is drafted, the id comes from the name and the route names it", topic.ok && topic.draft.id === "energy-use" && topic.route?.endsWith("/energy-use") === true);
+t("material-topic: an answer with a pillar the schema does not list is refused", !catalogGenerator("material-topic").draft({ name: "Energy use", pillar: "financial", value_chain: ["own-operations"] }).ok);
+const model = catalogGenerator("prioritization-model").draft({ id: "weighted", set_by: "test-person-owner",
+  criteria: [{ id: "reach", definition: "How many customers it touches", weight: 2, scale: { lowest: 1, highest: 5 }, anchors: [{ score: 1, means: "a handful" }, { score: 5, means: "nearly all" }] }] });
+t("prioritization-model: a model's answer with criteria, weights and anchors is drafted", model.ok && model.route?.endsWith("/weighted") === true);
+t("prioritization-model: an answer with no criteria is refused", !catalogGenerator("prioritization-model").draft({ id: "weighted", set_by: "test-person-owner", criteria: [] }).ok);
+const code = catalogGenerator("warranty-claim-code").draft({ id: "f-101", code: "F-101", kind: "fault", means: "The unit does not power on" });
+t("warranty-claim-code: a model's answer is drafted", code.ok && code.route?.endsWith("/f-101") === true);
+t("warranty-claim-code: an answer with a kind the schema does not list is refused", !catalogGenerator("warranty-claim-code").draft({ id: "f-101", code: "F-101", kind: "refund", means: "x" }).ok);
 
 console.log(fails ? `${fails} failed` : "record generators: all pass");
 process.exitCode = fails ? 1 : 0;

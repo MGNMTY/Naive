@@ -242,7 +242,7 @@ export const RULES: readonly Rule[] = [
   },
   {
     id: "daedalus:document-sources",
-    about: "Every row of a function's register that cites a published document names headings from it, and each source a change touches is opened and holds them.",
+    about: "Every row of a function's register that cites a published document names headings from it, and each source a change touches holds them, or is named as not opened when the machine could not read it.",
     subject: "product",
     move: "stays",
     file: "packages/naive/src/checks/check-document-sources.ts",

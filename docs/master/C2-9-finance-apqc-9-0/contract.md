@@ -86,7 +86,7 @@ A person signs every instrument. Human capital never writes a grant: it raises a
 | Input | process | Capabilities (13.0) | 10 | 9.8.1 |
 | Input | project | 0 | 9 | 9.4.1, 9.4.2, 9.5.1 |
 | Input | board | venture (0) | 1 | 9.3.4, 9.8.1, 9.8.3 |
-| Input | customer-account | 3.0 | 10 | 9.1.3, 9.1.5, 9.2.1, 9.2.2, 9.2.3, 9.2.4, 9.2.5, 9.7.6, 9.9.1, 9.11.1, 9.11.2, 9.11.6, 9.11.10 |
+| Input | customer-account | the business | 10 | 9.1.3, 9.1.5, 9.2.1, 9.2.2, 9.2.3, 9.2.4, 9.2.5, 9.7.6, 9.9.1, 9.11.1, 9.11.2, 9.11.6, 9.11.10 |
 | Control | decision rights, delegation (approval limits), founder agreement, publication policy, venture phase | venture (0) | 0 for the first four | see the process contracts |
 | Output | budget, forecast, money-summary (computed), invoice, payment, journal-entry, financial-statement, financial-instrument, ownership (cap table), raise, pay-run, tax-registration | Finance | | read by every function that plans or spends |
 | Output (key documents, Compiled at 9.0) | budget, financial-projections, cap-table, bank-accounts, spend-vs-budget (functions/documents.json) | Finance | | B9 |
@@ -113,7 +113,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 | RO1 | 9.1.5 | change product or customer mix | Products (2.0), owner of product; Marketing and Sales (3.0), owner of customer |
 | RO2 | 9.2.1 | suspend or reinstate account | Marketing and Sales (3.0), owner of customer |
 | RO3 | 9.2.2 | fix billing data | Marketing and Sales (3.0), owner of customer; Products (2.0), owner of product |
-| RO4 | 9.2.4 | recovery matter | Risk and compliance (11.0), owner of legal-matter |
+| RO4 | 9.2.4 | recovery matter | Risk and compliance (11.0), which opens the legal matter (EE-602) |
 | RO5 | 9.2.5 | answer the customer on a deduction | Customer service (6.0), owner of support-case |
 | RO6 | 9.3.1 | approval limits | venture (0), owner of delegation (person-only) |
 | RO7 | 9.3.1 | financial systems (accounting, billing, bank connections) | IT (8.0), owner of connection |
@@ -127,7 +127,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 | RO15 | 9.6.1 | supplier e-invoicing connection | IT (8.0), owner of connection |
 | RO16 | 9.7.1 | security requirements on bank connections | IT (8.0), owner of connection |
 | RO17 | 9.7.4 | commit relationship (investor or lender) when an instrument is signed; intermediaries | External relationships (12.0), owner of relationship |
-| RO18 | 9.7.6 | legal matter for a fraud case | Risk and compliance (11.0), owner of legal-matter |
+| RO18 | 9.7.6 | legal matter for a fraud case | Risk and compliance (11.0), which opens the legal matter (EE-602) |
 | RO19 | 9.8.1 | establish board and audit committee | venture (0), owner of board (person-only) |
 | RO20 | 9.8.1 | process objectives and risks; risk tolerances | Capabilities (13.0), owner of process; Risk and compliance (11.0), owner of risk |
 | RO21 | 9.8.3 | deliver controls report | Risk and compliance (11.0) for regulators; External relationships (12.0) for share and debt holders and auditors |

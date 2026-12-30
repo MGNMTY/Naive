@@ -10,7 +10,7 @@ import { DecisionRights } from "../../../../../records/types/decision-rights.rec
 // APQC PCF 8.0, element 11522, name: "Develop promotional and category management calendars (trade marketing calendars)"
 // APQC PCF 8.0, element 11522, definition: "Combining scheduled promotional, category management and trade marketing events into unified timetables. Update the calendars. Register new events."
 // Ours, printed from the slots below, name: "Build the schedule for promotions and events run with resellers"
-// Ours, printed from the slots below, definition: "Build the schedule for promotions and events run with resellers, so that everyone and everything promotions and events run with resellers needs is there at the right time, and nothing is booked twice. What is scheduled is stated by the campaign record. When each item starts and ends is stated by the campaign record and the trade calendar record. Who and what each item needs is stated by the campaign record. What must come before what is stated by nothing, because no record says which promotion must come before another. What gives way when two collide is stated by nothing, because no record says what gives way when two promotions collide. An item is moved only by the decision rights record. It starts when the campaign record is written. It reads the campaign record. It is held to the publication policy and decision rights records. The marketing and sales agent performs it. It compiles trade calendar."
+// Ours, printed from the slots below, definition: "Build the schedule for promotions and events run with resellers, so that everyone and everything promotions and events run with resellers needs is there at the right time, and nothing is booked twice. What is scheduled is stated by the campaign record. When each item starts and ends is stated by the campaign record and the trade calendar record. Who and what each item needs is stated by the campaign record. What must come before what is stated by nothing, because no record says which promotion must come before another. What gives way when two collide is stated by nothing, because no record says what gives way when two promotions collide. An item is moved only by the decision rights record. It starts when a partner channel is selected or a major customer is named. It reads the campaign record. It is held to the publication policy and decision rights records. The marketing and sales agent performs it. It writes the campaign record. It compiles trade calendar."
 export const e3_4_2_10: Element = {
   id: "3.4.2.10", level: 4, parent: E3_4_2,
   pcf_id: 11522,
@@ -23,8 +23,11 @@ export const e3_4_2_10: Element = {
     clash: proposed({ none: "no record says what gives way when two promotions collide" }, TEMPLATE_DRAFT),
     changed_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: TradeCalendarDocument, type: "compiled", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["compiled"], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: TradeCalendarDocument, type: "compiled", place: "inside" },
+    { record: Campaign, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["compiled","stored"], CONTRACT_CHOICE),
   inputs: proposed([{ record: Campaign, place: "inside" }], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),
