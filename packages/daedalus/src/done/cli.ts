@@ -26,7 +26,8 @@ import { loadCorpus } from "../testing/runner.ts";
 import { ITEMS } from "./items.ts";
 import { proveAll, type Standing } from "./prove.ts";
 import { unrun, type Unrun } from "./unrun.ts";
-import { listAt, mainRef, repository } from "../where.ts";
+import { mainRef } from "../../../effect-base/src/main-ref.ts";
+import { listAt, repository } from "../where.ts";
 
 export const LIST = listAt("packages/daedalus/src/done/open.json");
 export const Listed = Schema.Struct({ says: Schema.String, items: Schema.Array(Schema.Number), unrun: Schema.Array(Schema.String) });

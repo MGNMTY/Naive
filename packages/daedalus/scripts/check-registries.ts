@@ -19,7 +19,8 @@ import { runProcess } from "../../effect-base/src/process.ts";
 import { runMain } from "../../effect-base/src/run.ts";
 import { startedAs } from "../../effect-base/src/started.ts";
 import { globRegExp } from "../../naive/src/records/index.ts";
-import { listAt, mainRef, repository } from "../src/where.ts";
+import { mainRef } from "../../effect-base/src/main-ref.ts";
+import { listAt, repository } from "../src/where.ts";
 
 export const MANIFEST = listAt("packages/daedalus/scripts/registries.json");
 

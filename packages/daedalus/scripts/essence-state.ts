@@ -22,7 +22,8 @@ import { onGitHub, out, read, run } from "../src/essence/state.ts";
 import { statesLog, watch } from "../src/essence/watch.ts";
 import { BEFORE } from "../../statechart/src/alpha.ts";
 import { rankViews } from "./claims.ts";
-import { mainRef, repository } from "../src/where.ts";
+import { mainRef } from "../../effect-base/src/main-ref.ts";
+import { repository } from "../src/where.ts";
 
 if (import.meta.url === startedAs()) {
   const args = process.argv.slice(2);
