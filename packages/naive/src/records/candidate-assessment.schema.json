@@ -37,7 +37,8 @@
     },
     "judge": {
       "type": "string",
-      "description": "The person who judged and answers for the mark, also when a computer did the marking"
+      "description": "The person who judged and answers for the mark, also when a computer did the marking",
+      "x-person-act": true
     },
     "on": {
       "type": "string",
@@ -293,7 +294,8 @@
         "by": {
           "type": "string",
           "description": "Who says so",
-          "minLength": 1
+          "minLength": 1,
+          "x-person-act": true
         },
         "on": {
           "type": "string",

@@ -786,7 +786,8 @@
           },
           "by": {
             "type": "string",
-            "description": "The person who judged it"
+            "description": "The person who judged it",
+            "x-person-act": true
           },
           "part": {
             "type": "string",

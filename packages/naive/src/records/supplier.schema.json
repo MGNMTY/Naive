@@ -14,7 +14,7 @@
     "kind": { "enum": ["manufacturer", "contract-manufacturer", "distributor", "logistics", "warehouse", "service"], "description": "What sort of supplier it is; a third-party logistics provider (3PL) is warehouse or logistics" },
     "status": { "enum": ["candidate", "approved", "conditional", "suspended", "retired"], "description": "candidate until a person approves it; conditional is approved with open findings; suspended stops new orders" },
     "approved_on": { "type": ["string", "null"], "format": "date", "description": "When a person approved it, or null" },
-    "approved_by": { "type": ["string", "null"], "description": "The person who approved it, never an agent" },
+    "approved_by": { "x-person-act": true, "type": ["string", "null"], "description": "The person who approved it, never an agent" },
     "review_due": { "type": ["string", "null"], "format": "date", "description": "When the supplier is next re-evaluated (ISO 9001 8.4.1 re-evaluation); yearly by default" },
     "risk_class": { "enum": ["routine", "leverage", "bottleneck", "strategic"], "description": "The Kraljic quadrant of what it supplies: profit impact against supply risk" },
     "single_source": { "type": "boolean", "description": "True when nobody else is approved to supply the same item. A bottleneck or strategic single source needs a recorded decision: second source, buffer stock or accept the risk" },

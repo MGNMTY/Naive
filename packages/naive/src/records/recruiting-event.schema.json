@@ -210,7 +210,8 @@
       "properties": {
         "by": {
           "type": "string",
-          "description": "The person who read it"
+          "description": "The person who read it",
+          "x-person-act": true
         },
         "on": {
           "type": "string",

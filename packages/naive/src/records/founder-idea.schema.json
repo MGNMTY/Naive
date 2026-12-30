@@ -45,7 +45,7 @@
       "properties": {
         "venture": { "$ref": "#/$defs/business" },
         "at": { "type": "string", "format": "date-time", "description": "When a person resolved it" },
-        "by": { "type": "string", "minLength": 1, "description": "The person who resolved it, a person of that business" },
+        "by": { "x-person-act": true, "type": "string", "minLength": 1, "description": "The person who resolved it, a person of that business" },
         "replaces": {
           "type": "object",
           "required": ["venture", "at", "by"],
@@ -54,7 +54,7 @@
           "properties": {
             "venture": { "$ref": "#/$defs/business" },
             "at": { "type": "string", "format": "date-time" },
-            "by": { "type": "string", "minLength": 1 }
+            "by": { "x-person-act": true, "type": "string", "minLength": 1 }
           }
         }
       }

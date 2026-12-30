@@ -209,7 +209,8 @@
               "by": {
                 "type": "string",
                 "pattern": "^[a-z0-9-]+$",
-                "description": "Who moved it, by people record id"
+                "description": "Who moved it, by people record id",
+                "x-person-act": true
               }
             },
             "description": "Where a person put the item in spite of the computed order"

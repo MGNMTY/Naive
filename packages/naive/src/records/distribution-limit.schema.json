@@ -167,7 +167,8 @@
     },
     "set_by": {
       "type": "string",
-      "description": "The person who measured or accepted it"
+      "description": "The person who measured or accepted it",
+      "x-person-act": true
     },
     "review_due": {
       "type": "string",

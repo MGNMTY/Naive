@@ -119,7 +119,8 @@
     "asked_by": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*$",
-      "description": "Who asked for the time, by people record id"
+      "description": "Who asked for the time, by people record id",
+      "x-person-act": true
     },
     "asked_on": {
       "type": "string",
@@ -178,7 +179,8 @@
           "said_by": {
             "type": "string",
             "pattern": "^[a-z][a-z0-9-]*$",
-            "description": "Who said so, by people record id"
+            "description": "Who said so, by people record id",
+            "x-person-act": true
           },
           "said_on": {
             "type": "string",

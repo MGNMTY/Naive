@@ -87,7 +87,8 @@
     },
     "screened_by": {
       "type": "string",
-      "description": "The people id of whoever ran the check"
+      "description": "The people id of whoever ran the check",
+      "x-person-act": true
     },
     "end_users": {
       "type": "array",

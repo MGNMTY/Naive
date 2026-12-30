@@ -24,6 +24,8 @@ const list = (description: string, items: SchemaFragment = { type: "string", min
 const group = (description: string, required: readonly string[], properties: Record<string, SchemaFragment>): SchemaFragment =>
   ({ type: "object", required, additionalProperties: false, properties, description });
 const count = (description: string, minimum = 0): SchemaFragment => ({ type: "integer", minimum, description });
+/** A field that says what a person did: the router holds a record in which an agent fills it (EE-683). */
+const personAct = (field: SchemaFragment): SchemaFragment => ({ ...field, "x-person-act": true });
 const currency: SchemaFragment = { type: "string", pattern: "^[A-Z]{3}$", description: "ISO 4217 code" };
 const sum = (description: string): SchemaFragment => group(description, ["amount", "currency"], { amount: { type: "number", minimum: 0, description: "The sum" }, currency });
 
@@ -68,7 +70,7 @@ export const drafted: readonly Drafted[] = [
         marks: { ...list("One mark per question asked of the exchange", group("One question and its mark", ["question", "mark", "why"], { question: text("The question, as support-policy.quality_checks words it"), mark: one("Whether the exchange met it", "met", "partly", "not-met", "does-not-apply"), why: text("What in the exchange shows it") })), minItems: 1 },
         marked_by: { ...list("Who or what gave the marks", group("One of them", ["kind", "id"], { kind: one("A person or the judge", "person", "judge"), id: text("The person's id or the judge's site") })), minItems: 1 },
         reviewed_on: day("The day it was reviewed"), worker: text("The worker whose exchange it was"),
-        told: group("What the worker was told", ["what", "on"], { what: text("What they were told"), on: day("The day"), by: text("The person who told them"), answer: text("What they answered") }),
+        told: group("What the worker was told", ["what", "on"], { what: text("What they were told"), on: day("The day"), by: personAct(text("The person who told them")), answer: text("What they answered") }),
         teaches: list("What it teaches: a gap in training, a knowledge article or a policy to mend"),
         supersedes: text("The review of the same exchange that this one corrects and replaces"),
       },
@@ -96,7 +98,7 @@ export const drafted: readonly Drafted[] = [
         remedy: group("What the customer is given", ["what"], { what: one("The remedy", "repair", "replacement", "refund", "credit"), meanwhile: text("What they are owed until it is done, such as a loan unit") }),
         done: group("What was done in the end", ["what", "on"], { what: one("What was done", "repaired", "replaced", "refunded", "credited", "refused"), on: day("The day") }),
         cost: sum("What the parts and labour cost. Money paid to the customer is on the payment"), payment: text("The payment that settled it, when money was paid"),
-        checked: group("The check of the claim against its records before it closes", ["on", "by"], { on: day("The day"), by: text("Who checked, and follows up what does not match"), differs: text("What does not match, and why") }),
+        checked: group("The check of the claim against its records before it closes", ["on", "by"], { on: day("The day"), by: personAct(text("Who checked, and follows up what does not match")), differs: text("What does not match, and why") }),
       },
       refs: [{ field: "case", to: "support-case" }, { field: "registration", to: "product-registration" }, { field: "responsible.supplier", to: "supplier" }, { field: "decision", to: "decision-record" }, { field: "payment", to: "payment" }],
       need_now: { discovery: 0, validation: 0, beachhead: 0.2, scale: 0.6, platform: 0.6 }, why: "A customer whose product failed must get the answer the warranty promised, for the reason it gives",
@@ -171,7 +173,7 @@ export const drafted: readonly Drafted[] = [
         told: list("Each time they were told", group("One time", ["on", "by"], { on: day("The day"), by: one("The way", "email", "phone", "post", "visit", "notice"), reached: { type: "boolean", description: "It was seen to arrive" } })),
         answer: group("What they answered", ["what", "on"], { what: one("Their answer", "will-return", "will-destroy", "has-sold-on", "has-none", "refuses", "other"), on: day("The day"), words: text("In their words") }),
         done: list("What was done with their units", group("One time", ["what", "count", "on"], { what: one("What was done", "returned", "destroyed", "repaired", "replaced", "refunded"), count: count("How many units", 1), on: day("The day"), shown_by: text("What proves it") })),
-        checked: list("Each check that the notice worked", group("One check", ["how", "by", "on", "verdict"], { how: text("How it was checked, such as a call, a visit or a photo"), by: text("Who checked"), on: day("The day"), units_left: count("How many units they still had"), verdict: one("What the check found", "effective", "ineffective", "out-of-business") })),
+        checked: list("Each check that the notice worked", group("One check", ["how", "by", "on", "verdict"], { how: text("How it was checked, such as a call, a visit or a photo"), by: personAct(text("Who checked")), on: day("The day"), units_left: count("How many units they still had"), verdict: one("What the check found", "effective", "ineffective", "out-of-business") })),
         tell_again_on: day("The day they are to be told again"),
       },
       refs: [{ field: "recall", to: "recall" }, { field: "holder.customer", to: "customer" }],
@@ -196,7 +198,7 @@ export const drafted: readonly Drafted[] = [
       standard: "ISO 9001:2015 clause 8.7 (goods that fall short are marked, kept apart and decided on); schema.org OfferItemCondition; coverage unproven", required: ["item"],
       properties: {
         item: id("The product"), return: id("The return it came back under"), serial: text("The unit's serial number"), lot: id("The lot it came from"), received_on: day("The day it arrived"),
-        checks: list("Each look at the unit", group("One look", ["on", "condition"], { on: day("The day"), by: id("Who looked"), how: text("How it was looked at"), condition: one("The condition it was in", "as-new", "used", "repairable", "beyond-repair") })),
+        checks: list("Each look at the unit", group("One look", ["on", "condition"], { on: day("The day"), by: personAct(id("Who looked")), how: text("How it was looked at"), condition: one("The condition it was in", "as-new", "used", "repairable", "beyond-repair") })),
         ended: group("Where the unit ended up", ["where", "on"], { where: one("The place it went", "stock", "customer", "supplier", "used-for-parts", "recycled", "scrapped"), on: day("The day") }),
       },
       refs: [{ field: "item", to: "inventory-item" }, { field: "return", to: "return-authorisation" }, { field: "lot", to: "lot" }, { field: "checks[].by", to: "people" }],

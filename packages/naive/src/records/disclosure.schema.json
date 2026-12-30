@@ -17,11 +17,11 @@
     "rendered_at": { "type": "string", "format": "date-time", "description": "The date the snapshot was rendered with, so rendering it again from the same records gives the same bytes" },
     "channel": { "enum": ["email", "meeting", "data-room", "portal", "post", "other"], "description": "How it reaches the party" },
     "status": { "enum": ["drafted", "approved", "logged", "delivered", "withdrawn"] },
-    "approved_by": { "type": "string", "description": "The person who approved the bytes. Never an agent" },
+    "approved_by": { "x-person-act": true, "type": "string", "description": "The person who approved the bytes. Never an agent" },
     "approved_at": { "type": "string", "format": "date-time" },
     "logged_at": { "type": "string", "format": "date-time", "description": "When the bytes were checked against sha256 and logged, before they were sent" },
     "delivered_at": { "type": "string", "format": "date-time", "description": "When a person said they sent it" },
-    "delivered_by": { "type": "string", "description": "The person who sent it" },
+    "delivered_by": { "x-person-act": true, "type": "string", "description": "The person who sent it" },
     "note": { "type": "string" }
   },
   "allOf": [

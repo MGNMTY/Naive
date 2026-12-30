@@ -180,7 +180,8 @@
     },
     "approved_by": {
       "type": "string",
-      "description": "The person who approved it"
+      "description": "The person who approved it",
+      "x-person-act": true
     },
     "review_due": {
       "type": "string",
