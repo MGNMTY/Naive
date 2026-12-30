@@ -31,7 +31,12 @@
     {
       "paths": "test.ts",
       "verdict": "keep",
-      "why": "Runs the new test."
+      "why": "Runs the new test, and the name of the step that holds the list names the exception."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/shard-seconds.ts",
+      "verdict": "keep",
+      "why": "Holds the time of that step under its name."
     }
   ]
 }
