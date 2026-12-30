@@ -31,7 +31,7 @@ function pull(t: TestContext, onMain: Files, brought: Files, more: { readonly re
     for (const [path, text] of Object.entries(files)) { mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), text); }
     git("add", "--all"); git("commit", "--quiet", "--message", Object.keys(files).join(", ")); return git("rev-parse", "HEAD");
   };
-  const record = (skeleton: string): Files => more.record === false ? {} : { [RECORD]: JSON.stringify({ id: "b2", realizes: ["D11"], five_step: "e1", decisions: ["EE-1"], no_design: "a test",
+  const record = (skeleton: string): Files => more.record === false ? {} : { [RECORD]: JSON.stringify({ id: "b2", realizes: ["D11"], five_step: "e1", decisions: ["EE-1"], no_design: "a test", buy_or_build: { explored: [{ name: "a library", where: "its page", outcome: "a test" }], decided: "build", decided_by: "EE-1" }, outside: [],
     spec: { version: 1, kinds: [], effect: [], edge_cases: [], acceptance: [TEST], skeleton, frozen: [TEST], agreed_by: "cmsg_1" } }) };
   const asserts = 'import assert from "node:assert/strict";\nimport { add } from "./add.mjs";\nassert.equal(add(2, 3), 5);\n';
   git("init", "--quiet", "--initial-branch=main");

@@ -1,0 +1,44 @@
+{
+  "id": "essence-line-queued",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-28-essence-line-queued",
+  "decisions": [
+    "EE-744"
+  ],
+  "no_design": "It adds one read of the merge queue's branches to the waiting-line command; the design it belongs to is packages/daedalus/src/essence/build-things.design.ts.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts",
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-744",
+        "case": "a branch under the queue's folder that is not a pull request's is passed over",
+        "test": "packages/daedalus/src/essence/line-queued-test.ts"
+      },
+      {
+        "source": "EE-744",
+        "case": "an empty queue changes nothing",
+        "test": "packages/daedalus/src/essence/line-queued-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a failed read of the queue gives no line",
+        "test": "packages/daedalus/src/essence/line-queued-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/essence/line-queued-test.ts"
+    ],
+    "skeleton": "c0635b62f79512166efb8123bb00e9d25ab0f847",
+    "frozen": [
+      "packages/daedalus/src/essence/line-queued-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8VhXhZFX9YwE1gTDgZnG6fC"
+  }
+}

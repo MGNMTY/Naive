@@ -76,10 +76,10 @@ The preflight checks `agreed_by` for its form only, an EE id or a message id: re
 | 1 | every realized view is there and verified | `requires` (each view) | unplanned |
 | 2 | every changed code path is covered by a five-step line | `contains` (each path) | designed |
 | 3 | every cited decision is in force | `cites` (each decision) | passed |
-| 4 | build spec TLA+ model passes TLC (design holds, bug configs break) | `verified_by` | spec-unverified |
-| 5 | build spec has `agreed_by` and skeleton commit, and is the text that agreement was given to | `agreed_by` | spec-unagreed |
-| 6 | every frozen file and every acceptance test, listed or not, is as the skeleton or the file's recorded correction has it, or is the clean git merge of that and main | `freezes` | frozen-edited |
-| none fail | | | ready |
+| 4 | build spec TLA+ model passes TLC (design holds, bug configs break) | `verified_by` | decided |
+| 5 | build spec has `agreed_by` and skeleton commit, and is the text that agreement was given to | `agreed_by` | modeled |
+| 6 | every frozen file and every acceptance test, listed or not, is as the skeleton or the file's recorded correction has it, or is the clean git merge of that and main | `freezes` | encoded |
+| none fail | | [then](after-ready.md) | ready |
 
 #### Claim lifecycle (model checked by `Claim.tla`)
 

@@ -9,7 +9,7 @@ import { ASKED_FROM, factsOf, linesOf, type Seen } from "./facts.ts";
 
 const seen: Seen = {
   record: { id: "essence-states", realizes: ["kernel/the-machine"], five_step: "2026-12-28-essence-states", decisions: ["EE-727"], spec: { version: 1, kinds: [], effect: [], edge_cases: [], acceptance: ["packages/statechart/src/alpha-test.ts"], skeleton: "ad3217568e", frozen: [], agreed_by: "EE-727" } },
-  planLine: true, readiness: "ready", firstRecorded: "2026-12-28T08:20:00Z", rank: 2,
+  planLine: true, readiness: "ready", planned: "2026-12-28", rank: 2,
   github: { claimed: true, preflight: false, testsPass: true, verifier: "pass", merged: false },
 };
 
@@ -19,14 +19,14 @@ test("the facts are what was seen: the record's own fields, the gates' state, an
   assert.deepEqual([f.claimed, f.testsPass, f.verifier, f.merged], [true, true, "pass", false]);
 });
 
-test("no build is asked the three new facts until a record can hold them, and from that day one recorded earlier is still not asked", () => {
-  // A build record has no field for the answers yet, so no day is set and nobody is asked.
-  assert.equal(ASKED_FROM, null);
+test("a build planned from the day the rule starts is asked the three new facts, and one planned earlier never is", () => {
+  assert.equal(ASKED_FROM, "2026-12-29");
   assert.equal(factsOf(seen).recordedBeforeTheRule, true);
+  assert.equal(factsOf({ ...seen, planned: "2026-12-29" }).recordedBeforeTheRule, false);
   assert.equal(factsOf(seen, "2026-12-28").recordedBeforeTheRule, false);
-  assert.equal(factsOf({ ...seen, firstRecorded: "2026-12-27T23:59:59Z" }, "2026-12-28").recordedBeforeTheRule, true);
-  // Once a day is set, a record nobody could date is asked: an old answer is never assumed.
-  assert.equal(factsOf({ ...seen, firstRecorded: null }, "2026-12-28").recordedBeforeTheRule, false);
+  assert.equal(factsOf({ ...seen, planned: "2026-12-27" }, "2026-12-28").recordedBeforeTheRule, true);
+  // A plan line nobody could date is asked: an old one is never assumed.
+  assert.equal(factsOf({ ...seen, planned: null }, "2026-12-28").recordedBeforeTheRule, false);
 });
 
 test("the preflight that passed on the pushed head is the gates' answer, because a landed build cannot be judged again from main", () => {
@@ -34,8 +34,12 @@ test("the preflight that passed on the pushed head is the gates' answer, because
   assert.equal(factsOf({ ...seen, readiness: "modeled" }).readiness, "modeled");
 });
 
-test("a record has no field yet for buy or build or for outside systems, so both are unanswered", () => {
+test("a record that says nothing of buy or build or of outside systems leaves both unanswered, and one that does is read as it stands", () => {
   assert.deepEqual([factsOf(seen).buildOrBuy, factsOf(seen).outside], [null, null]);
+  const answered = factsOf({ ...seen, record: { ...seen.record, buy_or_build: { explored: [{ name: "Camunda", where: "its docs", outcome: "no" }, { name: "Flowable", where: "its docs", outcome: "no" }], decided: "build", decided_by: "EE-742" }, outside: [{ system: "GitHub", proved_by: "a-test.ts" }, { system: "Neon" }] } });
+  assert.deepEqual(answered.buildOrBuy, { explored: "Camunda, Flowable", decided: "build" });
+  assert.deepEqual(answered.outside, [{ system: "GitHub", provedBy: "a-test.ts" }, { system: "Neon", provedBy: null }]);
+  assert.deepEqual(factsOf({ ...seen, record: { ...seen.record, outside: [] } }).outside, []);
 });
 
 test("what GitHub was not asked counts as not there", () => {
