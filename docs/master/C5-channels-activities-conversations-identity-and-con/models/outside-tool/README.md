@@ -10,4 +10,7 @@ What each action stands on in the code:
 
 - `Refuse`: [a connection may be reached only while it is connected](../../../../../packages/naive/src/engine/kinds/connection.ts#L55-L56).
 - `Revoke`: [a connected or failing connection is revoked, and nothing moves out of revoked](../../../../../packages/naive/src/engine/kinds/connection.ts#L118).
+- `Call`, for a mail or a draft in Gmail: [`call_begin`](../../../../../packages/naive/src/store/postgres/connections.sql) writes the call down before it leaves, and `must_reach` refuses it on a connection that is not connected.
+- `Answered`, `TurnedDown` and `NoAnswer`, for the same: `change` in [the port](../../../../../packages/naive/src/engine/connections/port.ts) ends the call as done, failed or unclear.
+- `Look`, for the same: `lookUp` in the port, once the call can no longer land.
 - Every other action: not built.

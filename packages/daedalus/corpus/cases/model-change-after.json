@@ -44,7 +44,7 @@
     ],
     "about": "change-after/ca-asked-once.cfg breaks NoneMissed, as its README says.",
     "expect": "fail",
-    "says": "breaks NoneMissed"
+    "says": "breaks a temporal property"
   },
   {
     "id": "model-change-after-ca-nobody",
@@ -60,6 +60,6 @@
     ],
     "about": "change-after/ca-nobody.cfg breaks Settles, as its README says.",
     "expect": "fail",
-    "says": "breaks Settles"
+    "says": "breaks a temporal property"
   }
 ]
