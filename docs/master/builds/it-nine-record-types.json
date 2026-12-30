@@ -107,6 +107,12 @@
         "at": "f877fd145934990f833a17f4d6c0e16a44148997",
         "what": "The entries for obligation-assessment and rule-watch are taken out, because Risk and Compliance wrote those types. The locked test asks for this: it fails while a type that exists is still listed as waited for. The clash is with EE-679, which agrees the new record types the functions need. The contents of the two entries name the type as their holder in document-contents.json. No test changes and none asks for less.",
         "agreed_by": "EE-678"
+      },
+      {
+        "file": "packages/naive/src/functions/it/record-types-asked-for/owned-elsewhere.ts",
+        "at": "347c4d8a856ed05f3060a1d02505b2f11c1e0e1d",
+        "what": "Housekeeping. The line that imports the handles the entries use is written again, because Finance's change took out the entry for variance-explanation beside the three taken out here, and each took its own unused handles off that line. No other entry changes and none asks for less.",
+        "agreed_by": "EE-689"
       }
     ]
   }
