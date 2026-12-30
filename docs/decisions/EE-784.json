@@ -1,0 +1,25 @@
+{
+  "id": "EE-784",
+  "date": "2026-12-29",
+  "decision": "The check on lists that may only get shorter leaves one kind of entry out of its count: a Daedalus rule that arrives with the change itself.\n\nIt holds for one list, `packages/daedalus/src/rules/sarif-whole-run.json`, the rules that give one SARIF result for a whole run. A rule is new when the registry of rules on main, `packages/daedalus/src/rules/registry.ts`, does not name it. A rule that main's registry already names can't join the list, also when another rule leaves it in the same change.\n\nTorian has not answered this by name. The project's coordinator, an agent, chose it on 2026-12-29, and Torian can change it.",
+  "why": "`sarif-findings-test.ts` asks that the list holds every rule of the registry whose runner does not hand over its findings one by one. The check on lists that may only get shorter refused a list that had grown. So a change that added such a rule, and took no other rule off the list, failed one of the two.\n\nThe list is there so that no rule goes back from one result for each finding to one for a whole run. A rule that main never had has nothing to go back from.\n\nThe coordinator rests the choice on a message by Torian that does not name this check: \"I told you to continue going with your recommendations.\" (cmsg_01TRojivaFzywKqAKrsycdv8Beu26VXWntupFWyHvBWf1Z).",
+  "status": "in-force",
+  "related": [
+    "EE-371",
+    "EE-409",
+    "EE-730"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/preflight-baselines.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Another list leaves new entries out of its count and cites this decision, a rule main already has joins the list, or this decision is cited as Torian's own answer.",
+    "owner": "F-master"
+  }
+}

@@ -49,6 +49,14 @@
   "frozen": [
    "packages/daedalus/src/rules/sarif-findings-test.ts"
   ],
-  "agreed_by": "EE-730"
+  "agreed_by": "EE-730",
+  "corrections": [
+   {
+    "file": "packages/daedalus/src/rules/sarif-findings-test.ts",
+    "at": "e8ed05f25aa015d7b319a6d446fb7fd19ebf6177",
+    "what": "Housekeeping: the head comment said the list of rules with one result for a whole run may only shrink. It names the exception of EE-784 now, a rule new in a change. No case and no assertion changes.",
+    "agreed_by": "EE-689"
+   }
+  ]
  }
 }

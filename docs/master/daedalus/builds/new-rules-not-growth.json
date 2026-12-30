@@ -1,0 +1,57 @@
+{
+  "id": "new-rules-not-growth",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-29-new-rules-not-growth",
+  "decisions": [
+    "EE-409",
+    "EE-784"
+  ],
+  "no_design": "It changes what the baseline gate of EE-409 counts in one list: a Daedalus rule that main's registry does not name came with the change and is no growth. Which lists may only shrink does not change, and no record, state or event of a business does.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-784",
+        "case": "a rule that arrives with the change joins the list, and the check passes",
+        "test": "packages/daedalus/scripts/preflight-baselines-new-rules-test.ts"
+      },
+      {
+        "source": "EE-784",
+        "case": "a rule main already has is refused, by name",
+        "test": "packages/daedalus/scripts/preflight-baselines-new-rules-test.ts"
+      },
+      {
+        "source": "EE-784",
+        "case": "beside a new rule, a rule main already has is still refused",
+        "test": "packages/daedalus/scripts/preflight-baselines-new-rules-test.ts"
+      },
+      {
+        "source": "EE-784",
+        "case": "a rule main already has is refused also when another one leaves the list",
+        "test": "packages/daedalus/scripts/preflight-baselines-new-rules-test.ts"
+      },
+      {
+        "source": "EE-784",
+        "case": "a new rule lets no other list grow",
+        "test": "packages/daedalus/scripts/preflight-baselines-new-rules-test.ts"
+      },
+      {
+        "source": "EE-784",
+        "case": "where main has no registry to compare with, every entry counts",
+        "test": "packages/daedalus/scripts/preflight-baselines-new-rules-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/preflight-baselines-new-rules-test.ts"
+    ],
+    "skeleton": "ae53f0aa5037fe308b9a0d76df706900e1c18315",
+    "frozen": [
+      "packages/daedalus/scripts/preflight-baselines-new-rules-test.ts"
+    ],
+    "agreed_by": "EE-784"
+  }
+}
