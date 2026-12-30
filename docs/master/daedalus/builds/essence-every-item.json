@@ -1,0 +1,95 @@
+{
+  "id": "essence-every-item",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-30-essence-every-item",
+  "decisions": [
+    "EE-789",
+    "EE-736",
+    "EE-731",
+    "EE-788"
+  ],
+  "design": "packages/daedalus/src/essence/build-things.design.ts",
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "OMG's machine-readable file for Essence",
+        "where": "https://www.omg.org/spec/Essence/20150601/Essence.xmi",
+        "outcome": "Not used. States and checklists are written in TypeScript (EE-727)."
+      },
+      {
+        "name": "SematAcc",
+        "where": "its repository on GitHub",
+        "outcome": "Not used. A web application of 2013 that holds alphas and their states only."
+      }
+    ],
+    "decided": "build",
+    "decided_by": "EE-727"
+  },
+  "outside": [
+    {
+      "system": "GitHub",
+      "proved_by": "packages/daedalus/src/essence/evidence-test.ts",
+      "needs": "a pull request's comments, whether it can be merged, its merge commit, and the checks and statuses of a commit"
+    }
+  ],
+  "constraints": [
+    "It reads a build and changes nothing of it: only the judging command writes, and only the build's own record.",
+    "It asks GitHub nothing unless a pull request is named."
+  ],
+  "outcomes": [
+    "essence-state.ts --items prints each item of the standard with how it stands and what says so.",
+    "judge.ts adds one entry to `judged` in the build's record, or refuses with its reason."
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-789",
+        "case": "no item of the standard is left out, and only the activities have no answer yet",
+        "test": "packages/daedalus/src/essence/build-things-test.ts"
+      },
+      {
+        "source": "EE-789",
+        "case": "each new answer holds its item back when its own fact is lacking, and says which",
+        "test": "packages/daedalus/src/essence/build-things-test.ts"
+      },
+      {
+        "source": "EE-789",
+        "case": "a judgement by the builder, or on a text that changed since, does not count",
+        "test": "packages/daedalus/src/essence/facts-test.ts"
+      },
+      {
+        "source": "EE-789",
+        "case": "the judging command refuses the builder, a missing reason and an unknown item",
+        "test": "packages/daedalus/src/essence/evidence-test.ts"
+      },
+      {
+        "source": "EE-789",
+        "case": "a build planned before the items could be answered is not asked them, and each is named",
+        "test": "packages/daedalus/src/essence/build-things-test.ts"
+      },
+      {
+        "source": "EE-789",
+        "case": "what a build changes is read from its own commits, and who uses it from the imports of the tree",
+        "test": "packages/daedalus/src/essence/evidence-test.ts"
+      },
+      {
+        "source": "EE-789",
+        "case": "the verifier's report is a trusted comment on this head, and no other",
+        "test": "packages/daedalus/src/essence/evidence-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/essence/evidence-test.ts"
+    ],
+    "skeleton": "a5ce3a2a771523bf869396b5dad6a30863a3e163",
+    "frozen": [
+      "packages/daedalus/src/essence/evidence-test.ts"
+    ],
+    "agreed_by": "EE-789"
+  }
+}

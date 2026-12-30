@@ -1,12 +1,12 @@
 /**
  * The words of OMG Essence 1.2 stay the standard's (EE-788): one changed word fails here, and every item of the four
- * checklists is either decided by a fact, left out with a reason, or named as having no answer yet.
+ * checklists is either decided by a fact or named as having no answer yet, and none is left out (EE-789).
  */
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { BUG, LEFT_OUT, REQUIREMENT_ITEM, SAYS_LESS, SOFTWARE_SYSTEM_ELEMENT, TASK, UNANSWERED } from "./build-things.ts";
+import { BUG, REQUIREMENT_ITEM, SOFTWARE_SYSTEM_ELEMENT, TASK, UNANSWERED } from "./build-things.ts";
 import { ESSENCE } from "./the-standard.ts";
 
 const things = Object.entries(ESSENCE).map(([thing, t]) => ({ thing, states: t.states.map((s) => ({ name: s.name as string, description: s.description as string, items: [...s.checkListItem] as string[] })) }));
@@ -28,12 +28,11 @@ test("the four things carry the standard's states, descriptions and items, and a
   }
 });
 
-test("every item is decided by a fact, left out with a reason, or named as having no answer yet, and only one of the three", () => {
+test("every item is decided by a fact or named as having no answer yet, never both, and none is left out", () => {
   const decided = alphas.flatMap((a) => a.states.flatMap((s) => s.checkListItem.map((c) => `${a.name}::${s.name}: ${c.name}`)));
   const said = (l: { thing: string; state: string; item: string }) => `${l.thing}::${l.state}: ${l.item}`;
-  assert.deepEqual([...decided, ...LEFT_OUT.map(said), ...UNANSWERED.map(said)].toSorted(), items.toSorted());
-  assert.ok(SAYS_LESS.length > 0);
-  for (const l of SAYS_LESS) assert.ok(decided.includes(said(l)) && l.missing.length > 20, l.item);
+  assert.deepEqual([...decided, ...UNANSWERED.map(said)].toSorted(), items.toSorted());
+  for (const u of UNANSWERED) assert.ok(u.because.length > 20, u.item);
 });
 
 test("the standard's copyright notice and terms stand beside its words", () => {

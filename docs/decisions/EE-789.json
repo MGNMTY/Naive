@@ -1,0 +1,44 @@
+{
+  "id": "EE-789",
+  "date": "2026-12-30",
+  "decision": "No checklist item of Essence is left out for a build of Daedalus.\n\nWhat Torian agreed: (1) The six items left out go back in. Effort is counted in tokens: estimated before a task and counted after it. (2) Every item that had no answer, or was answered by a fact that says something else, gets a proper one. (3) A reviewer or a named person may answer an item code cannot judge, with a record of who did.\n\nWhat this replaces: rules (2), (4) and (5) of EE-736, which left out effort, a target date and the cost of a fix, and did not ask a build whether it prescribes a solution or who does the task. The rest of EE-736 stands.\n\nWhat the agents add: (i) Four items are judged and not decided by code: that the requirement is justified, that it is described clearly, that it prescribes no solution, and that it is said how other parts use this one. (ii) The builder does not judge its own build, and a judgement stops counting when the text it was made on changes. (iii) A build planned before 2026-12-31 is not asked what its record would have to say, and the command names each such item. (iv) The preflight does not refuse a build for these items. The state command says what is missing. (v) One item has no answer yet: that the activities to be done are described. It waits for Essence's activities.",
+  "why": "On 2026-12-30 the agent listed all 58 items beside what answered each: 23 by a fact that fits, 7 by a fact that says something else, 22 by nothing, and 6 left out. Torian had asked about those six at 08:13Z: \"I'm gonna need you to elaborate because I don't remember saying this. I don't even know what you're referring to with effort.\" The agent then recommended the three points above (cmsg_01TRojivaFzywKqAKrsycdv8TxkiKjgqu6bATHLqHGXQNX), and at 09:05Z Torian answered: \"Yes, I accept your recommendations on each.\" (cmsg_01TRojivaFzywKqAKrsycdv8Q9UuMLpqp4ibFA5nkwT7H6).",
+  "status": "in-force",
+  "related": [
+    "EE-727",
+    "EE-731",
+    "EE-736",
+    "EE-788"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/decisions/EE-736.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/essence/build-things.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/essence/evidence.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/judge.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "An item of Essence's checklists for a build left out, an item answered by a fact that says something else, a judgement counted that the builder made or that names nobody, or an effort counted in anything but tokens.",
+    "owner": "F-master"
+  }
+}
