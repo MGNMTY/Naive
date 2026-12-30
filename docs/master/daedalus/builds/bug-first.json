@@ -61,6 +61,14 @@
     "frozen": [
       "packages/daedalus/scripts/preflight-bug-first-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8QgSDh56TrBq5HKzX8kBiGJ"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8QgSDh56TrBq5HKzX8kBiGJ",
+    "corrections": [
+      {
+        "file": "packages/daedalus/scripts/preflight-bug-first-test.ts",
+        "at": "a3dcc1ebc24d9189e8b7166ee7e807c8186773f9",
+        "what": "Housekeeping. A build planned from 2026-12-29 has to say what was looked at before building and which outside systems it talks to (EE-742), so the test's example record now says both. No case and no assertion changes.",
+        "agreed_by": "EE-689"
+      }
+    ]
   }
 }
