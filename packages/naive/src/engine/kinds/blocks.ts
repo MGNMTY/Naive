@@ -80,6 +80,111 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "account-reconciliation",
+    "record": "account-reconciliation",
+    "schema": "account-reconciliation.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Account reconciliation follows the document lifecycle",
+    "fallback": "draft",
+    "states": {
+      "draft": {
+        "stage": "proposed"
+      },
+      "in-review": {
+        "stage": "open"
+      },
+      "approved": {
+        "stage": "done"
+      },
+      "superseded": {
+        "stage": "gone",
+        "absorbing": true
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as draft"
+      },
+      "submit": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
+      },
+      "revise": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person takes {id} back to rework it."
+      },
+      "approve": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person approves {id}, because approving is the business standing behind it."
+      },
+      "supersede": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person replaces an approved {id} with a newer one."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id}, because retiring takes it out of force."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "submit",
+        "to": "in-review"
+      },
+      {
+        "from": "in-review",
+        "on": "revise",
+        "to": "draft"
+      },
+      {
+        "from": "in-review",
+        "on": "approve",
+        "to": "approved"
+      },
+      {
+        "from": "approved",
+        "on": "supersede",
+        "to": "superseded"
+      },
+      {
+        "from": "approved",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "draft",
+        "on": "retire",
+        "to": "retired"
+      }
+    ]
+  },
+  {
     "kind": "advice-given",
     "record": "advice-given",
     "schema": "advice-given.schema.json",
@@ -3123,6 +3228,111 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "credit-review",
+    "record": "credit-review",
+    "schema": "credit-review.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Credit review follows the document lifecycle",
+    "fallback": "draft",
+    "states": {
+      "draft": {
+        "stage": "proposed"
+      },
+      "in-review": {
+        "stage": "open"
+      },
+      "approved": {
+        "stage": "done"
+      },
+      "superseded": {
+        "stage": "gone",
+        "absorbing": true
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as draft"
+      },
+      "submit": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
+      },
+      "revise": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person takes {id} back to rework it."
+      },
+      "approve": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person approves {id}, because approving is the business standing behind it."
+      },
+      "supersede": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person replaces an approved {id} with a newer one."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id}, because retiring takes it out of force."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "submit",
+        "to": "in-review"
+      },
+      {
+        "from": "in-review",
+        "on": "revise",
+        "to": "draft"
+      },
+      {
+        "from": "in-review",
+        "on": "approve",
+        "to": "approved"
+      },
+      {
+        "from": "approved",
+        "on": "supersede",
+        "to": "superseded"
+      },
+      {
+        "from": "approved",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "draft",
+        "on": "retire",
+        "to": "retired"
+      }
+    ]
+  },
+  {
     "kind": "crisis-arrangement",
     "record": "crisis-arrangement",
     "schema": "crisis-arrangement.schema.json",
@@ -6043,6 +6253,77 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "group-company",
+    "record": "group-company",
+    "schema": "group-company.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Group company follows the register lifecycle",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as proposed"
+      },
+      "activate": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} in force."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      },
+      "retire-proposed": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "proposed",
+        "on": "retire-proposed",
+        "to": "retired"
+      }
+    ]
+  },
+  {
     "kind": "hazardous-substance",
     "record": "hazardous-substance",
     "schema": "hazardous-substance.schema.json",
@@ -6051,6 +6332,77 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "at": "status",
     "part_id": null,
     "says": "Hazardous substance follows the register lifecycle",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as proposed"
+      },
+      "activate": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} in force."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      },
+      "retire-proposed": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "proposed",
+        "on": "retire-proposed",
+        "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "hedge-designation",
+    "record": "hedge-designation",
+    "schema": "hedge-designation.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Hedge designation follows the register lifecycle",
     "fallback": "proposed",
     "states": {
       "proposed": {
@@ -9566,6 +9918,111 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "origin-certificate",
+    "record": "origin-certificate",
+    "schema": "origin-certificate.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Origin certificate follows the document lifecycle",
+    "fallback": "draft",
+    "states": {
+      "draft": {
+        "stage": "proposed"
+      },
+      "in-review": {
+        "stage": "open"
+      },
+      "approved": {
+        "stage": "done"
+      },
+      "superseded": {
+        "stage": "gone",
+        "absorbing": true
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as draft"
+      },
+      "submit": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
+      },
+      "revise": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person takes {id} back to rework it."
+      },
+      "approve": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person approves {id}, because approving is the business standing behind it."
+      },
+      "supersede": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person replaces an approved {id} with a newer one."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id}, because retiring takes it out of force."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "submit",
+        "to": "in-review"
+      },
+      {
+        "from": "in-review",
+        "on": "revise",
+        "to": "draft"
+      },
+      {
+        "from": "in-review",
+        "on": "approve",
+        "to": "approved"
+      },
+      {
+        "from": "approved",
+        "on": "supersede",
+        "to": "superseded"
+      },
+      {
+        "from": "approved",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "draft",
+        "on": "retire",
+        "to": "retired"
+      }
+    ]
+  },
+  {
     "kind": "part-disposition",
     "record": "part-disposition",
     "schema": "part-disposition.schema.json",
@@ -9852,6 +10309,116 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "on-hold",
         "on": "cancel",
         "to": "cancelled"
+      }
+    ]
+  },
+  {
+    "kind": "pay-deduction",
+    "record": "pay-deduction",
+    "schema": "pay-deduction.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Pay deduction follows the mirror lifecycle",
+    "fallback": "pending",
+    "states": {
+      "pending": {
+        "stage": "open"
+      },
+      "accepted": {
+        "stage": "done"
+      },
+      "refused": {
+        "stage": "gone"
+      },
+      "ended": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "observation",
+        "by": {
+          "system": "sync"
+        },
+        "agent": "refuse",
+        "refuse_rule": "wrong-party",
+        "why": "Only a report from the outside system of record writes {id} into the business: a person or Naive's code asks for a change with a request."
+      },
+      "accept": {
+        "class": "observation",
+        "by": {
+          "system": "sync"
+        },
+        "agent": "refuse",
+        "refuse_rule": "wrong-party",
+        "why": "The connection reports that the outside system of record accepted {id}."
+      },
+      "refuse": {
+        "class": "observation",
+        "by": {
+          "system": "sync"
+        },
+        "agent": "refuse",
+        "refuse_rule": "wrong-party",
+        "why": "The connection reports that the outside system of record refused {id}."
+      },
+      "appeal": {
+        "class": "observation",
+        "by": {
+          "system": "sync"
+        },
+        "agent": "refuse",
+        "refuse_rule": "wrong-party",
+        "why": "The connection reports that a refused {id} is being looked at again."
+      },
+      "end": {
+        "class": "observation",
+        "by": {
+          "system": "sync"
+        },
+        "agent": "refuse",
+        "refuse_rule": "wrong-party",
+        "why": "The connection reports that {id} is over in the outside system of record."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "pending"
+      },
+      {
+        "from": "pending",
+        "on": "accept",
+        "to": "accepted"
+      },
+      {
+        "from": "pending",
+        "on": "refuse",
+        "to": "refused"
+      },
+      {
+        "from": "refused",
+        "on": "appeal",
+        "to": "pending"
+      },
+      {
+        "from": "accepted",
+        "on": "end",
+        "to": "ended"
+      },
+      {
+        "from": "refused",
+        "on": "end",
+        "to": "ended"
+      },
+      {
+        "from": "pending",
+        "on": "end",
+        "to": "ended"
       }
     ]
   },
@@ -12914,7 +13481,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "list": null,
     "at": "status",
     "part_id": null,
-    "says": "A request is asked for by anyone, and only a person grants, refuses or withdraws it",
+    "says": "A request is asked for by anyone, and only a person grants, refuses or withdraws it. A request to look at a record again after a change is answered by the process that does",
     "fallback": null,
     "states": {
       "requested": {
@@ -12934,6 +13501,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "stage": "gone",
         "absorbing": true,
         "says": "Taken back by whoever asked"
+      },
+      "answered": {
+        "stage": "done",
+        "absorbing": true,
+        "says": "The record was looked at again, and changed where it had to be"
       }
     },
     "events": {
@@ -12960,6 +13532,12 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "by": "person",
         "agent": "hold",
         "why": "only a person takes {id} back"
+      },
+      "answer": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's own code or a person answers {id} once the record was looked at again"
       }
     },
     "moves": [
@@ -12982,6 +13560,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "requested",
         "on": "withdraw",
         "to": "withdrawn"
+      },
+      {
+        "from": "requested",
+        "on": "answer",
+        "to": "answered"
       }
     ]
   },
@@ -16501,6 +17084,111 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "variance-explanation",
+    "record": "variance-explanation",
+    "schema": "variance-explanation.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Variance explanation follows the document lifecycle",
+    "fallback": "draft",
+    "states": {
+      "draft": {
+        "stage": "proposed"
+      },
+      "in-review": {
+        "stage": "open"
+      },
+      "approved": {
+        "stage": "done"
+      },
+      "superseded": {
+        "stage": "gone",
+        "absorbing": true
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as draft"
+      },
+      "submit": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
+      },
+      "revise": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person takes {id} back to rework it."
+      },
+      "approve": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person approves {id}, because approving is the business standing behind it."
+      },
+      "supersede": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person replaces an approved {id} with a newer one."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id}, because retiring takes it out of force."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "submit",
+        "to": "in-review"
+      },
+      {
+        "from": "in-review",
+        "on": "revise",
+        "to": "draft"
+      },
+      {
+        "from": "in-review",
+        "on": "approve",
+        "to": "approved"
+      },
+      {
+        "from": "approved",
+        "on": "supersede",
+        "to": "superseded"
+      },
+      {
+        "from": "approved",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "draft",
+        "on": "retire",
+        "to": "retired"
+      }
+    ]
+  },
+  {
     "kind": "venture-data-model",
     "record": "venture-data-model",
     "schema": "venture-data-model.schema.json",
@@ -16857,6 +17545,116 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "proposed",
         "on": "retire-proposed",
         "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "withholding-statement",
+    "record": "withholding-statement",
+    "schema": "withholding-statement.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Withholding statement follows the mirror lifecycle",
+    "fallback": "pending",
+    "states": {
+      "pending": {
+        "stage": "open"
+      },
+      "accepted": {
+        "stage": "done"
+      },
+      "refused": {
+        "stage": "gone"
+      },
+      "ended": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "observation",
+        "by": {
+          "system": "sync"
+        },
+        "agent": "refuse",
+        "refuse_rule": "wrong-party",
+        "why": "Only a report from the outside system of record writes {id} into the business: a person or Naive's code asks for a change with a request."
+      },
+      "accept": {
+        "class": "observation",
+        "by": {
+          "system": "sync"
+        },
+        "agent": "refuse",
+        "refuse_rule": "wrong-party",
+        "why": "The connection reports that the outside system of record accepted {id}."
+      },
+      "refuse": {
+        "class": "observation",
+        "by": {
+          "system": "sync"
+        },
+        "agent": "refuse",
+        "refuse_rule": "wrong-party",
+        "why": "The connection reports that the outside system of record refused {id}."
+      },
+      "appeal": {
+        "class": "observation",
+        "by": {
+          "system": "sync"
+        },
+        "agent": "refuse",
+        "refuse_rule": "wrong-party",
+        "why": "The connection reports that a refused {id} is being looked at again."
+      },
+      "end": {
+        "class": "observation",
+        "by": {
+          "system": "sync"
+        },
+        "agent": "refuse",
+        "refuse_rule": "wrong-party",
+        "why": "The connection reports that {id} is over in the outside system of record."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "pending"
+      },
+      {
+        "from": "pending",
+        "on": "accept",
+        "to": "accepted"
+      },
+      {
+        "from": "pending",
+        "on": "refuse",
+        "to": "refused"
+      },
+      {
+        "from": "refused",
+        "on": "appeal",
+        "to": "pending"
+      },
+      {
+        "from": "accepted",
+        "on": "end",
+        "to": "ended"
+      },
+      {
+        "from": "refused",
+        "on": "end",
+        "to": "ended"
+      },
+      {
+        "from": "pending",
+        "on": "end",
+        "to": "ended"
       }
     ]
   },

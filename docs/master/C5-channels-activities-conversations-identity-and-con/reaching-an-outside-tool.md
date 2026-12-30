@@ -110,7 +110,7 @@ Nango's page does not say that it keeps our trace id. Whether its half can be jo
 
 ## 7. How it is proved
 
-Each row is a real run on a real test account, never a stand-in ([EE-552](../../decisions/EE-552.json)). None has left a receipt, so no row is proved yet.
+Each row is a real run on a real test account, never a stand-in ([EE-552](../../decisions/EE-552.json)). [A script that a person runs](../../../packages/naive/src/engine/connections/on-real-gmail-for-tests.ts) goes through the first, the second and the fifth, and does not collect all the proof they ask for. No run has left a receipt, so no row is proved yet.
 
 | Case | Proof of use | Technical proof |
 |---|---|---|

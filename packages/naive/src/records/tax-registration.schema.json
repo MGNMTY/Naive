@@ -165,6 +165,39 @@
       },
       "description": "The pay above which this tax stops for one person in a year"
     },
+    "rate_changes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "rate_percent",
+          "from",
+          "law"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "rate_percent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "The rate"
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "The first day it holds"
+          },
+          "law": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The law that sets it"
+          }
+        },
+        "description": "One rate"
+      },
+      "description": "Each rate already in law for a later day"
+    },
     "updated": {
       "type": "string",
       "format": "date",

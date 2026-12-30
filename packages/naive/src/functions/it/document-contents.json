@@ -1663,10 +1663,10 @@
     {
      "item": "How far the last forecast was out, and what was changed in the way it is made",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted variance-explanation would, in its cause and action; the gap itself is computed from forecast.lines[].quantity and the usage readings, and a superseded forecast says nothing of why it was out. Not in the source of this row: from APQC's definition of the activity.",
+     "fix": "other-record",
+     "note": "variance-explanation holds why it was out in cause and what is done in action; the gap itself is computed from forecast.lines[].quantity and the usage readings, and a superseded forecast says nothing of why it was out. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
-     "holder": null
+     "holder": "variance-explanation"
     },
     {
      "item": "What the business will do when demand passes a limit: pay for more, cap use or change service",
@@ -4798,10 +4798,10 @@
     {
      "item": "Why a line went over or under and what is done about it",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted variance-explanation would, in its cause, answer and action, one for each line that left the plan; budget.lines[].note explains the plan and not the difference.",
+     "fix": "other-record",
+     "note": "variance-explanation holds it in cause, answer and action, one for each line that left the plan; budget.lines[].note explains the plan and not the difference.",
      "fields": [],
-     "holder": null
+     "holder": "variance-explanation"
     },
     {
      "item": "What IT earned or saved, set beside its plan",

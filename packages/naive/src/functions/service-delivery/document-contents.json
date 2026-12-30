@@ -1762,7 +1762,7 @@
      "item": "What caused the error and how much each cause explains",
      "state": "partly",
      "fix": "add-field",
-     "note": "metric-reading.note can say what changed, as one block of text. performance-assessment holds each cause in causes[], beside the readings it rests on, and how much each explains in causes[].explains.",
+     "note": "metric-reading.note can say what changed, as one block of text. performance-assessment holds each cause in causes[], beside the readings it rests on, and has no field for how much of the error each cause explains.",
      "fields": [
       "metric-reading.note"
      ],

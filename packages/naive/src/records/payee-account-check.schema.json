@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "payee-account-check.schema.json",
+  "title": "Payee account check",
+  "description": "One check of the bank account a payee asks to be paid on, when it is new or was changed: who asked and how, which contact already known was called back, what they answered and whether money may go there. It is appended once and never edited, and it never holds the account number. At <business>/finance/payee-account-checks/<id>.json (FBI guidance on business email compromise (verify a change by a known contact); COSO Internal Control 2013).",
+  "type": "object",
+  "required": [
+    "id",
+    "payee_kind",
+    "reason",
+    "asked_on",
+    "asked_by_means",
+    "checked_by",
+    "checked_on",
+    "result"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "payee_kind": {
+      "enum": [
+        "supplier",
+        "person",
+        "customer",
+        "other"
+      ],
+      "description": "Who is to be paid"
+    },
+    "party": {
+      "type": "string",
+      "description": "The party id of the payee, when it is an organization or an outside person"
+    },
+    "person": {
+      "type": "string",
+      "description": "The people id of the payee, when it is one of the business's own"
+    },
+    "reason": {
+      "enum": [
+        "new",
+        "changed",
+        "returned-payment"
+      ],
+      "description": "Why it is checked"
+    },
+    "asked_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the payee, or someone in their name, asked"
+    },
+    "asked_by": {
+      "type": "string",
+      "description": "Who asked, as they named themselves"
+    },
+    "asked_by_means": {
+      "enum": [
+        "email",
+        "phone",
+        "letter",
+        "portal",
+        "in-person"
+      ],
+      "description": "How they asked"
+    },
+    "called_back": {
+      "type": "string",
+      "description": "Which contact already known was called back, by role and not by number"
+    },
+    "known_from": {
+      "type": "string",
+      "description": "Where that contact was known from, which is not the message that asked"
+    },
+    "answered": {
+      "type": "string",
+      "description": "What they answered"
+    },
+    "ending": {
+      "type": "string",
+      "pattern": "^[0-9A-Z]{4}$",
+      "description": "The last four characters of the account, to tell it apart"
+    },
+    "account_kept_in": {
+      "type": "string",
+      "description": "The system that holds the full account, such as the bank or the payroll tool"
+    },
+    "checked_by": {
+      "type": "string",
+      "description": "The people id of whoever checked"
+    },
+    "checked_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it was checked"
+    },
+    "result": {
+      "enum": [
+        "may-pay",
+        "do-not-pay",
+        "fraud-suspected"
+      ],
+      "description": "Whether money may be sent there"
+    },
+    "fraud_case": {
+      "type": "string",
+      "description": "The fraud case id opened, when fraud is suspected"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  }
+}
