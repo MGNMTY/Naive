@@ -763,7 +763,8 @@
               "person": {
                 "type": "string",
                 "pattern": "^[a-z0-9-]+$",
-                "description": "The people record id, for our side"
+                "description": "The people record id, for our side",
+                "x-person-act": true
               },
               "party": {
                 "type": "string",

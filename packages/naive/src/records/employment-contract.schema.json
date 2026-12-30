@@ -643,7 +643,8 @@
           },
           "relationship": {
             "type": "string",
-            "description": "The relationship id of the one who signed, when they are not"
+            "description": "The relationship id of the one who signed, when they are not",
+            "x-person-act": true
           },
           "on": {
             "type": "string",

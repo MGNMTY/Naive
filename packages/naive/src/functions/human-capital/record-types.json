@@ -2091,8 +2091,8 @@
           "description": "The person and the business went through what is left together",
           "properties": {
             "on": { "type": "string", "format": "date", "description": "The day" },
-            "by_person": { "type": "string", "description": "The one who leaves", "minLength": 1 },
-            "by_business": { "type": "string", "description": "Who signed for the business", "minLength": 1 }
+            "by_person": { "type": "string", "description": "The one who leaves", "minLength": 1, "x-person-act": true },
+            "by_business": { "type": "string", "description": "Who signed for the business", "minLength": 1, "x-person-act": true }
           }
         },
         "new_work": {
@@ -2872,7 +2872,7 @@
             "properties": {
               "side": { "enum": ["business", "person", "employees"], "description": "The side they signed for" },
               "person": { "type": "string", "description": "The person who signed, when they are one of the business's people", "x-person-act": true },
-              "relationship": { "type": "string", "description": "The relationship id of the one who signed, when they are not" },
+              "relationship": { "type": "string", "description": "The relationship id of the one who signed, when they are not", "x-person-act": true },
               "on": { "type": "string", "format": "date", "description": "The day they signed" }
             }
           }

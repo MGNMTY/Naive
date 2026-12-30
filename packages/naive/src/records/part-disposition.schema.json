@@ -207,7 +207,8 @@
         "person": {
           "type": "string",
           "pattern": "^[a-z0-9-]+$",
-          "description": "The people record id of whoever settled it, when no decision record covers the part"
+          "description": "The people record id of whoever settled it, when no decision record covers the part",
+          "x-person-act": true
         },
         "settled_on": {
           "type": "string",

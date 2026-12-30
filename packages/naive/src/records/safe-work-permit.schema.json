@@ -525,7 +525,8 @@
           "party": {
             "type": "string",
             "pattern": "^[a-z0-9-]+$",
-            "description": "Who stopped it, by party id, where they come from outside"
+            "description": "Who stopped it, by party id, where they come from outside",
+            "x-person-act": true
           },
           "why": {
             "type": "string",

@@ -112,7 +112,8 @@
         },
         "to": {
           "type": "string",
-          "description": "Who took it back, by people record id"
+          "description": "Who took it back, by people record id",
+          "x-person-act": true
         },
         "method": {
           "enum": [

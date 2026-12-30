@@ -1191,7 +1191,8 @@
    "properties": {
     "person": {
      "type": "string",
-     "description": "The people id of whoever filled it in"
+     "description": "The people id of whoever filled it in",
+     "x-person-act": true
     },
     "tax": {
      "enum": [

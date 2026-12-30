@@ -1027,7 +1027,7 @@
       "standard": "26 U.S.C. 3402(f) withholding certificates; IRS Form W-4; IRS Publication 15",
       "required": ["person", "tax", "form", "source", "fetched_at", "origin_grade"],
       "properties": {
-        "person": { "type": "string", "description": "The people id of whoever filled it in" },
+        "person": { "type": "string", "description": "The people id of whoever filled it in", "x-person-act": true },
         "tax": { "enum": ["federal-income", "state-income", "local-income", "foreign"], "description": "Which tax it is for" },
         "form": { "type": "string", "minLength": 1, "description": "Which form, such as W-4" },
         "form_year": { "type": "string", "pattern": "^[0-9]{4}$", "description": "The year printed on the form" },

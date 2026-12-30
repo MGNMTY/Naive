@@ -4,9 +4,10 @@
 // changes one, so no record type needs a rule of its own for it.
 //
 //   claimsPersonAct(schema, stored, next)   the first marked field the write newly fills or changes, as a path, or null
-//   personActFields(schema)                 every field that could be one, by name or by what it says, and whether it is marked
+//   personActFields(schema)                 every field whose name or description says who did something, and whether it is marked
 //
-// Pure. Taking a claim away is not a claim: a revised document that drops its approval says less, not more.
+// Pure. In a list a claim belongs to the whole entry: what a person approved or signed there was the entry as it stood, so
+// changing any part of it counts as a new claim. Taking a claim away is not a claim: a revised document that drops its approval says less, not more.
 
 import { readSchema } from "./index.ts";
 
@@ -73,7 +74,7 @@ export function claimsPersonAct(schema: unknown, stored: unknown, next: unknown)
 }
 
 const NAMED = /(^|_)by$/;
-const SAYS = /^(Optional: )?The person who\b|\bonly a person\b|\bnever an agent\b/i;
+const SAYS = /^(Optional: )?The person who\b|\bonly a person\b|\bnever an agent\b|\bwho(ever)? (signed|confirmed|agreed|accepted|approved|settled|judged|filled|stopped|revoked|activated|deleted|did|took it|looked|rated)\b/i;
 
 /** Every field of a schema whose name or description says who did something, and whether it is marked. */
 export function personActFields(schema: unknown): readonly { readonly path: string; readonly marked: boolean }[] {

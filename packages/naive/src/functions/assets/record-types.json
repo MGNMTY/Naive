@@ -457,7 +457,7 @@
           "description": "How it came back, which is what closes the grant",
           "properties": {
             "date": { "type": "string", "format": "date" },
-            "to": { "type": "string", "description": "Who took it back, by people record id" },
+            "to": { "type": "string", "description": "Who took it back, by people record id", "x-person-act": true },
             "method": { "enum": ["handed-back", "code-changed", "deactivated", "lost"], "description": "lost means the lock or the code has to change, which is a cost and a risk" }
           }
         },
@@ -1155,7 +1155,7 @@
             "known_by": { "enum": ["test", "knowledge", "both"], "description": "How it is known" },
             "because": { "type": "string", "minLength": 1, "description": "What the test showed, or what is known of the material and the work" },
             "judged_on": { "type": "string", "format": "date", "description": "The day it was judged" },
-            "person": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The people record id of whoever judged it" },
+            "person": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The people record id of whoever judged it", "x-person-act": true },
             "document": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The artifact id of the test report or the written reasoning" },
             "class": { "enum": ["universal-waste", "used-oil", "medical-waste", "other"], "description": "Which lighter rules it goes by, when it goes by any" }
           }
@@ -1483,7 +1483,7 @@
             "fate": { "enum": ["resale", "reuse", "recycling", "disposal"], "description": "Where it is to go" },
             "reason": { "type": "string", "minLength": 1, "description": "Why that was settled, and why not a better use" },
             "decision": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The decision record id that settled it, or that settled it for the whole asset" },
-            "person": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The people record id of whoever settled it, when no decision record covers the part" },
+            "person": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The people record id of whoever settled it, when no decision record covers the part", "x-person-act": true },
             "settled_on": { "type": "string", "format": "date", "description": "The day it was settled" }
           }
         },
@@ -1807,7 +1807,7 @@
                 "additionalProperties": false,
                 "properties": {
                   "side": { "enum": ["us", "them"], "description": "The side they sign for" },
-                  "person": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The people record id, for our side" },
+                  "person": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The people record id, for our side", "x-person-act": true },
                   "party": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The party id, for the other side" },
                   "signed_on": { "type": "string", "format": "date", "description": "The day they signed" }
                 }
@@ -2355,7 +2355,7 @@
               "id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "A short name for the stop, unique in the permit" },
               "at": { "type": "string", "format": "date-time", "description": "When it was stopped" },
               "by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who stopped it, by people record id, where they are in the business", "x-person-act": true },
-              "party": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who stopped it, by party id, where they come from outside" },
+              "party": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who stopped it, by party id, where they come from outside", "x-person-act": true },
               "why": { "type": "string", "minLength": 1, "description": "Why it was stopped" },
               "left_safe": { "type": "string", "minLength": 1, "description": "How the spot was left, and which locks stayed on" },
               "again_at": { "type": "string", "format": "date-time", "description": "When work went on, where it did" },

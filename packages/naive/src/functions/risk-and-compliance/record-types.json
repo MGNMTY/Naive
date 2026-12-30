@@ -598,7 +598,7 @@
           "description": "Who confirmed the hold and when. An unacknowledged hold is a message, not a hold",
           "items": {
             "type": "object", "required": ["custodian", "at"], "additionalProperties": false,
-            "properties": { "custodian": { "type": "string" }, "at": { "type": "string", "format": "date-time" } }
+            "properties": { "custodian": { "type": "string", "x-person-act": true }, "at": { "type": "string", "format": "date-time" } }
           }
         },
         "released_on": { "type": "string", "format": "date", "description": "When the hold was lifted, which only a person does", "x-person-act": true },

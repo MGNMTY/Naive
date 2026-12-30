@@ -126,7 +126,8 @@
         "additionalProperties": false,
         "properties": {
           "custodian": {
-            "type": "string"
+            "type": "string",
+            "x-person-act": true
           },
           "at": {
             "type": "string",

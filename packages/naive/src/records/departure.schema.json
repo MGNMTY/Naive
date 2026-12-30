@@ -641,12 +641,14 @@
         "by_person": {
           "type": "string",
           "description": "The one who leaves",
-          "minLength": 1
+          "minLength": 1,
+          "x-person-act": true
         },
         "by_business": {
           "type": "string",
           "description": "Who signed for the business",
-          "minLength": 1
+          "minLength": 1,
+          "x-person-act": true
         }
       }
     },

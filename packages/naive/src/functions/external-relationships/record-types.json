@@ -388,7 +388,7 @@
             "additionalProperties": false,
             "properties": {
               "side": { "enum": ["us", "them"], "description": "The side they signed for" },
-              "person": { "type": "string", "description": "A person id, or the party id of someone outside" },
+              "person": { "type": "string", "description": "A person id, or the party id of someone outside", "x-person-act": true },
               "position": { "type": "string", "description": "The position they signed in" },
               "signed_on": { "type": "string", "format": "date", "description": "The day they signed" }
             }
