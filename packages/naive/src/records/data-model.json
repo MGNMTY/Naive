@@ -8166,19 +8166,40 @@
     },
     {
       "id": "material-topic",
-      "layer": "purpose",
-      "function": "strategy",
+      "layer": "operations",
+      "function": null,
       "level": "venture",
       "data": "master",
       "schema": "packages/naive/src/records/material-topic.schema.json",
       "generator": "packages/naive/src/engine/generators/material-topic.ts",
-      "route": "strategy/material-topics",
-      "catalog": "packages/naive/src/functions/strategy/record-types.json",
+      "route": "business/material-topics",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
       "paths": [
-        "instance/**/strategy/material-topics/*.json",
-        "packages/naive/src/records/examples/**/strategy/material-topics/*.json"
+        "instance/**/business/material-topics/*.json",
+        "packages/naive/src/records/examples/**/business/material-topics/*.json"
       ],
-      "refs": [],
+      "refs": [
+        {
+          "field": "obligations[]",
+          "to": "obligation",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "policies[]",
+          "to": "policy",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "processes[]",
+          "to": "process",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "projects[]",
+          "to": "project",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
       "note": "One environmental, social or governance topic the business judged material: which of the three it is, where in the value chain it sits and how large the business's impact on it is. The money the topic stands to gain or lose is a risk record, not a field here.",
       "source_role": "of-record"
     },

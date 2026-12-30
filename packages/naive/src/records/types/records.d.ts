@@ -16345,7 +16345,7 @@ export type MarketingSitemap = {
   [key: string]: unknown;
 };
 
-/** One environmental, social or governance topic the business judged material: which of the three it is, where in the value chain it sits and how large the business's impact on it is. The money the topic stands to gain or lose is a risk record, not a field here. At <business>/strategy/material-topics/<id>.json (EFRAG IG 1 Materiality assessment implementation guidance, impact materiality). */
+/** One environmental, social or governance topic the business judged material: which of the three it is, where in the value chain it sits and how large the business's impact on it is. The money the topic stands to gain or lose is a risk record, not a field here. At <business>/business/material-topics/<id>.json (EFRAG IG 1 Materiality assessment implementation guidance, impact materiality). */
 export type MaterialTopic = {
   /** The business this record belongs to */
   venture?: string;
@@ -16363,6 +16363,18 @@ export type MaterialTopic = {
     /** How large the impact is, the higher the larger */
     score: number;
   };
+  /** What the business does to people or the environment on this topic, good and bad */
+  effect?: string;
+  /** Why the topic is material, or why it was retired */
+  reason?: string;
+  /** The obligation records that fall under it */
+  obligations?: string[];
+  /** The policy records that fall under it */
+  policies?: string[];
+  /** The process records that fall under it */
+  processes?: string[];
+  /** The project records that fall under it */
+  projects?: string[];
   /**
    * When it last changed
    * @format date

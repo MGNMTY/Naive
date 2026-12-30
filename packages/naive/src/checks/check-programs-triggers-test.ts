@@ -15,6 +15,7 @@ import { Forecast } from "../records/types/forecast.record.ts";
 import { Goal } from "../records/types/goal.record.ts";
 import { Handoff } from "../records/types/handoff.record.ts";
 import { BillOfMaterials } from "../records/types/bill-of-materials.record.ts";
+import { HazardousSubstance } from "../records/types/hazardous-substance.record.ts";
 import { Connection } from "../records/types/connection.record.ts";
 import { FinancialStatement } from "../records/types/financial-statement.record.ts";
 import { FixedAsset } from "../records/types/fixed-asset.record.ts";
@@ -88,7 +89,41 @@ test("the shipped record-state triggers, each listed here, name their record typ
   assert.deepEqual(found.map(([id, type, state]) => [id, type.id, state]).toSorted(), [
     ["1.3.2", "bet", "registered"],
     ["11.3.3", "decision-record", undefined],
+    ["13.1.4", "process", undefined], ["13.1.4", "skill", undefined],
+    ["13.1.5", "benchmark-comparison", undefined], ["13.1.5", "decision-record", undefined], ["13.1.5", "goal", undefined], ["13.1.5", "metric", undefined], ["13.1.5", "metric-reading", undefined], ["13.1.5", "postmortem", undefined], ["13.1.5", "process", undefined], ["13.1.5", "process-improvement", undefined], ["13.1.5", "project", undefined],
+    ["13.10.1", "contract", undefined], ["13.10.1", "decision-record", undefined], ["13.10.1", "metric", undefined], ["13.10.1", "process", undefined], ["13.10.1", "supplier", undefined],
+    ["13.10.2", "metric", undefined], ["13.10.2", "people", undefined], ["13.10.2", "policy", undefined], ["13.10.2", "process", undefined],
+    ["13.2.1", "goal", undefined],
+    ["13.2.2", "goal", undefined],
+    ["13.2.3", "metric", undefined], ["13.2.3", "project", undefined],
+    ["13.3.1", "metric", undefined], ["13.3.1", "metric-reading", undefined], ["13.3.1", "obligation", undefined], ["13.3.1", "product-capability", undefined], ["13.3.1", "requirement", undefined], ["13.3.1", "support-case", undefined], ["13.3.1", "team-plan", undefined],
     ["13.3.3", "handoff", "failed"],
+    ["13.3.4", "goal", undefined], ["13.3.4", "process", undefined],
+    ["13.4.1", "people", undefined], ["13.4.1", "project", undefined], ["13.4.1", "project-stakeholder-register", undefined], ["13.4.1", "values", undefined],
+    ["13.4.2", "process", undefined], ["13.4.2", "project", undefined], ["13.4.2", "project-stakeholder-register", undefined], ["13.4.2", "strategic-initiative", undefined], ["13.4.2", "team-plan", undefined],
+    ["13.4.3", "metric-reading", undefined], ["13.4.3", "project", undefined], ["13.4.3", "project-stakeholder-register", undefined],
+    ["13.4.4", "metric", undefined], ["13.4.4", "metric-reading", undefined], ["13.4.4", "postmortem", undefined], ["13.4.4", "process", undefined],
+    ["13.5.1", "decision-record", undefined], ["13.5.1", "obligation", undefined], ["13.5.1", "people", undefined], ["13.5.1", "process", undefined], ["13.5.1", "spend-register", undefined],
+    ["13.5.2", "goal", undefined], ["13.5.2", "metric", undefined], ["13.5.2", "metric-reading", undefined], ["13.5.2", "metric-reading", undefined],
+    ["13.5.3", "decision-record", undefined], ["13.5.3", "process", undefined],
+    ["13.5.4", "metric-reading", undefined], ["13.5.4", "performance-assessment", undefined], ["13.5.4", "team-plan", undefined],
+    ["13.6.1", "decision-record", undefined], ["13.6.1", "goal", undefined], ["13.6.1", "metric", undefined], ["13.6.1", "metric-reading", undefined], ["13.6.1", "process", undefined], ["13.6.1", "project", undefined], ["13.6.1", "team-plan", undefined],
+    ["13.6.2", "glossary", undefined], ["13.6.2", "marketing-brand", undefined], ["13.6.2", "obligation", undefined],
+    ["13.6.3", "knowledge-sources", undefined], ["13.6.3", "team-plan", undefined],
+    ["13.6.4", "audit", undefined], ["13.6.4", "audit-finding", undefined], ["13.6.4", "decision-record", undefined], ["13.6.4", "knowledge-article", undefined], ["13.6.4", "knowledge-sources", undefined], ["13.6.4", "obligation", undefined],
+    ["13.7.2", "industry-anatomy", undefined],
+    ["13.7.3", "metric-reading", undefined],
+    ["13.8.10", "metric-reading", undefined], ["13.8.10", "pre-registration", undefined], ["13.8.10", "project", undefined],
+    ["13.8.2", "project", undefined],
+    ["13.8.3", "bet", undefined], ["13.8.3", "project", undefined],
+    ["13.8.4", "pre-registration", undefined], ["13.8.4", "project", undefined], ["13.8.4", "venture-data-model", undefined],
+    ["13.8.6", "metric", undefined], ["13.8.6", "pre-registration", undefined],
+    ["13.8.7", "bet", undefined], ["13.8.7", "project", undefined], ["13.8.7", "venture-data-model", undefined],
+    ["13.8.8", "project", undefined], ["13.8.8", "venture-data-model", undefined],
+    ["13.8.9", "decision-record", undefined], ["13.8.9", "venture-data-model", undefined],
+    ["13.9.1", "fixed-asset", undefined], ["13.9.1", "hazardous-substance", undefined], ["13.9.1", "product", undefined],
+    ["13.9.2", "hazardous-substance", undefined], ["13.9.2", "lease", undefined], ["13.9.2", "obligation", undefined], ["13.9.2", "postmortem", undefined], ["13.9.2", "process", undefined], ["13.9.2", "team-plan", undefined],
+    ["13.9.3", "hazardous-substance", undefined], ["13.9.3", "hazardous-substance", "active"], ["13.9.3", "obligation", undefined], ["13.9.3", "people", undefined], ["13.9.3", "project", undefined],
     ["3.2.6", "campaign", undefined], ["3.2.6", "campaign", "proposed"], ["3.2.7", "channel", undefined], ["3.4.2", "campaign", undefined], ["3.4.2", "campaign", "active"],
     ["5.3.1", "connection", "connected"], ["5.3.1", "fixed-asset", "created"], ["5.3.1", "lease", "active"], ["5.3.1", "request", "rejected"], ["5.3.1", "service-offer", undefined], ["5.3.1", "service-offer", "offered"], ["5.3.1", "supplier", "approved"],
     ["5.3.2", "connection", "connected"], ["5.3.2", "connection", "failing"], ["5.3.2", "service-system", "planned"],
@@ -122,7 +157,7 @@ test("the shipped record-state triggers, each listed here, name their record typ
     ["9.2.5", "decision-record", undefined], ["9.2.5", "support-case", "created"],
     ["9.6.1", "interaction", "created"], ["9.6.1", "invoice", "issued"],
   ]);
-  for (const [, type, state] of found) if (state !== undefined) assert.equal(type, [Bet, BillOfMaterials, Campaign, Connection, FinancialStatement, FixedAsset, Handoff, Interaction, Invoice, JournalEntry, Lease, MetricReading, Policy, ProductionOrder, Request, ServiceEngagement, ServiceOffer, ServiceRun, ServiceSystem, Supplier, SupportCase].find((h) => h.id === type.id));
+  for (const [, type, state] of found) if (state !== undefined) assert.equal(type, [Bet, BillOfMaterials, Campaign, Connection, FinancialStatement, FixedAsset, Handoff, HazardousSubstance, Interaction, Invoice, JournalEntry, Lease, MetricReading, Policy, ProductionOrder, Request, ServiceEngagement, ServiceOffer, ServiceRun, ServiceSystem, Supplier, SupportCase].find((h) => h.id === type.id));
 });
 test("every shipped record-state trigger names its record type by handle, and each field it waits for is one the schema has", async () => {
   const found = allPrograms.flatMap((p) => (p.triggers ?? []).flatMap((t) => t.kind === "record-state" ? [{ id: p.id, type: t.type, state: t.state, fields: t.fields }] : []));

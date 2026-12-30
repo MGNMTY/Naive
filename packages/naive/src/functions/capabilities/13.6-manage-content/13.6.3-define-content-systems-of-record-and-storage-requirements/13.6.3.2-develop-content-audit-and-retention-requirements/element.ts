@@ -9,11 +9,12 @@ import { KnowledgeArticle } from "../../../../../records/types/knowledge-article
 import { KnowledgeSources } from "../../../../../records/types/knowledge-sources.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { PolicyException } from "../../../../../records/types/policy-exception.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 
 // APQC PCF 8.0, element 21662, name: "Develop content audit and retention requirements"
 // APQC PCF 8.0, element 21662, definition: "Establishing audit and retention requirements to ensure content is reviewed, retained, archived, or disposed of in accordance with governance, legal, and operational obligations."
 // Ours, printed from the slots below, name: "Write the policy on checking, keeping and disposing of content"
-// Ours, printed from the slots below, definition: "Write the policy on checking, keeping and disposing of content, so that every case of checking, keeping and disposing of content is decided the same way, without asking each time. The rules are stated by the access and retention decision. Whom and what they bind is stated by the knowledge article record and the knowledge sources record. The figures it fixes are stated by the access and retention decision. A departure from a rule is allowed only by the policy exception record. A broken rule is seen from content audit, which activity 13.6.4.5 computes. It is approved, and changed, only by the decision rights record. When it is read again is stated by nothing, because the decision gives no date for reading it again. It starts when a new kind of content is added, an obligation is added or a connection is added. It reads the knowledge sources and obligation records. It is held to the rule that a person chooses the system of record and the rule that a box lives only on the Naive platform. The founder performs it. It records the access and retention decision."
+// Ours, printed from the slots below, definition: "Write the policy on checking, keeping and disposing of content, so that every case of checking, keeping and disposing of content is decided the same way, without asking each time. The rules are stated by the access and retention decision. Whom and what they bind is stated by the knowledge article record and the knowledge sources record. The figures it fixes are stated by the access and retention decision. A departure from a rule is allowed only by the policy exception record. A broken rule is seen from content audit, which activity 13.6.4.5 computes. It is approved, and changed, only by the decision rights record. When it is read again is stated by nothing, because the decision gives no date for reading it again. It starts when a new kind of content is added, an obligation is added or a connection is added. It reads the knowledge sources and obligation records. It is held to the rule that a person chooses the system of record and the rule that a box lives only on the Naive platform. The founder performs it. It writes the request record. It records the access and retention decision."
 export const e13_6_3_2: Element = {
   id: "13.6.3.2", level: 4, parent: E13_6_3,
   pcf_id: 21662,
@@ -27,8 +28,11 @@ export const e13_6_3_2: Element = {
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     review: proposed({ none: "the decision gives no date for reading it again" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: AccessAndRetentionDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: [
+    { record: AccessAndRetentionDecision, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+  ],
+  output_types: ["stored"],
   inputs: proposed([
     { record: KnowledgeSources, place: "inside" },
     { record: Obligation, place: "inside" },

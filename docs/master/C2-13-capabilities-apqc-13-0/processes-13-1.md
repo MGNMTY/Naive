@@ -24,7 +24,7 @@ Definition: Decides how the business governs its processes: who sets process pri
 | Trigger | intake, a process with no owner, or the governance review falls due |
 | End state | every adopted process has an owner and a template; the governance approach is decided |
 | Primary output | process |
-| Outputs | process (Stored); decision: governance approach (Decision); process-governance-review (Computed) |
+| Outputs | process (Stored); measure (Stored, its own definition); knowledge-article (Stored); decision: governance approach (Decision); process-governance-review (Computed) |
 | Inputs | process (own); element-retirement (own); people (boundary); team-plan (boundary) |
 | Controls | decision rights; delegation; values (Strategy 1.2) |
 | Mechanisms | capabilities agent (generate, judge); code (store, compute, compile); founder (decide, person store) |
@@ -114,7 +114,7 @@ Definition: Finds the improvements worth making, chooses how to make them, and m
 |---|---|
 | 13.1.5.1 Identify and select improvement opportunities | process improvements proposed from readings, postmortems and benchmarks, and the founder's selection |
 | 13.1.5.2 Select process improvement methodology | a decision on the method (Lean, Six Sigma or a plain redesign) |
-| 13.1.5.3 Manage improvement projects | a request to 13.2.3 to run the improvement as a project |
+| 13.1.5.3 Manage improvement projects | the improvement run as a project, with the people it touches and a request for its risks |
 | 13.1.5.4 Perform continuous improvement activities | the changed procedure on the process record; a change to the framework goes on to 13.1.2 |
 
 | Contract (drafted, person confirms) | Value |
@@ -122,11 +122,11 @@ Definition: Finds the improvements worth making, chooses how to make them, and m
 | Trigger | a reading misses its target, a postmortem names a process condition, or a benchmark shows a gap |
 | End state | each selected improvement made to the process, run as a project, or declined with a reason |
 | Primary output | process |
-| Outputs | process (Stored); process-improvement (Stored); project (Stored); decision: improvement method (Decision); request: improvement project (Request) |
+| Outputs | process (Stored); process-improvement (Stored); project (Stored); knowledge-article (Stored); project-stakeholder-register (Stored); decision: improvement method (Decision); request: improvement risk (Request) |
 | Inputs | process (own); measure-reading (function); postmortem (function); benchmark-comparison (function); goal (boundary) |
 | Controls | the governance approach (13.1.1); decision rights |
 | Mechanisms | capabilities agent (generate, judge); code (store, compute, compile); founder (decide, person store) |
 | Measures | improvements closed per quarter; change in cycle time after an improvement |
-| Done conditions | each selected opportunity ends in a process change, a project request or a decline with a reason [code: reference check]; each process change is accepted by the process owner [person: signed act] |
+| Done conditions | each selected opportunity ends in a process change, a project or a decline with a reason [code: reference check]; each process change is accepted by the process owner [person: signed act] |
 
 APQC note (verbatim): "Identifying, selecting, and managing improvements. Based on the type and scope of the improvement, determination of the appropriate improvement methodology (e.g., Lean, Six Sigma, etc.) should guide the effort. This includes continuous improvement, process redesign, process reengineering, and application of the organizations approaches for Manage projects."

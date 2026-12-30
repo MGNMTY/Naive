@@ -14,12 +14,14 @@
   "layer": "operations",
   "records": [
     "advice-given",
+    "material-topic",
     "customer-requirement",
     "service-solution",
     "service-level"
   ],
   "schemas": [
     "packages/naive/src/records/advice-given.schema.json",
+    "packages/naive/src/records/material-topic.schema.json",
     "packages/naive/src/records/customer-requirement.schema.json",
     "packages/naive/src/records/service-solution.schema.json",
     "packages/naive/src/records/service-level.schema.json"

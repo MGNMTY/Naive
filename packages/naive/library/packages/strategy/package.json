@@ -48,7 +48,6 @@
     "packages/naive/src/records/constraints.schema.json",
     "packages/naive/src/records/corporate-transaction.schema.json",
     "packages/naive/src/records/prioritization-model.schema.json",
-    "packages/naive/src/records/material-topic.schema.json",
     "packages/naive/src/records/initiative-performance.schema.json"
   ],
   "checks": [
@@ -72,7 +71,6 @@
   "records": [
     "corporate-transaction",
     "prioritization-model",
-    "material-topic",
     "initiative-performance"
   ],
   "layer": "purpose"

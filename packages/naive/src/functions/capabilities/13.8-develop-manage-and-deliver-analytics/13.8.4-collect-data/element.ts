@@ -14,12 +14,13 @@ import { Bet } from "../../../../records/types/bet.record.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { DataSet } from "../../../../records/types/data-set.record.ts";
 import { Project } from "../../../../records/types/project.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { VentureDataModel } from "../../../../records/types/venture-data-model.record.ts";
 
 // APQC PCF 8.0, element 20961, name: "Collect data"
 // APQC PCF 8.0, element 20961, definition: "Gathering and harvesting structured and unstructured data from disparate sources. Clean and pre-process data. Remove duplicates. Convert to a uniform format to make records comparable."
 // Ours, printed from the slots below, name: "Collect the information about the question being studied"
-// Ours, printed from the slots below, definition: "Collect the information about the question being studied, so that anyone who may see it can rely on what is on record about the question being studied. What it says is stated by analysis data set, which process 13.8.4 computes. Where it comes from is stated by the connection record and the venture data model record. What it is used for is stated by the bet record and the project record. That it is right is shown by nothing, because the data is not checked until it is cleaned. Who may see and change it is stated by the connection record. How long it is kept is stated by nothing, because nothing written says when the collected data is deleted. It starts when the scope of the analytics project is set. It reads the project, connection and venture data model records. It is held to the consent rule record. The capabilities agent performs it. It writes the data set record."
+// Ours, printed from the slots below, definition: "Collect the information about the question being studied, so that anyone who may see it can rely on what is on record about the question being studied. What it says is stated by analysis data set, which process 13.8.4 computes. Where it comes from is stated by the connection record and the venture data model record. What it is used for is stated by the bet record and the project record. That it is right is shown by nothing, because the data is not checked until it is cleaned. Who may see and change it is stated by the connection record. How long it is kept is stated by the venture data model record. It starts when the scope of the analytics project is set. It reads the project, connection and venture data model records. It is held to the consent rule record. The capabilities agent performs it. It writes the data set and request records."
 export const e13_8_4: Element = {
   id: "13.8.4", level: 3, parent: E13_8,
   pcf_id: 20961,
@@ -30,9 +31,12 @@ export const e13_8_4: Element = {
     used_for: proposed([{ record: Bet }, { record: Project }], TEMPLATE_DRAFT),
     correct: proposed({ none: "the data is not checked until it is cleaned" }, TEMPLATE_DRAFT),
     access: proposed({ record: Connection }, TEMPLATE_DRAFT),
-    kept_until: proposed({ none: "nothing written says when the collected data is deleted" }, TEMPLATE_DRAFT),
+    kept_until: proposed({ record: VentureDataModel }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: [{ record: DataSet, type: "stored", place: "inside" }],
+  outputs: [
+    { record: DataSet, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+  ],
   output_types: ["stored"],
   inputs: proposed([
     { record: Project, place: "inside" },
