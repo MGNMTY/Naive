@@ -143,7 +143,8 @@
     "allowed_by": {
       "type": "string",
       "minLength": 1,
-      "description": "The person who allowed the line to stop or go on"
+      "description": "The person who allowed the line to stop or go on",
+      "x-person-act": true
     },
     "updated": {
       "type": "string",

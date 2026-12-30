@@ -13,6 +13,7 @@ export const systemTest: AskedFor = {
   standard: "ISO/IEC/IEEE 29119-3:2021, test documentation",
   required: ["title", "kind", "checks"],
   required_inside: ["checks[].task", "checks[].expected"],
+  person_acts: ["confirmed_by"],
   fields: {
     "title": ["text", "What is tried, in one line"],
     "kind": [

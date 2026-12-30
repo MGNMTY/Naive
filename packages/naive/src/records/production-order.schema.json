@@ -71,7 +71,8 @@
     },
     "run_by": {
       "type": "string",
-      "description": "The person who ran it"
+      "description": "The person who ran it",
+      "x-person-act": true
     },
     "contract_manufacturer": {
       "type": "string",
@@ -233,7 +234,8 @@
           },
           "approved_by": {
             "type": "string",
-            "description": "The person who allowed it, for a departure"
+            "description": "The person who allowed it, for a departure",
+            "x-person-act": true
           }
         }
       }

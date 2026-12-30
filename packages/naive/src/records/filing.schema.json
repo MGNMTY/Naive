@@ -78,7 +78,8 @@
     },
     "filed_by": {
       "type": "string",
-      "description": "The person who signed and filed it, by people record id. Only a person files"
+      "description": "The person who signed and filed it, by people record id. Only a person files",
+      "x-person-act": true
     },
     "obligation": {
       "type": "string",

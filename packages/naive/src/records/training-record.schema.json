@@ -88,7 +88,8 @@
         "watched_by": {
           "type": "string",
           "minLength": 1,
-          "description": "Who watched the test being sat: a person of the business, or the outside firm that ran it"
+          "description": "Who watched the test being sat: a person of the business, or the outside firm that ran it",
+          "x-person-act": true
         }
       }
     },

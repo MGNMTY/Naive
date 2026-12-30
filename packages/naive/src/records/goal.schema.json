@@ -71,7 +71,7 @@
       "default": "proposed",
       "description": "Where the goal stands (EE-210). A record with no status is proposed, so goals written before the ledger stay valid. Only a person moves a goal on (naive goals status <id> <status> --by <person>); an agent proposes one, and its write of a lifecycle field is held as a draft whatever the gate says, as a write that settles a decision is (EE-058). The transitions, in packages/naive/src/engine/goals.ts LIFECYCLE: proposed to active, dropped or superseded; active to met, missed, dropped or superseded; a settled goal reopens only to active. A goal nobody adopted is never met or missed."
     },
-    "status_by": { "type": "string", "description": "The person who set the current status. Never an agent" },
+    "status_by": { "x-person-act": true, "type": "string", "description": "The person who set the current status. Never an agent" },
     "status_at": { "type": "string", "format": "date-time", "description": "When the current status was set" },
     "due": { "type": "string", "format": "date", "description": "The date by which the goal should be met or missed, when it has one. horizon is the ambition (a year, a phase or open); due is the date the ledger measures against" },
     "cycle": { "type": "object", "required": ["year"], "additionalProperties": false, "description": "The planning cycle the goal belongs to when it is one of a year's or a quarter's objectives, so the annual plan reads it as an OKR whose key results are its measures (EE-283). A long-term goal has no cycle", "properties": { "year": { "type": "integer", "minimum": 2000, "maximum": 2200 }, "quarter": { "type": "integer", "minimum": 1, "maximum": 4 } } },
@@ -118,7 +118,7 @@
             }
           }
         },
-        "by": { "type": "string", "description": "The person who recorded it" },
+        "by": { "x-person-act": true, "type": "string", "description": "The person who recorded it" },
         "at": { "type": "string", "format": "date-time" }
       }
     },

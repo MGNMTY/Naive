@@ -65,7 +65,7 @@ export const NEW_TYPES: Catalog = {
             },
           },
         },
-        approved_by: { type: "string", description: "The person who approved it" },
+        approved_by: { type: "string", description: "The person who approved it", "x-person-act": true },
         review_due: { type: "string", format: "date", description: "When it is looked at again" },
         products: { type: "array", description: "The product ids it covers", items: { type: "string", pattern: "^[a-z0-9-]+$", description: "A product id" } },
         priorities: {
@@ -329,7 +329,7 @@ export const NEW_TYPES: Catalog = {
           },
         },
         owner: { type: "string", description: "The person or role who answers for it" },
-        approved_by: { type: "string", description: "The person who approved it" },
+        approved_by: { type: "string", description: "The person who approved it", "x-person-act": true },
         review_due: { type: "string", format: "date", description: "When it is looked at again" },
         bill_of_materials: { type: "string", description: "The bill of materials the product was built to when this was written, so a newer one is noticed" },
         properties: {
@@ -433,7 +433,7 @@ export const NEW_TYPES: Catalog = {
           description: "What changing it would cost",
           properties: { value: { type: "number", minimum: 0 }, currency: { type: "string", pattern: "^[A-Z]{3}$" } },
         },
-        set_by: { type: "string", description: "The person who measured or accepted it" },
+        set_by: { type: "string", description: "The person who measured or accepted it", "x-person-act": true },
         review_due: { type: "string", format: "date", description: "When it is looked at again" },
         part: {
           type: "string",
@@ -493,7 +493,7 @@ export const NEW_TYPES: Catalog = {
           enum: ["breakdown", "setup", "no-material", "no-people", "slow", "bad-units", "other"],
           description: "The class of loss it is counted under",
         },
-        allowed_by: { type: "string", minLength: 1, description: "The person who allowed the line to stop or go on" },
+        allowed_by: { type: "string", minLength: 1, description: "The person who allowed the line to stop or go on", "x-person-act": true },
       },
       refs: [{ field: "asset", to: "fixed-asset" }, { field: "production_orders[]", to: "production-order" }, { field: "alarm", to: "plant-alarm" }],
       source_role: "of-record",
@@ -540,7 +540,7 @@ export const NEW_TYPES: Catalog = {
           additionalProperties: false,
           description: "Left out unless it is switched off now",
           properties: {
-            by: { type: "string", minLength: 1, description: "The person who switched it off" },
+            by: { type: "string", minLength: 1, description: "The person who switched it off", "x-person-act": true },
             since: { type: "string", format: "date-time", description: "Since when" },
             until: { type: "string", format: "date-time", description: "When it comes back on, which is never left open" },
             reason: { type: "string", minLength: 1, description: "Why" },
@@ -633,7 +633,7 @@ export const NEW_TYPES: Catalog = {
             },
           },
         },
-        approved_by: { type: "string", description: "The person who approved sending it" },
+        approved_by: { type: "string", description: "The person who approved sending it", "x-person-act": true },
       },
       refs: [
         { field: "requisitions[]", to: "requisition" },

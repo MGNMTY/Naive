@@ -403,7 +403,7 @@
         "activity": { "type": "string", "minLength": 1, "description": "The thing the business cannot stop doing for long, in plain words, such as serving customers, taking money or keeping its records readable" },
         "rto_hours": { "type": "number", "minimum": 0, "description": "The recovery time objective: how long the activity may be down. Only a person sets it, because it is a judgment about what the business can survive" },
         "rpo_hours": { "type": "number", "minimum": 0, "description": "The recovery point objective: how much work or data may be lost, in hours" },
-        "set_by": { "type": "string", "description": "The person who set the two figures, by people record id" },
+        "set_by": { "type": "string", "description": "The person who set the two figures, by people record id", "x-person-act": true },
         "dependencies": {
           "type": "array",
           "description": "What the activity needs, marked where one account or one person is the only way in",
@@ -598,10 +598,10 @@
           "description": "Who confirmed the hold and when. An unacknowledged hold is a message, not a hold",
           "items": {
             "type": "object", "required": ["custodian", "at"], "additionalProperties": false,
-            "properties": { "custodian": { "type": "string" }, "at": { "type": "string", "format": "date-time" } }
+            "properties": { "custodian": { "type": "string", "x-person-act": true }, "at": { "type": "string", "format": "date-time" } }
           }
         },
-        "released_on": { "type": "string", "format": "date", "description": "When the hold was lifted, which only a person does" },
+        "released_on": { "type": "string", "format": "date", "description": "When the hold was lifted, which only a person does", "x-person-act": true },
         "counsel": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The party id of the firm advising, when one is" },
         "decision": { "type": "string", "description": "The decision record id the person settled it with" }
       },
@@ -632,7 +632,7 @@
         "period_end": { "type": "string", "format": "date", "description": "The last day of the period reported" },
         "due": { "type": "string", "format": "date", "description": "The date it must be filed by" },
         "filed_on": { "type": "string", "format": "date" },
-        "filed_by": { "type": "string", "description": "The person who signed and filed it, by people record id. Only a person files" },
+        "filed_by": { "type": "string", "description": "The person who signed and filed it, by people record id. Only a person files", "x-person-act": true },
         "obligation": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The obligation id it discharges" },
         "amount": {
           "type": "object", "required": ["value", "currency"], "additionalProperties": false,
@@ -692,7 +692,7 @@
         "respond_by": { "type": "string", "format": "date", "description": "The date the answer is due. This is the whole reason the notice is a record and not a file" },
         "responded_on": { "type": "string", "format": "date" },
         "response": { "type": "string", "description": "What the business sent back, in a sentence, with the record that answers it" },
-        "responded_by": { "type": "string", "description": "The person who answered, by people record id. The agent prepares the draft and sends nothing" },
+        "responded_by": { "type": "string", "description": "The person who answered, by people record id. The agent prepares the draft and sends nothing", "x-person-act": true },
         "decision": { "type": "string", "description": "The decision record id the person settled the answer with" },
         "risk": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The risk id it raises or proves" },
         "corrective_action": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The corrective action id that carries what the business promised in its answer" }
@@ -820,10 +820,11 @@
           "type": "array",
           "items": { "type": "string", "minLength": 1 },
           "minItems": 1,
-          "description": "Who did the study, by people record id or by the name of the firm"
+          "description": "Who did the study, by people record id or by the name of the firm",
+          "x-person-act": true
         },
         "began_on": { "type": "string", "format": "date", "description": "The day they began" },
-        "ordered_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who asked for the study" },
+        "ordered_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who asked for the study", "x-person-act": true },
         "privileged": { "type": "boolean", "description": "True when counsel asked for it, so it goes into nothing public" },
         "damage": {
           "type": "array",
@@ -924,7 +925,7 @@
       "properties": {
         "risk": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The risk looked back on. How likely and how costly it is now stays on the risk" },
         "reviewed_on": { "type": "string", "format": "date", "description": "The day of the review" },
-        "reviewed_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who did it" },
+        "reviewed_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who did it", "x-person-act": true },
         "activities": {
           "type": "array",
           "minItems": 1,
@@ -1009,7 +1010,7 @@
       "properties": {
         "rule": { "type": "string", "minLength": 1, "description": "The rule judged, cited so a reader can find it" },
         "assessed_on": { "type": "string", "format": "date", "description": "The day it was judged" },
-        "assessed_by": { "type": "string", "minLength": 1, "description": "Who judged it: a people record id, or the adviser by name." },
+        "assessed_by": { "type": "string", "minLength": 1, "description": "Who judged it: a people record id, or the adviser by name.", "x-person-act": true },
         "asks": { "type": "string", "minLength": 1, "description": "What the rule asks of the business, in a sentence" },
         "reach": {
           "type": "object",

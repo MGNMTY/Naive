@@ -197,7 +197,8 @@
           },
           "gathered_by": {
             "type": "string",
-            "description": "People record id of who gathered it"
+            "description": "People record id of who gathered it",
+            "x-person-act": true
           },
           "kept_at": {
             "type": "string",
