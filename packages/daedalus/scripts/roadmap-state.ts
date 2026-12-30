@@ -57,7 +57,8 @@ import { Recording } from "../src/groundwork/use.ts";
 import * as requirements from "./requirement-state.ts";
 import { phaseRead, type PhaseRead } from "./roadmap-exit.ts";
 import { verified, viewFolder, wellFormedAgreement } from "./preflight.ts";
-import { listAt, mainRef, repository } from "../src/where.ts";
+import { mainRef } from "../../effect-base/src/main-ref.ts";
+import { listAt, repository } from "../src/where.ts";
 
 /** The plan: its phases, and the agreement behind the set of items it holds. */
 export const PLAN = "docs/master/roadmap/plan.json";
