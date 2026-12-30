@@ -222,9 +222,14 @@ Quality attributes follow [ISO/IEC 25010](ref:iso-iec-25010):
 | [EE-539](../../../decisions/EE-539.json) | The shared Effect primitives are in `packages/effect-base` and the state rules in `packages/statechart`, the allowed shared-core boundary; other `packages/naive` surfaces stay forbidden, and existing `core/effect` imports are the migration target | `needs-judgment` until a dependency boundary check is built |
 | [EE-451](../../../decisions/EE-451.json) | Per-PR bootstrapping is enforced from pinned release tags: once `company/daedalus.json` is upgraded to a `>=0.3.0` release in its own upgrade PR, CI rejects any check fallback to the branch under test unless the check's `since` version is strictly newer than the pin | `needs-judgment` until the `>=0.3.0` pin and the strict bootstrap provenance gate are built |
 | [EE-452](../../../decisions/EE-452.json) | Internal repositories keep pinning Daedalus through git tag worktrees (`daedalus-v<version>`); publishing `packages/daedalus` to a public registry waits until a first external repository is named as a consumer, and [EE-449](../../../decisions/EE-449.json) sets how that publish then happens | `needs-judgment` until the published package workflow is built |
-| [EE-790](../../../decisions/EE-790.json) | The package is built and proved without waiting for an outside repository; publishing it still follows EE-449 and is asked first | `packages/daedalus/src/ports/package-test.ts` |
 
 Torian approved these two decisions on 2026-12-19 at 11:32Z, on the recommendations in pull request #989.
+
+Torian agreed to the next decision on 2026-12-30.
+
+| Decision | What it settles for this view | Enforcer |
+|---|---|---|
+| [EE-790](../../../decisions/EE-790.json) | The package is built and proved without waiting for an outside repository; publishing it still follows EE-449 and is asked first | `packages/daedalus/src/ports/package-test.ts` for the package; `needs-judgment` for asking before the first version |
 
 ## Gap table
 
