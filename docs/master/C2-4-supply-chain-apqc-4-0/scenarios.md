@@ -6,7 +6,7 @@ Two of the view's three scenarios, and the moves of its two own lifecycles. [Sce
 
 ## The moves
 
-A supplier's standing and a purchase order's progress are their own lifecycles, not one of the shared four. `!` marks what Naive's own code may do; everything else is a person's, and an agent's attempt waits as a draft.
+A supplier's standing and a purchase order's progress are their own lifecycles, not a shared one. `!` marks what Naive's own code may do; everything else is a person's, and an agent's attempt waits as a draft.
 
 ```mermaid
 stateDiagram-v2

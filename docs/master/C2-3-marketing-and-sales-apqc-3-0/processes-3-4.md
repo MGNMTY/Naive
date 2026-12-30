@@ -57,8 +57,8 @@ Definition: Finds, selects and agrees terms with sales partners and alliances, s
 | Trigger | a partner channel is selected, or a major customer is named |
 | End state | every selected partner has an accepted relationship and a signed agreement, and every major customer an account plan |
 | Primary output | contract |
-| Outputs | contract (Stored); relationship (Stored); customer-account (Stored); campaign (Stored); decision: alliance program (Decision); trade calendar (Compiled) |
-| Inputs | channel (function); segment (function); relationship (venture); product (boundary); competitor (boundary); obligation (boundary); risk (boundary); budget (boundary) |
+| Outputs | contract (Stored); relationship (Stored); customer-account (Stored); campaign (Stored); decision-record (Stored); meeting (Stored); interaction (Stored); decision: alliance program (Decision); trade calendar (Compiled) |
+| Inputs | channel (function); segment (function); relationship (venture); product (boundary); competitor (boundary); obligation (boundary); risk (boundary); budget (boundary); partner (boundary); customer (function); sales-order (function); contract (boundary) |
 | Controls | publication policy (venture, person-only): what each side may say; decision class legal-or-terms |
 | Mechanisms | marketing and sales agent (generate, judge); founder (decide, person store, contact) |
 | Measures | selected partners with a signed agreement; major customers with an account plan |
@@ -124,7 +124,7 @@ APQC names no activities under this process; it is performed as one element.
 | Trigger | a segment becomes primary, or the customer measures stop explaining results |
 | End state | a decision on the customer management measures and their lines |
 | Primary output | decision: customer management measures |
-| Outputs | decision: customer management measures (Decision) |
+| Outputs | decision-record (Stored); decision: customer management measures (Decision) |
 | Inputs | segment (function); stakeholder-profile (boundary); support-case (boundary); product-market-fit (computed) |
 | Controls | decision rights (venture) |
 | Mechanisms | marketing and sales agent (generate, judge); founder (decide, person store, contact) |

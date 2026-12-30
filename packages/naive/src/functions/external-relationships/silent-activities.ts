@@ -281,7 +281,7 @@ export const LEFT: readonly Left[] = [
   { activity: "12.4.5.4", waits: "written", why: WRITTEN },
   { activity: "12.4.5.5", waits: "written", why: WRITTEN },
   { activity: "12.4.5.6", waits: "computed", why: COMPUTED },
-  { activity: "12.4.8", waits: "new-type", why: "no record on main holds a legal question somebody asked, so nothing can open it; the answer is the drafted legal-opinion" },
+  { activity: "12.4.8", waits: "new-type", why: "a legal-opinion holds the question and the answer, and no activity records a question before it is answered, so nothing can open it" },
   { activity: "12.4.9", waits: "relationship", why: "it opens when a relationship reaches the point of an agreement, and that type is not on main; what it writes is a contract, the one type for every outside party" },
 ];
 

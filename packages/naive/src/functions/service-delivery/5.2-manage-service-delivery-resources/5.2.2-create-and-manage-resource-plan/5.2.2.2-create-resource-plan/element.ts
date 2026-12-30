@@ -3,10 +3,11 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { PlanTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { E5_2_1_2, E5_2_2, E5_2_2_2, E5_2_2_6 } from "../../../handles.ts";
-import { ResourcePlan, ResourcePlanComputation, ServiceDeliveryAgent, ServiceDemand, ServiceDemandComputation, ServiceSystem } from "../../../../shared/owed.ts";
+import { ResourcePlan, ResourcePlanComputation, ServiceDeliveryAgent, ServiceDemand, ServiceDemandComputation } from "../../../../shared/owed.ts";
 import { Activity } from "../../../../../records/types/activity.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
 import { ServiceEngagement } from "../../../../../records/types/service-engagement.record.ts";
+import { ServiceSystem } from "../../../../../records/types/service-system.record.ts";
 import { ShiftSchedule } from "../../../../../records/types/shift-schedule.record.ts";
 import { Supplier } from "../../../../../records/types/supplier.record.ts";
 import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";

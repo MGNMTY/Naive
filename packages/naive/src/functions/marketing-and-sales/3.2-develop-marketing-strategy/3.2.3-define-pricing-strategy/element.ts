@@ -5,10 +5,11 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { StrategyTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { MarketingAndSalesAgent, PricingAnalysis, PricingAnalysisComputation, PricingPerformanceComputation, PricingStrategyDecision, ProductAdded } from "../../../shared/owed.ts";
+import { MarketingAndSalesAgent, PricingAnalysis, PricingAnalysisComputation, PricingPerformanceComputation, ProductAdded } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { BusinessModel } from "../../../../records/types/business-model.record.ts";
 import { Competitor } from "../../../../records/types/competitor.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
@@ -17,6 +18,7 @@ import { Product } from "../../../../records/types/product.record.ts";
 import { Segment } from "../../../../records/types/segment.record.ts";
 import { ServiceOffer } from "../../../../records/types/service-offer.record.ts";
 import { ValidationPricing } from "../../../../records/types/validation-pricing.record.ts";
+import { ValueProposition } from "../../../../records/types/value-proposition.record.ts";
 
 const ValidationPricingAccepted = owed("validation-pricing-accepted", "trigger", "an event with no module yet", "validation pricing is accepted");
 const OfferAdded = owed("offer-added", "trigger", "an event with no module yet", "an offer is added");
@@ -25,7 +27,7 @@ const CostsCrossedLine = owed("costs-crossed-line", "trigger", "an event with no
 // APQC PCF 8.0, element 10123, name: "Define pricing strategy"
 // APQC PCF 8.0, element 10123, definition: "Creating a pricing strategy and mechanism that aligns with the benefits of the products/services, as perceived by customers. Chart a strategic course and a methodology that can guide the pricing of products/services. Draw heavily from the customer value proposition and balance the expectations of different divisions inside the organization, while delivering the maximum ROI."
 // Ours, printed from the slots below, name: "Define the strategy for pricing"
-// Ours, printed from the slots below, definition: "Define the strategy for pricing, so that the separate choices about pricing pull the same way. The goal it serves is stated by the goal record. What stands in the way is stated by the competitor record. The approach chosen is stated by the pricing strategy decision. What it chooses not to do is stated by the pricing strategy decision. Why it should work is stated by the validation pricing record. Whether it works is seen from pricing performance, which activity 3.3.3.5 computes. It is settled, and changed, only by the decision rights record. It starts when validation pricing is accepted, a product is added, an offer is added or costs move past a line. It reads the validation pricing, product, service offer, competitor, segment, business model and money summary records. It is held to the decision rights record. The marketing and sales agent performs it. It records the pricing strategy decision. It computes pricing analysis."
+// Ours, printed from the slots below, definition: "Define the strategy for pricing, so that the separate choices about pricing pull the same way. The goal it serves is stated by the goal record. What stands in the way is stated by the competitor record. The approach chosen is stated by the decision record. What it chooses not to do is stated by the decision record. Why it should work is stated by the validation pricing record. Whether it works is seen from pricing performance, which activity 3.3.3.5 computes. It is settled, and changed, only by the decision rights record. It starts when validation pricing is accepted, a product is added, an offer is added or costs move past a line. It reads the validation pricing, product, service offer, competitor, segment, business model, money summary, goal, price list and value proposition records. It is held to the decision rights record. The marketing and sales agent performs it. It writes the decision record record. It computes pricing analysis."
 export const e3_2_3: Element = {
   id: "3.2.3", level: 3, parent: E3_2,
   pcf_id: 10123,
@@ -33,15 +35,15 @@ export const e3_2_3: Element = {
   object: proposed(objectOf(StrategyTemplate, { of: PriceList, words: "pricing" }, {
     end: proposed({ record: Goal }, TEMPLATE_DRAFT),
     obstacle: proposed({ record: Competitor }, TEMPLATE_DRAFT),
-    approach: proposed({ decision: PricingStrategyDecision }, TEMPLATE_DRAFT),
-    gives_up: proposed({ decision: PricingStrategyDecision }, TEMPLATE_DRAFT),
+    approach: proposed({ record: DecisionRecord }, TEMPLATE_DRAFT),
+    gives_up: proposed({ record: DecisionRecord }, TEMPLATE_DRAFT),
     grounds: proposed({ record: ValidationPricing }, TEMPLATE_DRAFT),
     progress: proposed({ computed: PricingPerformanceComputation, from: E3_3_3_5 }, TEMPLATE_DRAFT),
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: PricingAnalysis, type: "computed", place: "inside", by: PricingAnalysisComputation },
-    { record: PricingStrategyDecision, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["computed","stored"], VIEW_DRAFT),
   inputs: proposed([
@@ -52,6 +54,9 @@ export const e3_2_3: Element = {
     { record: Segment, place: "inside" },
     { record: BusinessModel, place: "inside" },
     { record: MoneySummary, place: "inside" },
+    { record: Goal, place: "inside" },
+    { record: PriceList, place: "inside" },
+    { record: ValueProposition, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: DecisionRights, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, VIEW_DRAFT),

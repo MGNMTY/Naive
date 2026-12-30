@@ -2,12 +2,13 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { PolicyTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ProductionStrategy, SupplyChainAgent } from "../../../../shared/owed.ts";
+import { SupplyChainAgent } from "../../../../shared/owed.ts";
 import { E4_1_1 } from "../../../handles.ts";
 import { Constraints } from "../../../../../records/types/constraints.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { PolicyException } from "../../../../../records/types/policy-exception.record.ts";
 import { Policy } from "../../../../../records/types/policy.record.ts";
+import { ProductionStrategy } from "../../../../../records/types/production-strategy.record.ts";
 
 // APQC PCF 8.0, element 10230, name: "Define labor and materials policies"
 // APQC PCF 8.0, element 10230, definition: "Setting up internal rules and regulations regarding the employees and the materials."

@@ -1962,13 +1962,27 @@
         {
           "id": "3.2.2.4",
           "title": "Assess brand performance management",
-          "tasks": []
+          "tasks": [
+            "3.2.2.4.N1",
+            "3.2.2.4.N2",
+            "3.2.2.4.N3"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "marketing/brand",
-        "operations/handoff/[id]"
+        "decisions",
+        "marketing/brand"
+      ],
+      "needs": [
+        "customers/interactions",
+        "marketing/design-system"
+      ],
+      "makes": [
+        "decisions"
+      ],
+      "acts": [
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -1995,22 +2009,45 @@
         {
           "id": "3.2.3.2",
           "title": "Establish guidelines for applying pricing and discounting of products/services",
-          "tasks": []
+          "tasks": [
+            "3.2.3.2.N1",
+            "3.2.3.2.N2",
+            "3.2.3.2.N3"
+          ],
+          "written": true
         },
         {
           "id": "3.2.3.3",
           "title": "Establish pricing targets",
-          "tasks": []
+          "tasks": [
+            "3.2.3.3.N1"
+          ],
+          "written": true
         },
         {
           "id": "3.2.3.4",
           "title": "Approve pricing strategies/policies and targets",
-          "tasks": []
+          "tasks": [
+            "3.2.3.4.N1"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "decisions"
+      ],
+      "needs": [
+        "marketing/segments",
+        "product",
+        "service-delivery/offers",
+        "strategy/business-model",
+        "validation/pricing"
+      ],
+      "makes": [
+        "decisions"
+      ],
+      "acts": [
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -2113,12 +2150,20 @@
         {
           "id": "3.2.5.3",
           "title": "Monitor and report events influencing factors",
-          "tasks": []
+          "tasks": [
+            "3.2.5.3.N1"
+          ],
+          "written": true
         },
         {
           "id": "3.2.5.4",
           "title": "Analyze channel performance",
-          "tasks": []
+          "tasks": [
+            "3.2.5.4.N1",
+            "3.2.5.4.N2",
+            "3.2.5.4.N3"
+          ],
+          "written": true
         },
         {
           "id": "3.2.5.5",
@@ -2127,8 +2172,19 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "decisions",
+        "marketing/channels"
+      ],
+      "needs": [
+        "capabilities/metric-readings",
+        "marketing/channels"
+      ],
+      "makes": [
+        "decisions"
+      ],
+      "acts": [
+        "channel",
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -2143,6 +2199,21 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "marketing/campaigns",
+          "state": "proposed",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "marketing/campaigns",
+          "fields": [
+            "starts",
+            "ends",
+            "channels"
+          ]
         }
       ],
       "requires": {},
@@ -2150,7 +2221,10 @@
         {
           "id": "3.2.6.1",
           "title": "Develop customer communication calendar",
-          "tasks": []
+          "tasks": [
+            "3.2.6.1.N1"
+          ],
+          "written": true
         },
         {
           "id": "3.2.6.2",
@@ -2189,8 +2263,13 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "marketing/campaigns"
+      ],
+      "needs": [
+        "marketing/campaigns"
+      ],
+      "acts": [
+        "campaign"
       ],
       "asks_model": [
         "intake",
@@ -2205,6 +2284,16 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "marketing/channels",
+          "fields": [
+            "name",
+            "cost",
+            "cost_basis",
+            "status"
+          ]
         }
       ],
       "requires": {},
@@ -2217,7 +2306,11 @@
         {
           "id": "3.2.7.2",
           "title": "Acquire members to customer loyalty program",
-          "tasks": []
+          "tasks": [
+            "3.2.7.2.N1",
+            "3.2.7.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "3.2.7.3",
@@ -2227,7 +2320,12 @@
         {
           "id": "3.2.7.4",
           "title": "Monitor customer loyalty program benefits to the enterprise and the customer",
-          "tasks": []
+          "tasks": [
+            "3.2.7.4.N1",
+            "3.2.7.4.N2",
+            "3.2.7.4.N3"
+          ],
+          "written": true
         },
         {
           "id": "3.2.7.5",
@@ -2236,9 +2334,20 @@
         }
       ],
       "writes": [
-        "customers/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "decisions",
+        "marketing/campaigns"
+      ],
+      "needs": [
+        "customers/loyalty-programs",
+        "sales/orders"
+      ],
+      "makes": [
+        "decisions",
+        "marketing/campaigns"
+      ],
+      "acts": [
+        "campaign",
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -2296,12 +2405,25 @@
         {
           "id": "3.3.2.4",
           "title": "Determine projected ROI for marketing investment",
-          "tasks": []
+          "tasks": [
+            "3.3.2.4.N1",
+            "3.3.2.4.N2",
+            "3.3.2.4.N3"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "decisions"
+      ],
+      "needs": [
+        "marketing/plans"
+      ],
+      "makes": [
+        "decisions"
+      ],
+      "acts": [
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -2451,8 +2573,7 @@
       ],
       "writes": [
         "decisions/[id]",
-        "marketing/message/[id]",
-        "sales/opportunities/[id]"
+        "marketing/message/[id]"
       ],
       "asks_model": [
         "intake",
@@ -2568,12 +2689,20 @@
         {
           "id": "3.3.7.1",
           "title": "Plan packaging strategy",
-          "tasks": []
+          "tasks": [
+            "3.3.7.1.N1",
+            "3.3.7.1.N2",
+            "3.3.7.1.N3"
+          ],
+          "written": true
         },
         {
           "id": "3.3.7.2",
           "title": "Test packaging options",
-          "tasks": []
+          "tasks": [
+            "3.3.7.2.N1"
+          ],
+          "written": true
         },
         {
           "id": "3.3.7.3",
@@ -2583,12 +2712,27 @@
         {
           "id": "3.3.7.4",
           "title": "Refine packaging",
-          "tasks": []
+          "tasks": [
+            "3.3.7.4.N1",
+            "3.3.7.4.N2",
+            "3.3.7.4.N3"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "marketing/message/[id]"
+        "decisions"
+      ],
+      "needs": [
+        "product",
+        "strategy/pre-registration",
+        "support/cases"
+      ],
+      "makes": [
+        "decisions"
+      ],
+      "acts": [
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -2699,6 +2843,24 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "marketing/campaigns",
+          "state": "active",
+          "where": {
+            "kind": [
+              "trade-program"
+            ]
+          }
+        },
+        {
+          "kind": "record-state",
+          "type": "marketing/campaigns",
+          "fields": [
+            "starts",
+            "ends"
+          ]
         }
       ],
       "requires": {},
@@ -2711,12 +2873,20 @@
         {
           "id": "3.4.2.2",
           "title": "Design alliance programs and methods for selecting and managing relationships",
-          "tasks": []
+          "tasks": [
+            "3.4.2.2.N1",
+            "3.4.2.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "3.4.2.3",
           "title": "Select alliances",
-          "tasks": []
+          "tasks": [
+            "3.4.2.3.N1",
+            "3.4.2.3.N2"
+          ],
+          "written": true
         },
         {
           "id": "3.4.2.4",
@@ -2731,12 +2901,22 @@
         {
           "id": "3.4.2.6",
           "title": "Conduct planning activities for major trade customers",
-          "tasks": []
+          "tasks": [
+            "3.4.2.6.N1",
+            "3.4.2.6.N2",
+            "3.4.2.6.N3"
+          ],
+          "written": true
         },
         {
           "id": "3.4.2.7",
           "title": "Develop partner and alliance management strategies",
-          "tasks": []
+          "tasks": [
+            "3.4.2.7.N1",
+            "3.4.2.7.N2",
+            "3.4.2.7.N3"
+          ],
+          "written": true
         },
         {
           "id": "3.4.2.8",
@@ -2751,7 +2931,10 @@
         {
           "id": "3.4.2.10",
           "title": "Develop promotional and category management calendars (trade marketing calendars)",
-          "tasks": []
+          "tasks": [
+            "3.4.2.10.N1"
+          ],
+          "written": true
         },
         {
           "id": "3.4.2.11",
@@ -2761,12 +2944,34 @@
         {
           "id": "3.4.2.12",
           "title": "Communicate planning information to customer teams",
-          "tasks": []
+          "tasks": [
+            "3.4.2.12.N1",
+            "3.4.2.12.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "sales/opportunities/[id]"
+        "customers/interactions",
+        "decisions",
+        "marketing/campaigns",
+        "operations/meeting"
+      ],
+      "needs": [
+        "customers",
+        "marketing/campaigns",
+        "marketing/channels",
+        "relationships/partners"
+      ],
+      "makes": [
+        "customers/interactions",
+        "decisions",
+        "operations/meeting"
+      ],
+      "acts": [
+        "decision-record",
+        "interaction",
+        "meeting"
       ],
       "asks_model": [
         "intake",
@@ -2857,9 +3062,26 @@
         }
       ],
       "requires": {},
-      "activities": [],
+      "activities": [
+        {
+          "id": "3.4.5.N1",
+          "title": "Ask how the keeping of customers is to be measured",
+          "tasks": [
+            "3.4.5.N1.N1",
+            "3.4.5.N1.N2",
+            "3.4.5.N1.N3"
+          ],
+          "written": true
+        }
+      ],
       "writes": [
-        "decisions/[id]"
+        "decisions"
+      ],
+      "makes": [
+        "decisions"
+      ],
+      "acts": [
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -2915,7 +3137,12 @@
         {
           "id": "3.5.1.7",
           "title": "Determine sales resource allocation",
-          "tasks": []
+          "tasks": [
+            "3.5.1.7.N1",
+            "3.5.1.7.N2",
+            "3.5.1.7.N3"
+          ],
+          "written": true
         },
         {
           "id": "3.5.1.8",
@@ -2930,10 +3157,17 @@
         }
       ],
       "writes": [
-        "customers/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]",
+        "decisions",
         "sales/opportunities/[id]"
+      ],
+      "needs": [
+        "people"
+      ],
+      "makes": [
+        "decisions"
+      ],
+      "acts": [
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -2955,7 +3189,12 @@
         {
           "id": "3.5.2.1",
           "title": "Select key customers/accounts",
-          "tasks": []
+          "tasks": [
+            "3.5.2.1.N1",
+            "3.5.2.1.N2",
+            "3.5.2.1.N3"
+          ],
+          "written": true
         },
         {
           "id": "3.5.2.2",
@@ -2965,12 +3204,20 @@
         {
           "id": "3.5.2.3",
           "title": "Manage sales/key account plan",
-          "tasks": []
+          "tasks": [
+            "3.5.2.3.N1",
+            "3.5.2.3.N2"
+          ],
+          "written": true
         },
         {
           "id": "3.5.2.4",
           "title": "Manage customer relationships",
-          "tasks": []
+          "tasks": [
+            "3.5.2.4.N1",
+            "3.5.2.4.N2"
+          ],
+          "written": true
         },
         {
           "id": "3.5.2.5",
@@ -2982,10 +3229,19 @@
         }
       ],
       "writes": [
-        "customers/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]",
-        "sales/opportunities/[id]"
+        "customers/interactions",
+        "decisions"
+      ],
+      "needs": [
+        "sales/orders"
+      ],
+      "makes": [
+        "customers/interactions",
+        "decisions"
+      ],
+      "acts": [
+        "decision-record",
+        "interaction"
       ],
       "asks_model": [
         "intake",
@@ -3017,7 +3273,13 @@
         {
           "id": "3.5.3.3",
           "title": "Review RFP/RFQ request",
-          "tasks": []
+          "tasks": [
+            "3.5.3.3.N1",
+            "3.5.3.3.N2",
+            "3.5.3.3.N3",
+            "3.5.3.3.N4"
+          ],
+          "written": true
         },
         {
           "id": "3.5.3.4",
@@ -3027,7 +3289,10 @@
         {
           "id": "3.5.3.5",
           "title": "Validate with strategy/business plans",
-          "tasks": []
+          "tasks": [
+            "3.5.3.5.N1"
+          ],
+          "written": true
         },
         {
           "id": "3.5.3.6",
@@ -3052,17 +3317,31 @@
         {
           "id": "3.5.3.10",
           "title": "Conduct profitability analysis",
-          "tasks": []
+          "tasks": [
+            "3.5.3.10.N1",
+            "3.5.3.10.N2",
+            "3.5.3.10.N3"
+          ],
+          "written": true
         },
         {
           "id": "3.5.3.11",
           "title": "Manage internal reviews",
-          "tasks": []
+          "tasks": [
+            "3.5.3.11.N1",
+            "3.5.3.11.N2",
+            "3.5.3.11.N3"
+          ],
+          "written": true
         },
         {
           "id": "3.5.3.12",
           "title": "Manage internal approvals",
-          "tasks": []
+          "tasks": [
+            "3.5.3.12.N1",
+            "3.5.3.12.N2"
+          ],
+          "written": true
         },
         {
           "id": "3.5.3.13",
@@ -3081,10 +3360,21 @@
         }
       ],
       "writes": [
-        "customers/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]",
+        "decisions",
+        "operations/meeting",
         "sales/opportunities/[id]"
+      ],
+      "needs": [
+        "sales/opportunities",
+        "sales/quotes"
+      ],
+      "makes": [
+        "decisions",
+        "operations/meeting"
+      ],
+      "acts": [
+        "decision-record",
+        "meeting"
       ],
       "asks_model": [
         "intake",
@@ -3183,12 +3473,21 @@
         {
           "id": "3.5.5.2",
           "title": "Provide marketing materials to sales partners/alliances",
-          "tasks": []
+          "tasks": [
+            "3.5.5.2.N1",
+            "3.5.5.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "3.5.5.3",
           "title": "Evaluate partner/alliance results",
-          "tasks": []
+          "tasks": [
+            "3.5.5.3.N1",
+            "3.5.5.3.N2",
+            "3.5.5.3.N3"
+          ],
+          "written": true
         },
         {
           "id": "3.5.5.4",
@@ -3197,8 +3496,21 @@
         }
       ],
       "writes": [
-        "customers/[id]",
-        "decisions/[id]"
+        "customers/interactions",
+        "decisions"
+      ],
+      "needs": [
+        "marketing/publish-terms",
+        "public/assets",
+        "relationships/partners"
+      ],
+      "makes": [
+        "customers/interactions",
+        "decisions"
+      ],
+      "acts": [
+        "decision-record",
+        "interaction"
       ],
       "asks_model": [
         "intake",
@@ -3219,8 +3531,7 @@
       "activities": [],
       "writes": [
         "customers/[id]",
-        "decisions/[id]",
-        "sales/opportunities/[id]"
+        "decisions/[id]"
       ],
       "asks_model": [
         "intake",
@@ -3263,8 +3574,7 @@
       "activities": [],
       "writes": [
         "customers/[id]",
-        "decisions/[id]",
-        "sales/opportunities/[id]"
+        "decisions/[id]"
       ],
       "asks_model": [
         "intake",
@@ -4414,8 +4724,11 @@
           "id": "5.1.1.1",
           "title": "Set up and maintain service delivery governance and management system",
           "tasks": [
-            "5.1.1.1.N1"
-          ]
+            "5.1.1.1.N1",
+            "5.1.1.1.N2",
+            "5.1.1.1.N3"
+          ],
+          "written": true
         },
         {
           "id": "5.1.1.2",
@@ -4425,19 +4738,39 @@
         {
           "id": "5.1.1.3",
           "title": "Manage service delivery development and direction",
-          "tasks": []
+          "tasks": [
+            "5.1.1.3.N1",
+            "5.1.1.3.N2",
+            "5.1.1.3.N3"
+          ],
+          "written": true
         },
         {
           "id": "5.1.1.4",
           "title": "Solicit feedback from customer on service delivery satisfaction",
-          "tasks": []
+          "tasks": [
+            "5.1.1.4.N1",
+            "5.1.1.4.N2",
+            "5.1.1.4.N3"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]",
-        "service-delivery/engagements/[id]",
-        "service-delivery/offers/[id]"
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "service-delivery/engagements",
+        "service-delivery/offers"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -4527,12 +4860,25 @@
         {
           "id": "5.2.1.3",
           "title": "Collaborate with customers",
-          "tasks": []
+          "tasks": [
+            "5.2.1.3.N1",
+            "5.2.1.3.N2",
+            "5.2.1.3.N3"
+          ],
+          "written": true
         },
         {
           "id": "5.2.1.4",
           "title": "Develop consensus forecast",
-          "tasks": []
+          "tasks": [
+            "5.2.1.4.N1",
+            "5.2.1.4.N2",
+            "5.2.1.4.N3",
+            "5.2.1.4.N4",
+            "5.2.1.4.N5",
+            "5.2.1.4.N6"
+          ],
+          "written": true
         },
         {
           "id": "5.2.1.5",
@@ -4542,12 +4888,22 @@
         {
           "id": "5.2.1.6",
           "title": "Monitor activity against forecast and revise forecast",
-          "tasks": []
+          "tasks": [
+            "5.2.1.6.N1",
+            "5.2.1.6.N2",
+            "5.2.1.6.N3"
+          ],
+          "written": true
         },
         {
           "id": "5.2.1.7",
           "title": "Evaluate and revise forecasting approach",
-          "tasks": []
+          "tasks": [
+            "5.2.1.7.N1",
+            "5.2.1.7.N2",
+            "5.2.1.7.N3"
+          ],
+          "written": true
         },
         {
           "id": "5.2.1.8",
@@ -4556,8 +4912,20 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "finance/forecasts",
+        "service-delivery/engagements"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -4579,7 +4947,12 @@
         {
           "id": "5.2.2.1",
           "title": "Define and manage skills taxonomy",
-          "tasks": []
+          "tasks": [
+            "5.2.2.1.N1",
+            "5.2.2.1.N2",
+            "5.2.2.1.N3"
+          ],
+          "written": true
         },
         {
           "id": "5.2.2.2",
@@ -4589,12 +4962,22 @@
         {
           "id": "5.2.2.3",
           "title": "Match resource demand with capacity, skills, and capabilities",
-          "tasks": []
+          "tasks": [
+            "5.2.2.3.N1",
+            "5.2.2.3.N2",
+            "5.2.2.3.N3"
+          ],
+          "written": true
         },
         {
           "id": "5.2.2.4",
           "title": "Collaborate with suppliers and partners to supplement skills and capabilities",
-          "tasks": []
+          "tasks": [
+            "5.2.2.4.N1",
+            "5.2.2.4.N2",
+            "5.2.2.4.N3"
+          ],
+          "written": true
         },
         {
           "id": "5.2.2.5",
@@ -4604,13 +4987,30 @@
         {
           "id": "5.2.2.6",
           "title": "Monitor and manage resource capacity and availability",
-          "tasks": []
+          "tasks": [
+            "5.2.2.6.N1",
+            "5.2.2.6.N2",
+            "5.2.2.6.N3"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]",
-        "service-delivery/engagements/[id]"
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "people",
+        "service-delivery/engagements",
+        "service-delivery/offers"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -4632,27 +5032,52 @@
         {
           "id": "5.2.3.1",
           "title": "Develop service delivery training plan",
-          "tasks": []
+          "tasks": [
+            "5.2.3.1.N1",
+            "5.2.3.1.N2",
+            "5.2.3.1.N3"
+          ],
+          "written": true
         },
         {
           "id": "5.2.3.2",
           "title": "Develop training materials",
-          "tasks": []
+          "tasks": [
+            "5.2.3.2.N1",
+            "5.2.3.2.N2",
+            "5.2.3.2.N3"
+          ],
+          "written": true
         },
         {
           "id": "5.2.3.3",
           "title": "Manage training schedule",
-          "tasks": []
+          "tasks": [
+            "5.2.3.3.N1",
+            "5.2.3.3.N2",
+            "5.2.3.3.N3"
+          ],
+          "written": true
         },
         {
           "id": "5.2.3.4",
           "title": "Deliver operations training",
-          "tasks": []
+          "tasks": [
+            "5.2.3.4.N1",
+            "5.2.3.4.N2",
+            "5.2.3.4.N3"
+          ],
+          "written": true
         },
         {
           "id": "5.2.3.5",
           "title": "Deliver technical training",
-          "tasks": []
+          "tasks": [
+            "5.2.3.5.N1",
+            "5.2.3.5.N2",
+            "5.2.3.5.N3"
+          ],
+          "written": true
         },
         {
           "id": "5.2.3.6",
@@ -4666,9 +5091,18 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]",
-        "service-delivery/offers/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "people/skills",
+        "people/training-plans",
+        "service-delivery/offers"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -4682,14 +5116,104 @@
       "title": "Perform service delivery system planning",
       "triggers": [
         {
+          "kind": "record-state",
+          "type": "service-delivery/offers",
+          "state": "offered"
+        },
+        {
+          "kind": "record-state",
+          "type": "service-delivery/offers",
+          "fields": [
+            "name",
+            "includes",
+            "equipment",
+            "places"
+          ]
+        },
+        {
+          "kind": "schedule",
+          "every": "weekly"
+        },
+        {
+          "kind": "record-state",
+          "type": "it/connections",
+          "state": "connected"
+        },
+        {
+          "kind": "record-state",
+          "type": "assets/register",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "assets/leases",
+          "state": "active"
+        },
+        {
+          "kind": "record-state",
+          "type": "supply-chain/suppliers",
+          "state": "approved"
+        },
+        {
+          "kind": "record-state",
+          "type": "operations/requests",
+          "state": "rejected"
+        },
+        {
           "kind": "request"
         }
       ],
       "requires": {},
-      "activities": [],
+      "activities": [
+        {
+          "id": "5.3.1.N1",
+          "title": "Ask for the equipment each offer needs",
+          "tasks": [
+            "5.3.1.N1.N1",
+            "5.3.1.N1.N2",
+            "5.3.1.N1.N3"
+          ],
+          "written": true
+        },
+        {
+          "id": "5.3.1.N2",
+          "title": "Plan what the offer is delivered on",
+          "tasks": [
+            "5.3.1.N2.N1",
+            "5.3.1.N2.N2",
+            "5.3.1.N2.N3"
+          ],
+          "written": true
+        },
+        {
+          "id": "5.3.1.N3",
+          "title": "Ask for what the plan is missing",
+          "tasks": [
+            "5.3.1.N3.N1",
+            "5.3.1.N3.N2"
+          ],
+          "written": true
+        }
+      ],
+      "subject": {
+        "place": "service-delivery/offers",
+        "intake": [],
+        "evenEnded": true
+      },
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "operations/requests",
+        "service-delivery/service-systems"
+      ],
+      "needs": [
+        "service-delivery/offers"
+      ],
+      "makes": [
+        "operations/requests",
+        "service-delivery/service-systems"
+      ],
+      "acts": [
+        "request",
+        "service-system"
       ],
       "asks_model": [
         "intake",
@@ -4704,19 +5228,84 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "service-delivery/service-systems",
+          "state": "planned",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "it/connections",
+          "state": "failing",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "it/connections",
+          "state": "connected",
+          "where": {}
+        },
+        {
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
-      "activities": [],
+      "activities": [
+        {
+          "id": "5.3.2.N1",
+          "title": "Check the parts and start",
+          "tasks": [
+            "5.3.2.N1.N1"
+          ],
+          "written": true
+        },
+        {
+          "id": "5.3.2.N2",
+          "title": "Try it once",
+          "tasks": [
+            "5.3.2.N2.N1"
+          ],
+          "written": true
+        },
+        {
+          "id": "5.3.2.N3",
+          "title": "Decide it is live",
+          "tasks": [
+            "5.3.2.N3.N1"
+          ],
+          "written": true
+        },
+        {
+          "id": "5.3.2.N4",
+          "title": "Hold and restart",
+          "tasks": [
+            "5.3.2.N4.N1",
+            "5.3.2.N4.N4",
+            "5.3.2.N4.N2",
+            "5.3.2.N4.N3"
+          ],
+          "written": true
+        }
+      ],
+      "subject": {
+        "place": "service-delivery/service-systems",
+        "intake": []
+      },
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]",
-        "service-delivery/engagements/[id]",
-        "service-delivery/offers/[id]"
+        "decisions",
+        "service-delivery/service-systems"
+      ],
+      "needs": [
+        "service-delivery/service-systems"
+      ],
+      "acts": [
+        "service-system"
       ],
       "asks_model": [
-        "intake",
-        "subject"
+        "intake"
       ]
     },
     {
@@ -4727,18 +5316,70 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "decisions",
+          "fields": [
+            "answer"
+          ]
+        },
+        {
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
-      "activities": [],
-      "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]",
-        "service-delivery/engagements/[id]"
+      "activities": [
+        {
+          "id": "5.3.3.N1",
+          "title": "Plan each run a customer has bought",
+          "tasks": [
+            "5.3.3.N1.N1",
+            "5.3.3.N1.N2",
+            "5.3.3.N1.N3",
+            "5.3.3.N1.N4"
+          ],
+          "written": true,
+          "intake": true
+        },
+        {
+          "id": "5.3.3.N2",
+          "title": "Record what happened to a run",
+          "tasks": [
+            "5.3.3.N2.N1",
+            "5.3.3.N2.N2",
+            "5.3.3.N2.N3",
+            "5.3.3.N2.N4"
+          ],
+          "written": true
+        }
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "subject": {
+        "place": "service-delivery/service-runs",
+        "intake": [
+          "decisions",
+          "sales/orders",
+          "service-delivery/offers",
+          "service-delivery/service-systems"
+        ]
+      },
+      "writes": [
+        "decisions",
+        "service-delivery/service-runs"
+      ],
+      "needs": [
+        "sales/orders",
+        "service-delivery/offers",
+        "service-delivery/service-systems"
+      ],
+      "makes": [
+        "decisions",
+        "service-delivery/service-runs"
+      ],
+      "acts": [
+        "decision-record",
+        "service-run"
       ]
     },
     {
@@ -4749,18 +5390,58 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "service-delivery/service-runs",
+          "state": "missed",
+          "where": {}
         }
       ],
       "requires": {},
-      "activities": [],
-      "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]",
-        "service-delivery/offers/[id]"
+      "activities": [
+        {
+          "id": "5.3.4.N1",
+          "title": "Ask for each remedy a customer is owed",
+          "tasks": [
+            "5.3.4.N1.N1",
+            "5.3.4.N1.N2",
+            "5.3.4.N1.N3"
+          ],
+          "written": true
+        },
+        {
+          "id": "5.3.4.N2",
+          "title": "Ask for each customer who was let down to be told",
+          "tasks": [
+            "5.3.4.N2.N1",
+            "5.3.4.N2.N2",
+            "5.3.4.N2.N3"
+          ],
+          "written": true
+        },
+        {
+          "id": "5.3.4.N3",
+          "title": "Say why each run fell short",
+          "tasks": [
+            "5.3.4.N3.N1",
+            "5.3.4.N3.N2"
+          ],
+          "written": true
+        }
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "writes": [
+        "operations/requests",
+        "service-delivery/service-runs"
+      ],
+      "needs": [
+        "service-delivery/engagements"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ]
     },
     {
@@ -4895,6 +5576,19 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "service-delivery/engagements",
+          "fields": [
+            "deliverables"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "service-delivery/engagements",
+          "state": "closed",
+          "where": {}
         }
       ],
       "requires": {},
@@ -4907,7 +5601,12 @@
         {
           "id": "5.4.3.2",
           "title": "Complete/finalize financial management activities",
-          "tasks": []
+          "tasks": [
+            "5.4.3.2.N1",
+            "5.4.3.2.N2",
+            "5.4.3.2.N3"
+          ],
+          "written": true
         },
         {
           "id": "5.4.3.3",
@@ -4936,10 +5635,17 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]",
-        "service-delivery/engagements/[id]",
-        "service-delivery/offers/[id]"
+        "operations/requests",
+        "service-delivery/engagements/[id]"
+      ],
+      "needs": [
+        "service-delivery/engagements"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",

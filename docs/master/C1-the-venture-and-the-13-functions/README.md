@@ -134,7 +134,7 @@ Three kinds carry level 0 on the graph today. Their build contracts are [the pha
 
 - **phase.** The business's lifecycle phase: one of the five phases in order (`discovery`, `validation`, `beachhead`, `scale`, `platform`), from discovery to the last (B1), held in the venture record. The rename of `platform` to Ecosystem is decided and not built (roadmap item [ecosystem-phase-rename](../roadmap/items/ecosystem-phase-rename.json), PR 1229). A person advances through the gate of the phase being left, or recycles to an earlier phase with a reason and a decided recycle decision. Every move checks that the phase the person read is the phase the business is in now. The golden records are reviewed at the gate, lightly in Discovery and strictly from Beachhead on, and Discovery may not finish while it rests on a guess ([Open work](#open-work)).
   Signing up starts it in Discovery, in a record the founder signs ([EE-623](../../decisions/EE-623.json)): not built.
-  Each offering keeps a phase of its own beside this one ([EE-624](../../decisions/EE-624.json)): not built.
+  Each offering keeps a phase of its own beside this one ([EE-624](../../decisions/EE-624.json)).
 - **start.** The claim a run of `naive new` takes on a folder before it scaffolds an empty business folder there ([B18](../B18-the-business-folder/README.md)): `unclaimed`, `writing`, `done`, `undone`, `stale` or `filled`. Only one run can take the lock, and the folder is read again once the lock is taken. The start makes a folder, not a box: a box exists only on the hosted Naive platform, from the founding act ([D13 section 11](../D13-hosted-platform/README.md#11-provisioning-from-a-business-folder-and-the-box-kind)).
 - **board-meeting.** The governance meeting record at level 0, created by code and activated, paused, resumed, completed or archived by person acts.
 
@@ -153,7 +153,7 @@ records no revisit at all.
 
 - **E1 The venture's own machinery.** `activity` and `activity-summary` are owned by the venture; `activity-summary` is derived. The `handoff` record type is deleted: its 439 writing steps become B8 requests (R4).
 - **E2 One promise, three homes** and **E3 Surveys.** Reopened by T8 ([B3](../B3-theorems-t1-to-t8/README.md)): split by service and by audience, each part owned where its writers' lowest common ancestor is. (Their first answers, one `service-level` owned by Service delivery and one `survey` owned by Customer service, are superseded.)
-- **E4 Legal.** Every outside contract is one type, `contract`, in function 12 (EE-598); employee terms stay with Human capital; `legal-matter` goes to Risk and compliance, `ip-asset` to Products, `board-meeting` to the venture, and function 12 compiles. For a split type in a table, read `contract`.
+- **E4 Legal.** Every outside contract is one type, `contract`, in function 12 (EE-598); employee terms stay with Human capital; `legal-matter` belongs to the venture (EE-602), `ip-asset` goes to Products, `board-meeting` to the venture, and function 12 compiles. For a split type in a table, read `contract`.
 - **E5 Product registration has no record type.** 6.3.1 Register products records which customer holds which unit (an installed base). No schema holds it. Under [B5](../B5-needs-amendments-and-the-membership-test/README.md) this gap is a need when a business raises it.
 
 ## Runtime view
@@ -273,7 +273,7 @@ R3 (first producer unblocked) is checked by the separate prerequisite-lock model
 | C1-E1 | The `handoff` record type is deleted and its writing steps are `B8:request` nodes. | code predicate | `none: not built` |
 | C1-E2 | `service-level` splits by service and each part is owned at the T8 lowest common ancestor of its writers. | code predicate | `none: not built` |
 | C1-E3 | `survey` splits by audience and each part is owned at the T8 lowest common ancestor of its writers. | code predicate | `none: not built` |
-| C1-E4 | One contract type (EE-598); `legal-matter` belongs to Risk and compliance, `ip-asset` to Products, `board-meeting` to the venture. | code predicate | `none: not built` |
+| C1-E4 | One contract type (EE-598); `legal-matter` (EE-602) and `board-meeting` belong to the venture, `ip-asset` to Products. | code predicate | `none: not built` |
 | C1-E5 | Missing product registration schema (6.3.1) enters through B5 as a need when a business raises it. | person's act | `none: not built` |
 | C1-P1 | At most one lifecycle phase transition may land per read, gated by compare-and-write under a lock. | model invariant | [PhaseLock.cfg](models/phase/PhaseLock.cfg) (`OneStepMoves`) |
 | C1-S1 | At most one active `naive new` run writes a local folder, partial stale folders are never overwritten, and empty dead locks never wedge a folder. | model invariant | [StartFixed.cfg](models/start/StartFixed.cfg), [StartStale.cfg](models/start/StartStale.cfg) (`OneRunPerFolder`, `NoHalfBusiness`, `OnlyOneWriterEver`, `NeverStuck`, `NeverTouchesStale`) |

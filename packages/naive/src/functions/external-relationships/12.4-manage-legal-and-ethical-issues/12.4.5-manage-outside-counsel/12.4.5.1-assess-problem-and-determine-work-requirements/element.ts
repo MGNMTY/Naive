@@ -39,7 +39,7 @@ export const e12_4_5_1: Element = {
       closed_when: proposed({ record: LegalMatter }, TEMPLATE_DRAFT),
     }),
   ], TEMPLATE_DRAFT),
-  outputs: proposed([{ record: LegalMatter, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [{ record: LegalMatter, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Risk, place: "inside" },

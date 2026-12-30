@@ -9,23 +9,25 @@ import { JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRA
 import { MarketingAndSalesAgent, MarketingContent, PartnerResults, PartnerResultsComputation } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Contract } from "../../../../records/types/contract.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
 import { PartnerCourse } from "../../../../records/types/partner-course.record.ts";
 import { Partner } from "../../../../records/types/partner.record.ts";
 import { Party } from "../../../../records/types/party.record.ts";
+import { PublicAssets } from "../../../../records/types/public-assets.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
 import { PublishTerms } from "../../../../records/types/publish-terms.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 
 const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
-const PartnerAgreementSigned = owed("partner-agreement-signed", "trigger", "an event with no module yet", "a partner agreement is signed");
+const PartnerContractSigned = owed("partner-contract-signed", "trigger", "an event with no module yet", "a contract with a partner is signed");
 const PartnerReviewDue = owed("partner-review-due", "trigger", "a schedule with no module yet", "a partner's review falls due");
 
 // APQC PCF 8.0, element 10187, name: "Manage sales partners and alliances"
 // APQC PCF 8.0, element 10187, definition: "Managing the organization's partners and alliances, with the objective of maximizing revenue. Train partners regarding the organization's portfolio of products/services. Craft sales forecasts. Examine their performance. Manage all data held by the organization on these partners."
 // Ours, printed from the slots below, name: "Manage the relationship with companies that already sell for the business"
-// Ours, printed from the slots below, definition: "Manage the relationship with companies that already sell for the business, so that companies that already sell for the business and the business both keep getting what they stay for. The other side is stated by the relationship record and the party record. What the business gets from it is stated by the sales order record and partner results, which activity 3.5.5.3 computes. What the business owes them is stated by the contract record. Who speaks to them, and how often, is stated by the partner record. What has passed between them is stated by the interaction record. How it stands now is seen from partner results, which activity 3.5.5.3 computes and the relationship record. It starts when a partner agreement is signed or a partner's review falls due. It reads the contract, relationship, marketing content, publish terms, opportunity and sales order records. It is held to the publication policy record. The marketing and sales agent performs it. It writes the relationship, interaction, partner course and contract records. It computes partner results."
+// Ours, printed from the slots below, definition: "Manage the relationship with companies that already sell for the business, so that companies that already sell for the business and the business both keep getting what they stay for. The other side is stated by the relationship record and the party record. What the business gets from it is stated by the sales order record and partner results, which activity 3.5.5.3 computes. What the business owes them is stated by the contract record. Who speaks to them, and how often, is stated by the partner record. What has passed between them is stated by the interaction record. How it stands now is seen from partner results, which activity 3.5.5.3 computes and the relationship record. It starts when a contract with a partner is signed or a partner's review falls due. It reads the contract, relationship, marketing content, publish terms, opportunity, sales order, partner and public assets records. It is held to the publication policy record. The marketing and sales agent performs it. It writes the relationship, interaction, decision record, partner course and contract records. It computes partner results."
 export const e3_5_5: Element = {
   id: "3.5.5", level: 3, parent: E3_5,
   pcf_id: 10187,
@@ -42,6 +44,7 @@ export const e3_5_5: Element = {
     { record: Relationship, type: "stored", place: "inside" },
     { record: Interaction, type: "stored", place: "inside" },
     { record: PartnerResults, type: "computed", place: "inside", by: PartnerResultsComputation },
+    { record: DecisionRecord, type: "stored", place: "inside" },
     { record: PartnerCourse, type: "stored", place: "inside" },
     { record: Contract, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
@@ -53,11 +56,13 @@ export const e3_5_5: Element = {
     { record: PublishTerms, place: "inside" },
     { record: Opportunity, place: "inside" },
     { record: SalesOrder, place: "inside" },
+    { record: Partner, place: "inside" },
+    { record: PublicAssets, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: PublicationPolicy, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, VIEW_DRAFT),
   trigger: proposed([
-    { kind: "event", ref: PartnerAgreementSigned },
+    { kind: "event", ref: PartnerContractSigned },
     { kind: "schedule", ref: PartnerReviewDue },
   ], VIEW_DRAFT),
   conditions: derived(readsAndWritesExist),

@@ -1,19 +1,21 @@
 // marketing-and-sales 3.2.6 "Develop marketing communication strategy". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
+import { dated, drawLines, fitted } from "./3.2.6.1-develop-customer-communication-calendar/campaign-lines.ts";
 import { e3_2_6 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { Handoff } from "../../../../records/types/handoff.record.ts";
+import { activity, changed, process, reaches, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { Campaign } from "../../../../records/types/campaign.record.ts";
 
 export const program = process(e3_2_6, {
   title: "Develop marketing communication strategy",
   activities: {
     "3.2.6.1": activity({
       title: "Develop customer communication calendar",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
+      entry: dated,
+      exit: fitted,
+      tasks: {
+        "3.2.6.1.N1": drawLines,
+      },
     }),
     "3.2.6.2": activity({
       title: "Define public relations (PR) strategy",
@@ -58,6 +60,6 @@ export const program = process(e3_2_6, {
       tasks: {},
     }),
   },
-  triggers: [{ kind: "request" }],
-  writes: [DecisionRecord, Handoff],
+  // The calendar is drawn up again when a campaign is new, moves its days or changes its channels, whoever wrote it.
+  triggers: [{ kind: "request" }, reaches(Campaign, "proposed", {}), changed(Campaign, ["starts", "ends", "channels"])],
 });

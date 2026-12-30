@@ -113,7 +113,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 | RO1 | 9.1.5 | change product or customer mix | Products (2.0), owner of product; Marketing and Sales (3.0), owner of customer |
 | RO2 | 9.2.1 | suspend or reinstate account | Marketing and Sales (3.0), owner of customer |
 | RO3 | 9.2.2 | fix billing data | Marketing and Sales (3.0), owner of customer; Products (2.0), owner of product |
-| RO4 | 9.2.4 | recovery matter | Risk and compliance (11.0), owner of legal-matter |
+| RO4 | 9.2.4 | recovery matter | Risk and compliance (11.0), which opens the legal matter (EE-602) |
 | RO5 | 9.2.5 | answer the customer on a deduction | Customer service (6.0), owner of support-case |
 | RO6 | 9.3.1 | approval limits | venture (0), owner of delegation (person-only) |
 | RO7 | 9.3.1 | financial systems (accounting, billing, bank connections) | IT (8.0), owner of connection |
@@ -127,7 +127,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 | RO15 | 9.6.1 | supplier e-invoicing connection | IT (8.0), owner of connection |
 | RO16 | 9.7.1 | security requirements on bank connections | IT (8.0), owner of connection |
 | RO17 | 9.7.4 | commit relationship (investor or lender) when an instrument is signed; intermediaries | External relationships (12.0), owner of relationship |
-| RO18 | 9.7.6 | legal matter for a fraud case | Risk and compliance (11.0), owner of legal-matter |
+| RO18 | 9.7.6 | legal matter for a fraud case | Risk and compliance (11.0), which opens the legal matter (EE-602) |
 | RO19 | 9.8.1 | establish board and audit committee | venture (0), owner of board (person-only) |
 | RO20 | 9.8.1 | process objectives and risks; risk tolerances | Capabilities (13.0), owner of process; Risk and compliance (11.0), owner of risk |
 | RO21 | 9.8.3 | deliver controls report | Risk and compliance (11.0) for regulators; External relationships (12.0) for share and debt holders and auditors |

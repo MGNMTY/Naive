@@ -2,7 +2,7 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { PolicyTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ProductionStrategy, SupplyChainAgent } from "../../../../shared/owed.ts";
+import { SupplyChainAgent } from "../../../../shared/owed.ts";
 import { E4_1_1 } from "../../../handles.ts";
 import { Constraints } from "../../../../../records/types/constraints.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
@@ -10,6 +10,7 @@ import { PolicyException } from "../../../../../records/types/policy-exception.r
 import { Policy } from "../../../../../records/types/policy.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
 import { ProductionOrder } from "../../../../../records/types/production-order.record.ts";
+import { ProductionStrategy } from "../../../../../records/types/production-strategy.record.ts";
 import { Shipment } from "../../../../../records/types/shipment.record.ts";
 import { Supplier } from "../../../../../records/types/supplier.record.ts";
 

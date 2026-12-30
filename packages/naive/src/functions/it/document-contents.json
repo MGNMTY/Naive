@@ -7,7 +7,7 @@
   "held": 364,
   "partly": 77,
   "absent": 1385,
-  "noHolder": 229,
+  "noHolder": 222,
   "uncovered": 0
  },
  "rows": [
@@ -5615,10 +5615,10 @@
     {
      "item": "The rules and laws that push it on or hold it back",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds a rule that does not bind the business yet, since obligation lists the duties it has; drafted obligation-assessment would, in its asks, reach and touches, one for each rule.",
+     "fix": "other-record",
+     "note": "obligation lists the duties the business has; obligation-assessment holds a rule that does not bind it yet, in its asks, reach and touches, one for each rule.",
      "fields": [],
-     "holder": null
+     "holder": "obligation-assessment"
     },
     {
      "item": "What it could change for this business, for good and for ill",
@@ -6071,10 +6071,10 @@
     {
      "item": "Which systems and which data each requirement covers",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted obligation-assessment would, in its touches and reach: each system a rule touches by its id, and each kind of data in words. An obligation holds the duty, its date and its proof, and names nothing it covers. Part of this is not in the source of this row (which systems): our own addition.",
+     "fix": "other-record",
+     "note": "obligation-assessment holds it, in its touches: each system a rule touches as a record, and each kind of data in words. An obligation holds the duty, its date and its proof, and names nothing it covers. Part of this is not in the source of this row (which systems): our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "obligation-assessment"
     },
     {
      "item": "Requirements that nothing in the business yet meets",
@@ -6111,10 +6111,10 @@
     {
      "item": "When each source is next read for a change in the rule",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted rule-watch would, in its how_often and last_read, one watch for each subject of law. obligation.due_date is when the duty falls due, and a law can change between two due dates.",
+     "fix": "other-record",
+     "note": "rule-watch holds it, in its how_often and last_read, one watch for each subject of law. obligation.due_date is when the duty falls due, and a law can change between two due dates.",
      "fields": [],
-     "holder": null
+     "holder": "rule-watch"
     }
    ]
   },
@@ -6990,18 +6990,18 @@
     {
      "item": "What the business does that brings each duty into play, such as holding customer data",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted obligation-assessment would, in its reach: whether the rule holds the business and the reason, such as where it sells or whose data it keeps. obligation.status can say not-applicable and never why. Not in the source of this row: our own addition.",
+     "fix": "other-record",
+     "note": "obligation-assessment holds it, in its reach: whether the rule holds the business and the reason, such as where it sells or whose data it keeps. obligation.status can say not-applicable and never why. Not in the source of this row: our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "obligation-assessment"
     },
     {
      "item": "The worst a breach could bring, such as a fine or an order to stop",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted obligation-assessment would, in its breach: what would follow and the largest penalty the rule names. obligation.fee is the price of meeting the duty, and obligation.cure only sorts a miss into three kinds. Part of this is not in the source of this row (the worst outcome named, such as a fine or stop order): our own addition.",
+     "fix": "other-record",
+     "note": "obligation-assessment holds it, in its largest_penalty: the largest sum the rule names, and what else it allows. obligation.fee is the price of meeting the duty, and obligation.cure only sorts a miss into three kinds. Part of this is not in the source of this row (the worst outcome named, such as a fine or stop order): our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "obligation-assessment"
     },
     {
      "item": "How likely a breach is, given how the business works today",
@@ -7945,10 +7945,10 @@
     {
      "item": "Which data, systems and people each requirement reaches, and any size limit that lets the business off",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted obligation-assessment would, in its touches for the data, systems and people, and in its reach for why a size limit lets the business off. An obligation carries only the verdict not-applicable.",
+     "fix": "other-record",
+     "note": "obligation-assessment holds it, in its touches for the data, systems and people, and in its reach for why a size limit lets the business off. An obligation carries only the verdict not-applicable.",
      "fields": [],
-     "holder": null
+     "holder": "obligation-assessment"
     },
     {
      "item": "What confidential data the business holds, sorted by how secret it is",
@@ -7985,10 +7985,10 @@
     {
      "item": "When each requirement is next read for a change in the law or the contract",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted rule-watch would, in its how_often and read_early_when. The day a duty falls due is another matter, and contract.terms[].due is when a term is tested, not when it is read again. Not in the source of this row: our own addition.",
+     "fix": "other-record",
+     "note": "rule-watch holds it, in its how_often and last_read. The day a duty falls due is another matter, and contract.terms[].due is when a term is tested, not when it is read again. Not in the source of this row: our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "rule-watch"
     }
    ]
   },

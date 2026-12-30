@@ -1,0 +1,25 @@
+{
+  "id": "EE-782",
+  "date": "2026-12-29",
+  "decision": "Until fewer than 20 pull requests are open, with those about sign-in not counted, builds that add record types of different functions may go up together, up to four builds in one pull request. Each build has its own build record and its own commits.\n\nThis is an exception to one condition of EE-760, that builds which go up together have one owner and one subject. It holds for builds that add record types and for no others. EE-760's other conditions stay: a build record and commits for each build, and a description that names every build in the pull request.\n\nTorian has not answered this. The project's coordinator, an agent, chose it on 2026-12-29, and Torian can change it.",
+  "why": "Builds that add record types change the same generated lists and the same counts. When one of them reaches main, each of the others has to be joined with it and tested in full again. Together they are joined and tested once.\n\nThe cost: a fault in one build holds up the others in the same pull request.\n\nThe coordinator rests the choice on a message by Torian that does not name this question: \"I told you to continue going with your recommendations.\" (cmsg_01TRojivaFzywKqAKrsycdv8Beu26VXWntupFWyHvBWf1Z). Torian had not seen the question when the coordinator chose.",
+  "status": "in-force",
+  "related": [
+    "EE-333",
+    "EE-760",
+    "EE-780"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/builds/capabilities-record-types.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A pull request joins builds of different functions that do not add record types, joins more than four, joins them once fewer than 20 pull requests are open, or this decision is cited as Torian's own answer.",
+    "owner": "F-master"
+  }
+}

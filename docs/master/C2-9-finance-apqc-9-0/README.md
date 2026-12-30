@@ -206,7 +206,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The outside boundary view | The system of record of each record type, and the rule that Naive never moves money. |
 | The venture view | Rules R1 to R10 for every function's contract; owner of the board, decision rights, approval limits and the founder agreement. |
 | The Strategy view | Owner of goals, constraints, initiatives and the exit record. |
-| The Risk and compliance view | Owner of obligations, risks, filings and legal matters. Finance writes policies and controls for its own activities (FND-1). |
+| The Risk and compliance view | Owner of obligations, risks and filings, and opens a legal matter (EE-602). Finance writes policies and controls for its own activities (FND-1). |
 | The relationships view | An investor's or lender's relationship is committed there on Finance's request. |
 | The channels and connections view | Each rail is read through a connection (`C5:connection`). |
 | The ownership view | Where the records live for the 22 record types. |

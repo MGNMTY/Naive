@@ -1264,7 +1264,7 @@
      "item": "The process it concerns and who answers for that process",
      "state": "absent",
      "fix": "other-record",
-     "note": "process.id and process.owner hold both. The drafted process-improvement points at the process by id. Not in the source of this row: from APQC's definition of the activity.",
+     "note": "process.id and process.owner hold both. process-improvement points at the process by id. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "process"
     },
@@ -12187,7 +12187,7 @@
      "item": "The gap in performance the plan closes",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type can hold it: performance-assessment is drafted: gap says where the result falls short and by how much, and readings[] the readings that show it. corrective-action has no link to an assessment yet, so the plan cannot name it. Not in the source of this row: from APQC's definition of the activity.",
+     "note": "performance-assessment.summary says where the result falls short, and readings[] names the readings that show it. corrective-action has no link to an assessment yet, so the plan cannot name it. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": null
     },
@@ -13686,7 +13686,7 @@
      "item": "The injuries and illnesses behind the figures, by how serious they were",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type can hold it: ehs-event is drafted: kind and severity hold each injury or illness and how serious it was, and happened_on puts it in the period, so the count by seriousness is computed.",
+     "note": "ehs-event.kind and harm[].level hold each injury or illness and how serious it was, and happened_on puts it in the period, so the count by seriousness is computed.",
      "fields": [],
      "holder": null
     },
@@ -13793,7 +13793,7 @@
      "item": "When it was last reviewed",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type can hold it: emergency-plan is drafted: review_due holds the next look and practised_on the last practice. The day it was last reviewed is still missing there. Part of this is not in the source of this row (the date of the last review): our own addition.",
+     "note": "emergency-plan.review_due holds the next look. The day it was last reviewed has no field there. Part of this is not in the source of this row (the date of the last review): our own addition.",
      "fields": [],
      "holder": null
     }
@@ -14630,7 +14630,7 @@
      "item": "Accidents and deaths from work in the period",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type can hold it: ehs-event is drafted: kind, severity and happened_on hold each accident or death from work, so the count for the period is computed.",
+     "note": "ehs-event.kind, harm[].level and happened_on hold each accident or death from work, so the count for the period is computed.",
      "fields": [],
      "holder": null
     },

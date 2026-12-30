@@ -23,8 +23,8 @@ import { VentureLayer } from "../../core/effect/runtime.ts";
 import { theRouter, useRouter, type RouterAnswer, type RouterArgs } from "../../core/effect/router-port.ts";
 import { Campaign } from "../../records/types/campaign.record.ts";
 import { Goal } from "../../records/types/goal.record.ts";
-import { LegalMatter } from "../../records/types/legal-matter.record.ts";
 import { MarketingMessage } from "../../records/types/marketing-message.record.ts";
+import { Recall } from "../../records/types/recall.record.ts";
 import { WorkOrder } from "../../records/types/work-order.record.ts";
 import { heldFromProgram } from "../gate-program.ts";
 import { create, modify, placeOf } from "./acts.ts";
@@ -232,9 +232,9 @@ test("held: a type with no lifecycle, and one whose lifecycle has no proposed st
   const words = { version: "0.1.0", id: "about-mission", kind: "body", text: "We mend doors the same day.", cites: [{ record: "venture.json", field: "name" }] };
   await b.run(one("3.3.2", { "3.3.2.1.N1": task.code.compute({ title: "Write it", act: create(MarketingMessage), reads: [], compute: () => [{ id: "about-mission", value: words }] }) }, placeOf(MarketingMessage)));
   assert.equal(b.read(`${placeOf(MarketingMessage)}/about-mission.json`), null);
-  const matter = { id: "lm-1", name: "The deposit", matter_type: "dispute", status: "open" };
-  await b.run(one("12.4.2", { "12.4.2.1.N1": task.code.compute({ title: "File it", act: create(LegalMatter), reads: [], compute: () => [{ id: "lm-1", value: matter }] }) }, placeOf(LegalMatter)));
-  assert.equal(b.read(`${placeOf(LegalMatter)}/lm-1.json`), null);
+  const recall = { id: "rc-1", product: "test-product", hazard: "The clasp can break", remedy: "refund", status: "open" };
+  await b.run(one("6.4.2", { "6.4.2.1.N1": task.code.compute({ title: "File it", act: create(Recall), reads: [], compute: () => [{ id: "rc-1", value: recall }] }) }, placeOf(Recall)));
+  assert.equal(b.read(`${placeOf(Recall)}/rc-1.json`), null);
   assert.equal(b.waiting().length, 2);
 });
 

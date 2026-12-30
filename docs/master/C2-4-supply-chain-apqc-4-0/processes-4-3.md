@@ -44,9 +44,9 @@ Definition: Makes the product to the schedule: issues materials, runs the order,
 |---|---|
 | 4.3.2.1 Manage raw material inventory | materials issued to the order, as consumed lots on the lot produced |
 | 4.3.2.2 Execute detailed line schedule | the run: started, finished and units produced on the production order |
-| 4.3.2.3 Report maintenance issues | a request to Assets for each equipment fault (a work order) |
+| 4.3.2.3 Report maintenance issues | a plant-event for each equipment fault, and a request to Assets for it (a work order) |
 | 4.3.2.4 Rerun defective items | reruns of defective units, with scrap counted on the production order |
-| 4.3.2.5 Monitor and optimize production process | computed yield and cycle time per order (no record) |
+| 4.3.2.5 Monitor and optimize production process | each plant-alarm, and computed yield and cycle time per order |
 | 4.3.2.6 Assess production performance | computed production performance per period |
 
 | Contract (drafted, person confirms) | Value |
@@ -54,7 +54,7 @@ Definition: Makes the product to the schedule: issues materials, runs the order,
 | Trigger | a production order is released |
 | End state | the order finished with units produced and scrapped recorded, and its lot updated |
 | Primary output | production-order |
-| Outputs | production-order (Stored); lot (Stored); production-performance (Computed); request: maintenance (Request) |
+| Outputs | plant-event (Stored); plant-alarm (Stored); production-order (Stored); lot (Stored); production-performance (Computed); request: maintenance (Request) |
 | Inputs | production-order (function); lot (own); bill-of-materials (boundary); inventory-item (function); quality-standard (function); fixed-asset (boundary) |
 | Controls | the switch-on decision (a person signed this element on): the business makes, in house or by contract |
 | Mechanisms | person on the floor (make, count, inspect, pick, pack, deliver), declaring writes like any step; partner feed (contract manufacturer, warehouse, carrier), imported through the door; code (rules, store, compute, compile) |

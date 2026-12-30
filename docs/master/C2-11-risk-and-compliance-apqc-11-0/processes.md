@@ -74,7 +74,7 @@ APQC note (verbatim): "Managing steps to confirm enduring compliance to industry
 
 ### 11.3 Manage remediation efforts (APQC 11185)
 
-Definition: Puts things right after harm: plans the correction, takes expert advice, commits resources, handles the legal side, finds the cause, and changes the rules so it does not happen again. Owns the remediation efforts records, including legal matters and holds. (drafted, person confirms)
+Definition: Puts things right after harm: plans the correction, takes expert advice, commits resources, handles the legal side, finds the cause, and changes the rules so it does not happen again. Owns the remediation efforts records and the holds, and opens legal matters, which belong to the business (EE-602). (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|

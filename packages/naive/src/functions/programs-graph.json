@@ -1915,10 +1915,31 @@
           "activity": "3.2.2.3"
         },
         {
-          "id": "3.2.2.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "3.2.2.4"
+          "id": "3.2.2.4.N1",
+          "do": "Draw an open question up again from the records as they are now",
+          "engine": "generate",
+          "activity": "3.2.2.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.2.2.4.N2",
+          "do": "Put what would now be proposed beside the answer a person gave",
+          "engine": "generate",
+          "activity": "3.2.2.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.2.2.4.N3",
+          "do": "Open the question",
+          "engine": "generate",
+          "activity": "3.2.2.4",
+          "writes": [
+            "decisions/[id]"
+          ]
         }
       ]
     },
@@ -1938,22 +1959,49 @@
           "activity": "3.2.3.1"
         },
         {
-          "id": "3.2.3.2.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "3.2.3.2"
+          "id": "3.2.3.2.N1",
+          "do": "Draw up the rules that every price and discount could follow",
+          "engine": "generate",
+          "activity": "3.2.3.2",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
-          "id": "3.2.3.3.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "3.2.3.3"
+          "id": "3.2.3.2.N2",
+          "do": "Draw the rules up again from the records as they are now",
+          "engine": "generate",
+          "activity": "3.2.3.2",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
-          "id": "3.2.3.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "3.2.3.4"
+          "id": "3.2.3.2.N3",
+          "do": "Put what would now be proposed beside the answer a person gave",
+          "engine": "generate",
+          "activity": "3.2.3.2",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.2.3.3.N1",
+          "do": "Say what price each item would aim for under each set of rules",
+          "engine": "generate",
+          "activity": "3.2.3.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.2.3.4.N1",
+          "do": "Say what speaks for and against the rules and their target prices, and open the question",
+          "engine": "generate",
+          "activity": "3.2.3.4",
+          "writes": [
+            "decisions/[id]"
+          ]
         }
       ]
     },
@@ -2056,16 +2104,40 @@
           "activity": "3.2.5.2"
         },
         {
-          "id": "3.2.5.3.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "3.2.5.3"
+          "id": "3.2.5.3.N1",
+          "do": "List the events that may have moved a channel's results, and judge each",
+          "engine": "generate",
+          "activity": "3.2.5.3",
+          "writes": [
+            "marketing/channels/[id]"
+          ]
         },
         {
-          "id": "3.2.5.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "3.2.5.4"
+          "id": "3.2.5.4.N1",
+          "do": "Draw an open question up again from the records as they are now",
+          "engine": "generate",
+          "activity": "3.2.5.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.2.5.4.N2",
+          "do": "Put what would now be proposed beside the answer a person gave",
+          "engine": "generate",
+          "activity": "3.2.5.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.2.5.4.N3",
+          "do": "Open the question",
+          "engine": "generate",
+          "activity": "3.2.5.4",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "3.2.5.5.N0",
@@ -2085,10 +2157,13 @@
       "reads": [],
       "steps": [
         {
-          "id": "3.2.6.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "3.2.6.1"
+          "id": "3.2.6.1.N1",
+          "do": "Put each message and act of a campaign on a day and a channel",
+          "engine": "generate",
+          "activity": "3.2.6.1",
+          "writes": [
+            "marketing/campaigns/[id]"
+          ]
         },
         {
           "id": "3.2.6.2.N0",
@@ -2150,10 +2225,22 @@
           "activity": "3.2.7.1"
         },
         {
-          "id": "3.2.7.2.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "3.2.7.2"
+          "id": "3.2.7.2.N1",
+          "do": "Bring an invitation nobody has started up to date with the program",
+          "engine": "generate",
+          "activity": "3.2.7.2",
+          "writes": [
+            "marketing/campaigns/[id]"
+          ]
+        },
+        {
+          "id": "3.2.7.2.N2",
+          "do": "Draft a campaign that invites people to join",
+          "engine": "generate",
+          "activity": "3.2.7.2",
+          "writes": [
+            "marketing/campaigns/[id]"
+          ]
         },
         {
           "id": "3.2.7.3.N0",
@@ -2162,10 +2249,31 @@
           "activity": "3.2.7.3"
         },
         {
-          "id": "3.2.7.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "3.2.7.4"
+          "id": "3.2.7.4.N1",
+          "do": "Draw an open question up again from the records as they are now",
+          "engine": "generate",
+          "activity": "3.2.7.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.2.7.4.N2",
+          "do": "Put what would now be proposed beside the answer a person gave",
+          "engine": "generate",
+          "activity": "3.2.7.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.2.7.4.N3",
+          "do": "Open the question",
+          "engine": "generate",
+          "activity": "3.2.7.4",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "3.2.7.5.N0",
@@ -2213,10 +2321,31 @@
           "activity": "3.3.2.3"
         },
         {
-          "id": "3.3.2.4.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "3.3.2.4.N1",
+          "do": "Bring each question nobody has answered up to date with its plan and the cash",
+          "engine": "generate",
+          "activity": "3.3.2.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.3.2.4.N2",
+          "do": "Draft the question whether to spend what each plan asks for",
+          "engine": "generate",
+          "activity": "3.3.2.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.3.2.4.N3",
+          "do": "Put a new answer beside one that was given for another sum",
           "engine": "code",
-          "activity": "3.3.2.4"
+          "activity": "3.3.2.4",
+          "writes": [
+            "decisions/[id]"
+          ]
         }
       ]
     },
@@ -2454,16 +2583,40 @@
       "reads": [],
       "steps": [
         {
-          "id": "3.3.7.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "3.3.7.1"
+          "id": "3.3.7.1.N1",
+          "do": "Draw up again the options of each question that is not opened yet",
+          "engine": "generate",
+          "activity": "3.3.7.1",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
-          "id": "3.3.7.2.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "3.3.7.1.N2",
+          "do": "Draft the question how to package each product, with its options",
+          "engine": "generate",
+          "activity": "3.3.7.1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.3.7.1.N3",
+          "do": "Bring the change each option of an opened question carries up to date with its price list",
           "engine": "code",
-          "activity": "3.3.7.2"
+          "activity": "3.3.7.1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.3.7.2.N1",
+          "do": "Write what the tests showed on each packaging decision, and open it to a person",
+          "engine": "generate",
+          "activity": "3.3.7.2",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "3.3.7.3.N0",
@@ -2472,10 +2625,31 @@
           "activity": "3.3.7.3"
         },
         {
-          "id": "3.3.7.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "3.3.7.4"
+          "id": "3.3.7.4.N1",
+          "do": "Write each question nobody has answered again from the package and the cases as they are now",
+          "engine": "generate",
+          "activity": "3.3.7.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.3.7.4.N2",
+          "do": "Draft the question whether to change a package customers met trouble with",
+          "engine": "generate",
+          "activity": "3.3.7.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.3.7.4.N3",
+          "do": "Put another change beside an answer whose case was put right",
+          "engine": "generate",
+          "activity": "3.3.7.4",
+          "writes": [
+            "decisions/[id]"
+          ]
         }
       ]
     },
@@ -2563,16 +2737,40 @@
           "activity": "3.4.2.1"
         },
         {
-          "id": "3.4.2.2.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "3.4.2.2"
+          "id": "3.4.2.2.N1",
+          "do": "Ask how to choose partners and work with them",
+          "engine": "generate",
+          "activity": "3.4.2.2",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
-          "id": "3.4.2.3.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "3.4.2.3"
+          "id": "3.4.2.2.N2",
+          "do": "Bring the open question up to date",
+          "engine": "generate",
+          "activity": "3.4.2.2",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.4.2.3.N1",
+          "do": "Ask which partner to take on next",
+          "engine": "generate",
+          "activity": "3.4.2.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.4.2.3.N2",
+          "do": "Bring the open question up to date",
+          "engine": "generate",
+          "activity": "3.4.2.3",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "3.4.2.4.N0",
@@ -2587,16 +2785,58 @@
           "activity": "3.4.2.5"
         },
         {
-          "id": "3.4.2.6.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "3.4.2.6"
+          "id": "3.4.2.6.N1",
+          "do": "Call the planning meeting for each promotion and customer",
+          "engine": "generate",
+          "activity": "3.4.2.6",
+          "writes": [
+            "operations/meeting/[id]"
+          ]
         },
         {
-          "id": "3.4.2.7.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "3.4.2.7"
+          "id": "3.4.2.6.N2",
+          "do": "Bring the goal and the agenda of a meeting nobody has opened up to date",
+          "engine": "generate",
+          "activity": "3.4.2.6",
+          "writes": [
+            "operations/meeting/[id]"
+          ]
+        },
+        {
+          "id": "3.4.2.6.N3",
+          "do": "Give the day agreed with the customer",
+          "engine": "person",
+          "activity": "3.4.2.6",
+          "writes": [
+            "operations/meeting/[id]"
+          ]
+        },
+        {
+          "id": "3.4.2.7.N1",
+          "do": "Ask what should happen at each renewal",
+          "engine": "generate",
+          "activity": "3.4.2.7",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.4.2.7.N2",
+          "do": "Bring the last day and the reasons of an open question up to date",
+          "engine": "generate",
+          "activity": "3.4.2.7",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.4.2.7.N3",
+          "do": "Offer the same choice with the new plan beside the one a person made",
+          "engine": "generate",
+          "activity": "3.4.2.7",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "3.4.2.8.N0",
@@ -2611,10 +2851,13 @@
           "activity": "3.4.2.9"
         },
         {
-          "id": "3.4.2.10.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "3.4.2.10"
+          "id": "3.4.2.10.N1",
+          "do": "Say what must be ready before each trade program opens",
+          "engine": "person",
+          "activity": "3.4.2.10",
+          "writes": [
+            "marketing/campaigns/[id]"
+          ]
         },
         {
           "id": "3.4.2.11.N0",
@@ -2623,10 +2866,22 @@
           "activity": "3.4.2.11"
         },
         {
-          "id": "3.4.2.12.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "3.4.2.12"
+          "id": "3.4.2.12.N1",
+          "do": "Word what each customer is to be told",
+          "engine": "generate",
+          "activity": "3.4.2.12",
+          "writes": [
+            "customers/interactions/[id]"
+          ]
+        },
+        {
+          "id": "3.4.2.12.N2",
+          "do": "Say that the message went out, who sent it and how",
+          "engine": "person",
+          "activity": "3.4.2.12",
+          "writes": [
+            "customers/interactions/[id]"
+          ]
         }
       ]
     },
@@ -2695,7 +2950,35 @@
         "kind": "request"
       },
       "reads": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "3.4.5.N1.N1",
+          "do": "Ask which measures to keep",
+          "engine": "generate",
+          "activity": "3.4.5.N1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.4.5.N1.N2",
+          "do": "Bring the open question up to date",
+          "engine": "generate",
+          "activity": "3.4.5.N1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.4.5.N1.N3",
+          "do": "Offer the choice a person made with its new target",
+          "engine": "generate",
+          "activity": "3.4.5.N1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        }
+      ]
     },
     {
       "id": "3.5.1",
@@ -2743,10 +3026,31 @@
           "activity": "3.5.1.6"
         },
         {
-          "id": "3.5.1.7.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "3.5.1.7"
+          "id": "3.5.1.7.N1",
+          "do": "Draft the open question again from the records as they are now",
+          "engine": "generate",
+          "activity": "3.5.1.7",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.5.1.7.N2",
+          "do": "Put what fits now beside an answer a person gave",
+          "engine": "generate",
+          "activity": "3.5.1.7",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.5.1.7.N3",
+          "do": "Ask which sales each person works on this quarter",
+          "engine": "generate",
+          "activity": "3.5.1.7",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "3.5.1.8.1",
@@ -2790,10 +3094,31 @@
       "reads": [],
       "steps": [
         {
-          "id": "3.5.2.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "3.5.2.1"
+          "id": "3.5.2.1.N1",
+          "do": "Draft the open question again from the orders as they are now",
+          "engine": "generate",
+          "activity": "3.5.2.1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.5.2.1.N2",
+          "do": "Put what fits now beside an answer a person gave",
+          "engine": "generate",
+          "activity": "3.5.2.1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.5.2.1.N3",
+          "do": "Ask which customers get the closest care this year",
+          "engine": "generate",
+          "activity": "3.5.2.1",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "3.5.2.2.N0",
@@ -2802,16 +3127,40 @@
           "activity": "3.5.2.2"
         },
         {
-          "id": "3.5.2.3.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "3.5.2.3"
+          "id": "3.5.2.3.N1",
+          "do": "Open a note for each review, with what we want from it",
+          "engine": "generate",
+          "activity": "3.5.2.3",
+          "writes": [
+            "customers/interactions/[id]"
+          ]
         },
         {
-          "id": "3.5.2.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "3.5.2.4"
+          "id": "3.5.2.3.N2",
+          "do": "Say how the review went",
+          "engine": "person",
+          "activity": "3.5.2.3",
+          "writes": [
+            "customers/interactions/[id]"
+          ]
+        },
+        {
+          "id": "3.5.2.4.N1",
+          "do": "Open a note for each contact, with why we get in touch",
+          "engine": "generate",
+          "activity": "3.5.2.4",
+          "writes": [
+            "customers/interactions/[id]"
+          ]
+        },
+        {
+          "id": "3.5.2.4.N2",
+          "do": "Say how the contact went",
+          "engine": "person",
+          "activity": "3.5.2.4",
+          "writes": [
+            "customers/interactions/[id]"
+          ]
         },
         {
           "id": "3.5.2.5.1",
@@ -2849,10 +3198,40 @@
           "activity": "3.5.3.2"
         },
         {
-          "id": "3.5.3.3.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "3.5.3.3.N1",
+          "do": "Go through the reasons of a question nobody has answered",
+          "engine": "generate",
+          "activity": "3.5.3.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.5.3.3.N2",
+          "do": "Start the question of whether to bid",
+          "engine": "generate",
+          "activity": "3.5.3.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.5.3.3.N3",
+          "do": "Bring the day the offer is due up to date",
           "engine": "code",
-          "activity": "3.5.3.3"
+          "activity": "3.5.3.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.5.3.3.N4",
+          "do": "Put another choice beside an answer that no longer fits",
+          "engine": "generate",
+          "activity": "3.5.3.3",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "3.5.3.4.N0",
@@ -2861,10 +3240,13 @@
           "activity": "3.5.3.4"
         },
         {
-          "id": "3.5.3.5.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "3.5.3.5"
+          "id": "3.5.3.5.N1",
+          "do": "Write the choices and put the question to a person",
+          "engine": "generate",
+          "activity": "3.5.3.5",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "3.5.3.6.N0",
@@ -2891,22 +3273,76 @@
           "activity": "3.5.3.9"
         },
         {
-          "id": "3.5.3.10.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "3.5.3.10"
+          "id": "3.5.3.10.N1",
+          "do": "Go through the choices of a question nobody has answered",
+          "engine": "generate",
+          "activity": "3.5.3.10",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
-          "id": "3.5.3.11.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "3.5.3.11"
+          "id": "3.5.3.10.N2",
+          "do": "Start the question of whether a quote may go out",
+          "engine": "generate",
+          "activity": "3.5.3.10",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
-          "id": "3.5.3.12.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "3.5.3.10.N3",
+          "do": "Put the choice that fits now beside an answer",
+          "engine": "generate",
+          "activity": "3.5.3.10",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.5.3.11.N1",
+          "do": "Plan the review a quote is owed",
           "engine": "code",
-          "activity": "3.5.3.12"
+          "activity": "3.5.3.11",
+          "writes": [
+            "operations/meeting/[id]"
+          ]
+        },
+        {
+          "id": "3.5.3.11.N2",
+          "do": "Bring the plan of a review not held yet up to date",
+          "engine": "code",
+          "activity": "3.5.3.11",
+          "writes": [
+            "operations/meeting/[id]"
+          ]
+        },
+        {
+          "id": "3.5.3.11.N3",
+          "do": "Say what the review found",
+          "engine": "person",
+          "activity": "3.5.3.11",
+          "writes": [
+            "operations/meeting/[id]"
+          ]
+        },
+        {
+          "id": "3.5.3.12.N1",
+          "do": "Write the reasons and put the question to whoever decides",
+          "engine": "generate",
+          "activity": "3.5.3.12",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.5.3.12.N2",
+          "do": "Bring who decides and by when up to date",
+          "engine": "code",
+          "activity": "3.5.3.12",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "3.5.3.13.N0",
@@ -3051,16 +3487,49 @@
           "activity": "3.5.5.1"
         },
         {
-          "id": "3.5.5.2.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "3.5.5.2"
+          "id": "3.5.5.2.N1",
+          "do": "Open a note for each partner, with what the pieces are for",
+          "engine": "generate",
+          "activity": "3.5.5.2",
+          "writes": [
+            "customers/interactions/[id]"
+          ]
         },
         {
-          "id": "3.5.5.3.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "3.5.5.3"
+          "id": "3.5.5.2.N2",
+          "do": "Say which pieces went to the partner",
+          "engine": "person",
+          "activity": "3.5.5.2",
+          "writes": [
+            "customers/interactions/[id]"
+          ]
+        },
+        {
+          "id": "3.5.5.3.N1",
+          "do": "Draft the open question again from the records as they are now",
+          "engine": "generate",
+          "activity": "3.5.5.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.5.5.3.N2",
+          "do": "Put what fits now beside an answer a person gave",
+          "engine": "generate",
+          "activity": "3.5.5.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "3.5.5.3.N3",
+          "do": "Ask what changes for each partner until the next review",
+          "engine": "generate",
+          "activity": "3.5.5.3",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "3.5.5.4.N0",
@@ -4163,9 +4632,30 @@
       "steps": [
         {
           "id": "5.1.1.1.N1",
-          "do": "not written: intake carried from service-delivery/intake; tasks not written yet",
+          "do": "Ask who governs the delivery of the services offered",
           "engine": "code",
-          "activity": "5.1.1.1"
+          "activity": "5.1.1.1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "5.1.1.1.N2",
+          "do": "Ask who governs the delivery of the services offered, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.1.1.1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "5.1.1.1.N3",
+          "do": "Withdraw a decision nothing calls for any more",
+          "engine": "person",
+          "activity": "5.1.1.1",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "5.1.1.2.N0",
@@ -4174,16 +4664,58 @@
           "activity": "5.1.1.2"
         },
         {
-          "id": "5.1.1.3.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.1.1.3.N1",
+          "do": "Ask where each service whose review has come, or whose customers were asked, should go",
           "engine": "code",
-          "activity": "5.1.1.3"
+          "activity": "5.1.1.3",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
-          "id": "5.1.1.4.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.1.1.3.N2",
+          "do": "Ask where each service whose review has come, or whose customers were asked, should go, again when a record it rests on changed",
           "engine": "code",
-          "activity": "5.1.1.4"
+          "activity": "5.1.1.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "5.1.1.3.N3",
+          "do": "Withdraw a decision nothing calls for any more",
+          "engine": "person",
+          "activity": "5.1.1.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "5.1.1.4.N1",
+          "do": "Ask for a survey of each customer whose job closed",
+          "engine": "code",
+          "activity": "5.1.1.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.1.1.4.N2",
+          "do": "Ask for a survey of each customer whose job closed, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.1.1.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.1.1.4.N3",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.1.1.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         }
       ]
     },
@@ -4262,16 +4794,85 @@
           "activity": "5.2.1.2"
         },
         {
-          "id": "5.2.1.3.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.2.1.3.N1",
+          "do": "Ask for the hours customers expect",
           "engine": "code",
-          "activity": "5.2.1.3"
+          "activity": "5.2.1.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "5.2.1.4.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.2.1.3.N2",
+          "do": "Ask for the hours customers expect, again when a record it rests on changed",
           "engine": "code",
-          "activity": "5.2.1.4"
+          "activity": "5.2.1.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.1.3.N3",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.2.1.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.1.4.N1",
+          "do": "Ask how many hours to plan for",
+          "engine": "code",
+          "activity": "5.2.1.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "5.2.1.4.N2",
+          "do": "Ask how many hours to plan for, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.2.1.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "5.2.1.4.N3",
+          "do": "Withdraw a decision nothing calls for any more",
+          "engine": "person",
+          "activity": "5.2.1.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "5.2.1.4.N4",
+          "do": "Ask for the forecast of what is agreed",
+          "engine": "code",
+          "activity": "5.2.1.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.1.4.N5",
+          "do": "Ask for the forecast of what is agreed, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.2.1.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.1.4.N6",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.2.1.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "5.2.1.5.N0",
@@ -4280,16 +4881,58 @@
           "activity": "5.2.1.5"
         },
         {
-          "id": "5.2.1.6.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.2.1.6.N1",
+          "do": "Ask for a revised demand line",
           "engine": "code",
-          "activity": "5.2.1.6"
+          "activity": "5.2.1.6",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "5.2.1.7.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.2.1.6.N2",
+          "do": "Ask for a revised demand line, again when a record it rests on changed",
           "engine": "code",
-          "activity": "5.2.1.7"
+          "activity": "5.2.1.6",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.1.6.N3",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.2.1.6",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.1.7.N1",
+          "do": "Ask whether to change the method",
+          "engine": "code",
+          "activity": "5.2.1.7",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "5.2.1.7.N2",
+          "do": "Ask whether to change the method, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.2.1.7",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "5.2.1.7.N3",
+          "do": "Withdraw a decision nothing calls for any more",
+          "engine": "person",
+          "activity": "5.2.1.7",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "5.2.1.8.N0",
@@ -4309,10 +4952,31 @@
       "reads": [],
       "steps": [
         {
-          "id": "5.2.2.1.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.2.2.1.N1",
+          "do": "Ask for each skill an offer needs and the register does not hold",
           "engine": "code",
-          "activity": "5.2.2.1"
+          "activity": "5.2.2.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.2.1.N2",
+          "do": "Ask for each skill an offer needs and the register does not hold, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.2.2.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.2.1.N3",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.2.2.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "5.2.2.2.N0",
@@ -4321,16 +4985,58 @@
           "activity": "5.2.2.2"
         },
         {
-          "id": "5.2.2.3.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.2.2.3.N1",
+          "do": "Put each place nobody holds to a person",
           "engine": "code",
-          "activity": "5.2.2.3"
+          "activity": "5.2.2.3",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
-          "id": "5.2.2.4.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.2.2.3.N2",
+          "do": "Put each place nobody holds to a person, again when a record it rests on changed",
           "engine": "code",
-          "activity": "5.2.2.4"
+          "activity": "5.2.2.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "5.2.2.3.N3",
+          "do": "Withdraw a decision nothing calls for any more",
+          "engine": "person",
+          "activity": "5.2.2.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "5.2.2.4.N1",
+          "do": "Ask for a supplier for each place a person decided to subcontract",
+          "engine": "code",
+          "activity": "5.2.2.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.2.4.N2",
+          "do": "Ask for a supplier for each place a person decided to subcontract, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.2.2.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.2.4.N3",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.2.2.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "5.2.2.5.N0",
@@ -4339,10 +5045,31 @@
           "activity": "5.2.2.5"
         },
         {
-          "id": "5.2.2.6.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.2.2.6.N1",
+          "do": "Ask for shifts for each person assigned more hours than they give",
           "engine": "code",
-          "activity": "5.2.2.6"
+          "activity": "5.2.2.6",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.2.6.N2",
+          "do": "Ask for shifts for each person assigned more hours than they give, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.2.2.6",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.2.6.N3",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.2.2.6",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         }
       ]
     },
@@ -4356,34 +5083,139 @@
       "reads": [],
       "steps": [
         {
-          "id": "5.2.3.1.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.2.3.1.N1",
+          "do": "Ask for a plan to teach each skill nobody holds well enough",
           "engine": "code",
-          "activity": "5.2.3.1"
+          "activity": "5.2.3.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "5.2.3.2.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.2.3.1.N2",
+          "do": "Ask for a plan to teach each skill nobody holds well enough, again when a record it rests on changed",
           "engine": "code",
-          "activity": "5.2.3.2"
+          "activity": "5.2.3.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "5.2.3.3.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "5.2.3.3"
+          "id": "5.2.3.1.N3",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.2.3.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "5.2.3.4.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.2.3.2.N1",
+          "do": "Ask for material that teaches each service's procedure",
           "engine": "code",
-          "activity": "5.2.3.4"
+          "activity": "5.2.3.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "5.2.3.5.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.2.3.2.N2",
+          "do": "Ask for material that teaches each service's procedure, again when a record it rests on changed",
           "engine": "code",
-          "activity": "5.2.3.5"
+          "activity": "5.2.3.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.3.2.N3",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.2.3.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.3.3.N1",
+          "do": "Ask for a day for each training that has none",
+          "engine": "code",
+          "activity": "5.2.3.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.3.3.N2",
+          "do": "Ask for a day for each training that has none, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.2.3.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.3.3.N3",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.2.3.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.3.4.N1",
+          "do": "Ask for the record of each training that has started",
+          "engine": "code",
+          "activity": "5.2.3.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.3.4.N2",
+          "do": "Ask for the record of each training that has started, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.2.3.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.3.4.N3",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.2.3.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.3.5.N1",
+          "do": "Ask for the record of each training that has started",
+          "engine": "code",
+          "activity": "5.2.3.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.3.5.N2",
+          "do": "Ask for the record of each training that has started, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.2.3.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.3.5.N3",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.2.3.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "5.2.3.6.N0",
@@ -4404,10 +5236,81 @@
       "function": "service-delivery",
       "title": "Perform service delivery system planning",
       "trigger": {
-        "kind": "request"
+        "kind": "event",
+        "route": "service-delivery/offers"
       },
       "reads": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "5.3.1.N1.N1",
+          "do": "Ask for the equipment an offer needs and the register does not hold",
+          "engine": "code",
+          "activity": "5.3.1.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.3.1.N1.N2",
+          "do": "Ask for the equipment an offer needs and the register does not hold, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.3.1.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.3.1.N1.N3",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.3.1.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.3.1.N2.N1",
+          "do": "Draft what the offer is delivered on",
+          "engine": "generate",
+          "activity": "5.3.1.N2",
+          "writes": [
+            "service-delivery/service-systems/[id]"
+          ]
+        },
+        {
+          "id": "5.3.1.N2.N2",
+          "do": "Write the plan again when something it rests on changed",
+          "engine": "generate",
+          "activity": "5.3.1.N2",
+          "writes": [
+            "service-delivery/service-systems/[id]"
+          ]
+        },
+        {
+          "id": "5.3.1.N2.N3",
+          "do": "Agree what the offer is delivered on",
+          "engine": "person",
+          "activity": "5.3.1.N2",
+          "writes": [
+            "service-delivery/service-systems/[id]"
+          ]
+        },
+        {
+          "id": "5.3.1.N3.N1",
+          "do": "Ask for each part the business does not have",
+          "engine": "code",
+          "activity": "5.3.1.N3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.3.1.N3.N2",
+          "do": "not written: service demand is computed by 5.2.1.2, which is not written, and no record holds what a part costs",
+          "engine": "code",
+          "activity": "5.3.1.N3"
+        }
+      ]
     },
     {
       "id": "5.3.2",
@@ -4417,7 +5320,71 @@
         "kind": "request"
       },
       "reads": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "5.3.2.N1.N1",
+          "do": "Start a planned system whose parts are all in place",
+          "engine": "code",
+          "activity": "5.3.2.N1",
+          "writes": [
+            "service-delivery/service-systems/[id]"
+          ]
+        },
+        {
+          "id": "5.3.2.N2.N1",
+          "do": "Run the offer's own procedure on a test case",
+          "engine": "person",
+          "activity": "5.3.2.N2",
+          "writes": [
+            "service-delivery/service-systems/[id]"
+          ]
+        },
+        {
+          "id": "5.3.2.N3.N1",
+          "do": "Put a system that passed its trial live",
+          "engine": "person",
+          "activity": "5.3.2.N3",
+          "writes": [
+            "service-delivery/service-systems/[id]"
+          ]
+        },
+        {
+          "id": "5.3.2.N4.N1",
+          "do": "Hold a system whose part failed or is gone",
+          "engine": "code",
+          "activity": "5.3.2.N4",
+          "writes": [
+            "service-delivery/service-systems/[id]"
+          ]
+        },
+        {
+          "id": "5.3.2.N4.N4",
+          "do": "Say what holds a system now, when that changed",
+          "engine": "code",
+          "activity": "5.3.2.N4",
+          "writes": [
+            "service-delivery/service-systems/[id]"
+          ]
+        },
+        {
+          "id": "5.3.2.N4.N2",
+          "do": "Start a held system again once its parts are right",
+          "engine": "code",
+          "activity": "5.3.2.N4",
+          "writes": [
+            "service-delivery/service-systems/[id]"
+          ]
+        },
+        {
+          "id": "5.3.2.N4.N3",
+          "do": "Say that what held a system is put right",
+          "engine": "person",
+          "activity": "5.3.2.N4",
+          "writes": [
+            "service-delivery/service-systems/[id]"
+          ]
+        }
+      ]
     },
     {
       "id": "5.3.3",
@@ -4427,7 +5394,80 @@
         "kind": "request"
       },
       "reads": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "5.3.3.N1.N1",
+          "do": "Ask when each run a customer has bought starts",
+          "engine": "code",
+          "activity": "5.3.3.N1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "5.3.3.N1.N2",
+          "do": "Ask when each run a customer has bought starts, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.3.3.N1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "5.3.3.N1.N3",
+          "do": "Say on a question nothing calls for any more that it can be withdrawn",
+          "engine": "code",
+          "activity": "5.3.3.N1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "5.3.3.N1.N4",
+          "do": "Make each run a person gave a start for",
+          "engine": "code",
+          "activity": "5.3.3.N1",
+          "writes": [
+            "service-delivery/service-runs/[id]"
+          ]
+        },
+        {
+          "id": "5.3.3.N2.N1",
+          "do": "Close a run whose order was voided",
+          "engine": "person",
+          "activity": "5.3.3.N2",
+          "writes": [
+            "service-delivery/service-runs/[id]"
+          ]
+        },
+        {
+          "id": "5.3.3.N2.N2",
+          "do": "Say whether a run was done",
+          "engine": "person",
+          "activity": "5.3.3.N2",
+          "writes": [
+            "service-delivery/service-runs/[id]"
+          ]
+        },
+        {
+          "id": "5.3.3.N2.N3",
+          "do": "Say whether a run was missed",
+          "engine": "person",
+          "activity": "5.3.3.N2",
+          "writes": [
+            "service-delivery/service-runs/[id]"
+          ]
+        },
+        {
+          "id": "5.3.3.N2.N4",
+          "do": "Say whether a run was stopped part way",
+          "engine": "person",
+          "activity": "5.3.3.N2",
+          "writes": [
+            "service-delivery/service-runs/[id]"
+          ]
+        }
+      ]
     },
     {
       "id": "5.3.4",
@@ -4437,7 +5477,80 @@
         "kind": "request"
       },
       "reads": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "5.3.4.N1.N1",
+          "do": "Ask for the remedy of each broken promise",
+          "engine": "code",
+          "activity": "5.3.4.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.3.4.N1.N2",
+          "do": "Ask for the remedy of each broken promise, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.3.4.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.3.4.N1.N3",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.3.4.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.3.4.N2.N1",
+          "do": "Ask for the customer to be told of each broken promise",
+          "engine": "code",
+          "activity": "5.3.4.N2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.3.4.N2.N2",
+          "do": "Ask for the customer to be told of each broken promise, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.3.4.N2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.3.4.N2.N3",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.3.4.N2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.3.4.N3.N1",
+          "do": "Say why a run fell short",
+          "engine": "person",
+          "activity": "5.3.4.N3",
+          "writes": [
+            "service-delivery/service-runs/[id]"
+          ]
+        },
+        {
+          "id": "5.3.4.N3.N2",
+          "do": "Ask for the remedy of each broken promise",
+          "engine": "code",
+          "activity": "5.3.4.N3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        }
+      ]
     },
     {
       "id": "5.4.1",
@@ -4567,10 +5680,31 @@
           "activity": "5.4.3.1"
         },
         {
-          "id": "5.4.3.2.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.4.3.2.N1",
+          "do": "Ask for the invoice of the final amount of each job whose work is all accepted",
           "engine": "code",
-          "activity": "5.4.3.2"
+          "activity": "5.4.3.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.4.3.2.N2",
+          "do": "Ask for the invoice of the final amount of each job whose work is all accepted, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.4.3.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.4.3.2.N3",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.4.3.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "5.4.3.3.N0",

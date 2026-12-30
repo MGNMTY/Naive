@@ -5364,13 +5364,13 @@
     {
       "id": "legal-matter",
       "layer": "purpose",
-      "function": "external-relationships",
+      "function": null,
       "level": "venture",
       "data": "transactional",
       "schema": "packages/naive/src/records/legal-matter.schema.json",
       "generator": "packages/naive/src/engine/generators/legal-matter.ts",
       "route": "relationships/matters",
-      "catalog": "packages/naive/src/functions/external-relationships/record-types.json",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
       "paths": [
         "instance/**/relationships/matters/*.json",
         "packages/naive/src/records/examples/**/relationships/matters/*.json"
@@ -5403,7 +5403,8 @@
         }
       ],
       "note": "One matter the business opens with outside counsel or carries itself: a dispute, a piece of litigation, a counselling question or a registration. It opens when the business writes the problem down, before a lawyer sees it: the facts, the question and the dates that must not be missed. It then holds who is acting, what is at stake, what it is budgeted at and how it ended. Fees are spend register lines that name this matter.",
-      "decision_class": "legal-or-terms"
+      "decision_class": "legal-or-terms",
+      "source_role": "of-record"
     },
     {
       "id": "ip-asset",
@@ -7208,7 +7209,7 @@
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
-      "note": "One run of a continuity plan, planned against the plan's limits before anything is done: what it had to show, what it actually took, what was lost and which step failed. Anything touching live data, a customer or a production account is approved by a person first."
+      "note": "One run of a continuity plan or an emergency plan, planned against the plan's limits before anything is done: what it had to show, what it actually took, what was lost and which step failed. Anything touching live data, a customer or a production account is approved by a person first."
     },
     {
       "id": "legal-hold",
@@ -7312,16 +7313,16 @@
     {
       "id": "service-level",
       "layer": "operations",
-      "function": "service-delivery",
+      "function": null,
       "level": "venture",
       "data": "transactional",
       "schema": "packages/naive/src/records/service-level.schema.json",
       "generator": "packages/naive/src/engine/generators/service-level.ts",
-      "route": "service-delivery/service-levels",
-      "catalog": "packages/naive/src/functions/service-delivery/record-types.json",
+      "route": "business/service-levels",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
       "paths": [
-        "instance/**/service-delivery/service-levels/*.json",
-        "packages/naive/src/records/examples/**/service-delivery/service-levels/*.json"
+        "instance/**/business/service-levels/*.json",
+        "packages/naive/src/records/examples/**/business/service-levels/*.json"
       ],
       "refs": [
         {
@@ -7332,6 +7333,11 @@
         {
           "field": "customer",
           "to": "customer",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "service",
+          "to": "service",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
@@ -7778,6 +7784,339 @@
         }
       ],
       "note": "One reading of one metric at one moment: the figure, the window it covers, the count behind it and where it came from. It is appended once and never edited, so the series is the readings in order and a trend is read across several of them."
+    },
+    {
+      "id": "production-strategy",
+      "layer": "operations",
+      "function": "supply-chain",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/production-strategy.schema.json",
+      "generator": "packages/naive/src/engine/generators/production-strategy.ts",
+      "route": "supply-chain/strategies",
+      "catalog": "packages/naive/src/functions/supply-chain/record-types.json",
+      "paths": [
+        "instance/**/supply-chain/strategies/*.json",
+        "packages/naive/src/records/examples/**/supply-chain/strategies/*.json"
+      ],
+      "refs": [
+        {
+          "field": "products[]",
+          "to": "product",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "priorities[].goal",
+          "to": "goal",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "fulfilment[].product",
+          "to": "product",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "capacities[].product",
+          "to": "product",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "capacities[].asset",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "network[].supplier",
+          "to": "supplier",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "constraints[].item",
+          "to": "inventory-item",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "constraints[].supplier",
+          "to": "supplier",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "routes[].product",
+          "to": "product",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "routes[].bill_of_materials",
+          "to": "bill-of-materials",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "routes[].steps[].items[]",
+          "to": "inventory-item",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "routes[].steps[].assets[]",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "routes[].steps[].skills[]",
+          "to": "skill",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "routes[].changeovers[].asset",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "routes[].changeovers[].from",
+          "to": "product",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "supersedes",
+          "to": "production-strategy",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "How one product line is made and reaches the customer: which goal wins when two clash, who makes, holds and delivers each product, how much can be made, the places it runs through and where that is weak, the route of each product, and how making follows demand. A person approves it.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "quality-standard",
+      "layer": "operations",
+      "function": "supply-chain",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/quality-standard.schema.json",
+      "generator": "packages/naive/src/engine/generators/quality-standard.ts",
+      "route": "supply-chain/quality-standards",
+      "catalog": "packages/naive/src/functions/supply-chain/record-types.json",
+      "paths": [
+        "instance/**/supply-chain/quality-standards/*.json",
+        "packages/naive/src/records/examples/**/supply-chain/quality-standards/*.json"
+      ],
+      "refs": [
+        {
+          "field": "product",
+          "to": "product",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "item",
+          "to": "inventory-item",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "bill_of_materials",
+          "to": "bill-of-materials",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "targets[].obligation",
+          "to": "obligation",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "targets[].test.skills[]",
+          "to": "skill",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "supersedes",
+          "to": "quality-standard",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "How good one product or material must be and how that is tested: each target with its figure, and for each the test, the sample, the line it passes at and who may do it. Inspections are judged against it, and a person approves it.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "distribution-limit",
+      "layer": "operations",
+      "function": "supply-chain",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/distribution-limit.schema.json",
+      "generator": "packages/naive/src/engine/generators/distribution-limit.ts",
+      "route": "supply-chain/distribution-limits",
+      "catalog": "packages/naive/src/functions/supply-chain/record-types.json",
+      "paths": [
+        "instance/**/supply-chain/distribution-limits/*.json",
+        "packages/naive/src/records/examples/**/supply-chain/distribution-limits/*.json"
+      ],
+      "refs": [
+        {
+          "field": "asset",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "lease",
+          "to": "lease",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "item",
+          "to": "inventory-item",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "carrier",
+          "to": "supplier",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "obligation",
+          "to": "obligation",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One limit on storing or moving goods: the place, route, asset or item it holds for, what it limits, the figure, where the figure comes from, whether it can be moved and what that costs, and when it is looked at again. A person accepts it before a plan is held to it. How an item keeps is its quality standard, and how much of it to hold is on the item.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "plant-event",
+      "layer": "operations",
+      "function": "supply-chain",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/plant-event.schema.json",
+      "generator": "packages/naive/src/engine/generators/plant-event.ts",
+      "route": "supply-chain/plant-events",
+      "catalog": "packages/naive/src/functions/supply-chain/record-types.json",
+      "paths": [
+        "instance/**/supply-chain/plant-events/*.json",
+        "packages/naive/src/records/examples/**/supply-chain/plant-events/*.json"
+      ],
+      "refs": [
+        {
+          "field": "asset",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "production_orders[]",
+          "to": "production-order",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "alarm",
+          "to": "plant-alarm",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One thing that happened on the production floor while it ran: a fault, an alarm going off or a stop, with the machine, when it began and ended, why, the units lost, who was told and what was done about it. It stays open until it is dealt with.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "plant-alarm",
+      "layer": "operations",
+      "function": "supply-chain",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/plant-alarm.schema.json",
+      "generator": "packages/naive/src/engine/generators/plant-alarm.ts",
+      "route": "supply-chain/plant-alarms",
+      "catalog": "packages/naive/src/functions/supply-chain/record-types.json",
+      "paths": [
+        "instance/**/supply-chain/plant-alarms/*.json",
+        "packages/naive/src/records/examples/**/supply-chain/plant-alarms/*.json"
+      ],
+      "refs": [
+        {
+          "field": "asset",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One alarm of the plant: what it warns of, the level that sets it off and why that level, its words, look and sound, what the operator does and in how long, and who switched it off and until when. Each time it goes off is a plant event.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "request-for-quotation",
+      "layer": "operations",
+      "function": "supply-chain",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/request-for-quotation.schema.json",
+      "generator": "packages/naive/src/engine/generators/request-for-quotation.ts",
+      "route": "supply-chain/requests-for-quotation",
+      "catalog": "packages/naive/src/functions/supply-chain/record-types.json",
+      "paths": [
+        "instance/**/supply-chain/requests-for-quotation/*.json",
+        "packages/naive/src/records/examples/**/supply-chain/requests-for-quotation/*.json"
+      ],
+      "refs": [
+        {
+          "field": "requisitions[]",
+          "to": "requisition",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "lines[].item",
+          "to": "inventory-item",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "lines[].quality_standard",
+          "to": "quality-standard",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "suppliers[].supplier",
+          "to": "supplier",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One round of asking for prices: what is wanted, which suppliers are asked and why, what each quote must say, the last day to answer, how the quotes are judged, and the questions and answers sent to all of them. A person approves it before it goes out, and each answer is a quote.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "supplier-capacity",
+      "layer": "operations",
+      "function": "supply-chain",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/supplier-capacity.schema.json",
+      "generator": "packages/naive/src/engine/generators/supplier-capacity.ts",
+      "route": "supply-chain/supplier-capacities",
+      "catalog": "packages/naive/src/functions/supply-chain/record-types.json",
+      "paths": [
+        "instance/**/supply-chain/supplier-capacities/*.json",
+        "packages/naive/src/records/examples/**/supply-chain/supplier-capacities/*.json"
+      ],
+      "refs": [
+        {
+          "field": "supplier",
+          "to": "supplier",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "item",
+          "to": "inventory-item",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "skill",
+          "to": "skill",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "contract",
+          "to": "contract",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "exchange",
+          "to": "interaction",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One dated statement of how much of one thing one supplier can deliver: on average, at its highest and at its lowest, how much of that is promised to the business, and how that is known. A new figure is a new statement.",
+      "source_role": "of-record"
     },
     {
       "id": "warranty-claim-code",
@@ -11933,6 +12272,546 @@
       ],
       "note": "One piece of advice the business asked for: the question, who was asked and what they know of it, what they were told, what they stand to gain, what they said, and what was done with it. It is open when the question is put, resolved when the advice is in writing and closed when a person has said what came of it.",
       "source_role": "of-record"
+    },
+    {
+      "id": "insurance-review",
+      "layer": "governance",
+      "function": "risk-and-compliance",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/insurance-review.schema.json",
+      "generator": "packages/naive/src/engine/generators/insurance-review.ts",
+      "writer": "function",
+      "route": "legal/insurance-reviews",
+      "catalog": "packages/naive/src/functions/risk-and-compliance/record-types.json",
+      "paths": [
+        "instance/**/legal/insurance-reviews/*.json",
+        "packages/naive/src/records/examples/**/legal/insurance-reviews/*.json"
+      ],
+      "refs": [
+        {
+          "field": "previous",
+          "to": "insurance-review",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "losses[].risk",
+          "to": "risk",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "losses[].contracts[]",
+          "to": "contract",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "policies[].contract",
+          "to": "contract",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "decision",
+          "to": "decision-record",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "On this day, these policies would pay this much of these losses, and would not pay for that. It is one dated look. The next look is a new record that follows it.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "damage-study",
+      "layer": "governance",
+      "function": "risk-and-compliance",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/damage-study.schema.json",
+      "generator": "packages/naive/src/engine/generators/damage-study.ts",
+      "writer": "function",
+      "route": "legal/damage-studies",
+      "catalog": "packages/naive/src/functions/risk-and-compliance/record-types.json",
+      "paths": [
+        "instance/**/legal/damage-studies/*.json",
+        "packages/naive/src/records/examples/**/legal/damage-studies/*.json"
+      ],
+      "refs": [
+        {
+          "field": "ordered_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "corrective_action",
+          "to": "corrective-action",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "This harm was done here, and the evidence shows these causes. It is one inquiry that opens and closes.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "risk-activity-review",
+      "layer": "governance",
+      "function": "risk-and-compliance",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/risk-activity-review.schema.json",
+      "generator": "packages/naive/src/engine/generators/risk-activity-review.ts",
+      "writer": "function",
+      "route": "legal/risk-activity-reviews",
+      "catalog": "packages/naive/src/functions/risk-and-compliance/record-types.json",
+      "paths": [
+        "instance/**/legal/risk-activity-reviews/*.json",
+        "packages/naive/src/records/examples/**/legal/risk-activity-reviews/*.json"
+      ],
+      "refs": [
+        {
+          "field": "risk",
+          "to": "risk",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "reviewed_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "activities[].control",
+          "to": "control",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "decision",
+          "to": "decision-record",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "On this day this person looked back at what is done about this risk, and changed this for that reason. It is one dated look back, written once.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "obligation-assessment",
+      "layer": "governance",
+      "function": "risk-and-compliance",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/obligation-assessment.schema.json",
+      "generator": "packages/naive/src/engine/generators/obligation-assessment.ts",
+      "writer": "function",
+      "route": "legal/obligation-assessments",
+      "catalog": "packages/naive/src/functions/risk-and-compliance/record-types.json",
+      "paths": [
+        "instance/**/legal/obligation-assessments/*.json",
+        "packages/naive/src/records/examples/**/legal/obligation-assessments/*.json"
+      ],
+      "refs": [
+        {
+          "field": "held_in.obligation",
+          "to": "obligation",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "held_in.permit",
+          "to": "permit",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "held_in.contract",
+          "to": "contract",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "supersedes",
+          "to": "obligation-assessment",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "On this day this rule was judged to hold the business, or not to, for this reason. The same rule is judged again when the business or the rule changes, and each judgment is kept.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "rule-watch",
+      "layer": "governance",
+      "function": "risk-and-compliance",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/rule-watch.schema.json",
+      "generator": "packages/naive/src/engine/generators/rule-watch.ts",
+      "writer": "function",
+      "route": "legal/rule-watches",
+      "catalog": "packages/naive/src/functions/risk-and-compliance/record-types.json",
+      "paths": [
+        "instance/**/legal/rule-watches/*.json",
+        "packages/naive/src/records/examples/**/legal/rule-watches/*.json"
+      ],
+      "refs": [
+        {
+          "field": "reader",
+          "to": "role",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "last_read.obligations[]",
+          "to": "obligation",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "The business reads these sources for new rules on this subject, this often, and last did so on this day. It is one standing arrangement for each subject, kept current. Each reading is a change to it on the timeline.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "legal-opinion",
+      "layer": "governance",
+      "function": null,
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/legal-opinion.schema.json",
+      "generator": "packages/naive/src/engine/generators/legal-opinion.ts",
+      "route": "legal/legal-opinions",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
+      "paths": [
+        "instance/**/legal/legal-opinions/*.json",
+        "packages/naive/src/records/examples/**/legal/legal-opinions/*.json"
+      ],
+      "refs": [
+        {
+          "field": "asked_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "matter",
+          "to": "legal-matter",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "laws[].obligation",
+          "to": "obligation",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "liable[].party",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "supersedes",
+          "to": "legal-opinion",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "On this day, on these facts and these laws, this lawyer or adviser answered this legal question so. It is one answer, given on one day and never edited. A later answer is a new record that replaces it.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "service-system",
+      "layer": "operations",
+      "function": "service-delivery",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/service-system.schema.json",
+      "generator": "packages/naive/src/engine/generators/service-system.ts",
+      "route": "service-delivery/service-systems",
+      "catalog": "packages/naive/src/functions/service-delivery/record-types.json",
+      "paths": [
+        "instance/**/service-delivery/service-systems/*.json",
+        "packages/naive/src/records/examples/**/service-delivery/service-systems/*.json"
+      ],
+      "refs": [
+        {
+          "field": "offer",
+          "to": "service-offer",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "parts[].connection",
+          "to": "connection",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "parts[].fixed_asset",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "parts[].lease",
+          "to": "lease",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "parts[].supplier",
+          "to": "supplier",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "replaces",
+          "to": "service-system",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "What one service offer is delivered on: the tools, assets, places, suppliers and people it needs, who owns each part, whether each part is in place, and how much it can carry. A person puts it live after it was tried, and a run is only made on a live one. A new plan for an offer that is already served is a second record beside the live one, so customers are served while it is made ready.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "service-run",
+      "layer": "operations",
+      "function": "service-delivery",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/service-run.schema.json",
+      "generator": "packages/naive/src/engine/generators/service-run.ts",
+      "route": "service-delivery/service-runs",
+      "catalog": "packages/naive/src/functions/service-delivery/record-types.json",
+      "paths": [
+        "instance/**/service-delivery/service-runs/*.json",
+        "packages/naive/src/records/examples/**/service-delivery/service-runs/*.json"
+      ],
+      "refs": [
+        {
+          "field": "offer",
+          "to": "service-offer",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "system",
+          "to": "service-system",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "customer",
+          "to": "customer",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "sales_order",
+          "to": "sales-order",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "supplier",
+          "to": "supplier",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "shortfall.service_level",
+          "to": "service-level",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "confirmed_by",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One delivery of a service that is delivered again and again, such as a visit, a session or a job: when it is due, for which customer, on which service system, who did it, what stopped it, and why it fell short when it did. Work delivered once, with its own deliverables, is a service engagement.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "customer-requirement",
+      "layer": "operations",
+      "function": null,
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/customer-requirement.schema.json",
+      "generator": "packages/naive/src/engine/generators/customer-requirement.ts",
+      "route": "business/customer-requirements",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
+      "paths": [
+        "instance/**/business/customer-requirements/*.json",
+        "packages/naive/src/records/examples/**/business/customer-requirements/*.json"
+      ],
+      "refs": [
+        {
+          "field": "voice",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "opportunity",
+          "to": "opportunity",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "engagement",
+          "to": "service-engagement",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "source.interaction",
+          "to": "interaction",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "source.document",
+          "to": "artifact",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "questions[].interaction",
+          "to": "interaction",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "agreed.by",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "agreed.interaction",
+          "to": "interaction",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "replaces",
+          "to": "customer-requirement",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "party",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One thing a customer asks the business to meet, in clear words the customer agreed to: what is to be delivered and what is not, by when, what it must be like, whether it is a must or a wish, how it will be judged, the terms on it and what is still open. Approving it says the business has checked that it can meet it.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "service-solution",
+      "layer": "operations",
+      "function": null,
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/service-solution.schema.json",
+      "generator": "packages/naive/src/engine/generators/service-solution.ts",
+      "route": "business/service-solutions",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
+      "paths": [
+        "instance/**/business/service-solutions/*.json",
+        "packages/naive/src/records/examples/**/business/service-solutions/*.json"
+      ],
+      "refs": [
+        {
+          "field": "replaces",
+          "to": "service-solution",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "opportunity",
+          "to": "opportunity",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "engagement",
+          "to": "service-engagement",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "meets[].requirement",
+          "to": "customer-requirement",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "meets[].capability",
+          "to": "product-capability",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "setting[].obligation",
+          "to": "obligation",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "parts[].process",
+          "to": "process",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "parts[].configuration_item",
+          "to": "configuration-item",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "steps[].role",
+          "to": "role",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "steps[].person",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "steps[].skill",
+          "to": "skill",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "takes.people[].role",
+          "to": "role",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "takes.agreed[].by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "takes.suppliers[]",
+          "to": "supplier",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "assumptions[].owner",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "previews[].artifact",
+          "to": "artifact",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "shortfalls[].evidence",
+          "to": "evidence",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "shortfalls[].owner",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "shortfalls[].decision",
+          "to": "decision-record",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "party",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "parts[].requisition",
+          "to": "requisition",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "parts[].handoff",
+          "to": "handoff",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "rests_on[].artifact",
+          "to": "artifact",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "takes.people[].skill",
+          "to": "skill",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One version of the solution worked out for one customer, or for the business's own staff when the customer is inside: what it must work within, what it does and does not do, its parts and how far each has come, the steps, cost, people and time it takes, and what fell short and is to be changed. A new version replaces the old one.",
+      "source_role": "of-record"
     }
   ],
   "ignore": [
@@ -12194,7 +13073,7 @@
     },
     {
       "path": "package-lock.json",
-      "reason": "npm lockfile for the repository's dev dependencies (typescript and its Node types); generated by npm"
+      "reason": "The framework's npm lockfile for its dev tools (ESLint), installed by npm ci in CI; not a record"
     },
     {
       "path": "tsconfig.strict.json",
@@ -12323,10 +13202,6 @@
     {
       "path": "**/module.json",
       "reason": "A module folder's manifest: the views it realizes and its zone (EE-354). packages/daedalus/src/manifest.ts decodes it with its Effect Schema; a file of this repository's architecture, not a venture's record"
-    },
-    {
-      "path": "package-lock.json",
-      "reason": "The framework's npm lockfile for its dev tools (ESLint), installed by npm ci in CI; not a record"
     },
     {
       "path": "packages/naive/src/engine/known-leaks.json",

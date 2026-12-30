@@ -12,8 +12,8 @@ Up: [the master design](../README.md)
 | Verification method | analysis: [TLA+](ref:tla-plus) models in [models/channels/](models/channels/), [models/channel-kinds/](models/channel-kinds/), [models/plugin-setup/connection/](models/plugin-setup/connection/), [running-sandbox/](models/plugin-setup/running-sandbox/), [models/outside-tool/](models/outside-tool/) and [models/founder-email/](models/founder-email/) (43 configs verified with TLC) |
 | Evidence | [models/channels/](models/channels/), [models/channel-kinds/](models/channel-kinds/), [models/plugin-setup/connection/](models/plugin-setup/connection/), [kinds/connection.json](kinds/connection.json) |
 | Encoded as schema | partly (`connection` contract in [kinds/connection.json](kinds/connection.json); other channel kinds unencoded) |
-| Implemented | no |
-| Sources | 14 3. Piece 2: the activity (decided); 14 4. Piece 3: the conversation (decided); 14 5. Piece 4: identity linking (decided); 14 6. Piece 5: channel policy per function (decided); 14 7. Frequent questions (decided; lives in Customer service co; 14 8. Piece 6: model check; 14 9. Runtime views; 14 10. Piece 7: connections and the marketplace (decided 12:05-; 14 11. Objects with no node kind yet (graph coverage, proposed ; 14 12. Model check of the three new tables (12:20Z) |
+| Implemented | partly: Gmail mail |
+| Sources | 14 3. Piece 2: the activity (decided); 14 4. Piece 3: the conversation (decided); 14 5. Piece 4: identity linking (decided); 14 6. Piece 5: channel policy per function (decided); 14 7. Frequent questions (decided); 14 8. Piece 6: model check; 14 9. Runtime views; 14 10. Piece 7: connections and the marketplace; 14 11. Objects with no node kind yet; 14 12. Model check of the three new tables (12:20Z) |
 | Fold pass | folded 2026-12-15, verified by Torian 04:32Z; group C review fixes verified by Torian 14:51Z |
 
 ## Stakeholders and concerns
@@ -72,9 +72,9 @@ The frequent-questions loop is a Customer service contract and lives in [C2.6](.
 
 ### 7. Connections and the marketplace
 
-- Nango sits behind Naive's connection port: [reaching a tool](reaching-an-outside-tool.md).
 - The token vault is a Naive platform service. The box keeps only connection records (provider, scopes, status) and Nango's connection id as a pointer.
 - The Effect modules that realize connections are in [D3](../D3-models-and-ai/README.md) and [D5](../D5-other-effect-modules/README.md).
+- Nango sits behind Naive's connection port: [reaching a tool](reaching-an-outside-tool.md). Both are built for Gmail only; else the next line holds.
 - Not built (owner F-master): the connection port, Nango behind it, the token vault, the bridge, the probe and the sweep. Today a person writes a connection's status through the router, and that write makes no trace span.
 - Hand work that remains: an OAuth app per branded provider, and Google's verification for Gmail's restricted scopes.
 

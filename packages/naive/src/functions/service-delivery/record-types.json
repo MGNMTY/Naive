@@ -2,45 +2,196 @@
   "function": "service-delivery",
   "types": [
     {
-      "id": "service-level",
-      "title": "Service level",
-      "description": "One promise about how well a service is delivered: the targets it is measured against, the hours they hold in, what is left out and what the customer gets when a target is missed. One record is the standard promise for an offer, or the promise made to one customer.",
-      "folder": "service-delivery/service-levels",
-      "data": "transactional",
-      "lifecycle": "document",
-      "standard": "ISO/IEC 20000-1:2018 8.3.3 service level management",
-      "required": ["name", "targets"],
+      "id": "service-system",
+      "title": "Service delivery system",
+      "description": "What one service offer is delivered on: the tools, assets, places, suppliers and people it needs, who owns each part, whether each part is in place, and how much it can carry. A person puts it live after it was tried, and a run is only made on a live one. A new plan for an offer that is already served is a second record beside the live one, so customers are served while it is made ready.",
+      "folder": "service-delivery/service-systems",
+      "data": "master",
+      "lifecycle": "system",
+      "still_open": { "planned": ["considered"], "starting": ["held_because"], "live": ["held_because"], "held": ["held_because"] },
+      "source_role": "of-record",
+      "standard": "ISO/IEC 20000-1:2018 service management system",
+      "required": ["name", "offer", "parts"],
       "properties": {
-        "name": { "type": "string", "minLength": 1 },
-        "kind": { "enum": ["customer", "internal", "supplier"], "description": "Who the promise is made to: a customer, the business itself, or a supplier who promises it to the business" },
-        "offer": { "type": "string", "description": "The service offer id it covers" },
-        "customer": { "type": "string", "description": "The customer id, when the promise is made to one customer rather than to everyone on the offer" },
-        "targets": {
-          "type": "array", "minItems": 1,
-          "description": "What is promised, each measurable and each with the way it is measured",
+        "name": { "type": "string", "description": "What people call it", "minLength": 1 },
+        "offer": { "type": "string", "description": "The service offer id it delivers" },
+        "parts": {
+          "type": "array",
+          "description": "What the offer cannot be delivered without, one line per part",
           "items": {
-            "type": "object", "required": ["id", "measures", "target"], "additionalProperties": false,
+            "type": "object",
+            "required": ["id", "needed_for", "kind"],
+            "additionalProperties": false,
             "properties": {
               "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
-              "measures": { "type": "string", "minLength": 1, "description": "What is measured, in plain words (uptime, time to first answer, time to fix)" },
-              "target": { "type": "string", "minLength": 1, "description": "The line it must meet, as it is written to the customer (99.5 percent, 4 working hours)" },
-              "window": { "enum": ["day", "week", "month", "quarter", "year"], "description": "The period the target is read over" },
-              "method": { "type": "string", "description": "How it is measured and from which record or tool" }
+              "needed_for": { "type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "description": "What the offer promises that this part is there for, each in the offer's own words" },
+              "kind": { "enum": ["connection", "fixed-asset", "lease", "supplier", "role", "other"], "description": "What sort of part it is" },
+              "connection": { "type": "string", "description": "The connection id, when it is a tool or an account" },
+              "fixed_asset": { "type": "string", "description": "The fixed asset id, when the business owns it" },
+              "lease": { "type": "string", "description": "The lease id, when it is rented" },
+              "supplier": { "type": "string", "description": "The supplier id, when someone outside provides it" },
+              "role": { "type": "string", "description": "The role that must be filled, when it is a person's work" },
+              "other": { "type": "string", "description": "What it is, in plain words, when no record holds it yet" },
+              "owner": { "type": "string", "description": "The person or role who answers for it, when it is not whoever answers for the whole system" },
+              "ready_by": { "type": "string", "description": "When it must be in place", "format": "date" },
+              "check": {
+                "type": "object",
+                "description": "The last look at whether it is in place and can be reached",
+                "required": ["passed", "on"],
+                "additionalProperties": false,
+                "properties": {
+                  "passed": { "type": "boolean" },
+                  "on": { "type": "string", "description": "The day it was checked", "format": "date" },
+                  "evidence": { "type": "string", "description": "What was checked and what was seen, or the evidence record id" }
+                }
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "considered": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "What the business had in use when the parts were last chosen, as type/id. Code writes it, so something new is looked at once"
+        },
+        "capacity": {
+          "type": "object",
+          "description": "The most it can carry as planned. The demand it is held against is computed and never written here",
+          "required": ["amount", "unit", "per"],
+          "additionalProperties": false,
+          "properties": {
+            "amount": { "type": "number", "minimum": 0 },
+            "unit": { "type": "string", "description": "What is counted, such as visits, sessions or jobs", "minLength": 1 },
+            "per": { "enum": ["day", "week", "month"], "description": "The period it is counted over" },
+            "limited_by": { "type": "string", "description": "The id of the part that is reached first" }
+          }
+        },
+        "turned_down": { "type": "string", "minLength": 1, "description": "Why a person last turned the plan down, in their words" },
+        "changed": { "type": "string", "minLength": 1, "description": "Why the plan was last written again and what is no longer in it, in plain words. Code writes it, and the person asked to agree reads it" },
+        "gap": { "type": "string", "description": "What is known to be missing or too small, in plain words, when the plan does not cover the demand" },
+        "trial": {
+          "type": "object",
+          "description": "The last run of the offer's own procedure on a test case, before customers depend on it",
+          "required": ["on", "tried", "passed"],
+          "additionalProperties": false,
+          "properties": {
+            "on": { "type": "string", "description": "The day it was tried", "format": "date" },
+            "passed": { "type": "boolean" },
+            "evidence": { "type": "string", "description": "What was seen, or the evidence record id" },
+            "failed_part": { "type": "string", "description": "The id of the part that failed, when one did" },
+            "tried": { "type": "string", "minLength": 1, "description": "The test case it was tried on: what was asked of the service, and what should come out" }
+          }
+        },
+        "held_because": { "type": "string", "description": "What failed or is missing, while it is held" },
+        "live_since": { "type": "string", "description": "The day a person put it live", "format": "date" },
+        "replaces": { "type": "string", "description": "The service system id this one takes over from" },
+        "owner": { "type": "string", "description": "The person or role who answers for the whole system" }
+      },
+      "refs": [
+        { "field": "offer", "to": "service-offer" },
+        { "field": "parts[].connection", "to": "connection" },
+        { "field": "parts[].fixed_asset", "to": "fixed-asset" },
+        { "field": "parts[].lease", "to": "lease" },
+        { "field": "parts[].supplier", "to": "supplier" },
+        { "field": "replaces", "to": "service-system" }
+      ],
+      "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.5, "scale": 0.8, "platform": 0.8 },
+      "why": "A sold service fails on the part nobody owned, so the parts are listed and tried before the first paying customer depends on them"
+    },
+    {
+      "id": "service-run",
+      "title": "Service run",
+      "description": "One delivery of a service that is delivered again and again, such as a visit, a session or a job: when it is due, for which customer, on which service system, who did it, what stopped it, and why it fell short when it did. Work delivered once, with its own deliverables, is a service engagement.",
+      "folder": "service-delivery/service-runs",
+      "data": "transactional",
+      "lifecycle": "service-run",
+      "source_role": "of-record",
+      "standard": "ISO/IEC 20000-1:2018 service level management; ISO 8601-1:2019 dates and times",
+      "required": ["offer", "system", "customer", "due"],
+      "properties": {
+        "offer": { "type": "string", "description": "The service offer id it delivers" },
+        "system": { "type": "string", "description": "The service system id it runs on" },
+        "customer": { "type": "string", "description": "The customer id it is for" },
+        "sales_order": { "type": "string", "description": "The sales order id it was sold under" },
+        "due": { "type": "string", "description": "When it should start", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$" },
+        "due_end": { "type": "string", "description": "When it should be over", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$" },
+        "moved": {
+          "type": "array",
+          "description": "Each time it was given another time before it began",
+          "items": {
+            "type": "object",
+            "required": ["from", "on", "asked_by"],
+            "additionalProperties": false,
+            "properties": {
+              "from": { "type": "string", "description": "When it was due before", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$" },
+              "on": { "type": "string", "description": "The day it was moved", "format": "date" },
+              "asked_by": { "enum": ["customer", "business", "supplier"], "description": "Who asked for the move" },
+              "why": { "type": "string", "description": "Why it was moved" }
             }
           }
         },
-        "service_hours": { "type": "string", "description": "When the targets hold, with the time zone (Monday to Friday, 9 to 5 Central)" },
-        "exclusions": { "type": "array", "items": { "type": "string" }, "description": "What does not count against a target (planned maintenance, an outage the customer caused, a third party down)" },
-        "remedy": { "type": "string", "description": "What the customer gets when a target is missed (a service credit, a free month, an extension)" },
-        "review_cycle": { "enum": ["monthly", "quarterly", "half-yearly", "yearly"], "description": "How often performance against the targets is reviewed with whoever it was promised to" },
-        "effective_from": { "type": "string", "format": "date" },
-        "effective_to": { "type": "string", "format": "date" },
-        "owner": { "type": "string", "description": "The person or role who answers for it" }
+        "place": { "type": "string", "description": "Where it is delivered, when that is not the customer's usual place" },
+        "performers": { "type": "array", "description": "Who did it, by their id in people/people.json", "items": {"type": "string"} },
+        "supplier": { "type": "string", "description": "The supplier id, when someone outside did it" },
+        "started_at": { "type": "string", "description": "When it really began", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$" },
+        "ended_at": { "type": "string", "description": "When it was really over", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$" },
+        "interruptions": {
+          "type": "array",
+          "description": "Each time it was stopped part way",
+          "items": {
+            "type": "object",
+            "required": ["at", "what"],
+            "additionalProperties": false,
+            "properties": {
+              "at": { "type": "string", "description": "When it stopped", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$" },
+              "until": { "type": "string", "description": "When it went on, if it did", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$" },
+              "what": { "type": "string", "description": "What stopped it", "minLength": 1 }
+            }
+          }
+        },
+        "shortfall": {
+          "type": "object",
+          "description": "How it fell short of what was promised, written when it was missed, stopped or below a service level",
+          "required": ["what", "caused_by"],
+          "additionalProperties": false,
+          "properties": {
+            "what": { "type": "string", "description": "What the customer did not get", "minLength": 1 },
+            "caused_by": { "enum": ["business", "customer", "supplier", "other"], "description": "Who the cause lies with. A customer who was not there is not owed a remedy" },
+            "cause": { "type": "string", "description": "Why it happened, as far as it is known" },
+            "service_level": { "type": "string", "description": "The service level id it fell short of" },
+            "target": { "type": "string", "description": "The id of the target inside that service level" }
+          }
+        },
+        "evidence": { "type": "string", "description": "What shows it was delivered, or the evidence record id" },
+        "note": { "type": "string", "description": "Anything the next performer should know, with nothing private about the customer" },
+        "steps_done": {
+          "type": "array",
+          "description": "The steps of the service's own procedure that were carried out on this run",
+          "items": {
+            "type": "object",
+            "required": ["step", "done"],
+            "additionalProperties": false,
+            "properties": {
+              "step": { "type": "string", "minLength": 1, "description": "The step, by its id in the process the offer follows, or in plain words" },
+              "done": { "type": "boolean" },
+              "note": { "type": "string", "minLength": 1, "description": "Why it was left out or done another way" }
+            }
+          }
+        },
+        "confirmed_by": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The party id of who said, for the customer, that they received it" },
+        "confirmed_on": { "type": "string", "format": "date", "description": "The day they said so" }
       },
-      "refs": [{ "field": "offer", "to": "service-offer" }, { "field": "customer", "to": "customer" }],
-      "decision_class": "legal-or-terms",
-      "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.4, "scale": 0.7, "platform": 0.8 },
-      "why": "Once the business delivers a service for money, what it promised has to be written somewhere other than a sales conversation, because that is what a missed target is read against"
+      "refs": [
+        { "field": "offer", "to": "service-offer" },
+        { "field": "system", "to": "service-system" },
+        { "field": "customer", "to": "customer" },
+        { "field": "sales_order", "to": "sales-order" },
+        { "field": "supplier", "to": "supplier" },
+        { "field": "shortfall.service_level", "to": "service-level" },
+        { "field": "confirmed_by", "to": "party" }
+      ],
+      "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.5, "scale": 0.9, "platform": 0.8 },
+      "why": "Without a record of each visit or session, a missed one is only known when the customer complains, and no service level can be worked out"
     }
   ]
 }

@@ -32,6 +32,8 @@ Not built; owner F-master: the re-derived contract of Marketing and sales. The c
 
 Since 2026-12-29 the numbers in the line above are other ones: thirteen kinds are listed under Build contracts, and of the four record types only marketing-content is owed a schema.
 
+Activities that wrote no record write one since then, each as its specification says: [silent-activities.ts](../../../packages/naive/src/functions/marketing-and-sales/silent-activities.ts) lists them, and beside them each activity left out, with its reason ([EE-679](../../decisions/EE-679.json)).
+
 ## Stakeholders and concerns
 
 | Stakeholder | Concern |

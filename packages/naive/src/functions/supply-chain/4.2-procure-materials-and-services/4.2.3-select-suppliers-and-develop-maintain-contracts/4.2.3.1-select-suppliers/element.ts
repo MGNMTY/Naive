@@ -2,9 +2,10 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { SupplierTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { QualityStandard, SourcingPolicyAndItsControlsControl, SupplierPerformance, SupplierPerformanceComputation, SupplyChainAgent, SupplyMatchComputation } from "../../../../shared/owed.ts";
+import { SourcingPolicyAndItsControlsControl, SupplierPerformance, SupplierPerformanceComputation, SupplyChainAgent, SupplyMatchComputation } from "../../../../shared/owed.ts";
 import { E4_2_1_4, E4_2_3, E4_2_5_2 } from "../../../handles.ts";
 import { ProcurementPlan } from "../../../../../records/types/procurement-plan.record.ts";
+import { QualityStandard } from "../../../../../records/types/quality-standard.record.ts";
 import { Supplier } from "../../../../../records/types/supplier.record.ts";
 
 // APQC PCF 8.0, element 10288, name: "Select suppliers"

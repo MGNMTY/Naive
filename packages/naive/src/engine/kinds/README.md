@@ -269,7 +269,7 @@ At the door, a write of a record whose schema has a block is decoded by comparin
 
 To give a record type a lifecycle:
 
-1. Add a `transitions` array to its `*.schema.json`, one block per status field, each block's states exactly the words that field's enum holds.
+1. Add a `transitions` array to its `*.schema.json`, one block per status field, each block's states exactly the words that field's enum holds. A record has one lifecycle of its own, and a second one, such as an offering's phase beside its status, says `own_field_only` and is named after the first.
 2. Run `node packages/naive/importers/record-kinds.ts`. It writes [`blocks.ts`](./blocks.ts) and the record's key in `graph-coverage.json`, and refuses the block rather than writing anything when it breaks a rule.
 3. Run `node packages/daedalus/scripts/graph-lean.ts` so the Lean tables and cases hold the new kind.
 4. Run `node packages/naive/src/checks/check-graph-coverage.ts` and `node packages/naive/importers/record-kinds-test.ts`.

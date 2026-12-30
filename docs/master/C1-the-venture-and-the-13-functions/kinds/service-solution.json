@@ -1,0 +1,387 @@
+{
+  "kind": "service-solution",
+  "machine": {
+    "from_schema": "service-solution"
+  },
+  "events": [
+    {
+      "kind": "create",
+      "payload": "service-solution: title, version, replaces, relationship, opportunity, engagement, meets, today, setting, does, does_not, parts, steps, takes, assumptions, previews (status draft)",
+      "sender": "code"
+    },
+    {
+      "kind": "submit",
+      "payload": "service-solution: meets, shortfalls (status in-review)",
+      "sender": "person"
+    },
+    {
+      "kind": "revise",
+      "payload": "service-solution: does, does_not, parts, steps, takes, shortfalls (status draft)",
+      "sender": "person"
+    },
+    {
+      "kind": "approve",
+      "payload": "service-solution: shortfalls[].decision (status approved)",
+      "sender": "person"
+    },
+    {
+      "kind": "supersede",
+      "payload": "service-solution: (status superseded)",
+      "sender": "person"
+    },
+    {
+      "kind": "retire",
+      "payload": "service-solution: (status retired)",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a model never moves the record",
+      "tla": "AgentNeverMoves",
+      "predicate": "mayFire in packages/statechart/src/machine.ts over the by column of packages/naive/src/records/service-solution.schema.json: false for an agent on every event once its by-anyone events are narrowed (Document.tla)"
+    },
+    {
+      "name": "a person's state is reached by a person",
+      "tla": "PersonOnly",
+      "predicate": "mayFire: an event by person fires only for a person actor; an agent's attempt is held"
+    }
+  ],
+  "operations": [
+    {
+      "name": "write service-solution",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the actor may not fire the event, or its agent column refuses it",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the record changed after the writer read it",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the file cannot be written",
+          "error": "IoError",
+          "recovery": "retry"
+        },
+        {
+          "failure": "it is approved while a customer requirement that is a must for this job is missing from meets (ISO/IEC/IEEE 12207:2017, each part traced to the need, and element 5.4.2.3; no code checks this yet)",
+          "error": "Refused",
+          "recovery": "request"
+        },
+        {
+          "failure": "a step waits for a step that is not in the list, or two steps wait for each other (element 3.5.3.7, which step must wait for another; no code checks this yet)",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "a new version makes a change after the check, and no decision of a person is named (element 5.4.2, what was changed after the check and who agreed; no code checks this yet)",
+          "error": "Refused",
+          "recovery": "request"
+        },
+        {
+          "failure": "a version is approved while the version it replaces is still approved (the schema: a new version replaces the old one; no code checks this yet)",
+          "error": "Refused",
+          "recovery": "park"
+        }
+      ],
+      "idempotency_key": "business/service-solutions/<id>.json with the version the writer read",
+      "span": "door.write",
+      "attributes": [
+        "venture",
+        "route",
+        "id",
+        "event",
+        "actor",
+        "held"
+      ]
+    },
+    {
+      "name": "read service-solution",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "no record at the route",
+          "error": "NotFound",
+          "recovery": "request"
+        },
+        {
+          "failure": "the bytes are not JSON",
+          "error": "ParseError",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "door.read",
+      "attributes": [
+        "venture",
+        "route",
+        "id",
+        "as_of"
+      ]
+    },
+    {
+      "name": "draft service-solution",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "the model cannot be reached or times out",
+          "error": "CannotRun",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the model's answer is not a valid record",
+          "error": "SchemaInvalid",
+          "recovery": "request"
+        }
+      ],
+      "idempotency_key": "the step's Activity id in its workflow run, so a replay never asks twice",
+      "span": "step",
+      "attributes": [
+        "engine",
+        "operation",
+        "record",
+        "run"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "RecordValidator",
+      "methods": [
+        "validate"
+      ],
+      "test_layer": "RecordValidatorOver"
+    },
+    {
+      "service": "Gate",
+      "methods": [
+        "evaluate"
+      ],
+      "test_layer": "rulesGate"
+    },
+    {
+      "service": "Provenance",
+      "methods": [
+        "record"
+      ],
+      "test_layer": "ProvenanceLog over MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "service-solution",
+      "route": "<business>/business/service-solutions/<id>.json",
+      "writer": "0 (3.5.3, 5.4.2, 8.5.4, 8.5.5)",
+      "owner": "0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "steps that can start now",
+      "formula": "each step that is not done and whose earlier steps are all done",
+      "examples": [
+        {
+          "inputs": {
+            "steps": [
+              {
+                "id": "measure",
+                "done_on": "2027-02-01"
+              },
+              {
+                "id": "fit",
+                "after": [
+                  "measure"
+                ]
+              },
+              {
+                "id": "train",
+                "after": [
+                  "fit"
+                ]
+              }
+            ]
+          },
+          "output": [
+            "fit"
+          ]
+        },
+        {
+          "inputs": {
+            "steps": [
+              {
+                "id": "measure",
+                "done_on": "2027-02-01"
+              }
+            ]
+          },
+          "output": []
+        }
+      ]
+    },
+    {
+      "value": "parts that are late",
+      "formula": "each part needed before today that has no day it was ready",
+      "examples": [
+        {
+          "inputs": {
+            "today": "2027-02-02",
+            "parts": [
+              {
+                "id": "booking-page",
+                "needed_by": "2027-02-01"
+              },
+              {
+                "id": "van",
+                "needed_by": "2027-01-10",
+                "ready_on": "2027-01-09"
+              }
+            ]
+          },
+          "output": [
+            "booking-page"
+          ]
+        },
+        {
+          "inputs": {
+            "today": "2027-02-01",
+            "parts": [
+              {
+                "id": "booking-page",
+                "needed_by": "2027-02-01"
+              }
+            ]
+          },
+          "output": []
+        }
+      ]
+    },
+    {
+      "value": "days of work it takes",
+      "formula": "the days of every role added up, since each entry already counts all its people; none when an entry gives no days",
+      "examples": [
+        {
+          "inputs": {
+            "people": [
+              {
+                "role": "fitter",
+                "count": 2,
+                "days": 10
+              },
+              {
+                "role": "designer",
+                "count": 1,
+                "days": 4
+              }
+            ]
+          },
+          "output": 14
+        },
+        {
+          "inputs": {
+            "people": [
+              {
+                "role": "fitter",
+                "count": 2,
+                "days": 10
+              },
+              {
+                "role": "designer",
+                "count": 1
+              }
+            ]
+          },
+          "output": null
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/record-acts-test.ts",
+      "scenario": "Document-anyone.cfg: an agent fires create on a service-solution itself, with no program check and no person",
+      "end_state": "absent"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/record-acts-test.ts",
+      "scenario": "version 1 answers every must need of the customer, and a person approves it",
+      "end_state": "approved"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/record-acts-test.ts",
+      "scenario": "the check finds that version 1 leaves a must need unmet; version 2 is written and approved, and a person marks version 1 replaced",
+      "end_state": "superseded"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/record-acts-test.ts",
+      "scenario": "an agent tries to approve a version that leaves one must need unanswered; the event is held for a person",
+      "end_state": "in-review"
+    }
+  ],
+  "model_steps": [
+    {
+      "step": "draft service-solution",
+      "prompt": "Draft what the solution does and does not do, its parts, steps, means and assumptions from the approved customer requirements, the service limits, the obligations and the service offers, and leave the decisions empty.",
+      "output": "service-solution",
+      "check": "catalogGenerator(\"service-solution\").draft validates the answer against packages/naive/src/records/service-solution.schema.json; code writes it only when valid",
+      "fixture": "packages/naive/src/engine/kinds/record-acts-test.ts: a ModelFake answer for service-solution"
+    }
+  ],
+  "time": {
+    "clock_reads": [
+      "parts[].needed_by: compared with today to find late parts; read through packages/naive/src/platform/clock.ts",
+      "parts[].ready_on: the business day the part was ready; read through packages/naive/src/platform/clock.ts",
+      "steps[].done_on: the business day the step was done, which lets the next step start; read through packages/naive/src/platform/clock.ts",
+      "updated: stamped from packages/naive/src/platform/clock.ts on every write"
+    ],
+    "ordering_key": "the timeline seq of each act on the record",
+    "concurrent_writes": "two acts on one record are ordered by timeline seq, and the second finds no row from the new state and is refused; two edits of one record are a VersionConflict, retried after a fresh read"
+  },
+  "terms": [
+    "service-solution",
+    "customer requirement",
+    "part",
+    "shortfall",
+    "assumption",
+    "preview",
+    "service limit",
+    "version",
+    "record type",
+    "node kind"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/service-solution.schema.json",
+      "packages/naive/src/engine/generators/service-solution.ts",
+      "packages/naive/src/engine/kinds/blocks.ts"
+    ],
+    "non_goals": [
+      "the standing entry anyone can buy, which is a service offer",
+      "the running job and its deliverables, which is a service engagement",
+      "what an IT build really cost, which is on the project",
+      "narrowing `by: anyone` in the schema: one build for every kind (EE-348)"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": []
+}

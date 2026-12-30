@@ -2,13 +2,24 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "exercise.schema.json",
   "title": "Continuity exercise",
-  "description": "One run of a continuity plan, planned against the plan's limits before anything is done: what it had to show, what it actually took, what was lost and which step failed. Anything touching live data, a customer or a production account is approved by a person first. At <business>/legal/exercises/<id>.json (ISO 22301:2019 clause 8.5, exercise programme).",
+  "description": "One run of a continuity plan or an emergency plan, planned against the plan's limits before anything is done: what it had to show, what it actually took, what was lost and which step failed. Anything touching live data, a customer or a production account is approved by a person first. At <business>/legal/exercises/<id>.json (ISO 22301:2019 clause 8.5, exercise programme).",
   "type": "object",
   "required": [
     "id",
-    "plan",
     "kind",
     "objective"
+  ],
+  "anyOf": [
+    {
+      "required": [
+        "plan"
+      ]
+    },
+    {
+      "required": [
+        "emergency_plan"
+      ]
+    }
   ],
   "additionalProperties": false,
   "properties": {

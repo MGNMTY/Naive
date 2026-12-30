@@ -3,9 +3,11 @@ import { type Element, derived, objectOf, proposed } from "../../metamodel/eleme
 import { SystemTemplate } from "../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT, VERB_CLASS } from "../../metamodel/sources.ts";
 import { E5, E5_3_4 } from "../handles.ts";
-import { RemedyRequest, ServicePerformanceComputation, ServiceRun, ServiceSystem } from "../../shared/owed.ts";
+import { RemedyRequest, ServicePerformanceComputation } from "../../shared/owed.ts";
 import { Connection } from "../../../records/types/connection.record.ts";
 import { ServiceOffer } from "../../../records/types/service-offer.record.ts";
+import { ServiceRun } from "../../../records/types/service-run.record.ts";
+import { ServiceSystem } from "../../../records/types/service-system.record.ts";
 
 // APQC PCF 8.0, element 21634, name: "Manage and Operate Service Delivery System"
 // APQC PCF 8.0, element 21634, definition: "Managing and operating the systems, resources, and processes used to deliver services to customers, including planning, startup, ongoing operations, and service assurance."

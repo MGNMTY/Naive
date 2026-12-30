@@ -2,12 +2,13 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ProcessTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { NonconformanceTrendComputation, QualityStandard, SupplyChainAgent } from "../../../../shared/owed.ts";
+import { NonconformanceTrendComputation, SupplyChainAgent } from "../../../../shared/owed.ts";
 import { E4_1_8, E4_3_3_5 } from "../../../handles.ts";
 import { Inspection } from "../../../../../records/types/inspection.record.ts";
 import { InventoryItem } from "../../../../../records/types/inventory-item.record.ts";
 import { Lot } from "../../../../../records/types/lot.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
+import { QualityStandard } from "../../../../../records/types/quality-standard.record.ts";
 import { Shipment } from "../../../../../records/types/shipment.record.ts";
 
 // APQC PCF 8.0, element 10372, name: "Develop standard testing procedures"
@@ -27,7 +28,7 @@ export const e4_1_8_2: Element = {
     watched: proposed({ computed: NonconformanceTrendComputation, from: E4_3_3_5 }, TEMPLATE_DRAFT),
     owner: proposed({ none: "no record names who answers for testing" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: QualityStandard, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [{ record: QualityStandard, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: QualityStandard, place: "inside" },

@@ -2,12 +2,13 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { IssueTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { FloorWorker, QualityStandard } from "../../../../shared/owed.ts";
+import { FloorWorker } from "../../../../shared/owed.ts";
 import { E4_3_2 } from "../../../handles.ts";
 import { CorrectiveAction } from "../../../../../records/types/corrective-action.record.ts";
 import { Inspection } from "../../../../../records/types/inspection.record.ts";
 import { Lot } from "../../../../../records/types/lot.record.ts";
 import { ProductionOrder } from "../../../../../records/types/production-order.record.ts";
+import { QualityStandard } from "../../../../../records/types/quality-standard.record.ts";
 
 // APQC PCF 8.0, element 10313, name: "Rerun defective items"
 // APQC PCF 8.0, element 10313, definition: "Reproducing the items produced defectively. Assess the produced items by conducting quality and standardization tests in order to diagnose any discrepancies. Reproduce defective items."

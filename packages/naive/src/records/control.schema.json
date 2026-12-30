@@ -118,6 +118,27 @@
       "type": "string",
       "description": "What one run of it leaves behind that a test can read, named as a record route or a place, never a credential"
     },
+    "evidence_kept_for": {
+      "type": "object",
+      "required": [
+        "years",
+        "rule"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "years": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "How many years the proof is kept"
+        },
+        "rule": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The rule that asks for it, cited, or the obligation as a record route"
+        }
+      },
+      "description": "How long the proof this control leaves is kept, and the rule that asks for it"
+    },
     "policy_rules": {
       "type": "array",
       "description": "The policy rules this control puts into practice",

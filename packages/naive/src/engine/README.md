@@ -23,6 +23,7 @@ What a venture's records mean and do: the lifecycle, need-now, decisions, freshn
 | [`program/`](./program/README.md) | A level 3 process's program (B15, EE-340): activities as an entry guard and an exit check, tasks with one performer each, steps from a fixed grammar, and the runner that makes each program its own `Workflow.make`. |
 | [`rules/`](./rules/README.md) | Finds what is wrong between the records of a business, by rules in SHACL (EE-550). |
 | [`order/`](./order/README.md) | Runs a BPMN chart, the order of the work inside one process (EE-550). |
+| [`connections/`](./connections/README.md) | The connection port, the one way a step reaches an outside tool, and the Nango adapter behind it, for Gmail (EE-553, EE-555). |
 | [`anatomy/`](./anatomy/README.md) | The overlap rule (EE-302): one accountable element per record type, and one open decision for each overlap the data model and the source map do not settle. |
 | [`element-anatomy.ts`](./element-anatomy.ts) | The six cells of an element-anatomy record (EE-302): purpose, outcome, practices, service offered, external links and controls, each built or absent. Pure `cellsOf`. The route is `system/element-anatomy`. `missingRecords` names each function's category or process group that has no record. Every function's category and process groups read built. |
 | `features/` | Feature flags for work behind a switch. |
@@ -309,7 +310,7 @@ These record types are defined as data in each function's `record-types.json` an
 | `legal-hold` | `legal/legal-holds/<id>.json`, route `legal/legal-holds/[id]` | defined | risk-and-compliance; program; generated from [`risk-and-compliance/record-types.json`](../functions/risk-and-compliance/record-types.json) |
 | `filing` | `legal/filings/<id>.json`, route `legal/filings/[id]` | defined | risk-and-compliance; commitment; generated from [`risk-and-compliance/record-types.json`](../functions/risk-and-compliance/record-types.json) |
 | `authority-notice` | `legal/authority-notices/<id>.json`, route `legal/authority-notices/[id]` | defined | risk-and-compliance; case; generated from [`risk-and-compliance/record-types.json`](../functions/risk-and-compliance/record-types.json) |
-| `service-level` | `service-delivery/service-levels/<id>.json`, route `service-delivery/service-levels/[id]` | defined | service-delivery; document; generated from [`service-delivery/record-types.json`](../functions/service-delivery/record-types.json) |
+| `service-level` | `business/service-levels/<id>.json`, route `business/service-levels/[id]` | defined | shared; document; generated from [`shared/record-types.json`](../functions/shared/record-types.json) |
 | `warranty-claim-code` | `product/warranty-claim-codes/<id>.json`, route `product/warranty-claim-codes/[id]` | defined | products; register; generated from [`products/record-types.json`](../functions/products/record-types.json) |
 | `corporate-transaction` | `strategy/corporate-transactions/<id>.json`, route `strategy/corporate-transactions/[id]` | defined | strategy; program; generated from [`strategy/record-types.json`](../functions/strategy/record-types.json) |
 | `research-synthesis` | `validation/research-syntheses/<id>.json`, route `validation/research-syntheses/[id]` | defined | strategy; document; generated from [`strategy/record-types.json`](../functions/strategy/record-types.json) |
