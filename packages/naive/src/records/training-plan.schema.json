@@ -96,6 +96,25 @@
           "good_when": {
             "type": "string",
             "description": "What shows this gap is closed: what the person does on the real task, and how well"
+          },
+          "required_by": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The obligation or risk that calls for it, when a law or a hazard does"
+          },
+          "repeats": {
+            "enum": [
+              "on-hire",
+              "on-change",
+              "yearly",
+              "every-three-years"
+            ],
+            "description": "When it falls due: when a person starts, when the hazard or the work changes, every year or every three years. The next day is worked out from the training record"
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The job it is for, when it is for everyone who holds that job and not for people named one by one"
           }
         }
       }

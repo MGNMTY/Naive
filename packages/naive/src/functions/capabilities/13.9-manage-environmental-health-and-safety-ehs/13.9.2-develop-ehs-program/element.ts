@@ -6,10 +6,11 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { ProgramTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E2_3_3 } from "../../../products/handles.ts";
-import { CapabilitiesAgent, EhsEvent, EhsEventHappened, EhsObligationsAndRisksRequest, EhsPolicyDecision, EhsProcessRequest, EhsReportDocument } from "../../../shared/owed.ts";
+import { CapabilitiesAgent, EhsEventHappened, EhsObligationsAndRisksRequest, EhsPolicyDecision, EhsProcessRequest, EhsReportDocument } from "../../../shared/owed.ts";
 import { E4_3_2 } from "../../../supply-chain/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
+import { EhsEvent } from "../../../../records/types/ehs-event.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";

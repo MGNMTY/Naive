@@ -290,7 +290,7 @@ The 12 questions for `element-slot/<element id>/<slot>`, built by #606 (B3), wit
 | [version-pin](../B1-levels-0-to-6/models/version-pin/VersionPin.tla) | A run decodes with its pinned version | as its README says |
 | [element-slot](../B1-levels-0-to-6/models/element-slot/ElementSlot.tla) | A slot's lifecycle | as its README says |
 | [placement](../../../packages/naive/lean/Naive/Placement.lean) | T8: a record type's owner is the lowest common ancestor of its writers | proved |
-| [record-types](models/record-types/Case.tla) | Ten record-type lifecycles (Case, Commitment, Document, Mirror, Opening, Program, Register, Request, Risk, Run) and InvoicePayment guard | design configs hold; anyone/naive bug configs break |
+| [record-types](models/record-types/Case.tla) | Thirteen record-type lifecycles (Case, Commitment, Document, Improvement, Mirror, Opening, Program, Register, Request, Risk, Run, ServiceRun, System) and InvoicePayment guard | design configs hold; anyone/naive bug configs break |
 | [record-types, two writers](models/record-types/Write.tla) | Supplier, PurchaseOrder, Lease, FixedAsset, Obligation, Process, Postmortem, ServiceOffer, ServiceEngagement, ServiceEngagementChanges, ServiceEngagementDeliverables, Opportunity, Product, each with two people moving one record at once and a writer that dies halfway | design configs hold; anyone, norecheck and logfirst configs break |
 
 ## 9. Quality

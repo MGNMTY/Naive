@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "analysis-result.schema.json",
+  "title": "Analysis result",
+  "description": "What one analysis found on one day: the question, the data and the plan it followed, the method and whether it suited the data, the figures with their range, and the unusual values. It is never edited, and a second run is a second result. A figure that a metric defines stays on its metric reading, and is named here. At <business>/capabilities/analysis-results/<id>.json (EPA QA/G-9R data quality assessment (2006): the method chosen, its assumptions checked and the conclusion drawn).",
+  "type": "object",
+  "required": [
+    "id",
+    "question",
+    "done_on",
+    "method"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The one question it answers"
+    },
+    "done_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it was run"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$",
+        "description": "A data set id"
+      },
+      "description": "The data sets it was run on"
+    },
+    "plan": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The pre-registration it followed, when one was fixed beforehand"
+    },
+    "method": {
+      "type": "string",
+      "minLength": 1,
+      "description": "How the answer was worked out, in words a reader can follow"
+    },
+    "why_method": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why that method suits this data"
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "assumes"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "assumes": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What must be so"
+          },
+          "checked": {
+            "type": "string",
+            "minLength": 1,
+            "description": "How that was checked"
+          },
+          "holds": {
+            "type": "boolean",
+            "description": "Whether it turned out to be so"
+          }
+        }
+      },
+      "description": "What the method takes for granted"
+    },
+    "figures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "what"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the figure is, such as the average or the difference between two groups"
+          },
+          "group": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The part of the data it is for, when it is not the whole"
+          },
+          "reading": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The metric reading that holds the value, when a metric defines the figure"
+          },
+          "value": {
+            "type": "number",
+            "description": "The figure, left out when a metric reading holds it"
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The unit it is in, left out when a metric reading holds it"
+          },
+          "low": {
+            "type": "number",
+            "description": "The low end of the range it may lie in"
+          },
+          "high": {
+            "type": "number",
+            "description": "The high end of the range it may lie in"
+          },
+          "level": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "How sure the range is, as a share such as 0.95"
+          },
+          "error_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "The chance of seeing such a figure when there is nothing to find, as a share"
+          }
+        }
+      },
+      "description": "The figures found, from which every table and graph is drawn"
+    },
+    "unusual": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "what",
+          "done"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What stood out"
+          },
+          "done": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What was done with it"
+          },
+          "without": {
+            "type": "string",
+            "minLength": 1,
+            "description": "How the answer changes when it is left out"
+          }
+        }
+      },
+      "description": "Each value or group of values that stood out"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  }
+}

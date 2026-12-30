@@ -1,0 +1,365 @@
+{
+  "kind": "customer-requirement",
+  "machine": {
+    "from_schema": "customer-requirement"
+  },
+  "events": [
+    {
+      "kind": "create",
+      "payload": "customer-requirement: statement, relationship, voice, opportunity, engagement, kind, strength, origin, source, delivers, qualities, due, steps, judged_by, terms, questions, replaces (status draft)",
+      "sender": "code"
+    },
+    {
+      "kind": "submit",
+      "payload": "customer-requirement: met_when, questions, rewordings, agreed (status in-review)",
+      "sender": "code"
+    },
+    {
+      "kind": "revise",
+      "payload": "customer-requirement: statement, questions, rewordings, agreed (status draft)",
+      "sender": "person"
+    },
+    {
+      "kind": "approve",
+      "payload": "customer-requirement: (status approved)",
+      "sender": "person"
+    },
+    {
+      "kind": "supersede",
+      "payload": "customer-requirement: (status superseded)",
+      "sender": "person"
+    },
+    {
+      "kind": "retire",
+      "payload": "customer-requirement: (status retired)",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a model never moves the record",
+      "tla": "AgentNeverMoves",
+      "predicate": "mayFire in packages/statechart/src/machine.ts over the by column of packages/naive/src/records/customer-requirement.schema.json: false for an agent on every event once its by-anyone events are narrowed (Document.tla)"
+    },
+    {
+      "name": "a person's state is reached by a person",
+      "tla": "PersonOnly",
+      "predicate": "mayFire: an event by person fires only for a person actor; an agent's attempt is held"
+    }
+  ],
+  "operations": [
+    {
+      "name": "write customer-requirement",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the actor may not fire the event, or its agent column refuses it",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the record changed after the writer read it",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the file cannot be written",
+          "error": "IoError",
+          "recovery": "retry"
+        },
+        {
+          "failure": "it is approved while a question has no answer, or while the customer's yes is older than the last rewording (ISO 9001:2015 clause 8.2.3 and element 3.5.3.2, differences are settled and unwritten wants confirmed; no code checks this yet)",
+          "error": "Refused",
+          "recovery": "park"
+        },
+        {
+          "failure": "the wording of an approved requirement is changed in place and no rewording is added (element 3.5.3.2, what changed in the wording and that the customer agrees; no code checks this yet)",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "it names no customer who can be found: the relationship does not exist (element 5.4.1.2, whose needs they are; no code checks this yet)",
+          "error": "Refused",
+          "recovery": "request"
+        }
+      ],
+      "idempotency_key": "business/customer-requirements/<id>.json with the version the writer read",
+      "span": "door.write",
+      "attributes": [
+        "venture",
+        "route",
+        "id",
+        "event",
+        "actor",
+        "held"
+      ]
+    },
+    {
+      "name": "read customer-requirement",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "no record at the route",
+          "error": "NotFound",
+          "recovery": "request"
+        },
+        {
+          "failure": "the bytes are not JSON",
+          "error": "ParseError",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "door.read",
+      "attributes": [
+        "venture",
+        "route",
+        "id",
+        "as_of"
+      ]
+    },
+    {
+      "name": "draft customer-requirement",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "the model cannot be reached or times out",
+          "error": "CannotRun",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the model's answer is not a valid record",
+          "error": "SchemaInvalid",
+          "recovery": "request"
+        }
+      ],
+      "idempotency_key": "the step's Activity id in its workflow run, so a replay never asks twice",
+      "span": "step",
+      "attributes": [
+        "engine",
+        "operation",
+        "record",
+        "run"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "RecordValidator",
+      "methods": [
+        "validate"
+      ],
+      "test_layer": "RecordValidatorOver"
+    },
+    {
+      "service": "Gate",
+      "methods": [
+        "evaluate"
+      ],
+      "test_layer": "rulesGate"
+    },
+    {
+      "service": "Provenance",
+      "methods": [
+        "record"
+      ],
+      "test_layer": "ProvenanceLog over MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "customer-requirement",
+      "route": "<business>/business/customer-requirements/<id>.json",
+      "writer": "0 (3.5.3, 5.4.1, 5.4.2)",
+      "owner": "0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "questions still open",
+      "formula": "the number of questions with no answer",
+      "examples": [
+        {
+          "inputs": {
+            "questions": [
+              {
+                "question": "Does the price include fitting?"
+              },
+              {
+                "question": "Which color?",
+                "answer": "White"
+              }
+            ]
+          },
+          "output": 1
+        },
+        {
+          "inputs": {
+            "questions": []
+          },
+          "output": 0
+        }
+      ]
+    },
+    {
+      "value": "does the customer's yes cover the wording as it stands",
+      "formula": "true when the customer agreed on or after the day of the last rewording; a yes on the same day counts",
+      "examples": [
+        {
+          "inputs": {
+            "agreed": {
+              "on": "2027-03-05"
+            },
+            "rewordings": [
+              {
+                "was": "Fast delivery",
+                "on": "2027-03-05"
+              }
+            ]
+          },
+          "output": true
+        },
+        {
+          "inputs": {
+            "agreed": {
+              "on": "2027-03-05"
+            },
+            "rewordings": [
+              {
+                "was": "Fast delivery",
+                "on": "2027-03-06"
+              }
+            ]
+          },
+          "output": false
+        },
+        {
+          "inputs": {
+            "agreed": null,
+            "rewordings": []
+          },
+          "output": false
+        }
+      ]
+    },
+    {
+      "value": "days left until it is needed",
+      "formula": "the due day less today, in days; below zero when it is late, and none when no day is set",
+      "examples": [
+        {
+          "inputs": {
+            "due": "2027-03-10",
+            "today": "2027-03-01"
+          },
+          "output": 9
+        },
+        {
+          "inputs": {
+            "due": "2027-03-10",
+            "today": "2027-03-10"
+          },
+          "output": 0
+        },
+        {
+          "inputs": {
+            "due": "2027-03-10",
+            "today": "2027-03-11"
+          },
+          "output": -1
+        },
+        {
+          "inputs": {
+            "due": null,
+            "today": "2027-03-11"
+          },
+          "output": null
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/record-acts-test.ts",
+      "scenario": "Document-anyone.cfg: an agent fires create on a customer-requirement itself, with no program check and no person",
+      "end_state": "absent"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/record-acts-test.ts",
+      "scenario": "a customer asks for something in a bid, with a figure and a day; the one open question is answered, the customer agrees, and a person approves it",
+      "end_state": "approved"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/record-acts-test.ts",
+      "scenario": "in review a person sees that 'fast delivery' has no figure; it goes back to be reworded, and the customer is asked again",
+      "end_state": "draft"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/record-acts-test.ts",
+      "scenario": "after approval the customer wants more of it; a new requirement is written and approved, and a person marks this one replaced",
+      "end_state": "superseded"
+    }
+  ],
+  "model_steps": [
+    {
+      "step": "draft customer-requirement",
+      "prompt": "Draft one requirement for each thing asked, with its statement, qualities, due day and open questions, from the interactions and the customer's own document, and leave the customer's agreement empty.",
+      "output": "customer-requirement",
+      "check": "catalogGenerator(\"customer-requirement\").draft validates the answer against packages/naive/src/records/customer-requirement.schema.json; code writes it only when valid",
+      "fixture": "packages/naive/src/engine/kinds/record-acts-test.ts: a ModelFake answer for customer-requirement"
+    }
+  ],
+  "time": {
+    "clock_reads": [
+      "agreed.on: the business day the customer agreed, compared with the last rewording; read through packages/naive/src/platform/clock.ts",
+      "rewordings[].on: the business day the wording changed; read through packages/naive/src/platform/clock.ts",
+      "due: compared with today to count the days left; read through packages/naive/src/platform/clock.ts",
+      "updated: stamped from packages/naive/src/platform/clock.ts on every write"
+    ],
+    "ordering_key": "the timeline seq of each act on the record",
+    "concurrent_writes": "two acts on one record are ordered by timeline seq, and the second finds no row from the new state and is refused; two edits of one record are a VersionConflict, retried after a fresh read"
+  },
+  "terms": [
+    "customer-requirement",
+    "customer requirement",
+    "relationship",
+    "opportunity",
+    "service engagement",
+    "rewording",
+    "must",
+    "wish",
+    "record type",
+    "node kind"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/customer-requirement.schema.json",
+      "packages/naive/src/engine/generators/customer-requirement.ts",
+      "packages/naive/src/engine/kinds/blocks.ts"
+    ],
+    "non_goals": [
+      "a goal the business sets itself, which is a requirement",
+      "how a solution answers the need, which is service-solution.meets",
+      "deciding whether to bid",
+      "narrowing `by: anyone` in the schema: one build for every kind (EE-348)"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": []
+}

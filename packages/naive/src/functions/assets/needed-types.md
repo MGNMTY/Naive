@@ -45,7 +45,7 @@ erDiagram
 | `asset-condition` | transactional | what one look at one asset found on one day | a pass or fail against a standard (inspection) and the work that follows (work-order) | 10.2.4.3, 10.3.3.1, 10.3.3.3 | 7 |
 | `part-disposition` | transactional | one part taken out of one asset, what was settled for it and who has it | the asset itself (fixed-asset.disposal) | 10.4.5, 10.4.6, 10.4.7 | 16 |
 | `site-closure` | transactional | what was found, shut off, put right and accepted when the business left one place | each job (work-order), each hazardous load (waste-manifest) and the money (cost of the work orders) | 10.4.10.1, 10.4.10.2, 10.4.10.4 | 10 |
-| `site-diary` | transactional | what happened on one building site on one day | an accident (Capabilities' drafted ehs-event) | 10.2.3.3 | 5 |
+| `site-diary` | transactional | what happened on one building site on one day | an accident (Capabilities' ehs-event) | 10.2.3.3 | 5 |
 | `job-readiness` | transactional | whether one job could start on one day, and what it still waited for | the job (work-order) | 10.3.2.2 | 8 |
 | `safe-work-permit` | transactional | the leave given inside the business to start one dangerous job, and to whom | what an authority allows (permit) | 10.3.2.5, 10.4.5 | 6 |
 | `take-back-route` | master | one way old things are taken back, what it takes and what it costs | who runs it (party, supplier). The draft called it reference data; the business keeps this row itself, so it is master data | 10.4.4 | 5 |

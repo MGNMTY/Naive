@@ -193,6 +193,7 @@
     "rules-read-the-tables",
     "runs-side-by-side",
     "gmail-replies",
+    "wait-as-told",
     "empty-fields-on-postgres",
     "column-names-on-postgres",
     "record-tables",

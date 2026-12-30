@@ -6,13 +6,14 @@ import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from ".
 import { CapabilitiesAgent, QualityPlan } from "../../../../shared/owed.ts";
 import { Metric } from "../../../../../records/types/metric.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
+import { QualityCharacteristic } from "../../../../../records/types/quality-characteristic.record.ts";
 import { Requirement } from "../../../../../records/types/requirement.record.ts";
 import { Skill } from "../../../../../records/types/skill.record.ts";
 
 // APQC PCF 8.0, element 17480, name: "Prove capability to assess compliance with requirements"
 // APQC PCF 8.0, element 17480, definition: "Demonstrating the ability and capability to confirm and fulfill the quality requirements in front of customers, managers, employees, board members, associations, regulatory bodies, and creditors. Leverage tools and techniques such as process behavior or control charts, statistical process control, measurement system analysis, gage calibration management, and process capability analysis."
 // Ours, printed from the slots below, name: "Prove the capability for telling whether a quality requirement is met"
-// Ours, printed from the slots below, definition: "Prove the capability for telling whether a quality requirement is met, so that the business can do what telling whether a quality requirement is met asks of it when it is needed. What it lets the business do is stated by the quality plan record. How well it can do it today is stated by the quality plan record. How well it needs to is stated by the requirement record and the obligation record. It rests on the metric record, the skill record and the quality plan record. What the shortfall costs is stated by nothing, because no record says what it costs when a requirement cannot be checked. Who answers for it is stated by the quality plan record. It starts when the metric record is written. It reads the quality plan, metric, requirement and obligation records. It is held to the values and decision rights records. The capabilities agent performs it. It writes the quality plan record."
+// Ours, printed from the slots below, definition: "Prove the capability for telling whether a quality requirement is met, so that the business can do what telling whether a quality requirement is met asks of it when it is needed. What it lets the business do is stated by the quality plan record. How well it can do it today is stated by the quality plan record. How well it needs to is stated by the requirement record and the obligation record. It rests on the metric record, the skill record and the quality plan record. What the shortfall costs is stated by nothing, because no record says what it costs when a requirement cannot be checked. Who answers for it is stated by the quality plan record. It starts when the quality characteristic record is written or the metric record is written. It reads the quality characteristic, quality plan, metric, requirement and obligation records. It is held to the values and decision rights records. The capabilities agent performs it. It writes the quality plan record."
 export const e13_3_1_4: Element = {
   id: "13.3.1.4", level: 4, parent: E13_3_1,
   pcf_id: 17480,
@@ -28,6 +29,7 @@ export const e13_3_1_4: Element = {
   outputs: proposed([{ record: QualityPlan, type: "stored", place: "inside" }], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
+    { record: QualityCharacteristic, place: "inside" },
     { record: QualityPlan, place: "inside" },
     { record: Metric, place: "inside" },
     { record: Requirement, place: "inside" },

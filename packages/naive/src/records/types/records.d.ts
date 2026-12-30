@@ -553,6 +553,72 @@ export type Alignment = {
   }[];
 };
 
+/** What one analysis found on one day: the question, the data and the plan it followed, the method and whether it suited the data, the figures with their range, and the unusual values. It is never edited, and a second run is a second result. A figure that a metric defines stays on its metric reading, and is named here. At <business>/capabilities/analysis-results/<id>.json (EPA QA/G-9R data quality assessment (2006): the method chosen, its assumptions checked and the conclusion drawn). */
+export type AnalysisResult = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** The one question it answers */
+  question: string;
+  /**
+   * The day it was run
+   * @format date
+   */
+  done_on: string;
+  /** The data sets it was run on */
+  data?: string[];
+  /** The pre-registration it followed, when one was fixed beforehand */
+  plan?: string;
+  /** How the answer was worked out, in words a reader can follow */
+  method: string;
+  /** Why that method suits this data */
+  why_method?: string;
+  /** What the method takes for granted */
+  assumptions?: {
+    /** What must be so */
+    assumes: string;
+    /** How that was checked */
+    checked?: string;
+    /** Whether it turned out to be so */
+    holds?: boolean;
+  }[];
+  /** The figures found, from which every table and graph is drawn */
+  figures?: {
+    /** What the figure is, such as the average or the difference between two groups */
+    what: string;
+    /** The part of the data it is for, when it is not the whole */
+    group?: string;
+    /** The metric reading that holds the value, when a metric defines the figure */
+    reading?: string;
+    /** The figure, left out when a metric reading holds it */
+    value?: number;
+    /** The unit it is in, left out when a metric reading holds it */
+    unit?: string;
+    /** The low end of the range it may lie in */
+    low?: number;
+    /** The high end of the range it may lie in */
+    high?: number;
+    /** How sure the range is, as a share such as 0.95 */
+    level?: number;
+    /** The chance of seeing such a figure when there is nothing to find, as a share */
+    error_rate?: number;
+  }[];
+  /** Each value or group of values that stood out */
+  unusual?: {
+    /** What stood out */
+    what: string;
+    /** What was done with it */
+    done: string;
+    /** How the answer changes when it is left out */
+    without?: string;
+  }[];
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** Each product judged against the core product (Product Anatomy): seven answers per product, by whom and when, at <business>/product/anatomy/answers.json (process 2.1.1.1 in docs/master/C2-2-products-apqc-2-0). Six answers are scores from 0 to 3 and one is a probability. Spillover is worked out from the product cards' flows_to and is never an answer here. The weights per phase are packages/naive/src/engine/product-anatomy.json, and packages/naive/src/engine/gap.ts reads an answer as the baseline of a product target's part. */
 export type AnatomyAnswers = {
   /** Who filled the answers: the model the judge reported, or the reasoning model or person that filled them by hand, in its own words */
@@ -1334,6 +1400,15 @@ export type Audit = {
   findings?: string[];
   /** What the audit concluded, in a sentence (ISO 19011 6.4.9) */
   conclusion?: string;
+  /** How far a reader can trust the audit: what was taken as true, what was not seen and how sure the assessors are */
+  limitations?: {
+    /** What was taken as true and not checked */
+    taken_for_granted?: string[];
+    /** What could not be looked at, and why */
+    not_looked_at?: string[];
+    /** How sure the assessors are of what they found */
+    sureness?: "high" | "medium" | "low";
+  };
   /** Where the report itself sits, as a record route or an artifact id */
   report?: string;
   /** The control test ids run for this audit */
@@ -1830,6 +1905,13 @@ export type BenchmarkComparison = {
   peer_selection?: string;
   /** What differs in definition, period, size or data quality */
   comparability_note?: string;
+  /** What the better performers do that the business does not */
+  better_practices?: {
+    /** What they do, in our own words */
+    what: string;
+    /** The reference that says so */
+    source: string;
+  }[];
   /**
    * When it last changed
    * @format date
@@ -4529,6 +4611,79 @@ export type ContainerCatalog = {
 
 export type ContainerCatalogLayout = "display" | "split" | "band" | "grid" | "bar";
 
+/** One group the business sorts its content into: its one agreed name, what belongs in it, the other words people use for it, and where it sits among the other groups. The group with no wider group stands for the whole set, and says what the set is for. At <business>/capabilities/content-groups/<id>.json (W3C SKOS (preferred and alternative label, definition, scope note, broader, related); ISO 25964-1:2011 thesauri for information retrieval). */
+export type ContentGroup = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "active" | "retired";
+  /** The one agreed name */
+  name: string;
+  /** What the group is, or what the whole set is for when no group is wider */
+  meaning: string;
+  /** What belongs in it, and what looks as if it does and goes elsewhere */
+  covers?: string;
+  /** The other words people use for it */
+  also_called?: string[];
+  /** The wider group it is part of */
+  broader?: string;
+  /** The groups it goes with, where neither is part of the other */
+  related?: string[];
+  /** The person or role who may change it and answers for the content in it */
+  owner?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** One dated reading of one article by one reader or program: what was checked and against what, what should be put right, and the advice to use it, change it, merge it or retire it. It is never edited, and a second look is a second review. A person who says no to an article leaves one, with the reason in their own words. At <business>/capabilities/content-reviews/<id>.json (ISO/IEC/IEEE 26513:2017 testing and reviewing of information for users). */
+export type ContentReview = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** The knowledge article that was read */
+  article: string;
+  /**
+   * The day it was read
+   * @format date
+   */
+  reviewed_on: string;
+  /** The person, role or program that read it */
+  reviewer: string;
+  /** What the reader stood for: an editor, somebody who knows the subject, one of the people it is written for, or a program */
+  read_as?: "editor" | "expert" | "reader" | "program";
+  /** Each thing checked and how it came out */
+  checks?: {
+    /** What was checked, where findable covers its order, title and headings and faithful compares it with its original */
+    what: "true" | "current" | "complete" | "duplicate" | "useful" | "plain" | "findable" | "faithful" | "brand" | "accessible" | "links" | "rights";
+    /** The rule or source it was held to, as type/id where it is a record */
+    against?: string;
+    /** How it came out */
+    result: "pass" | "fail" | "not-checked";
+    /** What was seen */
+    found?: string;
+  }[];
+  /** What should be put right */
+  fixes?: {
+    /** The change */
+    what: string;
+    /** True when it has to be made, false when it is only suggested */
+    must: boolean;
+  }[];
+  /** What the reader advises, which a person then decides on */
+  advice: "use" | "change" | "merge" | "retire";
+  /** Why, in the reader's own words */
+  reason?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** One priority activity the business cannot stop doing, the founder's two limits on it, what it depends on, and the runbook somebody could follow on a bad day. It names where a backup or a credential is kept and never the credential itself. At <business>/legal/continuity-plans/<id>.json (ISO 22301:2019 clause 8.4, business continuity plans and procedures). */
 export type ContinuityPlan = {
   /** The business this record belongs to */
@@ -5004,6 +5159,13 @@ export type Control = {
   tested_every?: "monthly" | "quarterly" | "annual" | "never";
   /** What one run of it leaves behind that a test can read, named as a record route or a place, never a credential */
   evidence?: string;
+  /** How long the proof this control leaves is kept, and the rule that asks for it */
+  evidence_kept_for?: {
+    /** How many years the proof is kept */
+    years: number;
+    /** The rule that asks for it, cited, or the obligation as a record route */
+    rule: string;
+  };
   /** The policy rules this control puts into practice */
   policy_rules?: {
     /** The policy id */
@@ -5956,6 +6118,171 @@ export type CustomerMerge = {
   updated?: string;
 };
 
+/** One thing a customer asks the business to meet, in clear words the customer agreed to: what is to be delivered and what is not, by when, what it must be like, whether it is a must or a wish, how it will be judged, the terms on it and what is still open. Approving it says the business has checked that it can meet it. At <business>/business/customer-requirements/<id>.json (ISO 9001:2015 8.2.2 and 8.2.3 (settle what the customer requires, what they did not say and what the law asks, and check it can be met before promising it); ISO/IEC/IEEE 29148:2018 (each need is recorded with its source); APQC PCF 8.0 3.5.3.2, 5.4.1.2 and 5.4.2.1). */
+export type CustomerRequirement = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows */
+  status?: "draft" | "in-review" | "approved" | "superseded" | "retired";
+  /** What the customer needs, in one clear sentence */
+  statement: string;
+  /** Who speaks for those who have the need, by party record id */
+  voice?: string;
+  /** The opportunity id, when it is asked in a bid */
+  opportunity?: string;
+  /** The service engagement id, when work is under way */
+  engagement?: string;
+  /** What sort of need it is: what the result must do, how well, with what means, or which rule it must follow */
+  kind?: "what-it-does" | "how-well" | "with-what" | "rule";
+  /** Whether it has to be met or would be liked */
+  strength: "must" | "wish";
+  /** Whether the customer said it, left it unsaid though the use needs it, or the law asks it */
+  origin: "stated" | "unsaid" | "law";
+  /** Where the need and its figures come from */
+  source?: {
+    /** Who said it, or which document and place in it */
+    from: string;
+    /** The interaction id in which it was said */
+    interaction?: string;
+    /** The artifact id of the customer's paper */
+    document?: string;
+    /** The number the need has in the customer's own paper, such as 4.2.1 */
+    number?: string;
+    /**
+     * The day it was said or received
+     * @format date
+     */
+    on?: string;
+  };
+  /** What is to be delivered to meet it */
+  delivers?: {
+    /** What is delivered */
+    type?: "goods" | "service" | "both";
+    /** What is to be delivered, and how much of it */
+    includes: {
+      /** One thing to be delivered */
+      what: string;
+      quantity?: number;
+      /** What the quantity counts, such as sessions or pages */
+      unit?: string;
+    }[];
+    /** What is not to be delivered */
+    leaves_out?: string[];
+  };
+  /** What it must be like */
+  qualities?: {
+    /** One quality, such as size, speed or finish */
+    what: string;
+    /** The figure to meet, where there is one */
+    figure?: number;
+    /** What the figure counts */
+    unit?: string;
+    /** On which side of the figure it must be */
+    line?: "at-least" | "at-most" | "exactly";
+  }[];
+  /**
+   * The day by which it is needed
+   * @format date
+   */
+  due?: string;
+  /** What is needed on the way there */
+  steps?: {
+    /** One step or part */
+    what: string;
+    /**
+     * The day by which it is needed
+     * @format date
+     */
+    due: string;
+  }[];
+  /** What would show both sides that it is met */
+  met_when?: string;
+  /** How the customer weighs this need when they judge the bids */
+  judged_by?: {
+    /** What they will look at */
+    how: string;
+    /** Its share of the judgment, when the customer gave one */
+    weight_percent?: number;
+  };
+  /** The terms, conditions and special needs that come with it */
+  terms?: string[];
+  /** What was unclear, and what the customer answered */
+  questions?: {
+    /** What was asked */
+    question: string;
+    /**
+     * The day it was asked
+     * @format date
+     */
+    asked_on?: string;
+    /** What the customer answered; without one it is still open */
+    answer?: string;
+    /**
+     * The day they answered
+     * @format date
+     */
+    answered_on?: string;
+    /** The interaction id of the answer */
+    interaction?: string;
+  }[];
+  /** How the wording changed since it was first asked */
+  rewordings?: {
+    /** The wording before */
+    was: string;
+    /**
+     * The day it was changed
+     * @format date
+     */
+    on: string;
+    /** What was made clearer or settled */
+    why?: string;
+  }[];
+  /** That the customer agrees with this wording */
+  agreed?: {
+    /**
+     * The day they agreed
+     * @format date
+     */
+    on: string;
+    /** Who agreed, by party record id */
+    by?: string;
+    /** The interaction id in which they agreed */
+    interaction?: string;
+  };
+  /** The customer requirement id this one takes the place of; that one is then superseded */
+  replaces?: string;
+  /** The party id of the customer whose need it is, before or after they buy */
+  party: string;
+  /**
+   * The day the customer wants the work to begin
+   * @format date
+   */
+  starts?: string;
+  /** What the customer can spend on it, when they said */
+  budget?: {
+    value: number;
+    currency: string;
+  };
+  /** What the need costs the customer today, or what meeting it is worth to them */
+  worth?: {
+    /** In the customer's own words */
+    statement: string;
+    /** The sum, when there is one */
+    amount?: {
+      value: number;
+      currency: string;
+    };
+  };
+  /** The id of the objective on the service engagement that this need serves */
+  objective?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** One declaration to a customs authority for goods moving in or out: the goods with their tariff classification and value, the duty and tax calculated on them, and any preference claimed under a trade agreement. The screening it rests on and the payment of the duty are named by id. At <business>/finance/customs-declarations/<id>.json (WCO Data Model 3.x declaration (goods item, commodity code, customs value, duty and tax); HS 2022 tariff nomenclature). */
 export type CustomsDeclaration = {
   /** The business this record belongs to */
@@ -6047,6 +6374,89 @@ export type CustomsDeclaration = {
   related_parties?: boolean;
   /** The shipment id the declared goods travel in, which leads to the order they fill */
   shipment?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** This harm was done here, and the evidence shows these causes. It is one inquiry that opens and closes. At <business>/legal/damage-studies/<id>.json (IEC 62740:2015, root cause analysis; APQC PCF 8.0 element 11205). */
+export type DamageStudy = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows */
+  status?: "open" | "in-progress" | "resolved" | "closed" | "withdrawn";
+  /** The incident, postmortem, support case or audit finding that showed the harm, as a record route */
+  started_from: string;
+  /** Who did the study, by people record id or by the name of the firm */
+  investigated_by: string[];
+  /**
+   * The day they began
+   * @format date
+   */
+  began_on: string;
+  /** Who asked for the study */
+  ordered_by?: string;
+  /** True when counsel asked for it, so it goes into nothing public */
+  privileged?: boolean;
+  /** Each thing harmed, where it is and how far the harm has spread */
+  damage: {
+    /** The land, building, thing or group of people harmed. A person is never named */
+    what: string;
+    /** Where it is */
+    where?: string;
+    /** How bad it is, measured where it can be */
+    how_badly?: string;
+    /** What got into the place and how far it has gone, when something did */
+    spread?: string;
+  }[];
+  /** The country it happened in */
+  country?: string;
+  /** What about the country bears on the cause */
+  country_facts?: {
+    /** What bears on the cause there: its weather, its laws or its ways */
+    fact: string;
+    /** Where that is written */
+    source: string;
+  }[];
+  /** Everything the study rests on, each with a name the causes point at */
+  evidence?: {
+    /** Its name inside this study */
+    id: string;
+    /** A sample taken, a paper or data, or what a person said */
+    kind: "sample" | "record" | "account";
+    /** What it shows */
+    what: string;
+    /** Where it is kept: a record route, a lab report or a place */
+    where?: string;
+    /**
+     * The day it was taken or heard
+     * @format date
+     */
+    taken_on?: string;
+  }[];
+  /** What the evidence shows did it. Empty while nothing is shown yet */
+  causes?: {
+    /** What kind of cause it is */
+    kind: "environmental" | "physical" | "social";
+    /** What did it, named as a condition and never as a person */
+    what: string;
+    /** Since when, as closely as the evidence shows */
+    since?: string;
+    /** What shows it. A cause nothing shows is a guess and is not listed */
+    evidence: string[];
+  }[];
+  /** Causes looked at and set aside */
+  ruled_out?: {
+    /** A cause looked at and set aside */
+    what: string;
+    /** What shows it was not this */
+    why: string;
+  }[];
+  /** The plan that treats the cause */
+  corrective_action?: string;
   /**
    * When it last changed
    * @format date
@@ -6221,6 +6631,98 @@ export type DataRoomCatalog = {
     concepts?: string[];
     forms?: string[];
   }[];
+};
+
+/** One set of data gathered or prepared to answer a question: what it covers, how it was gathered, the sets it was made from, each step taken on it, how large it is and where the file is. It never holds the data itself, nor anything about one person. At <business>/capabilities/data-sets/<id>.json (W3C DCAT 3 (dataset); W3C PROV-O (derivation)). */
+export type DataSet = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "active" | "retired";
+  /** What the set is called */
+  title: string;
+  /** Which people, cases or things it describes */
+  covers: string;
+  /** The time it describes */
+  period?: {
+    /**
+     * The first day it describes
+     * @format date
+     */
+    from?: string;
+    /**
+     * The last day it describes
+     * @format date
+     */
+    to?: string;
+  };
+  /** Whether it can be traced to single people. Left out while nobody can tell, and it is then handled as if it can */
+  about_people?: {
+    /** Whether somebody could work out who a row is about */
+    identified: boolean;
+    /** What those people agreed to, or the law that allows this use, naming nobody */
+    allowed_by?: string;
+  };
+  /** How many rows were wanted */
+  wanted?: number;
+  /** How many rows it holds */
+  rows?: number;
+  /** How many variables each row has */
+  columns?: number;
+  /** How it was gathered, when it was not made from other sets */
+  gathered?: {
+    /** The records it was read from, such as connection/<id> or survey/<id> */
+    from?: string[];
+    /** How it was gathered */
+    how: string;
+    /** The person or role who gathered it */
+    by?: string;
+    /**
+     * The day it was gathered
+     * @format date
+     */
+    on?: string;
+  };
+  /** The sets it was made from */
+  made_from?: {
+    /** The other set */
+    set: string;
+    /** The version of that record that was read */
+    version?: string;
+  }[];
+  /** Each step taken to join, clean or reshape it, in order */
+  steps?: {
+    /** What was done */
+    did: string;
+    /** Why it was done */
+    why?: string;
+    /** How many rows it took out */
+    rows_dropped?: number;
+  }[];
+  /** How values that are not as they should be are handled */
+  odd_values?: {
+    /** Which sort of value */
+    kind: "missing" | "doubtful" | "unusual";
+    /** How one is marked in the set */
+    marked?: string;
+    /** What was done with it */
+    treated: string;
+  }[];
+  /** The finished file */
+  file?: {
+    /** Where the file is */
+    at: string;
+    /** The hash that fixes exactly which file it is */
+    sha256?: string;
+    /** Where the code is that made it */
+    code?: string;
+  };
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
 };
 
 /** On one day, one outside source of data was looked at and tested before the business relied on it, and this is what was found. At <business>/it/data-source-checks/<id>.json (ISO/IEC 25012:2008 data quality model (accuracy, credibility, currentness)). */
@@ -7702,6 +8204,74 @@ export type DocumentCatalog = {
   }[];
 };
 
+/** One injury, illness, spill, near miss or unsafe condition at work: what happened, when and where, how many people were harmed and how badly, and whether the law wants it written in a log or told to an authority. People are given by id, and nothing medical is kept. At <business>/capabilities/ehs-events/<id>.json (ISO 45001:2018 10.2 incident, nonconformity and corrective action; 29 CFR Part 1904 recording and reporting occupational injuries and illnesses). */
+export type EhsEvent = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows */
+  status?: "open" | "in-progress" | "resolved" | "closed" | "withdrawn";
+  /** What kind of event it is */
+  kind: "injury" | "illness" | "spill-or-release" | "near-miss" | "unsafe-condition" | "property-damage";
+  /**
+   * The day it happened, or was first noticed
+   * @format date
+   */
+  happened_on: string;
+  /** The time of day as HH:MM, when it is known */
+  time?: string;
+  /** Where it happened, by the short name the business uses for it */
+  place: string;
+  /** What happened, told as events and conditions, naming nobody and giving no medical detail */
+  what_happened: string;
+  /** Who was hurt, took part or saw it */
+  people?: {
+    /** Their id in people/people.json, outside when they do not work here, or withheld when the law keeps their name private */
+    person: string;
+    /** What they were to it */
+    part: "hurt" | "involved" | "witness";
+    /** The work they were doing at the time */
+    doing?: string;
+  }[];
+  /** How many people were harmed, by how badly, naming nobody. Left out when nobody was */
+  harm?: {
+    /** The worst that came of it for these people */
+    level: "first-aid" | "medical-treatment" | "days-away" | "permanent-harm" | "death";
+    /** How many people it came to this for */
+    people: number;
+  }[];
+  /** How far anything spilled or released got */
+  release_reached?: "contained" | "on-site" | "off-site";
+  /** The hazardous substance involved, by id */
+  substance?: string;
+  /** Whether the law asks for it to be written in the injury log */
+  recordable?: boolean;
+  /** Whether an authority must be told of it, and when it was */
+  report?: {
+    /** Whether the law asks for an authority to be told */
+    required: boolean;
+    /** The obligation that says so, by id. It names the authority */
+    obligation?: string;
+    /**
+     * When it must be told by, to the hour, because some limits are hours
+     * @format date-time
+     */
+    due_at?: string;
+    /**
+     * When it was told
+     * @format date-time
+     */
+    reported_at?: string;
+  };
+  /** The account of why it happened, by postmortem id */
+  postmortem?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** One APQC element's home for the six anatomy parts no other record holds (EE-302): purpose, outcome, practices, service offered, external links, and the control facts that no control record holds. One record per element, keyed by hierarchy id, under the function that owns the element, at packages/naive/src/functions/<function>/anatomy/<element>.json. An agent drafts it and the provenance says so; a person has not approved the wording. This is not anatomy-cell.schema.json, which is one cell of the Venture Anatomy Matrix (EE-157). packages/naive/src/checks/check-element-anatomy.ts holds each record to the PCF, the function, the practice files, the O*NET catalog and the control catalog. */
 export type ElementAnatomy = {
   /** The APQC hierarchy id, which is also the file name */
@@ -7794,6 +8364,86 @@ export type ElementRetirement = {
   replaced_by?: string;
   /** The person who approved the retirement */
   decided_by?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** What people do at one place when a fire, a spill, a storm or an injury puts them in danger: who takes charge, the steps from the alarm to going back in, the way out, the meeting place and the help to call. There is one for each place. At <business>/capabilities/emergency-plans/<id>.json (29 CFR 1910.38 emergency action plans; ISO 45001:2018 8.2 emergency preparedness and response). */
+export type EmergencyPlan = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows */
+  status?: "draft" | "in-review" | "approved" | "superseded" | "retired";
+  /** The one place it holds for, by the short name the business uses for it */
+  place: string;
+  /** The emergencies it covers */
+  emergencies: {
+    /** A short name for it, unique in this plan */
+    id: string;
+    /** What could happen, such as a fire */
+    what: string;
+    /** The risk it was judged under, by id. How likely and how bad stand there */
+    risk?: string;
+  }[];
+  /** The person, by id, or the role that takes charge */
+  in_charge: string;
+  /** The person, by id, or the role that takes charge when the first is away */
+  stands_in?: string;
+  /** Who takes charge of each part of the place, when it has parts */
+  areas?: {
+    /** The part of the place, such as a floor or a room */
+    area: string;
+    /** The person, by id, or the role that takes charge there */
+    in_charge: string;
+    /** Who takes charge there when the first is away */
+    stands_in?: string;
+  }[];
+  /** What is done, in order */
+  steps: {
+    /** A short name for the step, unique in this plan. A drill names it */
+    id: string;
+    /** Which part of the response it belongs to */
+    part: "report" | "raise-alarm" | "leave" | "shelter" | "shut-down" | "count-people" | "go-back-in" | "other";
+    /** What is done, and how people who cannot see, hear or move easily are reached */
+    do: string;
+    /** The person, by id, or the role that does it. Left out when everybody does */
+    who?: string;
+    /** The emergency the step is for, by its short name here. Left out when it is for all of them */
+    emergency?: string;
+  }[];
+  /** Each way out */
+  ways_out?: string[];
+  /** Where everybody meets once they are out */
+  meeting_place?: string;
+  /** Who outside is called */
+  outside_help?: {
+    /** Who is called, such as fire, police, ambulance or the gas company */
+    who: string;
+    /** The number to call */
+    number: string;
+  }[];
+  /** What must be at hand */
+  equipment?: {
+    /** The equipment, such as an extinguisher or a first aid kit */
+    what: string;
+    /** Where it is kept */
+    where: string;
+    /** The item on the asset register, by id, when it is there. Its inspections say when it was last checked */
+    asset?: string;
+  }[];
+  /** The person, by id, or the role that keeps the plan true */
+  owner?: string;
+  /**
+   * The day it is next read against the place as it then is
+   * @format date
+   */
+  review_due?: string;
+  /** The plan this one replaces, by id. The old one stays in force until a person approves this one */
+  supersedes?: string;
   /**
    * When it last changed
    * @format date
@@ -8571,6 +9221,47 @@ export type EngagementProgram = {
   updated?: string;
 };
 
+/** One activity, product, place or supplier of the business that touches the environment: what it does to air, water, land and the rest, how it scores against each criterion, whether that makes it significant, and who answers for it. At <business>/capabilities/environmental-aspects/<id>.json (ISO 14001 6.1.2 environmental aspects). */
+export type EnvironmentalAspect = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "active" | "retired";
+  /** The activity, product, place or supplier, and what about it touches the environment, such as heating the workshop */
+  name: string;
+  /** The record it comes from, as a route to a process, a product, a lease, an asset or a supplier */
+  source?: string;
+  /** What it does to the environment */
+  effects: {
+    /** What it touches */
+    on: "air" | "water" | "land" | "waste" | "resources" | "noise" | "wildlife" | "climate";
+    /** What it does there, good or bad. How much it amounts to is a metric reading */
+    what: string;
+  }[];
+  /** How it was judged, one line for each criterion */
+  scores?: {
+    /** What it is judged by, such as how often it happens or how much harm it does */
+    criterion: string;
+    /** From 1, the least, to 5, the most */
+    score: number;
+  }[];
+  /** Whether the business treats it as one that matters enough to act on */
+  significant?: boolean;
+  /** The person, by id, or the role that answers for the entry */
+  owner?: string;
+  /**
+   * The day the entry is next read again
+   * @format date
+   */
+  review_due?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** One frozen version of how a recipe is scored, at <pattern>.plan.json beside the recipe: the as-of points of each window, the horizon and the gap between windows, the read cut, the row weights, the margin a keep needs and the budgets. A person makes it with naive recipes plan (packages/naive/src/engine/recipes/eval-set.ts); its sha is on every experiment line, and its eval set is frozen at <venture>/_eval/<sha>/, a folder no agent reads through the router. The windows run training, a gap, dev, a gap, holdout, and the researcher sees the venture only as of read_cut. That the windows are ordered and purged is checked by the plan command, not by this schema. */
 export type EvalPlan = {
   $schema?: string;
@@ -8751,7 +9442,7 @@ export type ExchangeRate = {
   updated?: string;
 };
 
-/** One run of a continuity plan, planned against the plan's limits before anything is done: what it had to show, what it actually took, what was lost and which step failed. Anything touching live data, a customer or a production account is approved by a person first. At <business>/legal/exercises/<id>.json (ISO 22301:2019 clause 8.5, exercise programme). */
+/** One run of a continuity plan or an emergency plan, planned against the plan's limits before anything is done: what it had to show, what it actually took, what was lost and which step failed. Anything touching live data, a customer or a production account is approved by a person first. At <business>/legal/exercises/<id>.json (ISO 22301:2019 clause 8.5, exercise programme). */
 export type Exercise = {
   /** The business this record belongs to */
   venture?: string;
@@ -8759,7 +9450,9 @@ export type Exercise = {
   /** Where it stands in the run lifecycle; it starts planned and moves only along that lifecycle's rows */
   status?: "planned" | "approved" | "running" | "completed" | "failed" | "cancelled";
   /** The continuity plan id exercised */
-  plan: string;
+  plan?: string;
+  /** The emergency plan the drill tests */
+  emergency_plan?: string;
   title?: string;
   /** From a discussion to a live run, in order of how much it touches */
   kind: "walkthrough" | "tabletop" | "restore-test" | "failover" | "full";
@@ -8805,7 +9498,13 @@ export type Exercise = {
    * @format date
    */
   updated?: string;
-};
+} & ({
+  /** The continuity plan id exercised */
+  plan: string;
+} | {
+  /** The emergency plan the drill tests */
+  emergency_plan: string;
+});
 
 /** A phase's canonical exit criteria, at <venture>/strategy/exit-criteria/<phase>.json: what must be true to leave the phase, each serving a goal measure. The lifecycle gate (packages/naive/src/engine/lifecycle.ts) reads these; a criterion is met when a person says so. */
 export type ExitCriteria = {
@@ -11658,6 +12357,70 @@ export type InstructionFile = {
   updated?: string;
 };
 
+/** On this day, these policies would pay this much of these losses, and would not pay for that. It is one dated look. The next look is a new record that follows it. At <business>/legal/insurance-reviews/<id>.json (ISO 31000:2018 clause 6.5, risk treatment; APQC PCF 8.0 element 18129). */
+export type InsuranceReview = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows */
+  status?: "draft" | "in-review" | "approved" | "superseded" | "retired";
+  /**
+   * The day the cover was looked at. Every statement here is as of this day
+   * @format date
+   */
+  reviewed_on: string;
+  /** The look this one follows */
+  previous?: string;
+  /** Each loss the business could not bear alone, with what a policy would pay of it */
+  losses: {
+    /** The loss the business could not bear alone. How likely and how costly it is stays on the risk */
+    risk: string;
+    /** How much of it a policy would pay, read from the policy. A loss with none is written down */
+    cover: "full" | "part" | "none";
+    /** The policies that would pay */
+    contracts?: string[];
+    /** What the business would still pay */
+    gap?: string;
+  }[];
+  /** Each policy read for this review. Empty when the business has none */
+  policies: {
+    /** The policy. Its insurer, price and end date stay on the contract */
+    contract: string;
+    /** What it pays for, read from the policy */
+    pays_for?: string[];
+    /** What it does not pay for, read from the policy */
+    leaves_out?: string[];
+    /** The most it pays */
+    limit?: {
+      value: number;
+      currency: string;
+    };
+    /** What the business pays first */
+    deductible?: {
+      value: number;
+      currency: string;
+    };
+  }[];
+  /** Cover that a law, a lease or a contract makes the business carry */
+  required_cover?: {
+    /** The cover asked for, and how much of it */
+    what: string;
+    /** The obligation, lease or contract that asks for it, as a record route */
+    asked_by: string;
+    /** Whether a policy in force gives it */
+    met?: boolean;
+  }[];
+  /** What should change, each one something a person can say yes or no to */
+  should_change?: string[];
+  /** Where a person settled the changes */
+  decision?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** One tool or service a layer can use. Each layer lists its integrations in <layer>/tooling/integrations.json. Credentials are named, never stored. Entries under interface/ are interfaces, not integrations: they must reach at least three of the five other layers (EE-038) (packages/naive/src/checks/check-integrations.ts). Knowledge integrations with a connector are the connector registry (EE-037): a venture's knowledge/sources.json names them by id. */
 export type Integration = {
   id: string;
@@ -13162,6 +13925,52 @@ export type KnowledgeArticle = {
   };
   /** Where the kept copy sits and in what format */
   archive_location?: string;
+  /** Where a filled in or worked example is kept */
+  example?: string;
+  /** Who it is written for, and what they need or know that others do not */
+  readers?: string;
+  /** The language it is written in, as a BCP 47 tag such as en or es-MX */
+  language?: string;
+  /** The knowledge article it was adapted from */
+  made_from?: string;
+  /** The message every article adapted from this one must keep */
+  must_keep?: string;
+  /** Each part of the original that did not carry over */
+  differences?: {
+    /** The part of the original */
+    part: string;
+    /** What stands in its place, left out when nothing does */
+    instead?: string;
+    /** Why it did not carry over */
+    why: string;
+  }[];
+  /** The laws, contracts and policies it must meet */
+  governed_by?: string[];
+  /** What it states as fact, and what shows each */
+  claims?: {
+    /** The claim */
+    claim: string;
+    /** What shows it: a record as type/id, or the address of a published source */
+    source: string;
+  }[];
+  /** The words and pictures of others in it */
+  uses?: {
+    /** What is used, and whose it is */
+    what: string;
+    /** The raw source it was taken from, when there is one */
+    source?: string;
+    /** Why it may be used: a license open to all, permission given to the business, no right in force, or a right to quote */
+    ground: "open-license" | "permission" | "public-domain" | "quotation";
+    /** The contract that gives the permission, when there is one */
+    contract?: string;
+    /**
+     * The last day it may be used, when no contract says it
+     * @format date
+     */
+    until?: string;
+    /** The exact credit line that must appear */
+    credit?: string;
+  }[];
   /**
    * When it last changed
    * @format date
@@ -13924,6 +14733,93 @@ export type LegalMatter = {
       currency: string;
     };
   }[];
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** On this day, on these facts and these laws, this lawyer or adviser answered this legal question so. It is one answer, given on one day and never edited. A later answer is a new record that replaces it. At <business>/legal/legal-opinions/<id>.json (ABA Model Rule 2.1; Federal Rule of Evidence 502; APQC PCF 8.0 elements 11204 and 11051). */
+export type LegalOpinion = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** The legal question, in a sentence */
+  question: string;
+  /** Who asked */
+  asked_by?: string;
+  /** The legal matter it was asked under */
+  matter?: string;
+  /** The facts it rests on, one in each line. If one is wrong the answer may not hold */
+  facts: string[];
+  /** The country or state whose law applies, as an ISO 3166 code such as US or US-TX. */
+  place?: string;
+  /** The laws that bear on the question */
+  laws: {
+    /** A law that bears on it, cited to its section */
+    law: string;
+    /** What it asks for here */
+    asks?: string;
+    /** The duty, when it is in the register */
+    obligation?: string;
+  }[];
+  /** Who may have to answer for it, and what could be said against that */
+  liable?: {
+    /** Who may have to answer for it: the business, or a firm by name */
+    who: string;
+    /** The party, when it is somebody outside */
+    party?: string;
+    /** Why they may be liable */
+    ground: string;
+    /** What could be said in answer to that ground */
+    defense?: string;
+  }[];
+  /** What may have to be paid, each kind by itself */
+  owed?: {
+    /** What it would be owed for */
+    kind: "clean-up" | "compensation" | "fine" | "costs" | "other";
+    /** What it covers */
+    what?: string;
+    /** The least it may come to */
+    least?: {
+      value: number;
+      currency: string;
+    };
+    /** The most it may come to */
+    most?: {
+      value: number;
+      currency: string;
+    };
+  }[];
+  /** What the business could do, and which way is advised */
+  choices?: {
+    /** One thing the business could do */
+    choice: string;
+    /** What it risks */
+    risks?: string;
+    /** True for the choice that is advised */
+    advised?: boolean;
+  }[];
+  /** The answer in plain words, and why */
+  answer: string;
+  /** The best argument against the answer. */
+  against?: string;
+  /** How sure the answer is */
+  sureness: "settled" | "likely" | "open";
+  /** Who gave it: a party id, or a person or firm by name */
+  given_by: string;
+  /** True when a lawyer licensed to practice there gave it */
+  licensed_lawyer?: boolean;
+  /**
+   * The day it was given
+   * @format date
+   */
+  given_on: string;
+  /** True when it stays between lawyer and client, so it goes into nothing public */
+  privileged: boolean;
+  /** The earlier answer to the same question */
+  supersedes?: string;
   /**
    * When it last changed
    * @format date
@@ -15837,6 +16733,19 @@ export type Metric = {
   change_note?: string;
   /** The metric this one replaces */
   supersedes?: string;
+  /** What each level means, lowest first, when it is read on a scale of steps */
+  levels?: {
+    /** The value a reading takes at this level */
+    level: number;
+    /** What the level is called */
+    name: string;
+    /** What it looks like in this business */
+    looks_like?: string;
+    /** What must be true for the level to be reached */
+    proof: string;
+  }[];
+  /** The bet it was worked out to test, when there is one */
+  bet?: string;
   /**
    * When it last changed
    * @format date
@@ -16435,6 +17344,75 @@ export type NeedNowCondition = {
   at_least?: number;
   /** When the fact holds, the probability is lowered to this if it is higher */
   at_most?: number;
+};
+
+/** On this day this rule was judged to hold the business, or not to, for this reason. The same rule is judged again when the business or the rule changes, and each judgment is kept. At <business>/legal/obligation-assessments/<id>.json (ISO 37301:2021 clauses 4.5 and 4.6). */
+export type ObligationAssessment = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows */
+  status?: "draft" | "in-review" | "approved" | "superseded" | "retired";
+  /** The rule judged, cited so a reader can find it */
+  rule: string;
+  /**
+   * The day it was judged
+   * @format date
+   */
+  assessed_on: string;
+  /** Who judged it: a people record id, or the adviser by name. */
+  assessed_by: string;
+  /** What the rule asks of the business, in a sentence */
+  asks: string;
+  /** Whether the rule holds the business, and why */
+  reach: {
+    /** Whether it holds the business. `not-yet` is a rule still to come, or one the business will meet when it grows */
+    holds: "yes" | "in-part" | "no" | "not-yet" | "not-settled";
+    /** Why: where the business sells, what it makes, whom it employs or what it signed */
+    why: string;
+    /** The day or the event from which a rule that reads `not-yet` will hold, such as 2027-08-01 or the first hire */
+    from?: string;
+  };
+  /** The most the rule lets anyone do about one breach */
+  largest_penalty?: {
+    /** The most the rule itself lets anyone charge for one breach, when it names a sum */
+    sum?: {
+      value: number;
+      currency: string;
+    };
+    /** What else the rule allows, such as an order to stop */
+    otherwise?: string;
+  };
+  /** The record that carries the duty once the rule holds the business */
+  held_in?: {
+    /** The duty, once it is in the register. A rule that does not hold the business has none */
+    obligation?: string;
+    /** The permit whose conditions set it */
+    permit?: string;
+    /** The contract that sets it */
+    contract?: string;
+  };
+  /** Each thing in the business the rule touches */
+  touches?: {
+    /** What sort of thing it touches */
+    kind: "system" | "data" | "people" | "product" | "supplier" | "substance" | "unit" | "policy" | "control";
+    /** The thing it touches, as a record route */
+    record?: string;
+    /** The thing in a few words, when no record holds it; people as a group, never by name */
+    what?: string;
+  }[];
+  /** What meeting it is expected to cost, before a budget line exists for it */
+  cost_to_meet?: {
+    value: number;
+    currency: string;
+  };
+  /** The earlier judgment of the same rule */
+  supersedes?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
 };
 
 /** One entry of the venture's obligations register, its compliance calendar (ISO 37301:2021 clause 4.5, compliance obligations; APQC 11.2.2.2, identify applicable requirements), at legal/obligations/<id>.json (route legal/obligations/[id]): one duty the venture must meet by a date, such as a franchise tax, an annual report, a Form D, an 83(b) election, a licence renewal or a contract's notice date, with who imposes it, who owns it and what proves it was met. The agent prepares; a person files, signs and pays. The risk-and-compliance function owns it, and only the risk-and-compliance agent (role risk-and-compliance-agent) or a person writes it (writer function in packages/naive/src/records/data-model.json). */
@@ -17315,6 +18293,106 @@ export type OrgUnit = {
    * @format date
    */
   review_due?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** One change to how people work: how the work goes today and how it will go, what the change alters and leaves alone, which roles move, who speaks for it, and what helps it or holds it back. The project it points at holds its purpose, people in charge, dates and money, each group's stakeholder entry holds what the change does to that group, and the project's steps hold the work. It is completed when people work the new way, which can be long after the project ends. At <business>/capabilities/changes/<id>.json (ACMP Standard for Change Management (vision of the future state, impact, sponsorship, sustaining the change); Lewin's force field analysis for forces). */
+export type OrganizationalChange = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the program lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "active" | "on-hold" | "completed" | "cancelled";
+  /** The project that carries it, which holds its purpose, sponsor, manager, dates and money */
+  project: string;
+  /** How the work goes today, in the words of those who do it */
+  current_state?: string;
+  /** What is true once people work the new way, in a few sentences they can repeat */
+  future_state?: string;
+  /** What happens to the business if nothing is done */
+  if_not?: string;
+  /** Each thing the change alters: a process, unit, place, policy, system or piece of equipment */
+  covers?: {
+    /** The record route of the thing, or its name when it has no record */
+    what: string;
+    /** What becomes different about it */
+    how?: string;
+  }[];
+  /** What stays as it is, though somebody might expect it to change */
+  leaves_out?: string[];
+  /** Each role the change alters or ends, never naming the person who holds it */
+  roles?: {
+    /** The role as it is today, by id */
+    role: string;
+    /** The role its holders move to, by id. Left out when the role ends or it is not settled yet */
+    becomes?: string;
+  }[];
+  /** How people are helped through it: the method followed and the principles held to */
+  approach?: string;
+  /** What the team that designs the change may settle */
+  design_team?: {
+    /** Each kind of choice it may make itself */
+    decides?: string[];
+    /** Each kind of choice it must take to the sponsor */
+    asks_sponsor?: string[];
+  };
+  /** The part champions play in this change, the same for all of them */
+  champion_role?: {
+    /** What the champions together are there to achieve */
+    aim?: string;
+    /** What makes a good champion here, and how they are chosen */
+    chosen_for?: string;
+    /** Each thing a champion is asked to do */
+    does?: string[];
+    /** Each thing a champion does not decide */
+    may_not_decide?: string[];
+  };
+  /** The people who speak for the change among their own colleagues */
+  champions?: {
+    /** Their id in people/people.json */
+    person: string;
+    /** The stakeholder entries of the groups they speak for, by id */
+    covers?: string[];
+    /** Who leads the new way in that area, by people id, when it is not the champion */
+    leads?: string;
+    /** The working hours a month set aside for it */
+    hours_a_month?: number;
+    /**
+     * The day they and their manager both agreed
+     * @format date
+     */
+    agreed_on?: string;
+    /** Who takes over if they leave, by people id */
+    stand_in?: string;
+  }[];
+  /** Each thing that is true now and helps the change or holds it back. What may yet happen is a risk */
+  forces?: {
+    /** The thing in plain words, naming no person */
+    what: string;
+    /** Whether it helps the change or holds it back */
+    side: "helps" | "holds-back";
+    /** Where it comes from */
+    comes_from?: "people" | "money" | "time" | "tools" | "rules";
+    /** How strong it is today */
+    strength?: "weak" | "medium" | "strong";
+    /** How strong it has to be for the change to hold */
+    strength_needed?: "weak" | "medium" | "strong";
+    /** How easily it can be moved */
+    ease?: "easy" | "medium" | "hard";
+    /** Its place in the order they are worked on, 1 first */
+    rank?: number;
+    /** The project steps that strengthen it or lower it, by id */
+    steps?: string[];
+  }[];
+  /**
+   * The day the forces and the state of the change are next looked at
+   * @format date
+   */
+  next_review?: string;
   /**
    * When it last changed
    * @format date
@@ -18387,6 +19465,80 @@ export type People = {
   updated?: string;
 };
 
+/** One person's dated judgement of how well one thing did: a process, a project, a program, an area of work, a measure or a fix. It says what it was held against, what explains the result, what follows from it and what to keep, change or stop. It points at the readings it rests on and holds no figure of its own. A later judgement is a new record. At <business>/capabilities/performance-assessments/<id>.json (ISO 9004:2018 clause 10 (analysis and evaluation of an organization's performance)). */
+export type PerformanceAssessment = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** What was judged, in plain words */
+  subject: string;
+  /** The record it is about, as type/id, when there is one */
+  record?: string;
+  /**
+   * The first day of the period judged
+   * @format date
+   */
+  period_start?: string;
+  /**
+   * The last day of the period judged
+   * @format date
+   */
+  period_end?: string;
+  /**
+   * The day the judgement was made
+   * @format date
+   */
+  assessed_on: string;
+  /** The person or role who made it */
+  assessed_by: string;
+  /** What it was held against: a target, an earlier period, a standard or a comparison */
+  against?: string;
+  /** How well it did, or unclear when the facts do not settle it */
+  judgement: "met" | "partly-met" | "not-met" | "unclear";
+  /** How it stands in a few lines: what is strong and where it falls short */
+  summary?: string;
+  /** The metric readings it rests on */
+  readings?: string[];
+  /** The other records it rests on */
+  facts?: string[];
+  /** Each question that was asked to reach it */
+  answers?: {
+    /** The question */
+    question: string;
+    /** The answer */
+    answer: string;
+    /** What shows that the answer is right */
+    shown_by?: string;
+  }[];
+  /** What explains the result, events outside the business included */
+  causes?: {
+    /** Which problem or miss it explains, when there is more than one */
+    explains?: string;
+    /** The cause, as a condition and never a person */
+    cause: string;
+    /** What shows it, or how it was found */
+    shown_by: string;
+  }[];
+  /** What follows for the goal or the larger work if nothing changes */
+  leads_to?: string;
+  /** What to keep, change or stop, for a person to decide on */
+  advice?: {
+    /** What is advised */
+    do: "keep" | "change" | "stop";
+    /** What it is about, and what should be different */
+    what: string;
+    /** The reason for it */
+    why?: string;
+    /** How much it matters */
+    matters?: "low" | "medium" | "high";
+  }[];
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** One person's work over one period: the objectives they and their manager agreed on, what they did against each with examples, how both see it, what follows from it and what the person answered. A person signs it; a correction is a new review that replaces it, so what was said first stays readable. At <business>/people/performance-reviews/<id>.json (APQC PCF 8.0, 10470 Manage employee performance; ISO 9001:2015 7.3 awareness and 7.5.3 control of documented information; ISO 10018:2020 people engagement). */
 export type PerformanceReview = {
   /** The business this record belongs to */
@@ -18966,7 +20118,7 @@ export type Policy = {
   status?: "draft" | "in-review" | "approved" | "superseded" | "retired";
   title: string;
   /** The one subject it governs, so a reader finds the rule by topic instead of reading every policy */
-  topic: "treasury" | "accounting" | "budget" | "pricing" | "risk" | "security" | "privacy" | "ethics" | "labour" | "partner" | "service-delivery" | "maintenance" | "knowledge" | "compliance" | "it" | "other";
+  topic: "treasury" | "accounting" | "budget" | "pricing" | "risk" | "security" | "privacy" | "ethics" | "labour" | "partner" | "service-delivery" | "maintenance" | "knowledge" | "compliance" | "it" | "quality" | "other";
   /** What it is for, in a sentence (ISO 37301 5.2: appropriate to the purpose of the organisation) */
   purpose: string;
   /** Who and what it binds, and what it leaves out */
@@ -18988,6 +20140,8 @@ export type Policy = {
   limits?: {
     id: string;
     name: string;
+    /** The kind of risk the limit is for. Left out when the limit holds for every kind, or is not about risk */
+    kind?: "legal" | "regulatory" | "political" | "financial" | "operational" | "security" | "privacy" | "strategic" | "reputational" | "hazard";
     amount?: {
       value: number;
       currency: string;
@@ -19523,6 +20677,97 @@ export type PrioritizationModel = {
   }[];
   /** Who set the weights */
   set_by: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** One improvement of one process, from the first sight of the chance to the proof: what is not good enough, what is done differently, each small trial of it, the metric that shows whether it worked, and why it was kept or put back. A project carries the work when it is too big for daily work. At <business>/capabilities/process-improvements/<id>.json (ISO 9001:2015 clauses 10.1 and 10.3 (improvement); the plan, do, study, act cycle). */
+export type ProcessImprovement = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the improvement lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "applied" | "measured" | "kept" | "reverted";
+  /** The improvement in a few words */
+  title: string;
+  /** The process it improves */
+  process: string;
+  /** What is not good enough today and what it costs, in figures where there are any */
+  problem: string;
+  /**
+   * The day the chance was seen
+   * @format date
+   */
+  found_on?: string;
+  /** The person or role who saw it */
+  seen_by?: string;
+  /** The records that showed it, such as a metric reading, a benchmark or a finding */
+  seen_in?: string[];
+  /** Why the work goes as it does, as a condition and never a person */
+  cause?: string;
+  /** What is done differently */
+  change?: string;
+  /** What it is expected to bring, said as a guess */
+  brings?: string;
+  /** The time, money and people it would take */
+  takes?: string;
+  /** Its place among the improvements that wait, 1 first, as a person set it */
+  rank?: number;
+  /** The one person or role who answers for it */
+  owner?: string;
+  /**
+   * The day the change should be in the work
+   * @format date
+   */
+  due?: string;
+  /** The decision that chose it, put it off or dropped it */
+  decision?: string;
+  /** The project that carries the work, when one does */
+  project?: string;
+  /** Each time it was tried small first, in order */
+  trials?: {
+    /** The question this trial answers */
+    question: string;
+    /** What is expected to happen */
+    expects?: string;
+    /** What is done in the trial, in order */
+    steps?: string[];
+    /** The person or role who tries it */
+    by?: string;
+    /** On which part of the work, and with whom */
+    where?: string;
+    /**
+     * The first day of the trial
+     * @format date
+     */
+    from?: string;
+    /**
+     * The last day of the trial
+     * @format date
+     */
+    until?: string;
+    /** What happened, beside what was expected */
+    found?: string;
+    /** What a person chose to do after it */
+    next?: "keep" | "alter" | "drop";
+  }[];
+  /**
+   * The day the change took effect in the work
+   * @format date
+   */
+  changed_on?: string;
+  /** The metric that shows whether it worked */
+  metric?: string;
+  /**
+   * The day the result is judged
+   * @format date
+   */
+  judge_on?: string;
+  /** What it achieved, and why it is kept or put back */
+  verdict?: string;
   /**
    * When it last changed
    * @format date
@@ -20516,6 +21761,99 @@ export type ProjectStakeholderRegister = {
      */
     kept_on?: string;
   }[];
+  /** How hard the change hits them, on one scale for every entry */
+  impact?: "low" | "medium" | "high";
+  /** The org unit the group is, by id, when it is one */
+  unit?: string;
+  /** Each part of their work the change touches */
+  work_changes?: {
+    /** The step, tool or duty it touches */
+    part: string;
+    /** How it is done today */
+    now?: string;
+    /** How it will be done */
+    then?: string;
+    /** What about it stays the same */
+    stays?: string;
+  }[];
+  /** What they have been told, and when */
+  told?: {
+    /** What they were told */
+    what: string;
+    /**
+     * The day they were told
+     * @format date
+     */
+    on: string;
+  }[];
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** One piece of work of one project: what is done, who does it, when it is due, which steps come first and what it needs. The project holds the purpose, the money and the few dates that say where it stands. The plan of a project is drawn from its steps. At <business>/capabilities/project-steps/<id>.json (ISO 21502:2020 project management guidance; ISO 21511:2018 work breakdown structures (work package)). */
+export type ProjectStep = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the program lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "active" | "on-hold" | "completed" | "cancelled";
+  /** The project it is part of */
+  project: string;
+  /** What is done, as something a person can start */
+  what: string;
+  /** The person or role who does it */
+  by?: string;
+  /** The skill it takes */
+  skill?: string;
+  /**
+   * The day it is planned to start
+   * @format date
+   */
+  starts?: string;
+  /**
+   * The day it is due
+   * @format date
+   */
+  due?: string;
+  /** The steps that must be done first */
+  after?: string[];
+  /** The milestone of the project it leads to, by the id it has there */
+  milestone?: string;
+  /** The group of people it is for, when it is for one */
+  group?: string;
+  /** What it leaves behind once it is done */
+  output?: string;
+  /**
+   * The day the work was really done
+   * @format date
+   */
+  done_on?: string;
+  /** What it takes beside the people who do it */
+  needs?: {
+    /** The kind of thing needed */
+    kind: "money" | "people" | "material" | "equipment" | "information";
+    /** What is needed, and how much */
+    what: string;
+    /**
+     * The day it is needed from
+     * @format date
+     */
+    from?: string;
+    /**
+     * The day it is needed until
+     * @format date
+     */
+    until?: string;
+    /** The person, team or supplier who provides it */
+    provided_by?: string;
+    /** True while the business does not have it */
+    missing?: boolean;
+  }[];
+  /** What it keeps safe or running while the work goes on */
+  protects?: string;
   /**
    * When it last changed
    * @format date
@@ -20684,6 +22022,35 @@ export type Project = {
   closed_on?: string;
   /** Who runs the result once the work ends, which is seldom the manager */
   handed_to?: string;
+  /** What the project covers and what it leaves out */
+  scope?: {
+    /** What it covers, such as a process, a group, a period or a place */
+    in?: string[];
+    /** What it leaves out */
+    out?: string[];
+    /** Each limit it must keep beside money, hours and dates */
+    limits?: string[];
+    /** The person or role who may add something or take something out */
+    changed_by?: string;
+  };
+  /** What is running today that it will disturb */
+  touches?: {
+    /** The systems, devices and data stores */
+    systems?: string[];
+    /** The connections to systems outside */
+    connections?: string[];
+  };
+  /** What it takes for granted, so that a wrong guess can be seen */
+  assumes?: string[];
+  /** Who works on it beside the sponsor and the manager */
+  roles?: {
+    /** The part they play, such as the one who checks the work */
+    role: string;
+    /** The one who holds it, by their id in people/people.json */
+    person?: string;
+    /** What they answer for */
+    answers_for: string;
+  }[];
   /**
    * When it last changed
    * @format date
@@ -21229,6 +22596,47 @@ export type PurchaseOrder = {
     /** How it ended, in a sentence */
     settlement?: string;
   }[];
+};
+
+/** One trait of one product or process that must stay within limits: the need it answers, the lowest and highest value that is still good, the metric that shows it, the sample that is checked and the controls that keep it there. The figure aimed at is the target of that metric. At <business>/capabilities/quality-characteristics/<id>.json (ISO 9000:2015 quality characteristic; ISO 10005:2018 quality plans, which are drawn from these records). */
+export type QualityCharacteristic = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "active" | "retired";
+  /** The trait, in the customer's terms */
+  trait: string;
+  /** The product or process that must have it, as type/id */
+  of: string;
+  /** The need it answers, in the words of whoever has it */
+  need?: string;
+  /** The requirement that need became */
+  requirement?: string;
+  /** The metric that shows it, which also holds its unit and the figure aimed at */
+  metric?: string;
+  /** The lowest value that is still good, in the unit of its metric */
+  lowest?: number;
+  /** The highest value that is still good, in the unit of its metric */
+  highest?: number;
+  /** What must be true for it to pass, when it is not a figure */
+  accepted_when?: string;
+  /** What is checked, when not everything is */
+  sample?: {
+    /** How many are checked each time */
+    size?: number;
+    /** How they are picked, so that each one had its chance */
+    how?: string;
+    /** How often a sample is taken, such as once a shift or every fiftieth order */
+    every?: string;
+  };
+  /** The controls that keep it within its limits */
+  controls?: string[];
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
 };
 
 /** How good one product or material must be and how that is tested: each target with its figure, and for each the test, the sample, the line it passes at and who may do it. Inspections are judged against it, and a person approves it. At <business>/supply-chain/quality-standards/<id>.json (ISO 9001:2015 clauses 6.2 and 8.6; ISO 2859-1 for samples by attributes). */
@@ -22704,6 +24112,70 @@ export type ReturnAuthorisation = {
   updated?: string;
 };
 
+/** On this day this person looked back at what is done about this risk, and changed this for that reason. It is one dated look back, written once. At <business>/legal/risk-activity-reviews/<id>.json (ISO 31000:2018 clause 6.6, monitoring and review; NIST IR 8286A, inherent and residual risk). */
+export type RiskActivityReview = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** The risk looked back on. How likely and how costly it is now stays on the risk */
+  risk: string;
+  /**
+   * The day of the review
+   * @format date
+   */
+  reviewed_on: string;
+  /** Who did it */
+  reviewed_by: string;
+  /** Each thing done about the risk, and whether to keep it */
+  activities: {
+    /** One thing done about the risk */
+    what: string;
+    /** The control, when it is a standing one. Its tests say whether it works */
+    control?: string;
+    /** Whether it is worth what it costs */
+    worth_it?: boolean;
+    /** Why it is or is not worth keeping */
+    why?: string;
+  }[];
+  /** How the risk would stand with none of the activities, as ranges */
+  untreated?: {
+    /** The chance it happens in the next 12 months with none of the activities, as a 90% range of probabilities */
+    likelihood?: {
+      /** The low end of the chance with none of the activities, as a probability */
+      low: number;
+      /** The high end */
+      high: number;
+    };
+    /** What it would cost with none of the activities, as a 90% range */
+    impact?: {
+      /** The low end of the cost with none of the activities */
+      low: number;
+      /** The high end */
+      high: number;
+      /** The three letter currency code */
+      currency: string;
+    };
+  };
+  /** What was added, changed or stopped because of this review. Empty when nothing was */
+  changes?: {
+    /** What kind of change it is */
+    act: "added" | "changed" | "stopped";
+    /** What was added, changed or stopped */
+    what: string;
+    /** Why */
+    why: string;
+  }[];
+  /** What the plan should say from now on */
+  conclusion: string;
+  /** Where a person settled the changes, when they needed one */
+  decision?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** One entry of the venture's risk register (ISO 31000:2018 clauses 6.4 to 6.6: risk assessment, risk treatment, monitoring and review), at legal/risks/<id>.json (route legal/risks/[id]): what could happen, why, what it would cost, who owns it and what the venture does about it. Likelihood and impact are 90% ranges, not ordinal scores (Hubbard, The Failure of Risk Management; Cox 2008), so expected loss can be computed and compared. The impact cites a source or is marked an estimate, and expected loss carries the same label (EE-212). Every live risk has a person owner and a review date. The risk-and-compliance function owns it, and only the risk-and-compliance agent (role risk-and-compliance-agent) or a person writes it (writer function in packages/naive/src/records/data-model.json). */
 export type Risk = {
   /** The risk's id, the file name without .json */
@@ -22714,8 +24186,8 @@ export type Risk = {
   cause: string;
   /** What it would do to the venture */
   consequence: string;
-  /** The kind of risk. hazard is harm from an accident or from nature, such as a fire, a storm or an injury */
-  category: "legal" | "regulatory" | "financial" | "operational" | "security" | "privacy" | "strategic" | "reputational" | "hazard";
+  /** The kind of risk. political is unrest, a change of government or an act of one that is not a rule the business has to meet; a rule is regulatory. hazard is harm from an accident or from nature, such as a fire, a storm or an injury */
+  category: "legal" | "regulatory" | "political" | "financial" | "operational" | "security" | "privacy" | "strategic" | "reputational" | "hazard";
   /** The person who owns the risk's treatment, by people record id or role */
   owner: string;
   /** The chance it happens in the next 12 months, as a 90% range of probabilities */
@@ -23025,6 +24497,50 @@ export type RouteAliases = {
     /** Why it moved, cited by decision id */
     note?: string;
   }[];
+};
+
+/** The business reads these sources for new rules on this subject, this often, and last did so on this day. It is one standing arrangement for each subject, kept current. Each reading is a change to it on the timeline. At <business>/legal/rule-watches/<id>.json (ISO 37301:2021 clause 4.5). */
+export type RuleWatch = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "active" | "retired";
+  /** The subject of law watched, in the business's own words */
+  subject: string;
+  /** The governments and agencies whose rules count for this subject */
+  rule_makers?: {
+    /** A government or agency whose rules count, by name */
+    name: string;
+    /** Where its rules reach, as an ISO 3166 code such as US or US-TX */
+    jurisdiction?: string;
+  }[];
+  /** Where new rules are read */
+  sources: {
+    /** Where its rules are read, by name */
+    name: string;
+    /** The address it is read at */
+    url: string;
+  }[];
+  /** The role that reads the sources */
+  reader?: string;
+  /** How often they are read */
+  how_often: "weekly" | "monthly" | "quarterly" | "annual";
+  /** The last time the sources were read, and what came of it */
+  last_read?: {
+    /**
+     * The day they were last read
+     * @format date
+     */
+    on: string;
+    /** The duties added or changed because of it. Empty when nothing new was found */
+    obligations: string[];
+  };
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
 };
 
 /** One leave, given inside the business, to start one dangerous job at one place for a set number of hours: the dangers, how each machine is shut off and who holds the keys, who does the work, which tools were found sound, who said it may start and who may stop it, and that all was clear before the machine ran again. What an authority allows is a permit. What the job is and what it costs is on its work order. At <business>/assets/safe-work-permits/<id>.json (HSE HSG250 permit-to-work systems, Figure 1; 29 CFR 1910.147(d) to (f) lockout, release and group lockout; 29 CFR 1910.146(f) entry permit). */
@@ -23701,7 +25217,7 @@ export type Segment = {
   updated?: string;
 };
 
-/** One client engagement, at service-delivery/engagements/<id>.json (route service-delivery/engagements/[id]): the client, the offer it delivers, each deliverable with its acceptance criteria and due date, approved and pending change requests, the budget and the status. It follows APQC PCF 5.3 (deliver service to customer: initiate, execute and complete service delivery). The work itself runs as handoffs, which the engagement lists by id. The service-delivery function owns it, and only the service-delivery agent (role service-delivery-agent) or a person writes it. Signing the statement of work is a legal-or-terms decision, and the engagement only records that it was signed. */
+/** One client engagement, at service-delivery/engagements/<id>.json (route service-delivery/engagements/[id]): the client, the offer it delivers, each deliverable with its acceptance criteria and due date, approved and pending change requests, the budget and the status. It follows APQC PCF 5.4 (deliver service to customer: initiate, execute and complete service delivery). The work itself runs as handoffs, which the engagement lists by id. The service-delivery function owns it, and only the service-delivery agent (role service-delivery-agent) or a person writes it. Signing the statement of work is a legal-or-terms decision, and the engagement only records that it was signed. */
 export type ServiceEngagement = {
   /** The engagement's id, the file name without .json */
   id: string;
@@ -23720,10 +25236,138 @@ export type ServiceEngagement = {
    */
   start?: string | null;
   /**
-   * The planned end, or the actual end once closed
+   * The planned end. The day the job really closed is closed_on, so the plan is not lost
    * @format date
    */
   end?: string | null;
+  /** The signed contract, by id. Its terms, dates, price and file stay there */
+  contract?: string;
+  /** The meetings held on the job, by id: the kick-off, the reviews */
+  meetings?: string[];
+  /** What the client wants for its own business from the job, set at the start and answered at the close */
+  objectives?: {
+    id: string;
+    /** The result, in the client's words */
+    statement: string;
+    /** The figure that shows it */
+    measure?: string;
+    /** What the figure counts */
+    unit?: string;
+    /** Where the figure is read */
+    source?: string;
+    /** Where the figure stands before the work */
+    baseline?: {
+      value: number;
+      /**
+       * @format date
+       */
+      as_of?: string;
+    };
+    /** Where the figure should get to */
+    target?: number;
+    /**
+     * When the client means to reach it, which is usually after the job ends
+     * @format date
+     */
+    due?: string;
+    /** Who answers for it on the client's side: a stakeholder or a role */
+    owner?: string;
+    /** Whether it was met, answered when the job is reviewed */
+    result?: "met" | "partly" | "missed" | "too-early";
+    /** What the answer rests on: a record id or a link */
+    evidence?: string;
+  }[];
+  /** How this job will be done, and where it departs from the offer's own procedure */
+  approach?: string;
+  /** What must be in place before work starts, or before a deliverable goes in, on either side */
+  readiness?: {
+    id: string;
+    /** The thing, in plain words */
+    what: string;
+    /** What sort of thing it is. people: someone of the client's. A place of ours with nobody in it is an assignment without a holder */
+    kind?: "people" | "access" | "tool" | "data" | "compliance";
+    /** Which side has to have it ready */
+    by: "us" | "client";
+    /** The deliverable that waits for it, by its id on this engagement. Absent: the start of the job waits for it */
+    deliverable?: string;
+    /** The route of the record the check was read from, when there is one */
+    record?: string;
+    /**
+     * The day it was found to be in place, or arrived from the client. Absent: it is not ready yet
+     * @format date
+     */
+    ready_on?: string;
+    /** Who found it to be in place: a person or a role */
+    checked_by?: string;
+    /** Who will close the gap */
+    owner?: string;
+    /**
+     * When it has to be ready
+     * @format date
+     */
+    due?: string;
+  }[];
+  /** Each place on the job, who fills it and when. A place with no holder is an open gap, and starts is the day it must be filled by. Free hours and overfull weeks are worked out across jobs and never stored */
+  assignments?: {
+    id: string;
+    /** The role, by id */
+    role: string;
+    /** What it answers for on this job */
+    does?: string;
+    /** The one person, digital worker, supplier or piece of equipment that fills it */
+    holder?: {
+      kind: "person" | "worker" | "supplier" | "fixed-asset";
+      id: string;
+    };
+    /** The deliverables it works on, by their ids on this engagement. The one that answers for a deliverable is its owner */
+    deliverables?: string[];
+    /** What the place takes on this job */
+    skills?: {
+      /** The skill, by id */
+      skill: string;
+      /** The level the work needs, by its number on the skill */
+      level?: number;
+    }[];
+    /**
+     * @format date
+     */
+    starts?: string;
+    /**
+     * The day it is due to be free
+     * @format date
+     */
+    ends?: string;
+    /** The hours a week it gives this job */
+    hours_per_week?: number;
+    /** The requisition that asks for the help, by id, when the place is filled from outside. The supplier's order is reached through it */
+    requisition?: string;
+    /**
+     * The day it was really released
+     * @format date
+     */
+    released_on?: string;
+  }[];
+  /** The rules for dealing with this client, beyond the business's standing policy */
+  engagement_rules?: string[];
+  /** Each yes a side gave, dated. The plan as it was approved is this record as it stood at that moment, so no second copy is kept */
+  approvals?: {
+    id: string;
+    /** What was approved */
+    of: "plan" | "change" | "start";
+    /** The change approved, by its id on this engagement */
+    change?: string;
+    side: "us" | "client";
+    /** Who approved it: a person of ours or of theirs, by id */
+    by: string;
+    /**
+     * @format date-time
+     */
+    at: string;
+    /** The decision record behind our own yes, by id */
+    decision?: string;
+    /** The artifact or interaction that shows it, by id */
+    proof?: string;
+  }[];
   deliverables: {
     id: string;
     description: string;
@@ -23734,10 +25378,52 @@ export type ServiceEngagement = {
      */
     due?: string | null;
     status: "planned" | "in-progress" | "delivered" | "accepted" | "rejected";
+    /** The term of the contract it meets, by its id in contract.terms */
+    term?: string;
+    /** The assignment that answers for it, by its id on this engagement. What a person is meant to achieve on the job is the deliverables they own */
+    owner?: string;
+    /** The planned hours, skill by skill, where they differ from what the offer says one sale takes or the work is custom */
+    effort?: {
+      /** The skill, by id */
+      skill: string;
+      /** The planned hours */
+      hours: number;
+    }[];
+    /** Where it goes: the client's site, system or person */
+    place?: string;
+    /**
+     * The day it was handed over, beside due, the day it was promised
+     * @format date
+     */
+    delivered_on?: string;
+    /** How to go back if it fails once in place, and until when that is possible */
+    rollback?: string;
+    /** What the client is left with to run it */
+    left_with?: {
+      /** What sort of thing it is */
+      kind: "guide" | "access" | "training" | "source";
+      /** The thing, in plain words */
+      what: string;
+      /** A link or an artifact id. Never a password or a key */
+      where?: string;
+    }[];
+    /** Each time the client judged it, oldest first, so the reason for a rejection outlives the acceptance after it. status agrees with the last one */
+    reviews?: {
+      /**
+       * The day it was judged
+       * @format date
+       */
+      on: string;
+      accepted: boolean;
+      /** Who judged it for the client: a party or a stakeholder by id */
+      by: string;
+      /** Why. A no always says */
+      reason?: string;
+    }[];
     /** The evidence record that shows the client accepted it */
     evidence?: string;
   }[];
-  /** Change requests (APQC 5.3.2.4 to 5.3.2.5): every scope change, with its effect on price and date, approved before the work */
+  /** Change requests (APQC 5.4.2.4 to 5.4.2.5): every scope change, with its effect on price and date, approved before the work */
   changes?: {
     id: string;
     change: string;
@@ -23745,6 +25431,21 @@ export type ServiceEngagement = {
     price_impact?: number;
     /** Days added to (or, negative, removed from) the end date */
     days_impact?: number;
+    /** Why it is needed: the fault found, or the new wish behind it */
+    reason?: string;
+    /** Which side asked for it */
+    requested_by?: "us" | "client";
+    /**
+     * The day it was asked for
+     * @format date
+     */
+    requested_on?: string;
+    /** The deliverables it touches, by their ids on this engagement */
+    deliverables?: string[];
+    /** Hours of work added (or, negative, removed), which is what a fixed-price change costs a small team */
+    hours_impact?: number;
+    /** What the client loses if the answer is no */
+    if_not_made?: string;
     status: "requested" | "approved" | "rejected";
   }[];
   price_model?: "fixed" | "value" | "time-and-materials" | "retainer" | "subscription";
@@ -23755,12 +25456,38 @@ export type ServiceEngagement = {
   /** The ids of the handoffs that carry the work (operations/handoffs/<id>.json) */
   handoffs?: string[];
   status: "proposed" | "active" | "paused" | "closed" | "cancelled";
-  /** The close review (APQC 5.3.3): what went well, why anything overran, what can be reused, the client's feedback */
+  /** The close review (APQC 5.4.3): what went well, why anything overran, what can be reused, the client's feedback */
   review?: string;
+  /** What is still to be settled or done on either side that is no deliverable, from the first review of the contract to after the job closes */
+  open_items?: {
+    id: string;
+    /** What is left to do */
+    item: string;
+    /** Who has it: a person, or a role at the client */
+    owner: string;
+    /**
+     * @format date
+     */
+    due?: string;
+    /**
+     * The day it was done. Absent, with no dropped_because: it is still open
+     * @format date
+     */
+    done_on?: string;
+    /** Why it will not be done after all */
+    dropped_because?: string;
+  }[];
+  /**
+   * The day the job was declared closed
+   * @format date
+   */
+  closed_on?: string;
+  /** Who declared it closed: a person or a role */
+  closed_by?: string;
   note?: string;
 };
 
-/** One promise about how well a service is delivered: the targets it is measured against, the hours they hold in, what is left out and what the customer gets when a target is missed. One record is the standard promise for an offer, or the promise made to one customer. At <business>/service-delivery/service-levels/<id>.json (ISO/IEC 20000-1:2018 8.3.3 service level management). */
+/** One promise about how well a service is delivered: the targets it is measured against, the hours they hold in, what is left out and what the customer gets when a target is missed. One record is the standard promise for an offer, or the promise made to one customer. At <business>/business/service-levels/<id>.json (ISO/IEC 20000-1:2018 8.3.3 service level management). */
 export type ServiceLevel = {
   /** The business this record belongs to */
   venture?: string;
@@ -23774,23 +25501,53 @@ export type ServiceLevel = {
   offer?: string;
   /** The customer id, when the promise is made to one customer rather than to everyone on the offer */
   customer?: string;
+  /** The IT service id, when the promise is about a service that IT runs for the business */
+  service?: string;
   /** What is promised, each measurable and each with the way it is measured */
-  targets: {
+  targets: ({
     id: string;
     /** What is measured, in plain words (uptime, time to first answer, time to fix) */
     measures: string;
-    /** The line it must meet, as it is written to the customer (99.5 percent, 4 working hours) */
-    target: string;
+    /** The line it must meet, as it is written to the customer (99.5 percent, 4 working hours), when no figure can stand for it */
+    target?: string;
     /** The period the target is read over */
     window?: "day" | "week" | "month" | "quarter" | "year";
     /** How it is measured and from which record or tool */
     method?: string;
-  }[];
+    /** The metric that reads it, by id. Its readings are what was delivered, and its bands say how near a miss is */
+    metric?: string;
+    /** The line as figures, for code to compare a reading with; the sentence the customer reads is written from it. Give this or target, never both. Whether it was met is worked out and never stored */
+    threshold?: {
+      comparison: "at-least" | "at-most";
+      value: number;
+      /** The unit the reading is in (percent, working hours) */
+      unit: string;
+    };
+    /** What one miss of this target is worth to whoever it was promised to */
+    remedy?: {
+      /** Money back, the work done again, more time, or something else */
+      kind: "credit" | "repeat" | "extension" | "other";
+      value?: number;
+      /** What value counts (percent of the month's fee, days) */
+      unit?: string;
+    };
+  } & ({
+    /** The line it must meet, as it is written to the customer (99.5 percent, 4 working hours), when no figure can stand for it */
+    target: string;
+  } | {
+    /** The line as figures, for code to compare a reading with; the sentence the customer reads is written from it. Give this or target, never both. Whether it was met is worked out and never stored */
+    threshold: {
+      comparison: "at-least" | "at-most";
+      value: number;
+      /** The unit the reading is in (percent, working hours) */
+      unit: string;
+    };
+  }))[];
   /** When the targets hold, with the time zone (Monday to Friday, 9 to 5 Central) */
   service_hours?: string;
   /** What does not count against a target (planned maintenance, an outage the customer caused, a third party down) */
   exclusions?: string[];
-  /** What the customer gets when a target is missed (a service credit, a free month, an extension) */
+  /** How a remedy is claimed and what holds for every target; what one miss of one target is worth is on the target */
   remedy?: string;
   /** How often performance against the targets is reviewed with whoever it was promised to */
   review_cycle?: "monthly" | "quarterly" | "half-yearly" | "yearly";
@@ -23802,6 +25559,20 @@ export type ServiceLevel = {
    * @format date
    */
   effective_to?: string;
+  /** What the people who use the service must do for the promise to hold (report a fault by the help page, keep a device up to date) */
+  user_duties?: string[];
+  /** Who said yes to it, one line for each side */
+  agreed?: {
+    /** The side that gives the service, or the side that gets it */
+    side: "gives" | "gets";
+    /** Who said yes */
+    by: string;
+    /**
+     * The day they said it
+     * @format date
+     */
+    on: string;
+  }[];
   /** The person or role who answers for it */
   owner?: string;
   /**
@@ -23836,12 +25607,54 @@ export type ServiceOffer = {
   runbook?: string;
   /** The product card this offer belongs to, by id, when the venture keeps one */
   product?: string;
+  /** What one sale of this service takes, skill by skill. Set beside the forecast it gives the hours the business will need, which is worked out and never stored */
+  skills?: {
+    /** The skill, by id */
+    skill: string;
+    /** The level the work needs, by its number on the skill */
+    level?: number;
+    /** The usual hours of this skill that one sale takes. duration_days is elapsed time, not work */
+    hours?: number;
+  }[];
+  /** The process this service is delivered by, by id. Its steps, checks and roles live there, and the runbook is the document made from it */
+  process?: string;
+  /** What limits the service, each in the words a customer would be told. How much the business can carry in a week is not one of these */
+  constraints?: {
+    /** volume: how much one sale can take, such as people in a session. place: where. hours: when. technology: what it works on. notice: how far ahead it must be asked for */
+    kind: "volume" | "place" | "hours" | "technology" | "notice";
+    /** The limit, in a sentence */
+    limit: string;
+  }[];
+  /** Each place the work needs, as a need and not as an address */
+  places?: {
+    /** What is done there */
+    used_for: string;
+    /** How many people it must hold at once */
+    people?: number;
+    /** Whether what is said or shown there must not be heard or seen by others */
+    private?: boolean;
+    /** What it must be close to, or kept apart from */
+    near?: string;
+  }[];
+  /** The equipment and software the work needs, as a need and not as the thing the business owns */
+  equipment?: {
+    /** The thing, in plain words */
+    what: string;
+    quantity?: number;
+  }[];
+  /** Who answers for the service: a person by id, or a role */
+  owner?: string;
+  /**
+   * When it is next decided whether to keep, change or retire it
+   * @format date
+   */
+  review_due?: string;
   /** offered once a person has approved it for sale */
   status: "draft" | "offered" | "retired";
   note?: string;
 };
 
-/** One request from someone inside the business for something the IT side provides: access to a system, a device, a piece of software, an answer or a small standard change. A person approves it, and it is fulfilled or cancelled. At <business>/it/service-requests/<id>.json (ISO/IEC 20000-1:2018 8.6.2 service request management). */
+/** One request from someone inside the business for something another part of it provides: access to a system, a device, a piece of software, an answer or a small standard change from IT, or a hazard put right, training, leave or cover. A person approves it, and it is fulfilled or cancelled. At <business>/it/service-requests/<id>.json (ISO/IEC 20000-1:2018 8.6.2 service request management). */
 export type ServiceRequest = {
   /** The business this record belongs to */
   venture?: string;
@@ -23850,8 +25663,8 @@ export type ServiceRequest = {
   status?: "draft" | "submitted" | "approved" | "rejected" | "fulfilled" | "cancelled";
   title: string;
   /** What is being asked for */
-  kind: "access" | "equipment" | "software" | "information" | "standard-change" | "other";
-  /** What is wanted and why */
+  kind: "access" | "equipment" | "software" | "information" | "standard-change" | "hazard" | "training" | "leave" | "cover" | "other";
+  /** What is wanted and why. A request about leave or cover says what is needed and from which day to which, and never why a person is away */
   description: string;
   /** The person id in people/people.json who asked, or the role that asked */
   requested_by?: string;
@@ -23865,6 +25678,8 @@ export type ServiceRequest = {
   connection?: string;
   /** The role the access or equipment is for, when it is asked for a role rather than a person */
   role?: string;
+  /** The obligation or policy that gives the person a right to it, when one does. A request about leave names neither the person's reason nor the rule: the leave of absence holds the right */
+  entitled_by?: string;
   /**
    * @format date
    */
@@ -23896,6 +25711,480 @@ export type ServiceRequest = {
   assigned_to?: string;
   /** Who or what holds it up, when something does */
   waiting_on?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** One delivery of a service that is delivered again and again, such as a visit, a session or a job: when it is due, for which customer, on which service system, who did it, what stopped it, and why it fell short when it did. Work delivered once, with its own deliverables, is a service engagement. At <business>/service-delivery/service-runs/<id>.json (ISO/IEC 20000-1:2018 service level management; ISO 8601-1:2019 dates and times). */
+export type ServiceRun = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the service-run lifecycle; it starts due and moves only along that lifecycle's rows */
+  status?: "due" | "done" | "missed" | "interrupted";
+  /** The service offer id it delivers */
+  offer: string;
+  /** The service system id it runs on */
+  system: string;
+  /** The customer id it is for */
+  customer: string;
+  /** The sales order id it was sold under */
+  sales_order?: string;
+  /**
+   * When it should start
+   * @format date-time
+   */
+  due: string;
+  /**
+   * When it should be over
+   * @format date-time
+   */
+  due_end?: string;
+  /** Each time it was given another time before it began */
+  moved?: {
+    /**
+     * When it was due before
+     * @format date-time
+     */
+    from: string;
+    /**
+     * The day it was moved
+     * @format date
+     */
+    on: string;
+    /** Who asked for the move */
+    asked_by: "customer" | "business" | "supplier";
+    /** Why it was moved */
+    why?: string;
+  }[];
+  /** Where it is delivered, when that is not the customer's usual place */
+  place?: string;
+  /** Who did it, by their id in people/people.json */
+  performers?: string[];
+  /** The supplier id, when someone outside did it */
+  supplier?: string;
+  /**
+   * When it really began
+   * @format date-time
+   */
+  started_at?: string;
+  /**
+   * When it was really over
+   * @format date-time
+   */
+  ended_at?: string;
+  /** Each time it was stopped part way */
+  interruptions?: {
+    /**
+     * When it stopped
+     * @format date-time
+     */
+    at: string;
+    /**
+     * When it went on, if it did
+     * @format date-time
+     */
+    until?: string;
+    /** What stopped it */
+    what: string;
+  }[];
+  /** How it fell short of what was promised, written when it was missed, stopped or below a service level */
+  shortfall?: {
+    /** What the customer did not get */
+    what: string;
+    /** Who the cause lies with. A customer who was not there is not owed a remedy */
+    caused_by: "business" | "customer" | "supplier" | "other";
+    /** Why it happened, as far as it is known */
+    cause?: string;
+    /** The service level id it fell short of */
+    service_level?: string;
+    /** The id of the target inside that service level */
+    target?: string;
+  };
+  /** What shows it was delivered, or the evidence record id */
+  evidence?: string;
+  /** Anything the next performer should know, with nothing private about the customer */
+  note?: string;
+  /** The steps of the service's own procedure that were carried out on this run */
+  steps_done?: {
+    /** The step, by its id in the process the offer follows, or in plain words */
+    step: string;
+    done: boolean;
+    /** Why it was left out or done another way */
+    note?: string;
+  }[];
+  /** The party id of who said, for the customer, that they received it */
+  confirmed_by?: string;
+  /**
+   * The day they said so
+   * @format date
+   */
+  confirmed_on?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** One version of the solution worked out for one customer, or for the business's own staff when the customer is inside: what it must work within, what it does and does not do, its parts and how far each has come, the steps, cost, people and time it takes, and what fell short and is to be changed. A new version replaces the old one. At <business>/business/service-solutions/<id>.json (ISO/IEC 20000-1:2018 (a new or changed service is planned and designed from its requirements); ISO/IEC/IEEE 29148:2018 (the setting a solution works in and its limits); ISO 9001:2015 6.2.2, 8.3.6 and 10 (a plan, a change to a design, and correcting what fell short); APQC PCF 8.0 3.5.3.7, 5.4.2, 8.5.4.1.2 and 8.5.5.1.2). */
+export type ServiceSolution = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows */
+  status?: "draft" | "in-review" | "approved" | "superseded" | "retired";
+  /** What the solution is called */
+  title: string;
+  /** Which version this is, counted from 1 */
+  version: number;
+  /** The service solution id of the version it replaces */
+  replaces?: string;
+  /** The opportunity id, when it is worked out for a bid */
+  opportunity?: string;
+  /** The service engagement id it is delivered in */
+  engagement?: string;
+  /** Which needs it answers */
+  meets?: {
+    /** The customer requirement id */
+    requirement: string;
+    /** What in the solution answers it */
+    how?: string;
+    /** The id of the deliverable on the service engagement that answers the need */
+    deliverable?: string;
+    /** Whether the solution as designed meets the need. A need with no answer has not been judged */
+    met?: "yes" | "partly" | "no";
+    /** What the need asks for that the solution does not give, when it is met partly or not */
+    missing?: string;
+    /** The passage of the customer's document the judgment rests on, with the document's name and the place in it */
+    passage?: string;
+    /** The product capability id that meets the need */
+    capability?: string;
+  }[];
+  /** Where things stand now, and why that is not good enough */
+  today?: string;
+  /** What it must work within */
+  setting?: {
+    /** What sort of thing it is */
+    kind: "place" | "people" | "system" | "rule";
+    /** The place, people, system or rule, and what it asks of the solution */
+    what: string;
+    /** The obligation id, when it is a legal rule */
+    obligation?: string;
+    /** What passes between it and the solution, when it is a system of the customer's */
+    passes?: string;
+  }[];
+  /** What the solution does, and the work, places and people it covers */
+  does: string[];
+  /** What it does not do or leaves out */
+  does_not?: string[];
+  /** What it is made of */
+  parts?: {
+    /** A short name for the part */
+    id: string;
+    /** What the part is */
+    name: string;
+    /** What sort of part it is */
+    kind?: "process" | "software" | "equipment" | "document" | "people" | "other";
+    /** Whether it is made, bought or already there */
+    got: "built" | "bought" | "in-hand";
+    /** How it fits with the other parts, and what passes between them */
+    joins?: string;
+    /**
+     * The day by which it is needed
+     * @format date
+     */
+    needed_by?: string;
+    /**
+     * The day work on it began, once it has
+     * @format date
+     */
+    started_on?: string;
+    /**
+     * The day it was ready, once it is
+     * @format date
+     */
+    ready_on?: string;
+    /** The process id that says how the work runs, when the part is a process */
+    process?: string;
+    /** The configuration item id, once an IT part exists */
+    configuration_item?: string;
+    /** What this part does */
+    does?: string;
+    /** The id of the deliverable on the service engagement that it belongs to */
+    deliverable?: string;
+    /** Why it is made, bought or taken from what is in hand */
+    why?: string;
+    /** The requisition id that asks for it, when it is bought. The order and its price are reached through it */
+    requisition?: string;
+    /** The handoff id of the work that makes it, when it is made */
+    handoff?: string;
+  }[];
+  /** The way the work will be done */
+  approach?: {
+    /** The way, in a few sentences */
+    how: string;
+    /** Why it suits this customer's job */
+    suits: string;
+  };
+  /** What the customer receives. Once there is an engagement, each becomes a deliverable on it */
+  hands_over?: {
+    /** A short name for it */
+    id: string;
+    /** What they receive */
+    what: string;
+    /** Whether the customer has to approve it */
+    approves: boolean;
+  }[];
+  /** How it is put in place, or how the old gives way to the new */
+  steps?: {
+    /** A short name for the step */
+    id: string;
+    /** What is done */
+    what: string;
+    /** The role id that does it */
+    role?: string;
+    /** Who does it, by people record id */
+    person?: string;
+    /** The skill id it takes */
+    skill?: string;
+    /**
+     * By when
+     * @format date
+     */
+    due?: string;
+    /** The steps that must be finished first */
+    after?: string[];
+    /**
+     * The day it was done
+     * @format date
+     */
+    done_on?: string;
+    /** How many days it takes */
+    days?: number;
+    /** The id of the deliverable on the service engagement that the step belongs to */
+    deliverable?: string;
+  }[];
+  /** What it takes */
+  takes?: {
+    /** What it is expected to cost */
+    cost?: {
+      value: number;
+      currency: string;
+    };
+    /** The people it takes */
+    people?: {
+      /** The role id */
+      role: string;
+      /** How many people */
+      count: number;
+      /** How many days of work from them all */
+      days?: number;
+      /** The skill id the work takes */
+      skill?: string;
+      /** How many hours of work from them all */
+      hours?: number;
+      /** The hours by week or by month, in order */
+      spread?: {
+        /**
+         * The first day of the week or month
+         * @format date
+         */
+        starts: string;
+        per: "week" | "month";
+        hours: number;
+      }[];
+    }[];
+    /** The tools and systems it uses */
+    tools?: string[];
+    /** The suppliers it relies on */
+    suppliers?: string[];
+    /** How many days it takes from start to finish */
+    days?: number;
+    /** Who agreed that these people and this time can be promised */
+    agreed?: {
+      /** The people record id of who agreed */
+      by: string;
+      /**
+       * @format date
+       */
+      on: string;
+    }[];
+  };
+  /** What it takes for granted, the staffing included */
+  assumptions?: {
+    /** What is assumed */
+    what: string;
+    /** What would show that it is no longer true */
+    sign?: string;
+    /** Who changes the plan then, by people record id */
+    owner?: string;
+    /** What changes if it proves wrong */
+    if_wrong?: string;
+    /** The id of the objective on the service engagement that rests on it */
+    objective?: string;
+  }[];
+  /** What lets people see it before they have it */
+  previews?: {
+    /** What sort of preview it is */
+    kind: "name" | "sample" | "written-promise" | "demonstration";
+    /** What they are shown */
+    what: string;
+    /** The artifact id of what they are shown */
+    artifact?: string;
+  }[];
+  /** What falls short in it, and what should be different */
+  shortfalls?: {
+    /** A short name for it */
+    id: string;
+    /** What falls short, or what a new choice asks */
+    short: string;
+    /** The evidence id that shows it */
+    evidence?: string;
+    /** Which part of the business or the solution must change */
+    touches?: "people" | "skills" | "policy" | "technology" | "market" | "solution";
+    /** How it is now */
+    from?: string;
+    /** How it should be */
+    to?: string;
+    /** Its place in the order, 1 being first */
+    rank?: number;
+    /** Why it comes at that place */
+    why_then?: string;
+    /** Who takes it on, by people record id */
+    owner?: string;
+    /** The decision record id of the person who agreed to the change */
+    decision?: string;
+    /** What was done about it */
+    answer?: string;
+    /**
+     * The day it was settled
+     * @format date
+     */
+    closed_on?: string;
+  }[];
+  /** The party id of the customer it is for; left out when it serves the business's own staff */
+  party?: string;
+  /** How it works in use, one short walk-through each */
+  scenarios?: {
+    /** A short name for it */
+    id: string;
+    /** Whether it is an ordinary day or one on which something fails */
+    when: "normal" | "failure";
+    /** What happens, from the first act to the end */
+    goes: string;
+  }[];
+  /** What the judgment that it meets the needs rests on */
+  rests_on?: {
+    kind: "calculation" | "prototype" | "trial" | "experience";
+    /** What it showed */
+    shows: string;
+    /** The artifact id of the calculation, the prototype or the result */
+    artifact?: string;
+  }[];
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** What one service offer is delivered on: the tools, assets, places, suppliers and people it needs, who owns each part, whether each part is in place, and how much it can carry. A person puts it live after it was tried, and a run is only made on a live one. A new plan for an offer that is already served is a second record beside the live one, so customers are served while it is made ready. At <business>/service-delivery/service-systems/<id>.json (ISO/IEC 20000-1:2018 service management system). */
+export type ServiceSystem = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the system lifecycle; it starts draft and moves only along that lifecycle's rows */
+  status?: "draft" | "planned" | "turned-down" | "starting" | "live" | "held" | "retired";
+  /** What people call it */
+  name: string;
+  /** The service offer id it delivers */
+  offer: string;
+  /** What the offer cannot be delivered without, one line per part */
+  parts: {
+    id: string;
+    /** What the offer promises that this part is there for, each in the offer's own words */
+    needed_for: string[];
+    /** What sort of part it is */
+    kind: "connection" | "fixed-asset" | "lease" | "supplier" | "role" | "other";
+    /** The connection id, when it is a tool or an account */
+    connection?: string;
+    /** The fixed asset id, when the business owns it */
+    fixed_asset?: string;
+    /** The lease id, when it is rented */
+    lease?: string;
+    /** The supplier id, when someone outside provides it */
+    supplier?: string;
+    /** The role that must be filled, when it is a person's work */
+    role?: string;
+    /** What it is, in plain words, when no record holds it yet */
+    other?: string;
+    /** The person or role who answers for it, when it is not whoever answers for the whole system */
+    owner?: string;
+    /**
+     * When it must be in place
+     * @format date
+     */
+    ready_by?: string;
+    /** The last look at whether it is in place and can be reached */
+    check?: {
+      passed: boolean;
+      /**
+       * The day it was checked
+       * @format date
+       */
+      on: string;
+      /** What was checked and what was seen, or the evidence record id */
+      evidence?: string;
+    };
+  }[];
+  /** What the business had in use when the parts were last chosen, as type/id. Code writes it, so something new is looked at once */
+  considered?: string[];
+  /** The most it can carry as planned. The demand it is held against is computed and never written here */
+  capacity?: {
+    amount: number;
+    /** What is counted, such as visits, sessions or jobs */
+    unit: string;
+    /** The period it is counted over */
+    per: "day" | "week" | "month";
+    /** The id of the part that is reached first */
+    limited_by?: string;
+  };
+  /** Why a person last turned the plan down, in their words */
+  turned_down?: string;
+  /** Why the plan was last written again and what is no longer in it, in plain words. Code writes it, and the person asked to agree reads it */
+  changed?: string;
+  /** What is known to be missing or too small, in plain words, when the plan does not cover the demand */
+  gap?: string;
+  /** The last run of the offer's own procedure on a test case, before customers depend on it */
+  trial?: {
+    /**
+     * The day it was tried
+     * @format date
+     */
+    on: string;
+    passed: boolean;
+    /** What was seen, or the evidence record id */
+    evidence?: string;
+    /** The id of the part that failed, when one did */
+    failed_part?: string;
+    /** The test case it was tried on: what was asked of the service, and what should come out */
+    tried: string;
+  };
+  /** What failed or is missing, while it is held */
+  held_because?: string;
+  /**
+   * The day a person put it live
+   * @format date
+   */
+  live_since?: string;
+  /** The service system id this one takes over from */
+  replaces?: string;
+  /** The person or role who answers for the whole system */
+  owner?: string;
   /**
    * When it last changed
    * @format date
@@ -27427,6 +29716,12 @@ export type TrainingPlan = {
     priority?: "first" | "next" | "later";
     /** What shows this gap is closed: what the person does on the real task, and how well */
     good_when?: string;
+    /** The obligation or risk that calls for it, when a law or a hazard does */
+    required_by?: string;
+    /** When it falls due: when a person starts, when the hazard or the work changes, every year or every three years. The next day is worked out from the training record */
+    repeats?: "on-hire" | "on-change" | "yearly" | "every-three-years";
+    /** The job it is for, when it is for everyone who holds that job and not for people named one by one */
+    role?: string;
   }[];
   /** ISO 10015 designing and planning: one way to close each need */
   actions?: {

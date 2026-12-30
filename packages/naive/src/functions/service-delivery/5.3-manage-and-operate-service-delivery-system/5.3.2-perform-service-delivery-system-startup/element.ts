@@ -9,12 +9,13 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { SystemTemplate } from "../../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E5_3, E5_3_3, E5_4_2, E5_4_3 } from "../../handles.ts";
-import { FunctionSwitchControl, ServiceDeliveryAgent, ServiceSystem } from "../../../shared/owed.ts";
+import { FunctionSwitchControl, ServiceDeliveryAgent } from "../../../shared/owed.ts";
 import { E4_4_5 } from "../../../supply-chain/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { ServiceOffer } from "../../../../records/types/service-offer.record.ts";
+import { ServiceSystem } from "../../../../records/types/service-system.record.ts";
 
 const GoLiveDecision = owed("go-live", "decision", "a decision kind with no module yet", "go live");
 const ServiceSystemPlanCompleted = owed("service-system-plan-completed", "trigger", "an event with no module yet", "a planned service system is complete");

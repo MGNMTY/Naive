@@ -6,6 +6,7 @@ import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from ".
 import { CapabilitiesAgent, QualityPlan } from "../../../../../shared/owed.ts";
 import { People } from "../../../../../../records/types/people.record.ts";
 import { Process } from "../../../../../../records/types/process.record.ts";
+import { QualityCharacteristic } from "../../../../../../records/types/quality-characteristic.record.ts";
 import { Skill } from "../../../../../../records/types/skill.record.ts";
 import { TrainingPlan } from "../../../../../../records/types/training-plan.record.ts";
 import { TrainingRecord } from "../../../../../../records/types/training-record.record.ts";
@@ -13,7 +14,7 @@ import { TrainingRecord } from "../../../../../../records/types/training-record.
 // APQC PCF 8.0, element 17479, name: "Define required competencies"
 // APQC PCF 8.0, element 17479, definition: "Defining the competencies required for developing quality controls. Define the required competencies including compliance management, audit management, and document control and document management."
 // Ours, printed from the slots below, name: "Define each competence of the people who check quality"
-// Ours, printed from the slots below, definition: "Define each competence of the people who check quality, so that the business knows what the people who check quality can be relied on to do, what must be bought or learned, and what others cannot easily copy. The one who has the ability is stated by the skill record. The result it reaches is stated by the quality plan record. It has been shown by the skill record and the training record. What keeps others from copying it is stated by nothing, because checking quality is needed in every business and is not meant to set this one apart. It rests on the quality plan record, the people record and the training record. It is kept up by the training plan record. It starts when a process is published, a requirement is accepted in Products or support cases on one product cross a line. It reads the quality plan and process records. It is held to the values and decision rights records. The capabilities agent performs it. It writes the quality plan record."
+// Ours, printed from the slots below, definition: "Define each competence of the people who check quality, so that the business knows what the people who check quality can be relied on to do, what must be bought or learned, and what others cannot easily copy. The one who has the ability is stated by the skill record. The result it reaches is stated by the quality plan record. It has been shown by the skill record and the training record. What keeps others from copying it is stated by nothing, because checking quality is needed in every business and is not meant to set this one apart. It rests on the quality plan record, the people record and the training record. It is kept up by the training plan record. It starts when the quality plan record is written. It reads the quality characteristic, quality plan and process records. It is held to the values and decision rights records. The capabilities agent performs it. It writes the quality characteristic record."
 export const e13_3_1_3_4: Element = {
   id: "13.3.1.3.4", level: 5, parent: E13_3_1_3,
   pcf_id: 17479,
@@ -26,9 +27,10 @@ export const e13_3_1_3_4: Element = {
     rests_on: proposed([{ record: QualityPlan }, { record: People }, { record: TrainingRecord }], TEMPLATE_DRAFT),
     upkeep: proposed({ record: TrainingPlan }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: QualityPlan, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([{ record: QualityCharacteristic, type: "stored", place: "inside" }], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
+    { record: QualityCharacteristic, place: "inside" },
     { record: QualityPlan, place: "inside" },
     { record: Process, place: "inside" },
   ], CONTRACT_CHOICE),

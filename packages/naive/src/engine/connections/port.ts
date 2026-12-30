@@ -67,6 +67,10 @@ export class Outside extends Context.Service<Outside, {
   /** How long after it left a call is taken to be able to land. Naive's own choice, made with
    *  https://nango.dev/docs/guides/platform/limits in view. */
   static readonly LANDS_WITHIN = "3 minutes";
+  /** The longest pause, in milliseconds, that a call waits out by itself. A longer one is told at once. */
+  static readonly WAITS_FOR = 20_000;
+  /** How often a change is tried again after such a pause. */
+  static readonly TRIES_AGAIN = 2;
 }
 
 /** A service as a business connects it: the words of its connection record, and the job that says whose account it is. */
@@ -108,6 +112,8 @@ export class Connections extends Context.Service<Connections, {
 
 const told = (e: unknown): NaiveError => isNaiveError(e) ? e : new CannotRun({ message: `the business's connections cannot be reached: ${e instanceof Error ? e.message : String(e)}`, cause: e });
 const unreadable = (service: string) => new NoAnswer({ service, message: `${service} answered in a form Naive cannot read` });
+/** A pause short enough to wait out here. */
+const pauses = (e: ConnectionError): e is NotTaken & { readonly wait: number } => e._tag === "NotTaken" && e.wait !== null && e.wait <= Outside.WAITS_FOR;
 /** How often a second asker looks whether the first one's call has ended. */
 const LOOK = "300 millis";
 
@@ -230,9 +236,15 @@ export const ConnectionsLive = Layer.effect(Connections, Effect.gen(function* ()
 
   const change = <I, O, K>(who: Session, connection: string, job: ChangeJob<I, O, K>, c: Change<I>): Effect.Effect<K, ConnectionError> => {
     const { asks, standing, earlier, go } = oneChange(who, connection, job, c, true);
-    return ending(Effect.gen(function* () {
+    // The try of another call just ended with nothing made. That one may wait and try again, so only a change that was turned down for good is told so.
+    const theirsWasNotMade = Effect.flatMap(standing, (now) => {
+      const why = { service: job.service, message: now?.why ?? "the same change, asked for a moment ago, was not made" };
+      return Effect.fail(now?.state === "failed" && !now.again ? new TurnedDown(why) : new NotTaken({ ...why, wait: null }));
+    });
+    const once = Effect.gen(function* () {
       const was = yield* standing, done = was ? yield* earlier(was) : Option.none<K>();
       if (Option.isSome(done)) return done.value;
+      if (was?.state === "calling" && !was.over) return yield* theirsWasNotMade;
       const seen: Effect.Effect<string | null, ConnectionError> = c.covers ?? Effect.succeed(null);
       const covers = yield* seen.pipe(Effect.catch((e) => Effect.gen(function* () {
         // What a person saw may be gone because the same change was made while this one was reading it.
@@ -245,8 +257,12 @@ export const ConnectionsLive = Layer.effect(Connections, Effect.gen(function* ()
       if (began.stands.state === "failed") return yield* new TurnedDown({ service: job.service, message: began.stands.why ?? "it was turned down" });
       // Another call asked for the same change a moment ago.
       const theirs = yield* earlier(began.stands);
-      return Option.isSome(theirs) ? theirs.value : yield* new TurnedDown({ service: job.service, message: "the same change, asked for a moment ago, was not made" });
-    })).pipe(Effect.withSpan("naive.connection.call", span(job, true)));
+      if (Option.isSome(theirs)) return theirs.value;
+      return yield* theirsWasNotMade;
+    });
+    // The tool did nothing and said how long to wait. Each call that leaves is written down as one of its own (reaching an outside tool, part 3).
+    const tries = (left: number): Effect.Effect<K, ConnectionError> => Effect.catch(once, (e) => left > 0 && pauses(e) ? Effect.andThen(Effect.sleep(e.wait), tries(left - 1)) : Effect.fail(e));
+    return ending(tries(Outside.TRIES_AGAIN)).pipe(Effect.withSpan("naive.connection.call", span(job, true)));
   };
 
   const became = Effect.fnUntraced(function* <I, O, K>(who: Session, connection: string, job: ChangeJob<I, O, K>, c: Pick<Change<I>, "key" | "input">) {

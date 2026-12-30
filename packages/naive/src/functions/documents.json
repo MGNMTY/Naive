@@ -4845,6 +4845,28 @@
           "optional": true
         },
         {
+          "id": "limits",
+          "title": "The limits on each offer",
+          "from": "service-delivery/offers/*.json",
+          "as": "table",
+          "items": "constraints",
+          "columns": [
+            {
+              "title": "Offer",
+              "field": "^name"
+            },
+            {
+              "title": "Kind",
+              "field": "kind"
+            },
+            {
+              "title": "Limit",
+              "field": "limit"
+            }
+          ],
+          "optional": true
+        },
+        {
           "id": "service-levels",
           "title": "Service levels",
           "from": "support/policy.json",
@@ -5111,6 +5133,154 @@
           "optional": true
         },
         {
+          "id": "people",
+          "title": "Who does what",
+          "from": "service-delivery/engagements/*.json",
+          "as": "table",
+          "items": "assignments",
+          "columns": [
+            {
+              "title": "Engagement",
+              "field": "^title"
+            },
+            {
+              "title": "Place",
+              "field": "role"
+            },
+            {
+              "title": "Answers for",
+              "field": "does"
+            },
+            {
+              "title": "Filled by",
+              "field": "holder.id"
+            },
+            {
+              "title": "From",
+              "field": "starts"
+            },
+            {
+              "title": "Hours a week",
+              "field": "hours_per_week"
+            }
+          ],
+          "optional": true
+        },
+        {
+          "id": "readiness",
+          "title": "What must be ready first",
+          "from": "service-delivery/engagements/*.json",
+          "as": "table",
+          "items": "readiness",
+          "columns": [
+            {
+              "title": "Engagement",
+              "field": "^title"
+            },
+            {
+              "title": "What",
+              "field": "what"
+            },
+            {
+              "title": "Whose side",
+              "field": "by"
+            },
+            {
+              "title": "Due",
+              "field": "due"
+            },
+            {
+              "title": "Ready on",
+              "field": "ready_on"
+            },
+            {
+              "title": "Checked by",
+              "field": "checked_by"
+            }
+          ],
+          "optional": true
+        },
+        {
+          "id": "client-rules",
+          "title": "How we deal with our clients",
+          "from": "service-delivery/engagements/*.json",
+          "field": "engagement_rules",
+          "as": "list",
+          "optional": true
+        },
+        {
+          "id": "promises",
+          "title": "What we promised",
+          "from": "business/service-levels/*.json",
+          "as": "table",
+          "items": "targets",
+          "columns": [
+            {
+              "title": "Service level",
+              "field": "^name"
+            },
+            {
+              "title": "What is measured",
+              "field": "measures"
+            },
+            {
+              "title": "Promise in words",
+              "field": "target"
+            },
+            {
+              "title": "Promise in figures",
+              "field": "threshold.comparison"
+            },
+            {
+              "title": "Figure",
+              "field": "threshold.value"
+            },
+            {
+              "title": "Unit",
+              "field": "threshold.unit"
+            },
+            {
+              "title": "Over",
+              "field": "window"
+            },
+            {
+              "title": "If missed",
+              "field": "remedy.kind"
+            }
+          ],
+          "optional": true
+        },
+        {
+          "id": "open-items",
+          "title": "What is still open",
+          "from": "service-delivery/engagements/*.json",
+          "as": "table",
+          "items": "open_items",
+          "columns": [
+            {
+              "title": "Engagement",
+              "field": "^title"
+            },
+            {
+              "title": "Item",
+              "field": "item"
+            },
+            {
+              "title": "Owner",
+              "field": "owner"
+            },
+            {
+              "title": "Due",
+              "field": "due"
+            },
+            {
+              "title": "Done on",
+              "field": "done_on"
+            }
+          ],
+          "optional": true
+        },
+        {
           "id": "safety",
           "title": "When something goes wrong",
           "write": "What a team member does when a client reports pain, an injury or a health change, and who they tell."
@@ -5243,6 +5413,28 @@
           "from": "service-delivery/offers/*.json",
           "field": "prerequisites",
           "as": "list",
+          "optional": true
+        },
+        {
+          "id": "limits",
+          "title": "The limits on the services",
+          "from": "service-delivery/offers/*.json",
+          "as": "table",
+          "items": "constraints",
+          "columns": [
+            {
+              "title": "Service",
+              "field": "^name"
+            },
+            {
+              "title": "Kind",
+              "field": "kind"
+            },
+            {
+              "title": "Limit",
+              "field": "limit"
+            }
+          ],
           "optional": true
         },
         {
