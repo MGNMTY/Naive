@@ -56,7 +56,7 @@ import { Recording } from "../src/groundwork/use.ts";
 import * as requirements from "./requirement-state.ts";
 import { phaseRead, type PhaseRead } from "./roadmap-exit.ts";
 import { verified, viewFolder, wellFormedAgreement } from "./preflight.ts";
-import { mainRef, repository } from "../src/where.ts";
+import { listAt, mainRef, repository } from "../src/where.ts";
 
 /** The plan: its phases, and the agreement behind the set of items it holds. */
 export const PLAN = "docs/master/roadmap/plan.json";
@@ -632,7 +632,7 @@ const required = Effect.fn("roadmap-state.required")(function* (reader: Reader, 
 export const readFacts = Effect.fn("roadmap-state.readFacts")(function* (root: string, ref: string, r: Roadmap) {
   const folders = lines(yield* git(root, ["ls-tree", "--name-only", ref, "docs/master/"])).map((p) => p.slice("docs/master/".length));
   // gap-table/ holds one shard per subject with no gap table yet; a ref from before the split holds gap-table.json.
-  const shards = lines(yield* git(root, ["ls-tree", "-r", "--name-only", ref, "packages/daedalus/src/checks/gap-table/"]).pipe(Effect.orElseSucceed(() => ""))).filter((f) => f.endsWith(".json"));
+  const shards = lines(yield* git(root, ["ls-tree", "-r", "--name-only", ref, listAt("packages/daedalus/src/checks/gap-table/")]).pipe(Effect.orElseSucceed(() => ""))).filter((f) => f.endsWith(".json"));
   const missing = new Set<string>();
   if (shards.length > 0) {
     const read = yield* Effect.forEach(shards, (f) => git(root, ["show", `${ref}:${f}`]).pipe(Effect.flatMap((text) => json(f, text))), READS);
@@ -641,7 +641,7 @@ export const readFacts = Effect.fn("roadmap-state.readFacts")(function* (root: s
       if (typeof m === "string") missing.add(m);
     }
   } else {
-    const gap = yield* git(root, ["show", `${ref}:packages/daedalus/src/checks/gap-table.json`]).pipe(Effect.option);
+    const gap = yield* git(root, ["show", `${ref}:${listAt("packages/daedalus/src/checks/gap-table.json")}`]).pipe(Effect.option);
     for (const m of gap._tag === "Some" ? ((yield* json("gap-table.json", gap.value)) as { missing?: string[] }).missing ?? [] : []) missing.add(m);
   }
   const ledger = lines(yield* git(root, ["ls-tree", "--name-only", ref, "docs/debt/not-built/"]));
