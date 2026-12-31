@@ -60,6 +60,7 @@ flowchart LR
 | Command | What it does there |
 |---|---|
 | `daedalus init` | Writes what is missing, and nothing the second time |
+| `daedalus init --workflow` | Writes GitHub's workflow file too, which has GitHub run the next two commands on each pull request. It needs a `pnpm-lock.yaml` or a `package-lock.json`. In a repository that is set up already, `.github` has to stand in the manifest's `allowedTopLevelFolders`; it says so when it does not |
 | `daedalus check all --text --base <commit> --head <commit>` | Runs every rule that applies, and prints what failed and the counts |
 | `daedalus preflight` | Refuses a change to code that has no plan, or that changes a locked test |
 | `daedalus state` | Says where a build stands |
@@ -70,3 +71,5 @@ flowchart LR
 A repository starts with few rules and takes on one more with each part it adopts.
 With no `--base`, `preflight` and `state` compare a change with the first of `origin/main`, the remote's own default branch, `main` and `master` that exists. `check all` picks no commit by itself: without the two commits, a rule that compares them could not run.
 The change that first brings `daedalus.manifest.json` needs no plan; a later change to a setting does.
+That first change may bring the workflow as well, and no other workflow. `init-workflow-test.ts` holds this.
+The workflow only reads the repository. To have GitHub hold back a merge until it passes, a person makes the check required in the repository's settings.
