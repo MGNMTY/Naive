@@ -49,7 +49,7 @@
     "acceptance": [
       "packages/daedalus/scripts/ship/lesson-as-issue-test.ts"
     ],
-    "skeleton": "b6d0f07211000000000000000000000000000000",
+    "skeleton": "4759d2b649d04af2e44d656457c634df8d2612d9",
     "frozen": [
       "packages/daedalus/scripts/ship/lesson-as-issue-test.ts"
     ],
