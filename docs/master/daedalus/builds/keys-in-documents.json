@@ -66,7 +66,7 @@
     "acceptance": [
       "packages/daedalus/scripts/preflight-keys-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "849330c7e899c15478d73c15b7fc8946c90075fa",
     "frozen": [
       "packages/daedalus/scripts/preflight-keys-test.ts"
     ],
