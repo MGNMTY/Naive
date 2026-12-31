@@ -23,7 +23,7 @@
       }
     ],
     "decided": "both",
-    "decided_by": "EE-505"
+    "decided_by": "cmsg_01TRojivaFzywKqAKrsycdv8BUeydWkFB4KPRdarNQvaBV"
   },
   "outside": [],
   "constraints": [
@@ -102,7 +102,7 @@
     "acceptance": [
       "packages/daedalus/scripts/ship/first-pass-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "eb5362c35199471556700ba8b37c0afe14e2deaf",
     "frozen": [],
     "agreed_by": "EE-505"
   }

@@ -17,7 +17,7 @@ It is an umbrella over parts that already exist. It owns four things of its own:
 | Verification method | analysis: [`docs/master/daedalus/models/qms`](../models/qms/README.md), TLC 1.7.4, one holding config and three breaking |
 | Evidence | [the model](../models/qms/QMS.tla), [its runs](../models/qms/README.md), [the canary cases](../../../../packages/daedalus/corpus/cases/model-qms.json) |
 | Encoded as schema | no |
-| Implemented | partly: the stations' checks, the required checks, the merge queue, the verifier and the canary corpus are built; the criterion and station fields, the andon, the measures and the review are designed only |
+| Implemented | partly: the stations' checks, the required checks, the merge queue, the verifier and the canary corpus are built; the criterion and station fields, the andon, the count of escapes and the review are designed only; the yield, the pushes after the first run and the time to merged are read by [`first-pass.ts`](../../../../packages/daedalus/scripts/ship/README.md#how-fast-it-ships) |
 | Sources | Torian, 2026-12-22: 05:06Z why pull requests fail after they open, 05:29Z a goal of 100% and its concept family, 05:41Z BASED and SMART, 06:29Z design this part as a quality management system and give systems an optional proper name, 06:34Z validation as the standards define it, 06:37Z goals for validation, 06:39Z bitemporal time (cmsg_01TRojivaFzywKqAKrsycdv88sqgVNT8FHKq8DqoVPN7eh) |
 
 ## Stakeholders and concerns
@@ -65,7 +65,7 @@ Inspect at the source, not at the end (Shingo). A defect is caught at the statio
 |---|---|---|
 | **Structure** | Two fields on a rule, `criterion` and `station`; the goal records of the policy and objectives | The rule record of the rule registry; the goal record type |
 | **Behavior** | A change's way through the stations, and the andon: main green or red, the queue open or held ([Models](#models)) | One event stream: forge observations |
-| **Function** | `escapeOf(nonconformity, rule) -> station gap`, `firstPassYield(pulls, window)`, `review(week) -> report` | Merged pull requests, failures with their stations |
+| **Function** | `escapeOf(nonconformity, rule) -> station gap`, `firstPassYield(pulls)`, `review(week) -> report` | Merged pull requests, failures with their stations |
 | **Effects** | One: the queue holds while main is red | The forge port |
 | **Derivation** | Yield, rework, escapes and lead time, computed on every read as of a valid time and a record time | Pull requests, failures and their two times |
 | **Authority** | Only Torian signs the policy and objectives, settles a goal, makes a rule required or moves a rule's station later | Signed acts through the door |
@@ -78,7 +78,7 @@ Inspect at the source, not at the end (Shingo). A defect is caught at the statio
 |---|---|
 | **Structure** | A rule in the registry gains `criterion`, the part of perfect it checks, and `station`, the earliest station that must run it. Nothing else stores them. The policy is a root goal, the objectives its children. The rule record is designed in [the rule registry](../rule-registry/README.md#the-record-shape); a goal is `packages/naive/src/records/goal.schema.json`. |
 | **Behavior** | The change moves editing, in CI, queued, main; each station can send it back to editing. The andon is two states of main, green and red; the queue merges only while main is green. Checked in [`models/qms`](../models/qms/README.md). |
-| **Function** | An escape is a nonconformity whose station is later than its rule's station. First-pass yield counts the last 50 merged pull requests that needed no push after their first CI run. The review lists each objective's measures, the open nonconformities and the lessons that climbed a rung. The pull requests are read the way `packages/daedalus/scripts/ship/pr-watchdog.ts` reads them. |
+| **Function** | An escape is a nonconformity whose station is later than its rule's station. First-pass yield counts the last 50 merged pull requests that needed no push after their first CI run. The review lists each objective's measures, the open nonconformities and the lessons that climbed a rung. The first CI run is the first pushed head whose tests were judged, so a draft's heads come before it. A pull request with no such run counts in the window and not as right. The pull requests are read by `packages/daedalus/scripts/ship/first-pass.ts`. |
 | **Effects** | The andon is one Effect program at the merge queue's entry point: while main is red, the queue holds. Processes start through `packages/naive/src/core/effect/process.ts`. |
 | **Derivation** | Every measure is computed, never stored, as of a valid time and a record time. A rule's state is derived beside `checkState` in `packages/daedalus/src/kinds.ts`. |
 | **Authority** | The policy and objectives are goal records; a person moves them through the goal lifecycle. Only a person makes a rule required or moves its station later. The goal lifecycle is `packages/naive/src/engine/goals.ts`. |
@@ -235,6 +235,6 @@ A defect that appears only because main moved after the push is caught by the me
 ## Open work
 
 1. The `criterion` and `station` fields go into the rule registry's record shape, which is `not built`.
-2. The andon, the yield reader and the weekly review are `not built`.
+2. The andon and the weekly review are `not built`.
 3. Three criteria with no rule: validation from use, code matching its model, and tests that can fail. Each needs its own design.
 4. The optional proper name and the required class term go into the architecture standard's system node.
