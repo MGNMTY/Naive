@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-30-essence-own-words",
+  "date": "2026-12-30",
+  "about": "The checklists of the four things a build is use Essence's own words (EE-788). Question: why were they reworded? The agents took the standard's terms to forbid its words in a public repository, and Torian decided otherwise. Delete: our wording of every item and state description, and the hand-kept list of items left out. Simplify: the standard's words are one file, and each item has one answer beside it. Accelerate: nothing runs twice. Automate: the types refuse an item with no answer, and a test fails when a word changes.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/essence/**",
+      "verdict": "keep",
+      "why": "The standard's words, its notice, and the answers to each item."
+    },
+    {
+      "paths": "packages/daedalus/scripts/essence-state.ts",
+      "verdict": "keep",
+      "why": "The command prints the standard's item where a change has no build record."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the new test."
+    },
+    {
+      "paths": "docs/decisions/EE-788.json",
+      "verdict": "add",
+      "why": "The decision."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/**",
+      "verdict": "keep",
+      "why": "The build record, and the corrections of two locked tests."
+    },
+    {
+      "paths": "docs/master/roadmap/**",
+      "verdict": "keep",
+      "why": "Every build record is listed by a roadmap item."
+    }
+  ]
+}

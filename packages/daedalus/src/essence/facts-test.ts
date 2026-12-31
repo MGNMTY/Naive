@@ -4,13 +4,15 @@
  */
 import assert from "node:assert/strict";
 import test from "node:test";
-import { thingsOf } from "./build-things.ts";
-import { ASKED_FROM, factsOf, linesOf, type Seen } from "./facts.ts";
+import { JUDGED, thingsOf, type JudgedItem } from "./build-things.ts";
+import { ASKED_FROM, factsOf, itemLinesOf, ITEMS_FROM, linesOf, type Seen } from "./facts.ts";
 
 const seen: Seen = {
   record: { id: "essence-states", realizes: ["kernel/the-machine"], five_step: "2026-12-28-essence-states", decisions: ["EE-727"], spec: { version: 1, kinds: [], effect: [], edge_cases: [], acceptance: ["packages/statechart/src/alpha-test.ts"], skeleton: "ad3217568e", frozen: [], agreed_by: "EE-727" } },
   planLine: true, readiness: "ready", planned: "2026-12-28", rank: 2,
   github: { claimed: true, preflight: false, testsPass: true, verifier: "pass", merged: false },
+  alsoGitHub: { report: null, joins: true, checksWaited: [], testedJoined: false, body: "" }, tokensSpent: 5, about: "a build's states",
+  evidence: { shown: { changes: ["packages/x/a.ts"], unnamed: [], undescribed: [], neededBy: [], reaches: [], untested: [], stubs: [], records: 1 }, builders: ["claude-code:builder"], digests: Object.fromEntries(JUDGED.map((item) => [item, "d1"])) as Record<JudgedItem, string> },
 };
 
 test("the facts are what was seen: the record's own fields, the gates' state, and what GitHub says of the head", () => {
@@ -36,9 +38,9 @@ test("the preflight that passed on the pushed head is the gates' answer, because
 
 test("a record that says nothing of buy or build or of outside systems leaves both unanswered, and one that does is read as it stands", () => {
   assert.deepEqual([factsOf(seen).buildOrBuy, factsOf(seen).outside], [null, null]);
-  const answered = factsOf({ ...seen, record: { ...seen.record, buy_or_build: { explored: [{ name: "Camunda", where: "its docs", outcome: "no" }, { name: "Flowable", where: "its docs", outcome: "no" }], decided: "build", decided_by: "EE-742" }, outside: [{ system: "GitHub", proved_by: "a-test.ts" }, { system: "Neon" }] } });
+  const answered = factsOf({ ...seen, record: { ...seen.record, buy_or_build: { explored: [{ name: "Camunda", where: "its docs", outcome: "no" }, { name: "Flowable", where: "its docs", outcome: "no" }], decided: "build", decided_by: "EE-742" }, outside: [{ system: "GitHub", proved_by: "a-test.ts", needs: "a pull request" }, { system: "Neon" }] } });
   assert.deepEqual(answered.buildOrBuy, { explored: "Camunda, Flowable", decided: "build" });
-  assert.deepEqual(answered.outside, [{ system: "GitHub", provedBy: "a-test.ts" }, { system: "Neon", provedBy: null }]);
+  assert.deepEqual(answered.outside, [{ system: "GitHub", provedBy: "a-test.ts", needs: "a pull request" }, { system: "Neon", provedBy: null, needs: null }]);
   assert.deepEqual(factsOf({ ...seen, record: { ...seen.record, outside: [] } }).outside, []);
 });
 
@@ -56,13 +58,15 @@ test("the lines say the state of each thing in the standard's words and every ch
   assert.deepEqual(linesOf("essence-states", thingsOf(f), true), [
     "essence-states",
     "  Requirement Item: Implemented   Software System Element: Developed   Task: In Progress",
-    "  Requirement Item::Verified: tests of acceptable quality were run: the independent verifier has not passed its head",
-    "  Requirement Item::Verified: the report is kept: it is not on main",
-    "  Software System Element::Ready: all the required testing is complete: the independent verifier has not passed its head",
-    "  Software System Element::Ready: it is available for use: it is not on main",
-    "  Task::Done: its finish condition is met as agreed: it is not on main with its acceptance tests passing",
+    "  13 items are not asked of it, because it was planned before they could be answered, so each state says less than the standard's",
+    "  Requirement Item::Verified: \"Tests showing that the Requirement Item has been implemented to an acceptable level of quality have been successfully executed.\" the independent verifier has not passed its head",
+    "  Requirement Item::Verified: \"Verification report is stored and available for future reference.\" the verifier's report on its head cannot be opened",
+    "  Software System Element::Ready: \"All the required testing on the Software System Element is complete.\" the independent verifier has not passed its head",
+    "  Software System Element::Ready: \"The Software System Element can interoperate with the other Software System Elements in the System.\" the tests have not passed on it joined with main",
+    "  Software System Element::Ready: \"Software System Element is available for use in the live environment.\" it is not on main",
+    "  Task::Done: \"The task is determined to be complete according to its agreed to completion criteria.\" it is not on main with its acceptance tests passing",
   ]);
-  assert.deepEqual(linesOf("x", { requirement: null, element: null, task: null, inTheWay: [] }, false).slice(0, 3), [
+  assert.deepEqual(linesOf("x", { requirement: null, element: null, task: null, inTheWay: [], notAsked: 0 }, false), [
     "x",
     "  Requirement Item: (no state)   Software System Element: (no state)   Task: (no state)",
     "  GitHub was not asked: whether it is taken, tested, verified or landed is not known here, and counts as not there",
@@ -71,8 +75,41 @@ test("the lines say the state of each thing in the standard's words and every ch
 
 test("only the first gate that fails is named as failing, and a later gate is said not to be judged yet", () => {
   const way = thingsOf(factsOf({ ...seen, readiness: "unplanned", github: null })).inTheWay;
-  assert.ok(way.includes("Requirement Item::Described: it is described clearly and consistently: a view it realizes is missing or not verified"));
-  assert.ok(way.includes("Requirement Item::Described: it is justified as necessary: not judged yet, because an earlier gate fails"));
-  assert.ok(way.includes("Software System Element::Interfaces Agreed: its interfaces are defined and agreed: not judged yet, because an earlier gate fails"));
+  assert.ok(way.includes("Requirement Item::Described: \"The Requirement Item is described clearly, concisely, and consistently.\" a view it realizes is missing or not verified"));
+  assert.ok(way.includes("Requirement Item::Described: \"The Requirement Item is justified as necessary and achievable.\" not judged yet, because an earlier gate fails"));
+  assert.ok(way.includes("Software System Element::Interfaces Agreed: \"Interfaces of the Software System Element with the other system elements are defined.\" not judged yet, because an earlier gate fails"));
   assert.ok(!way.some((w) => w.includes("no person agreed its specification")));
+});
+
+test("a plan line that comes with the change counts from the start (EE-777), and one that is nowhere never does", () => {
+  const brought = { ...seen, planLine: false };
+  assert.equal(factsOf(brought).planLine, true);
+  assert.equal(factsOf({ ...brought, github: { ...seen.github!, merged: true } }).planLine, true);
+  assert.equal(factsOf({ ...brought, planned: null }).planLine, false);
+  assert.equal(factsOf({ ...brought, planned: null, github: { ...seen.github!, merged: true } }).planLine, false);
+});
+
+test("a build planned from the day after the items were agreed is asked what its record says beside its specification", () => {
+  assert.equal(ITEMS_FROM, "2026-12-31");
+  assert.deepEqual(["2026-12-30", "2026-12-31", null].map((planned) => factsOf({ ...seen, planned }).recordedBeforeTheItems), [true, false, false]);
+  assert.deepEqual(factsOf(seen).told, { constraints: null, outcomes: null, task: null, judged: {} });
+  const record = { ...seen.record, constraints: ["it ends within a second"], outcomes: [], task: { done_by: "one individual", tokens: 900, finish_by: "2027-01-02", agreed_by: "EE-900" } } as const;
+  assert.deepEqual(factsOf({ ...seen, record }).told, { constraints: ["it ends within a second"], outcomes: [], task: { doneBy: "one individual", tokens: 900, finishBy: "2027-01-02", agreedBy: "EE-900" }, judged: {} });
+});
+
+test("a judgement counts when somebody else made it on the text as it stands, and the last one of an item stands", () => {
+  const item = JUDGED[2], said = { item, by: "claude-code:reviewer", at: "2026-12-31T00:00:00Z", of: "d1", holds: true, because: "it names no solution" };
+  const judged = (...all: readonly (typeof said)[]) => factsOf({ ...seen, record: { ...seen.record, judged: all } }).told.judged[item];
+  assert.deepEqual(judged(said), { holds: true, by: "claude-code:reviewer", because: "it names no solution", void: null });
+  assert.match(judged({ ...said, by: "claude-code:builder" })!.void!, /claude-code:builder judged it and also built it/);
+  assert.match(judged({ ...said, of: "d0" })!.void!, /has changed since/);
+  assert.equal(judged(said, { ...said, holds: false, because: "it names Postgres" })!.because, "it names Postgres");
+  assert.equal(judged(), undefined);
+});
+
+test("asked for every item, the lines give each in the standard's words with how it stands and what says so", () => {
+  const lines = itemLinesOf(factsOf(seen));
+  assert.deepEqual(lines.slice(0, 5), ["Requirement Item::Identified", "  yes: Requirement Item is briefly described.", "      a build's states", "  yes: The Requirement Item is logged.", "      it has a build record"]);
+  assert.equal(lines.filter((l) => /^ {2}(?:yes|no|not asked|no answer yet): /.test(l)).length, 46);
+  assert.ok(lines.includes("  not asked: The Requirement Item does not specify a design or solution."));
 });
