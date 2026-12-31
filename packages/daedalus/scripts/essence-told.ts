@@ -11,7 +11,7 @@ import { checkViewInterfaces } from "../src/checks/check-view-interfaces.ts";
 import { buildIdOf, BUILD_DIRS } from "../src/builds.ts";
 import { thingsOf, type BuildState } from "../src/essence/build-things.ts";
 import { factsOf, itemLinesOf, linesOf } from "../src/essence/facts.ts";
-import { historyLines, historyOf, keptOnGitHub, momentsOf } from "../src/essence/history.ts";
+import { every, historyLines, historyOf, keptOnGitHub, momentsOf } from "../src/essence/history.ts";
 import { rankOf } from "../src/essence/rank.ts";
 import { alsoOnGitHub, onGitHub, out, read } from "../src/essence/state.ts";
 import { standingOf, toDoLines } from "../src/essence/to-do.ts";
@@ -44,15 +44,16 @@ export const tell = Effect.fn("essence.tell")(function* (root: string, change: T
   }), { concurrency: 4 })).flat();
 });
 
-const Landed = Schema.Array(Schema.Struct({ number: Schema.Number, merged_at: Schema.NullOr(Schema.String), merge_commit_sha: Schema.NullOr(Schema.String), head: Schema.Struct({ sha: Schema.String }) }));
+const Landed = Schema.Array(Schema.Struct({ number: Schema.Number, updated_at: Schema.String, merged_at: Schema.NullOr(Schema.String), merge_commit_sha: Schema.NullOr(Schema.String), head: Schema.Struct({ sha: Schema.String }) }));
 /** How long after it landed a pull request is still told. The health run comes every night, so each one is told at least once, also after a night it missed. */
 export const LATELY = { days: 2 } as const;
 
 /** Where the builds of each pull request that landed lately stand. One that can't be read is named with the reason, and the others are still told. */
 export const tellLanded = Effect.fn("essence.tellLanded")(function* (root: string, repo: string) {
   const since = DateTime.formatIso(DateTime.subtract(yield* DateTime.now, LATELY));
-  const closed = yield* read(Landed, "closed pull requests", yield* out(root, "gh", ["api", `repos/${repo}/pulls?state=closed&sort=updated&direction=desc&per_page=100`]));
-  const landed = closed.filter((p) => p.merged_at !== null && p.merged_at >= since && p.merge_commit_sha !== null).sort((a, b) => a.number - b.number);
+  // They come by when they last changed, so once a page ends before the two days nothing that landed in them is left. One that changes meanwhile can come twice.
+  const closed = yield* every((page) => out(root, "gh", ["api", `repos/${repo}/pulls?state=closed&sort=updated&direction=desc&${page}`]).pipe(Effect.flatMap((text) => read(Landed, "closed pull requests", text))), (p) => p.updated_at < since);
+  const landed = [...new Map(closed.map((p) => [p.number, p])).values()].filter((p) => p.merged_at !== null && p.merged_at >= since && p.merge_commit_sha !== null).sort((a, b) => a.number - b.number);
   if (landed.length === 0) return [];
   yield* out(root, "git", ["fetch", "-q", "--no-tags", "origin", ...landed.map((p) => `refs/pull/${p.number}/head`)]);
   return (yield* Effect.forEach(landed, (p) => Effect.gen(function* () {

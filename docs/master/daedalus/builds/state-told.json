@@ -87,6 +87,16 @@
       },
       {
         "source": "EE-796",
+        "case": "a list longer than one page is read to its end, so the first push of a long pull request is not lost",
+        "test": "packages/daedalus/src/essence/history-test.ts"
+      },
+      {
+        "source": "EE-796",
+        "case": "a list by date is read only until a page ends before the days asked about",
+        "test": "packages/daedalus/src/essence/history-test.ts"
+      },
+      {
+        "source": "EE-796",
         "case": "when GitHub cannot be read there is no history, and never an empty one",
         "test": "packages/daedalus/src/essence/history-test.ts"
       },

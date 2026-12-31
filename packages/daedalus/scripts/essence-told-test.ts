@@ -117,7 +117,7 @@ test("what landed in the last two days is told with the time of each state, and 
   const origin = join(d.dir, "origin.git"); d.git("clone", "-q", "--bare", d.repo, origin);
   d.git("remote", "add", "origin", origin); for (const n of [7, 8, 9]) d.git("push", "-q", "origin", `${n === 7 ? head : main}:refs/pull/${n}/head`);
   const closed = [{ n: 7, at: ago(0.5) }, { n: 8, at: ago(0.5) }, { n: 9, at: ago(5) }, { n: 10, at: null }]
-    .map(({ n, at }) => ({ number: n, merged_at: at, merge_commit_sha: n === 8 ? "0".repeat(40) : landed, head: { sha: n === 7 ? head : main } }));
+    .map(({ n, at }) => ({ number: n, updated_at: ago(0), merged_at: at, merge_commit_sha: n === 8 ? "0".repeat(40) : landed, head: { sha: n === 7 ? head : main } }));
   const { status, said } = d.told({ "pulls?state=closed": closed, ...about(7, head, ago(0.5)) });
   assert.equal(status, 0, said);
   assert.match(said, new RegExp(`${LANDED}\\n#7\\nb1: rank`));

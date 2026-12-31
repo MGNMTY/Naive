@@ -17,7 +17,7 @@ The model holds one change, up to three moves, and two copies of the repository.
 
 | Action | Code |
 |---|---|
-| `Judge` | [a telling that says why instead of failing](../../../../../packages/daedalus/scripts/essence-told.ts#L67-L72), started by [the preflight after its verdict](../../../../../packages/daedalus/scripts/preflight.ts#L892-L893) |
-| `Night` | [what landed in the last two days](../../../../../packages/daedalus/scripts/essence-told.ts#L52-L64), started by [the health run](../../../../../packages/daedalus/src/testing/cli.ts) |
-| `Ask` | [what GitHub kept](../../../../../packages/daedalus/src/essence/history.ts#L72-L90), [each moment in it](../../../../../packages/daedalus/src/essence/history.ts#L26-L41) and [the changes of state](../../../../../packages/daedalus/src/essence/history.ts#L54-L61) |
+| `Judge` | [a telling that says why instead of failing](../../../../../packages/daedalus/scripts/essence-told.ts#L68-L73), started by [the preflight after its verdict](../../../../../packages/daedalus/scripts/preflight.ts#L892-L893) |
+| `Night` | [what landed in the last two days](../../../../../packages/daedalus/scripts/essence-told.ts#L52-L65), started by [the health run](../../../../../packages/daedalus/src/testing/cli.ts) |
+| `Ask` | [what GitHub kept](../../../../../packages/daedalus/src/essence/history.ts#L83-L101), [each moment in it](../../../../../packages/daedalus/src/essence/history.ts#L26-L41) and [the changes of state](../../../../../packages/daedalus/src/essence/history.ts#L54-L61) |
 | `Push`, `Land` | outside the code: a builder, and the merge queue |
