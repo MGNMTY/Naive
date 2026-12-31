@@ -45,6 +45,7 @@ import { ANY, rulesOf, type SourceMap } from "../store/connectors/resolve.ts";
 import { Records, RecordsLive } from "../store/postgres/records.ts";
 import { pathAt } from "../store/records-folder.ts";
 import { venturesIn } from "./check-goals.ts";
+import { handOver } from "../../../effect-base/src/run.ts";
 
 const ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
 /** The record type that says which types a business keeps in another system. */
@@ -259,6 +260,11 @@ const checkSignedIn = Effect.fnUntraced(function* (): Effect.fn.Return<void, Nai
 /** Prints what was found, leaving out the values `listed` holds, and fails on any other. */
 const report = Effect.fnUntraced(function* (businesses: readonly (readonly [string, Findings])[], listed: readonly string[], reader?: string): Effect.fn.Return<void, NaiveError, "kernel/Files"> {
   let failed = 0, resolved = 0;
+  const found = businesses.flatMap(([business, f]) => [
+    ...f.unreadable.map((path) => ({ message: "it is not JSON, so its references cannot be read", file: relative(ROOT, join(business, path)) })),
+    ...f.dangling.filter((v) => !listed.includes(lineOf(business, v))).map((v) => ({ message: `${v.field} names "${v.value}", which is no record of type ${v.to}`, file: relative(ROOT, join(business, v.record)) })),
+  ]);
+  if (handOver(found)) return;
   for (const [business, f] of businesses) {
     const at = (path: string) => join(business, path);
     const dangling = f.dangling.filter((v) => !listed.includes(lineOf(business, v)));
@@ -287,6 +293,7 @@ const checkExamples = Effect.fnUntraced(function* (lower: boolean): Effect.fn.Re
   const today = new Set(businesses.flatMap(([dir, f]) => f.dangling.map((v) => lineOf(dir, v))));
   if (lower) return yield* out(JSON.stringify({ ...baseline, dangling: baseline.dangling.filter((l) => today.has(l)) }, null, 2));
   const gone = baseline.dangling.filter((l) => !today.has(l));
+  if (gone.length && handOver(gone.map((l) => ({ message: `listed as pointing at nothing, and it points at a record now or is gone: ${l}`, file: BASELINE })))) return;
   if (gone.length) return yield* new Refused({ rule: "record-references", message: `${gone.length} listed in ${BASELINE} now point at a record or are gone; take them off the list with --lower: ${gone.join("; ")}` });
   yield* report(businesses, baseline.dangling);
 });

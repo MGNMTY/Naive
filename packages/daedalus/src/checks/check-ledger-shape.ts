@@ -11,7 +11,7 @@ import { Effect } from "effect";
 import { join } from "node:path";
 import { CannotRun, type KernelError } from "../../../effect-base/src/errors.ts";
 import { readJson, Files } from "../../../effect-base/src/fs.ts";
-import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { describe, handOver, runMain } from "../../../effect-base/src/run.ts";
 import { startedAs } from "../../../effect-base/src/started.ts";
 import { entryId, LEDGER } from "./check-not-built.ts";
 import { SHARDED } from "../baseline-shards.ts";
@@ -83,6 +83,7 @@ if (import.meta.url === startedAs()) {
   const root = repository();
   const program: Effect.Effect<void, KernelError, "kernel/Files"> = Effect.gen(function* () {
     const errors = yield* checkLedgerShape(root);
+    if (handOver(errors)) return;
     for (const e of errors) console.log(`FAIL  ${e}`);
     if (errors.length) process.exitCode = 1;
     else console.log("pass  the split ledgers are one file per item");

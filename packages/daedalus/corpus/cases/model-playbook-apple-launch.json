@@ -1,0 +1,16 @@
+[
+  {
+    "id": "model-playbook-apple-launch-apple-launch",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "packages/naive/test/verification/playbook-apple-launch",
+      "AppleLaunch.cfg"
+    ],
+    "about": "playbook-apple-launch/AppleLaunch.cfg holds. packages/naive/test/verification/playbook-apple-launch/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  }
+]

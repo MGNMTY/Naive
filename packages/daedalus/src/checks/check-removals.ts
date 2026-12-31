@@ -28,7 +28,7 @@ import { Effect, Schema } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { Files } from "../../../effect-base/src/fs.ts";
 import { runProcess } from "../../../effect-base/src/process.ts";
-import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { describe, handOver, runMain } from "../../../effect-base/src/run.ts";
 import { startedAs } from "../../../effect-base/src/started.ts";
 
 /** The inventory. */
@@ -233,6 +233,7 @@ if (import.meta.url === startedAs()) {
     const r = yield* checkRemovals(valueOf("--root") ?? process.cwd());
     if (args.includes("--users")) for (const line of report(r.list, r.users, valueOf("--users")?.replace(/^--.*/, "") || undefined)) console.log(line);
     const count = (group: Thing["group"]) => r.list.things.filter((t) => t.group === group).length;
+    if (handOver(r.findings, `${r.list.things.length} things on the list`)) return;
     console.log(`removals: ${count("safe")} safe to remove, ${count("used")} still used, ${count("open")} for a person to decide, ${r.findings.length} finding(s)`);
     for (const f of r.findings) console.log(`  ${f}`);
     process.exitCode = r.findings.length ? 1 : 0;

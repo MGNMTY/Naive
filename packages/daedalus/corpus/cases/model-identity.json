@@ -1,0 +1,69 @@
+[
+  {
+    "id": "model-identity-no-keep-last",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "identity",
+      "cfg": "NoKeepLast.cfg"
+    },
+    "args": [
+      "docs/master/B12-authority-and-threat-model/models/identity",
+      "NoKeepLast.cfg"
+    ],
+    "about": "identity/NoKeepLast.cfg breaks NeverReopens. docs/master/B12-authority-and-threat-model/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NeverReopens",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-identity-no-lock",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "identity",
+      "cfg": "NoLock.cfg"
+    },
+    "args": [
+      "docs/master/B12-authority-and-threat-model/models/identity",
+      "NoLock.cfg"
+    ],
+    "about": "identity/NoLock.cfg breaks NeverReopens. docs/master/B12-authority-and-threat-model/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NeverReopens",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-identity-no-root-guard",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "identity",
+      "cfg": "NoRootGuard.cfg"
+    },
+    "args": [
+      "docs/master/B12-authority-and-threat-model/models/identity",
+      "NoRootGuard.cfg"
+    ],
+    "about": "identity/NoRootGuard.cfg breaks BootstrapOnlyByRoot. docs/master/B12-authority-and-threat-model/README.md names it.",
+    "expect": "fail",
+    "says": "breaks BootstrapOnlyByRoot",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-identity-signing-key",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "identity",
+      "cfg": "SigningKey.cfg"
+    },
+    "args": [
+      "docs/master/B12-authority-and-threat-model/models/identity",
+      "SigningKey.cfg"
+    ],
+    "about": "identity/SigningKey.cfg holds. docs/master/B12-authority-and-threat-model/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  }
+]

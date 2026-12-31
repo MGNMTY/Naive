@@ -30,11 +30,12 @@ import { pathToFileURL } from "node:url";
 import { Effect } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { Files } from "../../../effect-base/src/fs.ts";
-import { describe, runMain } from "../../../effect-base/src/run.ts";
-import { startedAs } from "../../../effect-base/src/started.ts";
+import { describe, handOver, runMain } from "../../../effect-base/src/run.ts";
 import { definitionsOf, testsIn } from "../standard/plumbing.ts";
 import { importsOf, standInsReached } from "../standard/stand-ins.ts";
 import { cellName, cellsOwed, isOutside, layersOf, readDesign, readReceipt, type Design, type Layer, type Need, type Place, type Proof, type Receipt, type Requirement } from "../standard/shape.ts";
+import { FINDINGS_FLAG } from "../../../effect-base/src/findings.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 
 export const RULES = ["blank", "twice", "filler", "untouched", "plumbing", "proof"] as const;
 export type Rule = (typeof RULES)[number];
@@ -312,11 +313,19 @@ if (import.meta.url === startedAs()) {
     const json = args.includes("--json"), landing = args.includes("--landing");
     const at = args.indexOf("--root");
     const root = resolve(at < 0 ? process.cwd() : args[at + 1] ?? "");
-    const named = args.filter((a, i) => a !== "--json" && a !== "--landing" && (at < 0 || (i !== at && i !== at + 1)));
+    const named = args.filter((a, i) => a !== "--json" && a !== "--landing" && a !== FINDINGS_FLAG && (at < 0 || (i !== at && i !== at + 1)));
     if (named.some((a) => a.startsWith("--")) || (at >= 0 && args[at + 1] === undefined)) return yield* new CannotRun({ message: USAGE });
     const files = named.length > 0 ? named : yield* designsIn(root);
     const reports = yield* Effect.forEach(files, (file) => checkDesign(root, file), { concurrency: 4 });
     const bad = reports.filter((r) => r.refused !== null || r.findings.length > 0).length, open = reports.filter((r) => !isDone(r)).length - bad;
+    if (args.includes(FINDINGS_FLAG)) {
+      handOver(reports.flatMap((r) => [
+        ...(r.refused === null ? [] : [{ message: r.refused, file: r.file }]),
+        ...r.findings.map((f) => ({ message: `${f.rule}: ${f.message}`, file: r.file })),
+        ...(landing || r.refused !== null || r.findings.length > 0 || isDone(r) ? [] : [{ message: "a requirement of it is not proved yet", file: r.file }]),
+      ]), `${reports.length} designs`);
+      return;
+    }
     if (json) console.log(JSON.stringify(reports, null, 2));
     else {
       for (const r of reports) for (const line of printed(r)) console.log(line);

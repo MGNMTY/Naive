@@ -127,7 +127,7 @@ How the program meets each face, one row per aspect, then the parts that say it 
 
 ## Runtime view
 
-The 21 runtime scenarios, each with its sequence diagram:
+The 23 runtime scenarios, each with its sequence diagram:
 
 | Scenario | Where | Summary |
 |---|---|---|
@@ -152,6 +152,8 @@ The 21 runtime scenarios, each with its sequence diagram:
 | 19. A person runs a process again from a step | [run-again.md](run-again.md#runtime-view-a-founder-runs-a-process-again-after-a-record-changed) | a new run takes over what still passes; bug paths rr-late, rr-trusts, rr-order, rr-chain, rr-noclaim, rr-agent and rr-reopens |
 | 20. An approved record is worked out again | [run-again.md](run-again.md#runtime-view-an-approved-project-is-worked-out-again) | it stays in force until a yes to the new version; bug paths bs-overwrites, bs-forgets, bs-anybodys, bs-twice, bs-nags and bs-stuck |
 | 21. A change after the hand-over | [change-after](models/change-after/README.md) | the later process closes the request; bug paths ca-older-words, ca-asked-once and ca-nobody |
+| 22. An input changes | [staleness](models/staleness/README.md) | the output shows stale; bug paths st-noversions, st-norequest |
+| 23. A ring of triggers | [trigger-cycle](models/trigger-cycle/README.md) | refused; bug path tc-nocheck |
 
 ### 8.1 A run is pinned to the program version it started on
 
@@ -225,22 +227,16 @@ Not built: the pack compiler, the agent per role, and the toolkit served over MC
 
 ## Models
 
-What each model checks: [the models of this view](run-lifecycle.md#814-the-models-of-this-view). What holds and what breaks (scenarios 6 to 20 are named with the scenario or there), each a folder in `models/`:
+What each model checks: [the models of this view](run-lifecycle.md#814-the-models-of-this-view). What holds and what breaks (scenarios 6 to 23 are named with the scenario or there), each a folder in `models/`:
 
 - activity: `design.cfg` holds; `noguard.cfg` and `noreturn.cfg` break.
 - run-lifecycle: rv-design holds; rv-nopin and rv-noguard break.
-- staleness: `st-design.cfg` holds; `st-noversions.cfg` and `st-norequest.cfg` break.
-- trigger-cycle: tc-design and tc-acyclic hold; tc-nocheck breaks.
+- st-design, tc-design and tc-acyclic hold.
 - action-effects: ae-design, ae-line, ae-feeds and ae-two hold.
 - fan-out: fo-design, fo-fork, fo-after, fo-keys, fo-creates and fo-listens hold.
 - request-owner: ro-design, ro-one and ro-unowned hold.
 - person-wait: `design.cfg` and `nodelegate.cfg` hold; `modelanswers.cfg`, `nodeadline.cfg` and `nolatch.cfg` break.
-- out-of-tries: `oot-design.cfg` holds.
-- last-look: `ll-design.cfg` holds.
-- two-askers: `ta-design.cfg` holds.
-- change-after: `ca-design.cfg` holds.
-- answer-again: `aa-design.cfg` holds.
-- missing-records: `mr-design.cfg` holds.
+- oot-design, ll-design, ta-design, ca-design, aa-design and mr-design hold.
 - retire: `design.cfg` holds; `nofreeze.cfg` and `noguard.cfg` break.
 - workflow-run: `WorkflowRunFixed.cfg`, `ConcurrentClaimed.cfg`, `ConcurrentClaimedCrash.cfg`, `ConcurrentDurableClaimed.cfg`, `WorkflowWait.cfg` and `WorkflowWaitDurable.cfg` hold; `WorkflowRun.cfg`, `Concurrent.cfg`, `ConcurrentDurable.cfg`, `WorkflowWaitNoAnswerFirst.cfg`, `WorkflowWaitOldReply.cfg` and `WorkflowWaitSkip.cfg` break.
 - loop: `LoopExact.cfg` holds; `Loop.cfg`, `LoopNoJournal.cfg`, `LoopRetryAnyFailure.cfg`, `LoopTrustsExit.cfg` and `LoopRetriesKilled.cfg` break.

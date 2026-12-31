@@ -1,0 +1,16 @@
+[
+  {
+    "id": "model-playbook-netflix-culture-netflix-culture",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "packages/naive/test/verification/playbook-netflix-culture",
+      "NetflixCulture.cfg"
+    ],
+    "about": "playbook-netflix-culture/NetflixCulture.cfg holds. packages/naive/test/verification/playbook-netflix-culture/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  }
+]

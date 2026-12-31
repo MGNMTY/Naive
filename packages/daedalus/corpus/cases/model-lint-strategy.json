@@ -1,0 +1,16 @@
+[
+  {
+    "id": "model-lint-strategy-strategy-lint",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "packages/naive/test/verification/lint-strategy",
+      "StrategyLint.cfg"
+    ],
+    "about": "lint-strategy/StrategyLint.cfg holds. packages/naive/test/verification/lint-strategy/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  }
+]

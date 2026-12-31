@@ -1,0 +1,52 @@
+[
+  {
+    "id": "model-run-lifecycle-rv-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "run-lifecycle",
+      "cfg": "rv-design.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/run-lifecycle",
+      "rv-design.cfg"
+    ],
+    "about": "run-lifecycle/rv-design.cfg holds. docs/master/B15-programs/models/run-lifecycle/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-run-lifecycle-rv-noguard",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "run-lifecycle",
+      "cfg": "rv-noguard.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/run-lifecycle",
+      "rv-noguard.cfg"
+    ],
+    "about": "run-lifecycle/rv-noguard.cfg breaks RunStepExists. docs/master/B15-programs/models/run-lifecycle/README.md names it.",
+    "expect": "fail",
+    "says": "breaks RunStepExists",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-run-lifecycle-rv-nopin",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "run-lifecycle",
+      "cfg": "rv-nopin.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/run-lifecycle",
+      "rv-nopin.cfg"
+    ],
+    "about": "run-lifecycle/rv-nopin.cfg breaks RunStepExists. docs/master/B15-programs/models/run-lifecycle/README.md names it.",
+    "expect": "fail",
+    "says": "breaks RunStepExists",
+    "kept_for": "every-model"
+  }
+]

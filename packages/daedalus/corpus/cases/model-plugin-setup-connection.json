@@ -1,0 +1,76 @@
+[
+  {
+    "id": "model-plugin-setup-connection-bug-call-unchecked",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/connection",
+      "BugCallUnchecked.cfg"
+    ],
+    "about": "connection/BugCallUnchecked.cfg breaks UsedOnlyWhenConnected. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
+    "expect": "fail",
+    "says": "breaks UsedOnlyWhenConnected",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-plugin-setup-connection-bug-nango-connects",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/connection",
+      "BugNangoConnects.cfg"
+    ],
+    "about": "connection/BugNangoConnects.cfg breaks ConnectOnlyByPerson. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
+    "expect": "fail",
+    "says": "breaks ConnectOnlyByPerson",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-plugin-setup-connection-bug-nango-first",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/connection",
+      "BugNangoFirst.cfg"
+    ],
+    "about": "connection/BugNangoFirst.cfg breaks DeletedOnlyAfterRevoked. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
+    "expect": "fail",
+    "says": "breaks DeletedOnlyAfterRevoked",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-plugin-setup-connection-bug-reconnect",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/connection",
+      "BugReconnect.cfg"
+    ],
+    "about": "connection/BugReconnect.cfg breaks RevokedStays. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
+    "expect": "fail",
+    "says": "breaks RevokedStays",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-plugin-setup-connection-connection",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/connection",
+      "Connection.cfg"
+    ],
+    "about": "connection/Connection.cfg holds. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  }
+]

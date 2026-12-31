@@ -1,0 +1,52 @@
+{
+  "id": "2026-12-30-commit-gate",
+  "date": "2026-12-30",
+  "about": "The gate at every commit, and code that a rule's test ran (EE-787). Question: what asks for a rule today? The preflight, on a pull request and before a push to a ready one, so a branch without a pull request can hold any number of commits nobody asked about. And it asks that the tests pass, never that they ran the code. Delete: nothing, since no check does either. Simplify: the commit is asked the preflight's own gates 1 to 3, with no second rule and no new script. What ran is read from Node's own coverage in the test runs the preflight already does. Accelerate: the commit's question reads git alone. Automate: git asks it through the hook folder npm install already sets.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/testing/diff-coverage.ts",
+      "verdict": "add",
+      "why": "Says which functions a change adds or edits, and which of them ran."
+    },
+    {
+      "paths": "packages/daedalus/scripts/preflight.ts",
+      "verdict": "keep",
+      "why": "Asks the commit gates 1 to 3 with --staged, and asks gate 6 which functions ran."
+    },
+    {
+      "paths": "packages/daedalus/scripts/commit-gate-test.ts",
+      "verdict": "add",
+      "why": "Holds both questions on real repositories."
+    },
+    {
+      "paths": "packages/daedalus/scripts/ship/hooks/pre-commit",
+      "verdict": "add",
+      "why": "Git's question before a commit."
+    },
+    {
+      "paths": "packages/naive/src/engine/kinds/build.ts",
+      "verdict": "keep",
+      "why": "Gate 6 reads the functions that ran."
+    },
+    {
+      "paths": "packages/daedalus/corpus/**",
+      "verdict": "keep",
+      "why": "Gains the cases of the new model's configs."
+    },
+    {
+      "paths": "docs/master/daedalus/models/commit-gate/**",
+      "verdict": "add",
+      "why": "The order of events, and what goes wrong without each part."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Gains the step of the new test."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/models-placed-test.ts",
+      "verdict": "keep",
+      "why": "One line places the commit gate's model. No assertion changes."
+    }
+  ]
+}

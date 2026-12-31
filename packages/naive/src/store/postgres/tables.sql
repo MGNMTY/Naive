@@ -233,7 +233,7 @@ create function change(kind text, rid text, from_n int, v json, reads jsonb, for
     broke := coalesce(no_step(kind, case when not is_back(kept) then kept.value::jsonb end, v::jsonb), not_as_registered(kind, rid, kept.value::jsonb, v::jsonb, through() is null), not_as_given(kind, rid, kept.value::jsonb, v::jsonb), held_already(kind, rid, v::jsonb),
       not_theirs(kind, rid, case when not is_back(kept) then kept.value::jsonb end, v::jsonb, through(), for_task));
     if broke is not null then perform refuse('no-step', broke); end if;
-    asks := must_ask(kind, kept) or yes_first(kind, rid, kept, v::jsonb) or through() is not null and (persons_own(kind, kept.value::jsonb, v::jsonb, assistant()) or live_wait(kind, v::jsonb) is not null)
+    asks := must_ask(kind, kept) or yes_first(kind, rid, kept, v::jsonb) or through() is not null and (persons_own(kind, kept.value::jsonb, v::jsonb, assistant()) or claims_act(kind, case when not is_back(kept) then kept.value::jsonb end, v::jsonb) or live_wait(kind, v::jsonb) is not null)
       or beside and through() is not null and exists (select 1 from version x where x.business = here() and x.type = kind and x.id = rid and (x.via is null or coalesce(x.task, '') not like 'run:%/%'));
     select jsonb_agg(b) into still from jsonb_to_recordset(built_on) b(type text, id text)
       where exists (select 1 from draft d where d.business = here() and d.type = b.type and d.id = b.id and d.verdict is null and i_can('read', d.type)) and (b.type, b.id) <> (kind, rid);
@@ -415,7 +415,7 @@ create table taken_back (
 -- The record types these tables know, and which moves of a record, or of a part of a list inside it, are a person's:
 -- `person-moves.json`, which packages/naive/importers/person-moves.ts writes from the same tables the door of a business's
 -- files reads, and which says what each column means. No policy and no grant, as with taken_back.
-create table record_type (type text primary key, class text, level text, proposed jsonb not null, live_after jsonb);
+create table record_type (type text primary key, class text, level text, proposed jsonb not null, live_after jsonb, acts jsonb);
 alter table record_type enable row level security;
 create table lifecycle (
   type text not null references record_type, list text not null, part text not null, at text not null, first text not null,
@@ -453,6 +453,22 @@ create function persons_own(kind text, was jsonb, now jsonb, direct boolean) ret
     exists (select 1 from parts_of(l, now) p left join lateral (select w.v from parts_of(l, was) w where w.id = p.id order by w.nth desc limit 1) b on true
       where p.id is null or persons_step(l, case when direct then l.assistant else l.program end, b.v, p.v))
     or l.kept and exists (select 1 from parts_of(l, was) w where has_yes(l, w.v) and not exists (select 1 from parts_of(l, now) p where p.id = w.id))))
+$$;
+-- What a record says a person did: each marked field of its type that says something, with the outermost list entry it sits in.
+create function acts_in(marks jsonb, r jsonb) returns table (at jsonb, entry jsonb, says jsonb) language sql immutable set search_path = public, pg_temp as $$
+  with recursive step(at, unless, way, entry, says) as (
+    select m -> 'at', coalesce(m -> 'unless', '[]'), m -> 'at', null::jsonb, r from jsonb_array_elements(marks) m
+    union all select s.at, s.unless, s.way - 0, case when s.way ->> 0 = '[]' then coalesce(s.entry, x.v) else s.entry end, x.v from step s, lateral (
+      select e as v from jsonb_array_elements(case when s.way ->> 0 = '[]' and jsonb_typeof(s.says) = 'array' then s.says else '[]' end) e
+      union all select s.says -> (s.way ->> 0) where jsonb_typeof(s.says) = 'object' and s.says ? (s.way ->> 0)) x
+  )
+  select s.at, s.entry, s.says from step s where s.way = '[]' and s.says not in ('null', '""', '[]') and not s.unless @> s.says
+$$;
+-- Whether a change says a person did something that the record does not say already, as `claimsPersonAct` asks for a folder
+-- (packages/naive/src/records/person-acts.ts, EE-683). Taking such a word away is no claim.
+create function claims_act(kind text, was jsonb, now jsonb) returns boolean language sql stable security definer set search_path = public, pg_temp as $$
+  select exists (select 1 from record_type t, acts_in(t.acts, now) n where t.type = kind
+    and not exists (select 1 from acts_in(t.acts, was) w where w.at = n.at and w.entry is not distinct from n.entry and w.says = n.says))
 $$;
 -- Why no lifecycle has the move a change makes, whoever makes it, or null when one has.
 create function no_step(kind text, was jsonb, now jsonb) returns text language sql stable security definer set search_path = public, pg_temp as $$

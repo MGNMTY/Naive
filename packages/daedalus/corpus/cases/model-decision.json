@@ -1,0 +1,35 @@
+[
+  {
+    "id": "model-decision-fresh",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "decision",
+      "cfg": "fresh.cfg"
+    },
+    "args": [
+      "docs/master/B6-decisions/models/decision",
+      "fresh.cfg"
+    ],
+    "about": "decision/fresh.cfg holds. docs/master/B6-decisions/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-decision-stale",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "decision",
+      "cfg": "stale.cfg"
+    },
+    "args": [
+      "docs/master/B6-decisions/models/decision",
+      "stale.cfg"
+    ],
+    "about": "decision/stale.cfg breaks DecidedOnCurrentFacts. docs/master/B6-decisions/README.md names it.",
+    "expect": "fail",
+    "says": "breaks DecidedOnCurrentFacts",
+    "kept_for": "every-model"
+  }
+]

@@ -1,6 +1,7 @@
 // The kernel's entry-point runners, used only at driving ports (EE-125, EE-511).
 import { Cause, type Context, Effect, Exit, Layer, ManagedRuntime, Tracer } from "effect";
 import type { KernelError } from "./errors.ts";
+import { FINDINGS_FLAG, foundAt, findingsLine, type Found } from "./findings.ts";
 import { NodeFs } from "./fs.ts";
 import { NodeProcessLive } from "./process.ts";
 
@@ -80,4 +81,15 @@ export const runCliEffect = <A, R>(
     }
     return undefined;
   }).finally(() => rt.dispose());
+};
+
+/**
+ * Hands over a check's findings when it was started with `--findings`: prints the one line, sets the exit status and
+ * answers true, so the check says nothing else. Answers false when it was not asked. For a check's entry point only.
+ */
+export const handOver = (found: readonly (string | Found)[], says?: string): boolean => {
+  if (!process.argv.includes(FINDINGS_FLAG)) return false;
+  console.log(findingsLine(found.map((f) => (typeof f === "string" ? foundAt(f) : f)), says));
+  process.exitCode = found.length > 0 ? 1 : 0;
+  return true;
 };

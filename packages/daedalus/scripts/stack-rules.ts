@@ -23,6 +23,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CODE, tracked } from "./dependency-rules.ts";
+import { handOver } from "../../effect-base/src/run.ts";
 import { listAt, repository } from "../src/where.ts";
 
 export const STACKS = ["business", "model", "harness", "runtime", "knowledge", "tools"] as const;
@@ -163,7 +164,8 @@ if (process.argv[1] && relative(process.argv[1], fileURLToPath(import.meta.url))
   const allow = parseAllow(readFileSync(join(root, listAt("packages/daedalus/scripts/stack-rules.json")), "utf8"));
   const exclusion = parseExclusion(readFileSync(join(root, listAt("packages/daedalus/scripts/layers.json")), "utf8"));
   const findings = check(scan(root, map, exclusion, allow), allow);
-  for (const f of findings) console.log(`FAIL  ${f.rule}: ${f.detail}`);
-  if (findings.length) process.exit(1);
-  console.log(`pass  stack rules: every source file has a stack layer, and no model, harness or runtime file sits outside ${HOME} beyond the ${Object.keys(allow.files).length} listed in packages/daedalus/scripts/stack-rules.json`);
+  const asked = handOver(findings.map((f) => `${f.rule}: ${f.detail}`), `${Object.keys(allow.files).length} files listed in packages/daedalus/scripts/stack-rules.json`);
+  if (!asked) for (const f of findings) console.log(`FAIL  ${f.rule}: ${f.detail}`);
+  if (!asked && findings.length) process.exit(1);
+  if (!asked) console.log(`pass  stack rules: every source file has a stack layer, and no model, harness or runtime file sits outside ${HOME} beyond the ${Object.keys(allow.files).length} listed in packages/daedalus/scripts/stack-rules.json`);
 }

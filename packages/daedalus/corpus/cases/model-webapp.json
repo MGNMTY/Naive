@@ -1,0 +1,35 @@
+[
+  {
+    "id": "model-webapp-cursor",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "webapp",
+      "cfg": "cursor.cfg"
+    },
+    "args": [
+      "docs/master/D10-the-web-app/models/webapp",
+      "cursor.cfg"
+    ],
+    "about": "webapp/cursor.cfg holds. docs/master/D10-the-web-app/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-webapp-head",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "webapp",
+      "cfg": "head.cfg"
+    },
+    "args": [
+      "docs/master/D10-the-web-app/models/webapp",
+      "head.cfg"
+    ],
+    "about": "webapp/head.cfg breaks NoGap. docs/master/D10-the-web-app/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoGap",
+    "kept_for": "every-model"
+  }
+]

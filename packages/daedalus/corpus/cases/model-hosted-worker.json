@@ -1,0 +1,52 @@
+[
+  {
+    "id": "model-hosted-worker-fixed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "hosted-worker",
+      "cfg": "Fixed.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/hosted-worker",
+      "Fixed.cfg"
+    ],
+    "about": "hosted-worker/Fixed.cfg holds. docs/master/D4-durability-cluster-and-workers/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-hosted-worker-resume",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "hosted-worker",
+      "cfg": "Resume.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/hosted-worker",
+      "Resume.cfg"
+    ],
+    "about": "hosted-worker/Resume.cfg breaks EndedLeavesNoSandbox. docs/master/D4-durability-cluster-and-workers/README.md names it.",
+    "expect": "fail",
+    "says": "breaks EndedLeavesNoSandbox",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-hosted-worker-worker",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "hosted-worker",
+      "cfg": "Worker.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/hosted-worker",
+      "Worker.cfg"
+    ],
+    "about": "hosted-worker/Worker.cfg breaks EveryLiveSandboxIsLogged. docs/master/D4-durability-cluster-and-workers/README.md names it.",
+    "expect": "fail",
+    "says": "breaks EveryLiveSandboxIsLogged",
+    "kept_for": "every-model"
+  }
+]

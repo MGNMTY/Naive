@@ -1,0 +1,16 @@
+[
+  {
+    "id": "model-lint-finance-finance-lint",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "packages/naive/test/verification/lint-finance",
+      "FinanceLint.cfg"
+    ],
+    "about": "lint-finance/FinanceLint.cfg holds. packages/naive/test/verification/lint-finance/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  }
+]
