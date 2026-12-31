@@ -34,7 +34,7 @@
     "acceptance": [
       "packages/daedalus/src/checks/check-config-manifest-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "503ed72d05ef3e7dc192828077db25a304f45425",
     "frozen": [
       "packages/daedalus/src/checks/check-config-manifest-test.ts"
     ],

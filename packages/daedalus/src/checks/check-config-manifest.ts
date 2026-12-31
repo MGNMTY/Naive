@@ -124,15 +124,19 @@ const normalizeRepoUrl = (raw: string): string =>
 
 const isRecord = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === "object" && !Array.isArray(v);
 
-const parseGitignoreDirs = (text: string): Set<string> => {
-  const dirs = new Set<string>();
-  for (const raw of text.split("\n")) {
-    const line = raw.trim();
-    if (!line || line.startsWith("#") || line.startsWith("!")) continue;
-    const stripped = line.replace(/^\//, "").replace(/\/$/, "");
-    if (!stripped.includes("/") && !/[*?[\]]/.test(stripped)) dirs.add(stripped);
-  }
-  return dirs;
+/**
+ * Whether `.gitignore` leaves out a folder in the root, as git reads it: the last line that matches the name decides, and `!`
+ * takes it back. A line with a slash inside, or with `[` or a backslash, is not read.
+ */
+const ignoredBy = (text: string): ((name: string) => boolean) => {
+  const lines = text.split("\n").map((raw) => raw.trim()).filter((line) => line !== "" && !line.startsWith("#")).flatMap((line) => {
+    const back = line.startsWith("!");
+    const pattern = line.slice(back ? 1 : 0).replace(/^\//, "").replace(/\/$/, "");
+    if (/[/[\\]/.test(pattern)) return [];
+    const source = pattern.replace(/[.+^${}()|\]]/g, "\\$&").replace(/\*+/g, ".*").replace(/\?/g, ".");
+    return [{ back, matches: new RegExp(`^${source}$`) }];
+  });
+  return (name) => lines.findLast((line) => line.matches.test(name))?.back === false;
 };
 
 /** Checks whether a target path exists on disk, allowing a dist/ .mjs target to resolve to its .ts source before build. */
@@ -213,16 +217,16 @@ export const checkConfigManifest = Effect.fnUntraced(function* (
 
   // 2. Allowed top-level folders check
   const gitignorePath = join(root, ".gitignore");
-  const ignoredFromGit = (yield* fs.exists(gitignorePath))
-    ? parseGitignoreDirs(yield* fs.readText(gitignorePath).pipe(Effect.catch(() => Effect.succeed(""))))
-    : new Set<string>();
+  const ignoredFromGit = ignoredBy((yield* fs.exists(gitignorePath))
+    ? yield* fs.readText(gitignorePath).pipe(Effect.catch(() => Effect.succeed("")))
+    : "");
   const allowedSet = new Set(manifest.allowedTopLevelFolders);
   const topEntries = yield* fs.listEntries(root).pipe(
     Effect.mapError((e) => new CannotRun({ message: `list ${root}: ${describe(e)}`, cause: e })),
   );
   const actualDirs = new Set(
     topEntries
-      .filter((e) => e.isDirectory && !IGNORED_TOP_DIRS.has(e.name) && !ignoredFromGit.has(e.name))
+      .filter((e) => e.isDirectory && !IGNORED_TOP_DIRS.has(e.name) && !ignoredFromGit(e.name))
       .map((e) => e.name),
   );
   for (const dir of [...actualDirs].sort()) {
