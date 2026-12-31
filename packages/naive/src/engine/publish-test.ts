@@ -14,7 +14,7 @@ import { Cause, Effect, Exit, Layer } from "effect";
 import { NodeFs } from "../core/effect/fs.ts";
 import { hasBlob } from "../core/blobs.ts";
 import { Deployer } from "./deploy.ts";
-import { build, publish as publishEffect, rollback as rollbackEffect, stale, manifest, mayApprove, Refused, PublishLock, recordLive } from "./publish.ts";
+import { build as buildEffect, publish as publishEffect, rollback as rollbackEffect, stale, manifest, mayApprove, Refused, PublishLock, recordLive } from "./publish.ts";
 import { checkVenture } from "./check-publications.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "publish-"));
@@ -30,6 +30,7 @@ const run = async <A,>(eff: Effect.Effect<A, Refused, Deployer | "kernel/Files">
   return exit.value;
 };
 const publish = (...a: Parameters<typeof publishEffect>) => run(publishEffect(...a));
+const build = (...a: Parameters<typeof buildEffect>) => run(buildEffect(...a));
 const rollback = (...a: Parameters<typeof rollbackEffect>) => run(rollbackEffect(...a));
 const refused = async (fn: () => unknown, match?: RegExp) => { try { await fn(); return false; } catch (e) { return e instanceof Refused && (!match || match.test(e.message)); } };
 const hostDir = mkdtempSync(join(tmpdir(), "publish-host-"));
@@ -48,23 +49,23 @@ w("governance/delegation.json", { founder: ["Torian"], delegations: [{ class: "p
 w("marketing/content/home.mdx", "---\nvariant_of: strategy/problem.json#statement\npublish: true\napproved_by: Torian\nchannel: site, x\n---\nFounders lose weeks to decisions they could have made in a day.\n{/* internal: from strategy/problem.json */}\n");
 
 // Build
-const b = build(dir, "site");
+const b = await build(dir, "site");
 expect("build compiles the channel's approved MDX into the artifact's output", b.sources.length === 1 && readFileSync(join(dir, b.output), "utf8").includes("Founders lose weeks"));
 expect("the output has no MDX comments and passes the leak check", b.leaks.length === 0 && !readFileSync(join(dir, b.output), "utf8").includes("internal:"));
 const art = load("artifacts/site.json");
 expect("the artifact is built from the MDX and the record it varies, with the output's sha256", art.built_from.some((x: { record: string }) => x.record === "strategy/problem.json") && art.output.sha256 === b.sha256);
 w("marketing/content/leak.mdx", "---\npublish: true\napproved_by: Torian\nchannel: x\n---\nSee strategy/icp.json and EE-012.\n");
-const bx = build(dir, "x");
+const bx = await build(dir, "x");
 expect("build runs check-leaks on the output and reports leaks", bx.leaks.length >= 2);
 expect("a leaking build cannot be published", await refused(() => publish(dir, "x", { by: "Torian" }), /internal text/));
 rmSync(join(dir, "marketing/content/leak.mdx"));
 
 // The publish lint runs inside the gate, on the MDX the output was built from.
 w("marketing/content/secret.mdx", "---\npublish: true\napproved_by: Torian\nchannel: site\n---\nUse key sk-ant-abcdefghijklmnopqrstuvwxyz123456 to start.\n");
-build(dir, "site");
+await build(dir, "site");
 expect("a publish the lint finds a secret in is refused", await refused(() => publish(dir, "site", { by: "Torian" }), /publish lint found secrets/));
 rmSync(join(dir, "marketing/content/secret.mdx"));
-build(dir, "site");
+await build(dir, "site");
 
 // With no founder list, no one approves as founder.
 const bare = mkdtempSync(join(tmpdir(), "publish-bare-"));
@@ -98,7 +99,7 @@ expect("an agent named only by MENTURA_ACTOR_ID never approves", await refused((
 delete process.env.MENTURA_ACTOR_ID;
 expect("a refusal still writes the decision, open, with door, exposure and reversibility", decisions().some((d) => d.status === "open" && d.publish.door === "two-way" && d.publish.exposure.level === "low" && d.publish.reversibility.how));
 expect("someone not a founder cannot approve as founder", await refused(() => publish(dir, "site", { by: "Ana" }), /not a founder/));
-build(dir, "x");
+await build(dir, "x");
 expect("a social channel defaults to a one-way door, which a delegated role cannot approve", await refused(() => publish(dir, "x", { by: "Ana", as: "marketing" }), /founder only/));
 expect("a delegated role cannot approve above its exposure", await refused(() => publish(dir, "site", { by: "Ana", as: "marketing", exposure: "high" }), /above what marketing/));
 // A host that takes the call and keeps serving what it served before: the model's HostFailsQuietly.
@@ -107,7 +108,7 @@ expect("a host that fails quietly is never called live: the check reads back not
 expect("the channel is left failed with why, and no live sha", manifest(dir).entries.find((e) => e.channel === "site")?.deployment?.state === "failed" && !manifest(dir).entries.find((e) => e.channel === "site")?.sha256);
 host = Deployer.layer;
 w("marketing/content/nowhere.mdx", "---\npublish: true\napproved_by: Torian\nchannel: nowhere\n---\nA page with nowhere to go.\n");
-build(dir, "nowhere");
+await build(dir, "nowhere");
 expect("a channel with no deploy target cannot be published", await refused(() => publish(dir, "nowhere", { by: "Torian" }), /no deploy target/));
 rmSync(join(dir, "marketing/content/nowhere.mdx"));
 const p1 = await publish(dir, "site", { by: "Ana", as: "marketing", exposure: "medium", who: ["competitor"], url: "https://example.com" });
@@ -130,7 +131,7 @@ expect("a changed source record marks the publications built from it stale", s.l
 expect("check-publications warns on a stale publication", checkVenture(dir).warnings.some((x) => /stale/.test(x)));
 expect("a stale artifact is refused until it is rebuilt", await refused(() => publish(dir, "site", { by: "Torian" }), /stale/));
 w("marketing/content/home.mdx", "---\nvariant_of: strategy/problem.json#statement\npublish: true\napproved_by: Torian\nchannel: site\n---\nFounders lose weeks to decisions a day would settle.\n");
-const b2 = build(dir, "site");
+const b2 = await build(dir, "site");
 const p2 = await publish(dir, "site", { by: "Torian" });
 expect("republishing keeps the previous version", p2.entry.sha256 === b2.sha256 && p2.entry.previous?.[0].sha256 === b.sha256 && !p2.entry.stale);
 
@@ -148,7 +149,7 @@ expect("check-publications passes after a rollback", checkVenture(dir).errors.le
 // Rollback after a failed deploy: the host may serve part of the new bytes, so the version put back is the one last
 // verified live, and the earlier versions are left as they were.
 w("marketing/content/home.mdx", "---\nvariant_of: strategy/problem.json#statement\npublish: true\napproved_by: Torian\nchannel: site\n---\nA third wording that never reaches the host whole.\n");
-build(dir, "site");
+await build(dir, "site");
 host = Layer.succeed(Deployer, Deployer.of({ deploy: (i) => Effect.sync(() => { writeFileSync(join(hostDir, "index.md"), "half a page"); return { location: `partial:${i.channel}`, url: null }; }), served: () => Effect.succeed("f".repeat(64)) }));
 expect("a host that took half the bytes leaves the channel failed", await refused(() => publish(dir, "site", { by: "Torian" }), /not the decided/) && manifest(dir).entries.find((e) => e.channel === "site")?.deployment?.state === "failed");
 host = Deployer.layer;
@@ -181,7 +182,7 @@ expect("the rollback's decision is decided for exactly those bytes, which the de
 
 // Embargo
 const m = manifest(dir); const site = m.entries.find((e) => e.channel === "site"); if (site) site.not_before = "2999-01-01T00:00:00Z"; w("governance/publications.json", m);
-build(dir, "site");
+await build(dir, "site");
 expect("an embargoed publish is refused before not_before", await refused(() => publish(dir, "site", { by: "Torian" }), /embargoed/));
 expect("after not_before it goes", !(await refused(() => publish(dir, "site", { by: "Torian", now: new Date("3000-01-01") }))));
 
@@ -213,7 +214,7 @@ const pol = load("governance/publication-policy.json");
 pol.channels.push({ id: "web", name: "Web", kind: "docs-site", rules: [], deploy: { adapter: "http", url: `http://127.0.0.1:${port}/home`, token_env: "PUBLISH_TEST_TOKEN" } });
 w("governance/publication-policy.json", pol);
 w("marketing/content/web.mdx", "---\npublish: true\napproved_by: Torian\nchannel: web\n---\nOne page for the web.\n");
-const bw = build(dir, "web");
+const bw = await build(dir, "web");
 expect("an http channel whose token variable is empty is refused and left failed", await refused(() => publish(dir, "web", { by: "Torian" }), /PUBLISH_TEST_TOKEN/));
 process.env.PUBLISH_TEST_TOKEN = "t0ken";
 const pw = await publish(dir, "web", { by: "Torian" });

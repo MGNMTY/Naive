@@ -10,7 +10,7 @@
     "EE-312",
     "EE-025"
   ],
-  "no_design": "A fault in what is built. EE-597 says that work done again never puts its result over what a person approved and that the new version waits beside it. naive render does so, and naive publish build wrote over the approved output and left the person's name on the artifact's record. This gives the build the same way of waiting. No record, state or event changes. That it is repaired now is the coordinator's choice, not Torian's yes. This branch starts from the failing test, and its code is written after it.",
+  "no_design": "A fault in what is built. EE-597 says that work done again never puts its result over what a person approved and that the new version waits beside it. naive render does so, and naive publish build wrote over the approved output and left the person's name on the artifact's record. This gives the build the same way of waiting. No record, state or event changes. That it is repaired now is the coordinator's choice, not Torian's yes. This branch starts from the failing test. While the code was written the test was changed to build through the command a founder types, with the same six cases, and that change is a commit of its own before the code.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -52,7 +52,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/publish-build-waits-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "a7774ed39c75b7a0feb55e114fc4bf3a8eaef2fe",
     "frozen": [
       "packages/naive/src/interfaces/tests/publish-build-waits-test.ts"
     ],
