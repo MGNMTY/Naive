@@ -36,7 +36,7 @@ import { join } from "node:path";
 import { Effect } from "effect";
 import { CannotRun, type KernelError } from "../../../effect-base/src/errors.ts";
 import { readJson, Files } from "../../../effect-base/src/fs.ts";
-import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { describe, handOver, runMain } from "../../../effect-base/src/run.ts";
 import { startedAs } from "../../../effect-base/src/started.ts";
 import { designPages, type Page } from "./gap-tables.ts";
 import { repository } from "../where.ts";
@@ -319,6 +319,7 @@ if (import.meta.url === startedAs()) {
       console.log(`dropped ${gone} entr${gone === 1 ? "y" : "ies"} whose line is gone; ${LEDGER} holds ${next.items.length}. The ledger never grows by itself: a new line is owned by hand.`);
       return;
     }
+    if (handOver(r.errors, `${r.items.length} lines say a thing is not built`)) return;
     if (args.includes("--json")) console.log(JSON.stringify({ items: r.items, ledger: r.ledger.items.length, owners: r.owners, errors: r.errors }, null, 2));
     else if (args.includes("--report")) for (const line of report(r.items, r.ledger)) console.log(line);
     else {

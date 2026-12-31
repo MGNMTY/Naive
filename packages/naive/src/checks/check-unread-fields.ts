@@ -23,6 +23,7 @@ import { CannotRun, Refused } from "../core/effect/errors.ts";
 import { VentureFs } from "../core/effect/fs.ts";
 import { out } from "../core/effect/print.ts";
 import { runMain } from "../core/effect/run.ts";
+import { handOver } from "../../../effect-base/src/run.ts";
 
 const ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
 const SRC = "packages/naive/src", STATECHART = "packages/statechart/src";
@@ -154,6 +155,7 @@ const check = Effect.fnUntraced(function* (lower: boolean): Effect.fn.Return<voi
     return yield* out(JSON.stringify({ ...baseline, fields: baseline.fields.filter((n) => now.has(n)) }, null, 2));
   }
   const problems = fieldProblems(unread, baseline.fields);
+  if (handOver(problems, `${all} fields of an element and a program`)) return;
   if (problems.length > 0) {
     for (const p of problems) yield* out(`FAIL  ${p}`);
     return yield* new Refused({ rule: "unread-fields", message: `${problems.length} fields stated and not read` });

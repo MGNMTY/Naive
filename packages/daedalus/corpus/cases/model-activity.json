@@ -1,0 +1,52 @@
+[
+  {
+    "id": "model-activity-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "activity",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/activity",
+      "design.cfg"
+    ],
+    "about": "activity/design.cfg holds. docs/master/B15-programs/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-activity-noguard",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "activity",
+      "cfg": "noguard.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/activity",
+      "noguard.cfg"
+    ],
+    "about": "activity/noguard.cfg breaks NeverOpenWithoutInputs. docs/master/B15-programs/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NeverOpenWithoutInputs",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-activity-noreturn",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "activity",
+      "cfg": "noreturn.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/activity",
+      "noreturn.cfg"
+    ],
+    "about": "activity/noreturn.cfg breaks UnmetCanRetry. docs/master/B15-programs/README.md names it.",
+    "expect": "fail",
+    "says": "breaks UnmetCanRetry",
+    "kept_for": "every-model"
+  }
+]

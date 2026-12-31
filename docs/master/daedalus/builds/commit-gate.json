@@ -1,0 +1,149 @@
+{
+  "id": "commit-gate",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-30-commit-gate",
+  "decisions": [
+    "EE-787"
+  ],
+  "no_design": "It asks the preflight's own question earlier, at a commit, and adds one question to its sixth gate. It adds no node kind, statechart, record type or layer of a business. Its order of events is modeled in docs/master/daedalus/models/commit-gate.",
+  "already_held": [
+    {
+      "source": "EE-778",
+      "case": "a bug merges when its test failed before the repair, and stops when it never did",
+      "test": "packages/daedalus/scripts/preflight-bug-first-test.ts"
+    }
+  ],
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "Node's own test coverage",
+        "where": "NODE_V8_COVERAGE in Node's documentation",
+        "outcome": "Used. It says which functions a test ran."
+      },
+      {
+        "name": "git's pre-commit hook",
+        "where": "git's documentation of hooks",
+        "outcome": "Used. It asks the preflight before each commit."
+      }
+    ],
+    "decided": "both",
+    "decided_by": "EE-787"
+  },
+  "outside": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "CommitGate.tla",
+        "case": "git refuses a commit of code that no build record covers, and takes it once one does",
+        "test": "packages/daedalus/scripts/commit-gate-test.ts"
+      },
+      {
+        "source": "EE-778",
+        "case": "a commit needs no test yet, because a test may come later in the same change (EE-778)",
+        "test": "packages/daedalus/scripts/commit-gate-test.ts"
+      },
+      {
+        "source": "EE-564",
+        "case": "a record that names no design and gives no reason holds the commit back",
+        "test": "packages/daedalus/scripts/commit-gate-test.ts"
+      },
+      {
+        "source": "EE-787",
+        "case": "a commit of documents alone needs no record",
+        "test": "packages/daedalus/scripts/commit-gate-test.ts"
+      },
+      {
+        "source": "EE-787",
+        "case": "only what is staged is judged, and not what is only edited",
+        "test": "packages/daedalus/scripts/commit-gate-test.ts"
+      },
+      {
+        "source": "EE-787",
+        "case": "joining main asks nothing about the code main brings, also after a clash",
+        "test": "packages/daedalus/scripts/commit-gate-test.ts"
+      },
+      {
+        "source": "EE-787",
+        "case": "with no main to compare with, the commit is refused and the reason is given",
+        "test": "packages/daedalus/scripts/commit-gate-test.ts"
+      },
+      {
+        "source": "EE-787",
+        "case": "a change lands when a test that holds a rule ran each function it adds, and the rule is named",
+        "test": "packages/daedalus/scripts/commit-gate-test.ts"
+      },
+      {
+        "source": "EE-787",
+        "case": "a function that ran only in a process the test started counts as run",
+        "test": "packages/daedalus/scripts/commit-gate-test.ts"
+      },
+      {
+        "source": "CommitGate.tla",
+        "case": "a test that only loads the file has not run the function",
+        "test": "packages/daedalus/scripts/commit-gate-test.ts"
+      },
+      {
+        "source": "EE-787",
+        "case": "a file no test loads stops the change",
+        "test": "packages/daedalus/scripts/commit-gate-test.ts"
+      },
+      {
+        "source": "CommitGate.tla",
+        "case": "a test that no rule of the build names does not count, though it ran the function",
+        "test": "packages/daedalus/scripts/commit-gate-test.ts"
+      },
+      {
+        "source": "EE-787",
+        "case": "a test main already has counts once the record says which rule it holds, and not before",
+        "test": "packages/daedalus/scripts/commit-gate-test.ts"
+      },
+      {
+        "source": "EE-787",
+        "case": "a test that fails holds nothing",
+        "test": "packages/daedalus/scripts/commit-gate-test.ts"
+      },
+      {
+        "source": "EE-787",
+        "case": "a changed line belongs to the innermost function around it, or to the one that begins on it",
+        "test": "packages/daedalus/scripts/commit-gate-test.ts"
+      },
+      {
+        "source": "EE-787",
+        "case": "the changed lines are read from git's own difference, a line that looks like a header included",
+        "test": "packages/daedalus/scripts/commit-gate-test.ts"
+      },
+      {
+        "source": "EE-787",
+        "case": "our own code owes a test, and a test, a use, a design and a document do not",
+        "test": "packages/daedalus/scripts/commit-gate-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/commit-gate-test.ts"
+    ],
+    "skeleton": "e9a08f3f1ec6d5c576c9cbc169efa476764a6ca0",
+    "frozen": [
+      "packages/daedalus/scripts/commit-gate-test.ts"
+    ],
+    "agreed_by": "EE-787",
+    "corrections": [
+      {
+        "file": "packages/daedalus/scripts/commit-gate-test.ts",
+        "at": "8129f8d042d185e80dace320a4de6f3837d26680",
+        "what": "Two wrong examples. The example build is planned on 2026-12-30, and a build planned from 2026-12-29 on owes two more answers (EE-742): what was looked at before writing our own, and the outside systems it talks to. The example gives both now. The case with no main to compare with took away origin/main and left a local main, which the preflight now compares with when there is no other (EE-790), so the case takes both away. No assertion changes, so nothing is asked less.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/daedalus/scripts/commit-gate-test.ts",
+        "at": "08336b8f8d5194f9f52296783d13e7370d208b85",
+        "what": "Three cases more, none changed: a function edited only by taking lines out owes a test, the place belongs to the innermost function around it, and a comment that went is no such place. Before them such an edit landed with no test that ran the function. Nothing is asked less.",
+        "agreed_by": "EE-689"
+      }
+    ]
+  }
+}

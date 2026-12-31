@@ -1,7 +1,9 @@
 // TLC, pinned (D11 gate 4): runs one config of one TLA+ model, in the `models/` folder of the view it checks, and
 // says whether it holds.
 //
-//   node packages/daedalus/scripts/tla.ts <model folder> <cfg>      prints `holds` or `breaks`, exits 0 either way, 2 when TLC cannot run
+//   node packages/daedalus/scripts/tla.ts <model folder> <cfg> [<module.tla>]      prints `holds` or `breaks`, exits 0 either way, 2 when TLC cannot run
+//
+// The module is named only when the folder holds several and the config's name does not say which.
 //
 // The jar is tla2tools.jar at TLA2TOOLS_PIN, checked against its sha256 before every run. It comes from the TLA2TOOLS
 // environment variable when that names a file, or else from the cache (`$XDG_CACHE_HOME/naive`, or `~/.cache/naive`),
@@ -78,9 +80,9 @@ export const tlaJar = Effect.fn("tla.jar")(function* () {
 }, Effect.provide([NodeFs, NodeProcessLive]));
 
 /** Runs TLC on one config of the model in `folder` (an absolute path) and says whether it holds. */
-export const tlc = Effect.fn("tla.tlc")(function* (folder: string, cfg: string) {
+export const tlc = Effect.fn("tla.tlc")(function* (folder: string, cfg: string, named?: string) {
   const fs = yield* Files;
-  const module = moduleFor(yield* fs.list(folder).pipe(Effect.mapError(cannot(`tla: cannot list ${folder}`))), cfg);
+  const module = named ?? moduleFor(yield* fs.list(folder).pipe(Effect.mapError(cannot(`tla: cannot list ${folder}`))), cfg);
   if (module === undefined) return yield* new CannotRun({ message: `tla: no one .tla module in ${folder} for ${cfg}` });
   const jar = yield* tlaJar();
   const meta = yield* fs.makeTempDirectory("naive-tlc-").pipe(Effect.mapError(cannot("tla: cannot make a TLC folder")));
@@ -94,11 +96,11 @@ export const tlc = Effect.fn("tla.tlc")(function* (folder: string, cfg: string) 
 });
 
 if (import.meta.url === startedAs()) {
-  const [folder, cfg] = process.argv.slice(2);
+  const [folder, cfg, module] = process.argv.slice(2);
   if (folder === undefined || cfg === undefined) {
-    console.error("usage: node packages/daedalus/scripts/tla.ts <model folder> <cfg>");
+    console.error("usage: node packages/daedalus/scripts/tla.ts <model folder> <cfg> [<module.tla>]");
     process.exitCode = 2;
   } else {
-    await runMain(tlc(join(process.cwd(), folder), cfg).pipe(Effect.map((holds) => console.log(holds ? "holds" : "breaks"))));
+    await runMain(tlc(join(process.cwd(), folder), cfg, module).pipe(Effect.map((holds) => console.log(holds ? "holds" : "breaks"))));
   }
 }

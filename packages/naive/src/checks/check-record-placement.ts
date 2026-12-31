@@ -27,6 +27,7 @@ import { out } from "../core/effect/print.ts";
 import { runMain } from "../core/effect/run.ts";
 import { settled, type Element } from "../functions/metamodel/element.ts";
 import { lifted, pathOf, VENTURE, verdictOf, type Path, type Placement } from "../records/record-placement.ts";
+import { handOver } from "../../../effect-base/src/run.ts";
 
 const ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
 export const BASELINE = "packages/naive/src/checks/record-placement.json";
@@ -160,6 +161,7 @@ const check = Effect.fnUntraced(function* (mode: "check" | "shrunk" | "json"): E
   const baseline = raw as unknown as Baseline;
   if (mode === "shrunk") return yield* out(JSON.stringify(shrink(rows, baseline), null, 2));
   const problems = [...placementProblems(rows, baseline), ...projectedProblems(source)];
+  if (handOver(problems, `${rows.length} record types inside the box`)) return;
   if (problems.length > 0) {
     for (const p of problems.slice(0, 50)) yield* out(`FAIL  ${p}`);
     return yield* new Refused({ rule: "record-placement", message: `${problems.length} record placement problems` });

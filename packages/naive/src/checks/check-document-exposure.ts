@@ -36,6 +36,7 @@ import { AUDIENCES, catalog, type Kind } from "../engine/documents.ts";
 import { aboutParty, findingsFor, isBound, isOpen, outsideOf, PARTY_ROOTS, recordModel, type AudienceClearance, type Finding, type TypeRefs } from "../engine/document-selection.ts";
 import { recordPaths, recordTypesOf, sourceOf, type RecordPaths } from "../engine/document-sources.ts";
 import { readDataModel } from "../records/index.ts";
+import { handOver } from "../../../effect-base/src/run.ts";
 
 export { aboutParty, outsideOf, PARTY_ROOTS, type AudienceClearance, type TypeRefs };
 
@@ -119,6 +120,7 @@ export const checkDocumentExposure = Effect.fn("checkDocumentExposure")(function
 if (import.meta.url === `file://${process.argv[1]}`) {
   const argv = process.argv.slice(2);
   runMain(checkDocumentExposure().pipe(Effect.map((out) => {
+    if (handOver(out.over, `${out.documents} document kinds are written for someone outside`)) return;
     if (argv.includes("--json")) console.log(JSON.stringify(out, null, 2));
     else {
       console.log(`outside the business: ${out.outside.join(", ")}`);

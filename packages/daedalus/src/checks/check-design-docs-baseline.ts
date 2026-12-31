@@ -17,6 +17,7 @@ import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { Files } from "../../../effect-base/src/fs.ts";
 import { readGatedCounts, writeGatedCounts } from "../baseline-shards.ts";
 import { describe } from "../../../effect-base/src/run.ts";
+import { FINDINGS_FLAG, findingsLine, foundAt } from "../../../effect-base/src/findings.ts";
 import { listAt, repository } from "../where.ts";
 
 export const root = process.env.EE_ROOT?.replace(/\/?$/, "/") ?? repository();
@@ -117,6 +118,7 @@ export const report = Effect.fn("report")(function* (name: string, gates: readon
   }
   const errors = compare(gates, findings, listed);
   const counts = countsOf(findings);
+  if (argv.includes(FINDINGS_FLAG)) return { code: errors.length ? 1 : 0, lines: [findingsLine(errors.map(foundAt), `${findings.length} findings of ${gates.join(", ")}, counted against ${EXCEPTIONS}`)] };
   const lines = argv.includes("--json")
     ? [JSON.stringify({ gates, counts, errors }, null, 2)]
     : [`${name}: ${gates.map((g) => `${g} ${Object.values(counts[g] ?? {}).reduce((a, b) => a + b, 0)}`).join(", ")} findings; ${errors.length ? "new or stale lines below" : `all listed in ${EXCEPTIONS}`}`, ...errors.map((e) => `  ${e}`)];

@@ -1,0 +1,52 @@
+[
+  {
+    "id": "model-staleness-st-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "staleness",
+      "cfg": "st-design.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/staleness",
+      "st-design.cfg"
+    ],
+    "about": "staleness/st-design.cfg holds. docs/master/B15-programs/models/staleness/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-staleness-st-norequest",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "staleness",
+      "cfg": "st-norequest.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/staleness",
+      "st-norequest.cfg"
+    ],
+    "about": "staleness/st-norequest.cfg breaks StaleHasRequest. docs/master/B15-programs/models/staleness/README.md names it.",
+    "expect": "fail",
+    "says": "breaks StaleHasRequest",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-staleness-st-noversions",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "staleness",
+      "cfg": "st-noversions.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/staleness",
+      "st-noversions.cfg"
+    ],
+    "about": "staleness/st-noversions.cfg breaks CurrentMeansFresh. docs/master/B15-programs/models/staleness/README.md names it.",
+    "expect": "fail",
+    "says": "breaks CurrentMeansFresh",
+    "kept_for": "every-model"
+  }
+]

@@ -1,0 +1,31 @@
+[
+  {
+    "id": "model-plugin-setup-decision-decision",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/decision",
+      "Decision.cfg"
+    ],
+    "about": "decision/Decision.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-plugin-setup-decision-decision-agent-lands",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/decision",
+      "DecisionAgentLands.cfg"
+    ],
+    "about": "decision/DecisionAgentLands.cfg breaks OnlyPersonDecides. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks OnlyPersonDecides",
+    "kept_for": "every-model"
+  }
+]

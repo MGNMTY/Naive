@@ -13,7 +13,7 @@ import { join } from "node:path";
 import { Effect, Schema } from "effect";
 import { CannotRun } from "../../effect-base/src/errors.ts";
 import { Files } from "../../effect-base/src/fs.ts";
-import { describe, runMain } from "../../effect-base/src/run.ts";
+import { describe, handOver, runMain } from "../../effect-base/src/run.ts";
 import { startedAs } from "../../effect-base/src/started.ts";
 
 /** The product's build records. */
@@ -123,6 +123,7 @@ if (import.meta.url === startedAs()) {
   const root = at >= 0 && args[at + 1] ? args[at + 1]! : process.cwd();
   await runMain(Effect.gen(function* () {
     const errors = buildErrors(yield* placedOnDisk(root));
+    if (handOver(errors)) return;
     for (const line of errors.length
       ? errors.map((e) => `FAIL  build records: ${e}`)
       : [`pass  build records: every id is in one of ${BUILD_DIRS.join(" and ")}, where its realizes names (D11, EE-361)`]) console.log(line);

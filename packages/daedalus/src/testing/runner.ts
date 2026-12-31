@@ -208,10 +208,10 @@ const tlaOf = (root: string) =>
 
 /** Runs TLC on one config of one model, as written, and reads which rule broke. The jar is asked for one run at a time,
  * because the first ask on a machine downloads it. */
-const tlc = Effect.fnUntraced(function* (root: string, folder: string, cfg: string, shared: Semaphore.Semaphore): Effect.fn.Return<Observed, CannotRun, "kernel/Files" | "kernel/Process"> {
+const tlc = Effect.fnUntraced(function* (root: string, folder: string, cfg: string, named: string | undefined, shared: Semaphore.Semaphore): Effect.fn.Return<Observed, CannotRun, "kernel/Files" | "kernel/Process"> {
   const fs = yield* Files;
   const { moduleFor, tlaJar } = yield* tlaOf(root);
-  const module = moduleFor(yield* fs.list(folder).pipe(Effect.mapError(cannot(`cannot list ${folder}`))), cfg);
+  const module = named ?? moduleFor(yield* fs.list(folder).pipe(Effect.mapError(cannot(`cannot list ${folder}`))), cfg);
   if (module === undefined) return yield* new CannotRun({ message: `no one .tla module in ${folder} for ${cfg}` });
   const jar = yield* shared.withPermit(tlaJar()).pipe(Effect.mapError((e) => new CannotRun({ message: e.message })));
   const meta = yield* fs.makeTempDirectory("daedalus-tlc-").pipe(Effect.mapError(cannot("cannot make a TLC folder")));
@@ -225,9 +225,9 @@ const tlc = Effect.fnUntraced(function* (root: string, folder: string, cfg: stri
 /** Runs one case in the checkout at `dir`, at the given commits. */
 const observe = Effect.fnUntraced(function* (dir: string, entry: CheckEntry, c: Case, commits: { base: string; head: string }, shared: Semaphore.Semaphore) {
   if (entry.run._tag === "tlc") {
-    const [model, cfg] = c.args ?? [];
+    const [model, cfg, module] = c.args ?? [];
     if (model === undefined || cfg === undefined) return yield* new CannotRun({ message: `${c.id}: a TLC case's args are the model folder and the config` });
-    return yield* tlc(dir, join(dir, model), cfg, shared);
+    return yield* tlc(dir, join(dir, model), cfg, module, shared);
   }
   const [command, ...args] = argvOf(entry.run.argv, c, commits);
   if (command === undefined) return yield* new CannotRun({ message: `${entry.id} has no command` });
@@ -284,6 +284,9 @@ export const runCase = Effect.fn("daedalus.runCase")(function* (root: string, en
   const observed = yield* run.pipe(Effect.flatMap(withMemory), Effect.catch((e: CannotRun) => Effect.succeed<Observed>({ verdict: "cannot-run", text: e.message })));
   return { case: c, observed, outcome: judge(c, observed) };
 });
+
+/** The cases the canary and the health run check: all but those kept for the run over every model. Pure. */
+export const forTheCanary = (cases: readonly Case[]): readonly Case[] => cases.filter((c) => c.kept_for === undefined);
 
 /** How many cases run at once: a hosted runner has four cores, and TLC runs on one worker. */
 const AT_ONCE = 4;

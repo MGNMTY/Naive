@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { Effect } from "effect";
 import { CannotRun } from "../../effect-base/src/errors.ts";
 import { readJson, Files, writeJson } from "../../effect-base/src/fs.ts";
-import { describe, runMain } from "../../effect-base/src/run.ts";
+import { describe, handOver, runMain } from "../../effect-base/src/run.ts";
 import { startedAs } from "../../effect-base/src/started.ts";
 import { buildRecords } from "../src/builds.ts";
 import { viewId } from "../src/placement.ts";
@@ -113,6 +113,7 @@ if (import.meta.url === startedAs()) {
     }
     const grew = grown(baseline, now);
     const stale = !same(lowered(baseline, now), baseline);
+    if (handOver([...grew, ...(stale ? [BASELINE + " lists misses that are gone; lower it with --fix (it only shrinks)"] : [])])) return;
     if (grew.length === 0 && !stale) {
       console.log("roadmap coverage: " + now.unplanned.length + " view(s) in no item, " + Object.keys(now.shared).length + " in more than one, " + now.unlisted.length + " build record(s) no item lists; all listed in " + BASELINE);
       return;

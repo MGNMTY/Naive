@@ -12,9 +12,9 @@
 //                                                 holds and each bug config fails (TLC)
 //   5 requires  skeleton/, agreed/, spec-hash/    the skeleton commit is an ancestor of the head, a person agreed
 //                                                 the spec, and the spec did not change after the skeleton
-//   6 requires  test/, frozen/                    every acceptance test passes at the head, a bug's failed at the
-//                                                 skeleton (EE-778), one that failed there still does once a locked
-//                                                 file is corrected, and no frozen path changed after the skeleton
+//   6 requires  test/, frozen/, ran/              every acceptance test passes, a bug's failed first (EE-778), no frozen
+//                                                 path changed after the skeleton but by a recorded correction, and a
+//                                                 test that holds a rule ran each changed function (EE-787)
 // The preflight (packages/daedalus/scripts/preflight.ts) reads those records, makes one node per thing a gate reads, and
 // asks this rule for the state. Gates 4 to 6 are the build spec of D11, docs/master/daedalus/models/build-spec/.
 
@@ -32,7 +32,7 @@ export const GATES = [
   { edge: "naive:cites", prefixes: ["decision/"], fails: "passed", gate: "every cited decision is in force" },
   { edge: "requires", prefixes: ["spec/", "model/"], fails: "decided", gate: "every model the spec names holds its design config and fails each bug config" },
   { edge: "requires", prefixes: ["skeleton/", "agreed/", "spec-hash/"], fails: "modeled", gate: "the skeleton commit is an ancestor of the head, a person agreed the spec, and the spec is unchanged since the skeleton" },
-  { edge: "requires", prefixes: ["test/", "frozen/"], fails: "encoded", gate: "every acceptance test passes at the head, a bug's failed at the skeleton (EE-778), one that failed there still does once a locked file is corrected, and no frozen path changed after it" },
+  { edge: "requires", prefixes: ["test/", "frozen/", "ran/"], fails: "encoded", gate: "every acceptance test passes at the head, a bug's failed at the skeleton (EE-778), one that failed there still does once a locked file is corrected, no frozen path changed after it, and a test that holds a rule ran every function the change adds or edits (EE-787)" },
 ] as const satisfies readonly { readonly edge: EdgeKind; readonly prefixes: readonly string[]; readonly fails: BuildState; readonly gate: string }[];
 
 /** Why a build is in its state: the gate it fails and the nodes that fail it. Both empty when it is ready. */
