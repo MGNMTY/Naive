@@ -134,6 +134,14 @@
       "packages/daedalus/src/checks/every-draft-test.ts",
       "packages/daedalus/src/rules/findings-handed-test.ts"
     ],
-    "agreed_by": "EE-762"
+    "agreed_by": "EE-762",
+    "corrections": [
+      {
+        "file": "packages/daedalus/src/checks/every-draft-test.ts",
+        "at": "ddb24f2f963c2a2e507c903c58cc69bbe64f15f2",
+        "what": "A renamed question. The second case was called \"every page this branch writes is checked\", and the comment at the top said the same. A page here is a view's README or a page right beside one, as the first case asserts, so the name and the comment say that now. Read the case of the same words under edge_cases in that sense too. No assertion changed, so the test asks for exactly as much as before.",
+        "agreed_by": "EE-689"
+      }
+    ]
   }
 }
