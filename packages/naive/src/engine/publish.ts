@@ -253,7 +253,7 @@ function preflight(dir: string, channel: string, now: Date) {
   const sha = sha256(bytes);
   if (sha !== a.output.sha256) refuse(`the output of ${id} changed after it was built: rebuild it`);
   const state = artifacts(dir).find((x: { id: string }) => x.id === id)?.state;
-  if (state !== "fresh" && sidecar(dir, draftFile(`artifacts/${id}.json`))) refuse(`a newer build of ${id} waits for a person: read it, then put it in force with naive accept ${artifactRoute(id)} --by <your name>, and publish again`);
+  if (sidecar(dir, draftFile(`artifacts/${id}.json`))) refuse(`a newer build of ${id} waits for a person: read it, then put it in force with naive accept ${artifactRoute(id)} --by <your name>, and publish again. If its pages changed since, run naive publish build ${channel} first`);
   if (state !== "fresh") refuse(`artifact ${id} is ${state}: a record it was built from changed; rebuild and re-lint it`);
   const found = leaks([out], { venture: dir });
   if (found.length) refuse(`the output carries internal text (${found.map((l: { pattern: string }) => l.pattern).join(", ")})`);
