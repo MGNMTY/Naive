@@ -1,0 +1,43 @@
+{
+  "id": "ignored-by-pattern",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-31-ignored-by-pattern",
+  "decisions": [
+    "EE-471"
+  ],
+  "no_design": "The check of the manifest reads .gitignore as git does for a folder in the root. No node kind, statechart or record type is added.",
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "git check-ignore",
+        "where": "git itself",
+        "outcome": "Reads every pattern right. The check reads its files through one service that a test replaces, and starts no program, so it was left out."
+      }
+    ],
+    "decided": "build",
+    "decided_by": "EE-471"
+  },
+  "outside": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-471",
+        "case": "a folder .gitignore names with a pattern is no stray folder, the last line that matches decides, and a folder no line matches is still refused",
+        "test": "packages/daedalus/src/checks/check-config-manifest-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/check-config-manifest-test.ts"
+    ],
+    "skeleton": "503ed72d05ef3e7dc192828077db25a304f45425",
+    "frozen": [
+      "packages/daedalus/src/checks/check-config-manifest-test.ts"
+    ],
+    "agreed_by": "EE-471"
+  }
+}
