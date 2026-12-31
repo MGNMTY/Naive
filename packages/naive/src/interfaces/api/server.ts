@@ -59,7 +59,7 @@ import { askHarness, checkDraft, draftPrompt, type HarnessAnswer, parseDraft, pr
 import type { SavedView } from "../../records/types/records.d.ts";
 
 const status = (r: { ok: boolean, error?: string }): number => r.ok ? 200 : /^no (route|venture)/.test(r.error ?? "") ? 404 : /has no action/.test(r.error ?? "") ? 405 : / may not /.test(r.error ?? "") ? 403 : 422;
-const VERBS: Record<string, string> = { check: "POST", run: "POST", view: "GET", layout: "GET", rows: "GET" };
+const VERBS = new Map([["check", "POST"], ["run", "POST"], ["view", "GET"], ["layout", "GET"], ["rows", "GET"]]);
 
 /** A record type's schema and its table columns, or why there is none. */
 export function typeSchema(recordType: string): [number, unknown] {
@@ -99,7 +99,7 @@ async function viewRows(venture: string, viewRoute: string, query: RowQuery, act
     sort: query.sort.length ? query.sort : (view.sort ?? []).map((s) => ({ field: s.field, desc: s.desc ?? false })),
   });
   const keep = rowFields(view);
-  return [200, { ok: true, result: { ...page, rows: page.rows.map((row) => Object.fromEntries(keep.filter((k) => k in row).map((k) => [k, row[k]]))) } }];
+  return [200, { ok: true, result: { ...page, rows: page.rows.map((row) => Object.fromEntries(keep.filter((k) => Object.hasOwn(row, k)).map((k) => [k, row[k]]))) } }];
 }
 
 /**
@@ -250,10 +250,10 @@ export async function route(method: string | undefined, url: string | undefined,
     return Array.isArray(plan) ? plan : draftAnswer(plan, await runPromise(askHarness(plan.prompt, plan.cwd)), actor);
   }
   if (!rest.length) { if (method !== "GET") return [405, { ok: false, error: `${method} is not allowed on ${path}` }]; const r = await call({ venture, route: "system/overview", action: "run", via: "api" }); return [status(r), r]; }
-  const verb = VERBS[rest.at(-1) ?? ""] && resolve(rest.slice(0, -1).join("/")).r ? rest.pop() : null;
+  const verb = VERBS.has(rest.at(-1) ?? "") && resolve(rest.slice(0, -1).join("/")).r ? rest.pop() : null;
   const rt = rest.join("/");
   const action = verb ?? (method === "GET" ? "read" : method === "PUT" ? "write" : null);
-  if (!action || (verb && VERBS[verb] !== method)) return [405, { ok: false, error: `${method} is not allowed on ${path}` }];
+  if (!action || (verb && VERBS.get(verb) !== method)) return [405, { ok: false, error: `${method} is not allowed on ${path}` }];
   if (verb === "rows") {
     // A collection as rows for a table: the read, then filtered, searched, sorted and paged in packages/naive/src/records/tables.ts.
     // A saved view's item route serves the rows of the collection it views.

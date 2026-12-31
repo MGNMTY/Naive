@@ -17,26 +17,25 @@
 // What it does not prove: that no key was ever committed. It reads the files as they are now, not their old versions. A key
 // inside something packed, such as a Word file or the drawn part of a picture, is not seen either.
 import { join } from "node:path";
-import { Effect, Schema } from "effect";
+import { Effect } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import type { Found } from "../../../effect-base/src/findings.ts";
-import { Files, writeJson } from "../../../effect-base/src/fs.ts";
+import { Files } from "../../../effect-base/src/fs.ts";
 import { runProcess } from "../../../effect-base/src/process.ts";
 import { describe, runMain } from "../../../effect-base/src/run.ts";
 import { startedAs } from "../../../effect-base/src/started.ts";
 import { listAt } from "../where.ts";
 import { answer, rootIn, type Answer } from "./answer.ts";
+import { beyond, listIn, lowerIn, type Known, type List } from "./known.ts";
 import { seenIn, type Seen } from "./read.ts";
 import { GITLEAKS, inFolder, programIn, type Scanner } from "./scanners.ts";
+
+export { lowered, type Known } from "./known.ts";
 
 export const KNOWN = listAt("packages/daedalus/src/scan/known-secrets.json");
 
 /** The file Gitleaks itself reads to pass over places. */
 const IGNORES = ".gitleaksignore";
-
-const Line = Schema.Struct({ file: Schema.String, kind: Schema.String, count: Schema.Number.check(Schema.isInt(), Schema.isGreaterThan(0)), why: Schema.String.check(Schema.isMinLength(10)) });
-export const Known = Schema.Struct({ says: Schema.String, known: Schema.Array(Line) });
-export type Known = typeof Known.Type;
 
 const NOT_OPENED = [String.raw`(^|/)\.env[^/]*$`, "(^|/)node_modules(/|$)", String.raw`(^|/)\.git(/|$)`, "(^|/)tools/repos(/|$)"];
 
@@ -64,42 +63,13 @@ const PASSED_OVER = [
 /** Whether Gitleaks passes over a file for its name, though the scan has to read it. Pure. */
 export const passedOver = (file: string): boolean => PASSED_OVER.some((name) => name.test(file)) && !NOT_OPENED.some((path) => new RegExp(path).test(file));
 
-/** The findings: each place that `known` does not account for, and each line of `known` that counts more than is there. Pure. */
-export function problems(seen: readonly Seen[], known: Known): Found[] {
-  const at = (file: string, kind: string) => seen.filter((s) => s.file === file && s.rule === kind);
-  const kinds = [...new Map(seen.map((s) => [`${s.file}\n${s.rule}`, s])).values()];
-  const out: Found[] = [];
-  for (const { file, rule } of kinds) {
-    const allowed = known.known.find((k) => k.file === file && k.kind === rule)?.count ?? 0;
-    const here = at(file, rule);
-    if (here.length <= allowed) continue;
-    for (const s of here) {
-      out.push({ file, ...(s.line === undefined ? {} : { line: s.line }), message: `looks like a key or password (${rule}); take it out and replace it where it was given out${allowed === 0 ? "" : `, or say which of the ${here.length} here is new: ${KNOWN} knows ${allowed}`}` });
-    }
-  }
-  for (const k of known.known) {
-    const here = at(k.file, k.kind).length;
-    if (here < k.count) out.push({ message: `${KNOWN} knows ${k.count} of ${k.kind} in ${k.file} and ${here === 0 ? "none is" : `${here} are`} there; lower it (--fix does it)` });
-  }
-  return out;
-}
+const LIST: List = { path: KNOWN, says: (kind) => `looks like a key or password (${kind}); take it out and replace it where it was given out` };
 
-/** The list lowered to what is there. It never gains a line and no count rises. Pure. */
-export const lowered = (seen: readonly Seen[], known: Known): Known => ({
-  ...known,
-  known: known.known.flatMap((k) => {
-    const here = seen.filter((s) => s.file === k.file && s.rule === k.kind).length;
-    return here === 0 ? [] : [{ ...k, count: Math.min(k.count, here) }];
-  }),
-});
+/** The findings: each place that `known` does not account for, and each line of `known` that counts more than is there. Pure. */
+export const problems = (seen: readonly Seen[], known: Known): Found[] => beyond(LIST, seen, known);
 
 /** The list of a repository, empty where it has none. */
-export const knownIn = Effect.fn("daedalus.scan.known")(function* (root: string) {
-  const fs = yield* Files;
-  if (!(yield* fs.exists(join(root, KNOWN)))) return { says: "", known: [] } satisfies Known;
-  const text = yield* fs.readText(join(root, KNOWN)).pipe(Effect.mapError((e) => new CannotRun({ message: `${KNOWN}: ${describe(e)}`, cause: e })));
-  return yield* Schema.decodeUnknownEffect(Schema.fromJsonString(Known))(text).pipe(Effect.mapError((cause) => new CannotRun({ message: `${KNOWN} does not have the list's shape: ${cause.message}`, cause })));
-});
+export const knownIn = (root: string) => listIn(root, LIST);
 
 /** What Gitleaks marks in the files under `root` that git tracks. */
 export const secretsIn = Effect.fn("daedalus.scan.secrets")(function* (root: string, scanner: Scanner = GITLEAKS) {
@@ -145,11 +115,7 @@ export const secretsIn = Effect.fn("daedalus.scan.secrets")(function* (root: str
 export const program = Effect.fn("daedalus.scan.secrets.program")(function* (args: readonly string[], scanner: Scanner = GITLEAKS) {
   const root = rootIn(args);
   const known = yield* knownIn(root), seen = yield* secretsIn(root, scanner);
-  if (args.includes("--fix")) {
-    const next = lowered(seen, known);
-    if (JSON.stringify(next) !== JSON.stringify(known)) yield* writeJson(join(root, KNOWN), next);
-    return { text: `${KNOWN} holds ${next.known.length} line(s)`, code: 0 } satisfies Answer;
-  }
+  if (args.includes("--fix")) return { text: yield* lowerIn(root, LIST, seen, known), code: 0 } satisfies Answer;
   return answer(args, problems(seen, known), `no key or password in the files, save ${known.known.length} known line(s) of made-up ones`);
 });
 

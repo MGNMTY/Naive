@@ -1,6 +1,6 @@
 // The scanners Daedalus runs on the code it builds, each at one version and one checksum per machine (EE-729).
-// Torian chose the free set on 2026-12-31: Gitleaks, OSV-Scanner and Opengrep. Opengrep comes with our own rules, in the
-// build that writes them. The checksums are the ones each maker's release page shows for the file.
+// Torian chose the free set on 2026-12-31: Gitleaks, OSV-Scanner and Opengrep. Opengrep comes with our own rules
+// (code-rules.ts). The checksums are the ones each maker's release page shows for the file.
 import { join } from "node:path";
 import { Effect } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
@@ -32,6 +32,18 @@ export const GITLEAKS: Scanner = {
     "linux-arm64": { file: "gitleaks_8.30.1_linux_arm64.tar.gz", sha256: "e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080" },
     "darwin-x64": { file: "gitleaks_8.30.1_darwin_x64.tar.gz", sha256: "dfe101a4db2255fc85120ac7f3d25e4342c3c20cf749f2c20a18081af1952709" },
     "darwin-arm64": { file: "gitleaks_8.30.1_darwin_arm64.tar.gz", sha256: "b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5" },
+  },
+};
+
+export const OPENGREP: Scanner = {
+  name: "opengrep",
+  version: "2.2.0",
+  from: "https://github.com/opengrep/opengrep/releases/download/v2.2.0",
+  files: {
+    "linux-x64": { file: "opengrep_linux_x86", sha256: "c5c4eaa125fb86348107e90faedee4fb8dfcd69b02eede3d035a7dd798e73a74" },
+    "linux-arm64": { file: "opengrep_linux_aarch64", sha256: "135a399a546e555f386dec49fd66ccd4a569245d0e304b0109974c98d97470ca" },
+    "darwin-x64": { file: "opengrep_osx_x86", sha256: "764387bef0eab6ce0ce211c4e7c515530a772c1bd08c28e6863963bbe77035fc" },
+    "darwin-arm64": { file: "opengrep_osx_arm64", sha256: "d7883ca87e3f6370cf3c86719ac478c688bbc91a6a959b52ed513b4e55f26618" },
   },
 };
 

@@ -59,6 +59,11 @@
       "why": "The build record."
     },
     {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Says that the two lists are no business records."
+    },
+    {
       "paths": "packages/naive/src/interfaces/tests/names-from-outside-test.ts",
       "verdict": "add",
       "why": "Tests the two places the scan marked that were not safe."

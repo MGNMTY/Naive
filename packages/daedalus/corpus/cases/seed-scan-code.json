@@ -1,0 +1,27 @@
+[
+  {
+    "id": "scan-code-hold",
+    "check": "daedalus:scan-code",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "The code holds none of the weaknesses beyond the listed places.",
+    "expect": "pass"
+  },
+  {
+    "id": "scan-code-a-path-from-a-request",
+    "check": "daedalus:scan-code",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A new file reads whatever file a web request names.",
+    "edits": [
+      {
+        "write": "packages/daedalus/src/scan/canary.ts",
+        "text": "import { readFileSync } from \"node:fs\";\nexport const file = (req: { url: string }) => readFileSync(req.url);\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "packages/daedalus/src/scan/canary.ts:2: a path built from what someone outside sent reaches a file"
+  }
+]

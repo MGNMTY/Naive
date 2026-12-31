@@ -14030,6 +14030,14 @@
       "reason": "The places in the files that look like a key and are none (EE-729), each with why, a list that may only shrink, read by packages/daedalus/src/scan/secrets.ts; repository tooling, not a record"
     },
     {
+      "path": "packages/daedalus/src/scan/known-weaknesses.json",
+      "reason": "The places a rule of code-rules.ts marks though a check of ours makes them safe (EE-795), a list that may only shrink, read by packages/daedalus/src/scan/code.ts; repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/src/scan/patterns-owed.json",
+      "reason": "The detection patterns of the standard that no rule of ours looks for yet (EE-795), a list that may only shrink, read by packages/daedalus/src/scan/code-test.ts; repository tooling, not a record"
+    },
+    {
       "path": "packages/daedalus/src/rules/sarif-validator-notes.json",
       "reason": "The notes Microsoft's SARIF validator gives that Daedalus accepts, each with its reason (EE-735), a list that may only shrink, read by packages/daedalus/src/rules/sarif-validator-test.ts; repository tooling, not a record"
     },

@@ -730,5 +730,17 @@
         "packages/daedalus/src/scan/secrets.ts"
       ]
     }
+  },
+  {
+    "id": "daedalus:scan-code",
+    "file": "packages/daedalus/src/scan/code.ts",
+    "about": "The code holds none of the weaknesses our own rules look for, beyond the listed places a check makes safe (EE-795).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/scan/code.ts"
+      ]
+    }
   }
 ]

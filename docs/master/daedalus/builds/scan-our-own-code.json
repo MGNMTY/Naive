@@ -91,7 +91,7 @@
       "packages/daedalus/src/scan/code-test.ts",
       "packages/naive/src/interfaces/tests/names-from-outside-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "c534be8cdf60ac24a2370fce2221c81bbc001f5c",
     "frozen": [
       "packages/daedalus/src/scan/code-test.ts",
       "packages/naive/src/interfaces/tests/names-from-outside-test.ts"

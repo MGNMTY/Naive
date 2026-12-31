@@ -1,0 +1,12 @@
+{
+  "says": "The places a rule of code-rules.ts marks though a check of our own makes them safe, each file with the rule, the number and that check (EE-795). It may only shrink. packages/daedalus/src/scan/code.ts holds it, and --fix lowers it.",
+  "known": [
+    { "file": "packages/naive/src/interfaces/api/server.ts", "kind": "index-from-outside", "count": 1, "why": "The name is a field a saved view asks for, and only a field the row itself holds is read (Object.hasOwn)." },
+    { "file": "packages/naive/src/interfaces/api/server.ts", "kind": "loop-from-outside", "count": 1, "why": "It goes once over the parts of the address, and Node takes no request whose address and headers are above 16 KB together." },
+    { "file": "packages/naive/src/interfaces/api/server.ts", "kind": "page-from-outside", "count": 1, "why": "The MCP handler's answer goes out as application/json or text/event-stream, so a browser never reads it as a page." },
+    { "file": "packages/naive/src/interfaces/cli/start-release.ts", "kind": "page-from-outside", "count": 1, "why": "The answer goes out as JSON, Markdown or a drawing made from the release's own card. The address only chooses which file of the release." },
+    { "file": "packages/naive/src/interfaces/demo/board.ts", "kind": "command-from-outside", "count": 1, "why": "The folder comes from ventureDir, which answers only with a folder of the workspace that holds a business. It is one argument, and no shell reads it." },
+    { "file": "packages/naive/src/interfaces/demo/board.ts", "kind": "page-from-outside", "count": 3, "why": "One sends a library named in a fixed list, one sends JSON, and one sends Markdown as text/markdown." },
+    { "file": "packages/naive/src/interfaces/demo/board.ts", "kind": "path-from-outside", "count": 5, "why": "Two read and write a library named in a fixed list. Three read below the folder ventureDir answers with, and the file's name is fixed or holds only letters and hyphens." }
+  ]
+}

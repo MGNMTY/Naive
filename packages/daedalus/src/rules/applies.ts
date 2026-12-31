@@ -40,6 +40,7 @@ export const NEEDS: Readonly<Record<string, readonly string[]>> = {
   "daedalus:roadmap-coverage": [ROADMAP],
   "daedalus:roadmap-index": [ROADMAP],
   "daedalus:root": [own("src/root.json")],
+  "daedalus:scan-code": [],
   "daedalus:scan-packages": [],
   "daedalus:scan-secrets": [],
   "daedalus:stack-register": [own("scripts/stack-register.json")],
