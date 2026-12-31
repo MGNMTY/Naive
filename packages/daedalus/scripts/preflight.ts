@@ -37,6 +37,7 @@ import type { EdgeKind, Effective, NodeId } from "../../statechart/src/machine.t
 import { globRegExp } from "../../../packages/naive/src/records/index.ts";
 import { tlc } from "./tla.ts";
 import { BUILD_DIRS, buildIdOf } from "../src/builds.ts";
+import { JUDGED } from "../src/essence/build-things.ts";
 import { ASKED_FROM } from "../src/essence/facts.ts";
 import { PARTITIONS } from "../src/manifest.ts";
 import { rootAdded, ROOT_LIST, RootList } from "../src/root.ts";
@@ -105,6 +106,9 @@ export const BuildSpec = Schema.Struct({
 });
 export type BuildSpec = typeof BuildSpec.Type;
 
+/** A text that is not blank. */
+const Said = Schema.String.check(Schema.isPattern(/\S/));
+
 /**
  * The build record: one per pull request, written in it. `plan: true` marks a build that ships a design, a model or a
  * plan and no code that does what its item asks: its spec lists no acceptance test, and it never makes a roadmap item
@@ -126,7 +130,15 @@ export const BuildRecord = Schema.Struct({
     decided_by: Schema.String.check(Schema.isPattern(/\S/)),
   })),
   /** Every system outside Naive the build talks to, each with the test that proves it. An empty list says it talks to none (EE-742). */
-  outside: Schema.optional(Schema.Array(Schema.Struct({ system: Schema.String, proved_by: Schema.optional(Schema.String) }))),
+  outside: Schema.optional(Schema.Array(Schema.Struct({ system: Schema.String, proved_by: Schema.optional(Schema.String), /** What the build needs that system to offer (EE-789). */ needs: Schema.optional(Said) }))),
+  /** What bounds the part it makes, such as time or memory. An empty list says nothing does (EE-789). */
+  constraints: Schema.optional(Schema.Array(Said)),
+  /** What can be seen of the part from outside: what it returns, writes or raises. An empty list says nothing can (EE-789). */
+  outcomes: Schema.optional(Schema.Array(Said)),
+  /** Who does the task, the tokens it is thought to take, the day to finish by, and the decision or message that agreed them (EE-789). */
+  task: Schema.optional(Schema.Struct({ done_by: Schema.Literals(["a full team", "a group", "one individual"]), tokens: Schema.Number.check(Schema.isGreaterThan(0)), finish_by: Schema.String.check(Schema.isPattern(/^\d{4}-\d{2}-\d{2}$/)), agreed_by: Said })),
+  /** What a reviewer or a named person judged of an item code cannot decide: `by` is an agent session or a person's message, `of` the digest of what was judged. scripts/judge.ts writes one (EE-789). */
+  judged: Schema.optional(Schema.Array(Schema.Struct({ item: Schema.Literals(JUDGED), by: Said, at: Said, of: Said, holds: Schema.Boolean, because: Said }))),
   spec: Schema.optional(BuildSpec),
 });
 export type BuildRecord = typeof BuildRecord.Type;
