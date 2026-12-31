@@ -345,17 +345,17 @@ Torian approved these two decisions on 2026-12-19 at 11:32Z, on the recommendati
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | A slot's factors or a fact kind's max age change by pull request; open decisions rerank on the next read because `built_on` is out of date ([recommendation](../models/recommendation/README.md)) |
-| 2 | answered | A changed answer or fact makes the ranking stale, and the decide step reranks first (stale.cfg) |
+| 2 | answered | A changed answer or fact makes the ranking stale, and the decide step [reranks first](#models) (stale.cfg) |
 | 3 | answered | A need, a person's act or a fact ageing past its max age starts a ranking; nothing starts a decision by itself ([Runtime view: a vendor fact goes stale](#runtime-view-a-vendor-fact-goes-stale)) |
 | 4 | answered | A missing factor or question is a need on the slot; a missing fact scores as the kind's prior, labelled as a prior ([Black box: Behavior](#behavior)) |
 | 5 | open | A person who never decides leaves the slot open with no reminder; the reminder and delegate path of the Programs view is not built for slot decisions |
 | 6 | answered | Facts are append-only with `supersedes`; the same re-check twice adds an observation, never a second version ([Black box: Structure](#structure)) |
-| 7 | answered | A wrong fact is caught by its source and date on re-check; a wrong judged score ages like a fact; a wrong pick shows as a surprise question |
+| 7 | answered | A wrong fact is caught by its source and date on [re-check](#behavior); a wrong judged score ages like a fact; a wrong pick shows as a surprise question |
 | 8 | open | Value of information bounds the questions asked; a cost bound on re-checks and judged scores is not built |
-| 9 | answered | Nothing leaves the box: a recommendation is a draft until a person decides, and connecting a vendor is a separate person act |
+| 9 | answered | Nothing leaves the box: a recommendation is a [draft](#authority) until a person decides, and connecting a vendor is a separate person act |
 | 10 | open | Two decisions on one slot at once are not modeled; one open decision per system and slot is the rule and its check is not built |
 | 11 | answered | A withdrawn slot decision leaves the profile row `undeclared` or `left-over`, which the coverage check reports ([Black box: Derivation](#derivation)) |
-| 12 | answered | Code ranks, and a person decides a slot (agent.cfg bug path refused) |
+| 12 | answered | Code ranks, and a person [decides](#models) a slot (agent.cfg bug path refused) |
 
 ## Open work
 

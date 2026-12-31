@@ -19,7 +19,7 @@
       }
     ],
     "decided": "adopt",
-    "decided_by": "EE-341"
+    "decided_by": "cmsg_01TRojivaFzywKqAKrsycdv8BUeydWkFB4KPRdarNQvaBV"
   },
   "outside": [],
   "spec": {
@@ -56,7 +56,7 @@
     "acceptance": [
       "packages/daedalus/src/checks/gap-tables-partitions-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "babf3f5b717a05172456f950cc591da813d1aeae",
     "frozen": [
       "packages/daedalus/src/checks/gap-tables-partitions-test.ts"
     ],

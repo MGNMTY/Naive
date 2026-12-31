@@ -235,15 +235,15 @@ Torian agreed to the next decision on 2026-12-30.
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | Repository upgrades happen through a dedicated pin-bump PR (`Inherit.tla`); extension upgrades require a migration when dropping a state (`Extension.tla`) |
+| 1 | answered | Repository upgrades happen through a dedicated pin-bump PR (`Inherit.tla`); extension upgrades require a migration when dropping a state (`Extension.tla`). See [Models](#models) |
 | 2 | answered | Consumer repositories pin only a tag in `daedalusVersion` of root `daedalus.manifest.json` and keep their own shrink-only lists; Naive boxes store their own enabled-extension state ([Black box: Structure](#structure)) |
 | 3 | answered | Repository checks start on PR or health schedule; box extension activation starts when a box owner enables `daedalus` ([Black box: Authority](#authority)) |
 | 4 | answered | If `company/daedalus.json` is older than a check's `since` version, `kitRun` falls back explicitly to the branch and prints why ([Black box: Behavior](#behavior)) |
-| 5 | answered | If an upgrade PR is not opened or reviewed, the consumer stays safely on its pinned release with green `main` (`Inherit.tla`) |
+| 5 | answered | If an upgrade PR is not opened or reviewed, the consumer stays safely on its pinned release with green `main` (`Inherit.tla`). See [Models](#models) |
 | 6 | answered | Duplicate pin-bump or extension-enable operations are idempotent on the same version and box ([Black box: Behavior](#behavior)) |
 | 7 | answered | A broken check edit cannot approve itself once per-PR bootstrapping runs from a `>=0.3.0` tag; meanwhile the scheduled health run tests the released tag ([Black box: Behavior](#behavior)) |
-| 8 | answered | Scope creep is bounded by explicit non-goals (no compiler or build cache) and the named first consumer rule (`Consumer.tla`) |
-| 9 | open | Naming the monorepo (EE-361) and publishing Daedalus to an external registry (EE-368) are externally visible and hard to reverse; neither is built |
+| 8 | answered | Scope creep is bounded by explicit non-goals (no compiler or build cache) and the named first consumer rule (`Consumer.tla`). See [what Daedalus is not](#what-daedalus-is-not) |
+| 9 | answered | A published version of the package cannot be taken back, so a person is asked before the first one ([EE-790](../../../decisions/EE-790.json)). Naming the monorepo ([EE-361](../../../decisions/EE-361.json)) is hard to reverse and also waits for a person ([Open work](#open-work)) |
 | 10 | answered | Multiple repositories pin independently via their own `daedalusVersion`, in root `daedalus.manifest.json`, and Naive boxes toggle the extension independently ([Black box: Behavior](#behavior)) |
 | 11 | answered | Cancelling an upgrade PR or failing `checkExtensions` leaves the existing pin or box state untouched ([Black box: Authority](#authority)) |
 | 12 | answered | Authority per action is fixed in [Black box: Authority](#authority): people approve pins, names and decisions; code enforces checks and box gates; agents never decide |

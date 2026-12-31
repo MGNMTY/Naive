@@ -7,6 +7,7 @@ import { Effect } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { Files } from "../../../effect-base/src/fs.ts";
 import { describe } from "../../../effect-base/src/run.ts";
+import { NOT_VIEWS, PARTITIONS } from "../manifest.ts";
 
 /** The folder that holds one folder per view. */
 export const MASTER = "docs/master";
@@ -106,14 +107,22 @@ export function pageOf(file: string, view: string, text: string): Page {
   return { subject, file, view, behavior: describesBehavior(text), covering: coveringLine(text), tables };
 }
 
-/** The view folders of docs/master/ with the id each names, sorted by folder. */
+/** The view folders of docs/master/ with the id each names, sorted by folder, then each partition's (`daedalus/<folder>`, its own id). */
 export const viewFolders = Effect.fnUntraced(function* (root: string): Effect.fn.Return<{ folder: string; id: string }[], CannotRun, "kernel/Files"> {
   const fs = yield* Files;
   const entries = yield* fs.listEntries(join(root, MASTER)).pipe(Effect.mapError((e) => new CannotRun({ message: `${MASTER}: ${describe(e)}`, cause: e })));
-  return entries.filter((e) => e.isDirectory).map((e) => e.name).sort().flatMap((folder) => {
+  const out = entries.filter((e) => e.isDirectory).map((e) => e.name).sort().flatMap((folder) => {
     const id = viewId(folder);
     return id === null ? [] : [{ folder, id }];
   });
+  for (const partition of PARTITIONS.filter((p) => entries.some((e) => e.isDirectory && e.name === p))) {
+    const dir = `${MASTER}/${partition}`;
+    const inside = yield* fs.listEntries(join(root, dir)).pipe(Effect.mapError((e) => new CannotRun({ message: `${dir}: ${describe(e)}`, cause: e })));
+    for (const name of inside.filter((e) => e.isDirectory && !NOT_VIEWS.has(e.name)).map((e) => e.name).sort()) {
+      if (yield* fs.exists(join(root, dir, name, "README.md")).pipe(Effect.orElseSucceed(() => false))) out.push({ folder: `${partition}/${name}`, id: `${partition}/${name}` });
+    }
+  }
+  return out;
 });
 
 /** Every page under a view: a Markdown file beside the view's README, in folder and file order. */

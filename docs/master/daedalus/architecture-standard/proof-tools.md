@@ -57,6 +57,23 @@ A theorem costs more to write than a model or a test, and it must be rewritten w
 | PT-2 | If a pull request changes a file of the Lean project, then the Lean build is a required check for it. | code predicate | `none: not built` |
 | PT-3 | If a Lean file states a theorem a view cites, then the file is inside the Lean project. | code predicate | `none: not built` |
 
+## Gap table
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | A proof is rewritten when its definitions move, so a claim gets one only after they have stayed the same through one build ([the four tests](#when-a-theorem-is-worth-its-cost)) |
+| 2 | answered | The code moves and the Lean definitions do not: the same generated cases run against both ([the four tests](#when-a-theorem-is-worth-its-cost)) |
+| 3 | answered | A pull request that changes the Lean project starts the Lean build once it is ready ([where the design stands](#where-the-design-stands)) |
+| 4 | answered | A claim that misses one of the four tests gets generated cases instead, and the gap is recorded ([the rule](#the-rule)) |
+| 5 | not applicable | Choosing a tool asks no person and no outside party |
+| 6 | answered | A claim is never proved twice ([the rule](#the-rule)) |
+| 7 | answered | A wrong statement proves cleanly, so a theorem is believed for its statement and nothing more ([what it costs](#what-it-costs)) |
+| 8 | answered | The Lean build takes minutes and runs only when the Lean project changes ([what it costs](#what-it-costs)) |
+| 9 | not applicable | A model and a proof are files in the repository. Nothing leaves it |
+| 10 | not applicable | The rule gives one claim one tool and holds nothing that two could change at once |
+| 11 | not applicable | The choice is one step, so there is no half of it to end |
+| 12 | answered | The claim's shape decides the tool, by the same rule for everybody ([the rule](#the-rule)) |
+
 ## Open work
 
 - Not built; owner F-master: the Lean build as a required check when the Lean project changes, and the `theorem` binding in the conditions check.

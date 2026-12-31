@@ -13,3 +13,5 @@ Whether a practice is kept is worked out by running our code, on every run, and 
 A view's Standards section shows the practices its research found, with what our code did when it was run against each ([EE-517](../../../decisions/EE-517.json)). [`check-practices.ts`](../../../../packages/daedalus/src/research/check-practices.ts) prints that table and fails a view whose table differs from it. A view with no research is named in `practices.json`, which may only shrink.
 
 `requestAgreement` in [`run.ts`](../../../../packages/daedalus/src/method/run.ts) refuses when any of the three fails, and [`research-guard-test.ts`](../../../../packages/daedalus/src/method/research-guard-test.ts) tries each refusal. The three bug configs are walked in [Failure scenarios](./failure-scenarios.md).
+
+Gap table: covered by [the view's table](README.md#gap-table).

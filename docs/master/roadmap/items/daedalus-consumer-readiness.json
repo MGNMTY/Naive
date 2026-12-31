@@ -6,11 +6,11 @@
   "after": [
     "daedalus-rule-registry"
   ],
-  "scope": "From the consumer-readiness spec Torian verified on 2026-12-17 at 22:06Z: the readiness rule comes after the pin moves to 0.2.0, and the consumer check takes its uses edge from check-view-interfaces.",
+  "scope": "From the consumer-readiness spec Torian verified on 2026-12-17 at 22:06Z: the readiness rule comes after the pin moves to 0.2.0, and the consumer check takes its uses edge from check-view-interfaces. Added 2026-12-31 by the agents, from row 5 of the view's gap table and under Torian's word to go with their recommendations and say what they chose: the card that puts the unsigned first finding in front of its owner.",
   "builds": [
     "daedalus-consumer-readiness-view",
     "daedalus-consumer-readiness-references",
     "daedalus-consumer-readiness"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8BUeydWkFB4KPRdarNQvaBV"
 }

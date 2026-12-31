@@ -89,3 +89,20 @@ The history pass needs no field name. It reads one history, the timeline. The co
 
 - Whether something reads a condition is found from guards, producers, derived kinds and measures. A person who reads a condition on a screen is seen only when that view is itself a kind on the graph.
 - [Basic Formal Ontology](ref:bfo) supplies the categories. The words "function" and "realizes" keep the meanings the kernel already gives them, not BFO's.
+
+## Gap table
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | A definition is itself a node: proposed, then admitted, then retired. A thing never changes its kind ([the category of a kind](#the-category-of-a-kind)) |
+| 2 | answered | A thing that nothing reads any more stays a node until a person retires it ([the three-part test](#the-three-part-test)) |
+| 3 | answered | A change to a definition module starts the static pass, and the ids a change writes start the history pass ([how the kernel finds a stateful thing](#how-the-kernel-finds-a-stateful-thing)) |
+| 4 | answered | A module with no form, or a node with no kind, is refused ([how the kernel finds a stateful thing](#how-the-kernel-finds-a-stateful-thing)) |
+| 5 | answered | A disputed form stays disputed until a person settles it ([the eight aspects](#the-eight-aspects-of-the-test)) |
+| 6 | answered | The findings are worked out on every run and never stored, so a second run finds the same ([the eight aspects](#the-eight-aspects-of-the-test)) |
+| 7 | answered | A thing given another form is still found, because the history pass reads its facts and needs no field name ([how the kernel finds a stateful thing](#how-the-kernel-finds-a-stateful-thing)) |
+| 8 | answered | The static pass reads the modules that changed, and the history pass the facts about the ids that were written ([how the kernel finds a stateful thing](#how-the-kernel-finds-a-stateful-thing)) |
+| 9 | not applicable | Both passes only read. Nothing leaves the box |
+| 10 | not applicable | Both passes only read, so two runs cannot disturb each other |
+| 11 | answered | A process that ended takes no more events, and a dependent node ends when its bearer ends ([the category of a kind](#the-category-of-a-kind)) |
+| 12 | answered | Code classifies, and only a person settles a disputed form ([the eight aspects](#the-eight-aspects-of-the-test)) |

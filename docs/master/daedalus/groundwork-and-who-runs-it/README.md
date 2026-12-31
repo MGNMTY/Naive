@@ -265,9 +265,9 @@ Torian approved these two decisions, and confirmed EE-407 and EE-408 as written,
 | 4 | answered | Missing or unverified 15288 source texts keep coverage marked unproven rather than claiming compliance ([Open work](#open-work)) |
 | 5 | answered | If a person has not settled an open decision or validation gate, work pauses cleanly and `decisions-unsettled.ts` / `roadmap-index.ts` surface it ([Black box: Observation](#observation)) |
 | 6 | answered | Running any program-owned check or derivation repeatedly on the same tree is idempotent and produces identical verdicts ([Black box: Behavior](#behavior)) |
-| 7 | answered | An agent attempting to settle a human-owned process is caught by the authority invariant (`ProcessAuthority.tla`, `agentdecides.cfg`) and `check-decisions.ts` |
-| 8 | answered | Groundwork scope is bounded by the walking-skeleton rule and named first consumer pull (`Consumer.tla`) |
-| 9 | open | Acquisition and supply agreements (6.1.1, 6.1.2) and portfolio capital allocation (6.2.3) are irreversible external or financial commitments; only a person settles them, and no automated workflow is built |
+| 7 | answered | An agent attempting to settle a human-owned process is caught by the authority invariant (`ProcessAuthority.tla`, `agentdecides.cfg`) and `check-decisions.ts`. See [the models](#models) |
+| 8 | answered | Groundwork scope is bounded by the walking-skeleton rule and named first consumer pull (`Consumer.tla`). See [the lifecycle phases](#lifecycle-phases-inception-elaboration-construction-transition) |
+| 9 | answered | Acquisition and supply agreements (6.1.1, 6.1.2) and portfolio capital allocation (6.2.3) are irreversible external or financial commitments. Only a person settles them, and no program makes one ([People own these](#people-own-these)) |
 | 10 | answered | Multiple ideas can share the same groundwork concurrently while each idea runs its own technical processes independently ([Context](#context)) |
 | 11 | answered | Stopping an idea or cancelling a check run leaves groundwork and prior human decisions intact ([Black box: Effects](#effects)) |
 | 12 | answered | Authority per 15288 process is explicitly partitioned in [Black box: Authority](#authority) between Daedalus programs and people; agents never decide |

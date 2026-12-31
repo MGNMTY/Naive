@@ -287,18 +287,18 @@ The 12 questions of [EE-341](../../../decisions/EE-341.json), HAZOP guide words 
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | The definition changes while an instance is live: the ladder and N ship in a release, and a consumer sees whichever release its pin names (EE-368). The rung is derived on every read, so a changed ladder re-derives every capability at once, and the upgrade pull request admits each new failure |
+| 1 | answered | The definition changes while an instance is live: the ladder and N ship in a release, and a consumer sees whichever release its pin names (EE-368). The rung is [derived](#derivation) on every read, so a changed ladder re-derives every capability at once, and the upgrade pull request admits each new failure |
 | 2 | open | Something it read changes: a consumer drops its `uses` edge, a release is yanked, a canary case is deleted. The consumer model has the drop and the flag returns. A rung that falls when a fact falls is **not built** in the readiness model; the intended answer is that it falls, and that a fall on main is a finding |
-| 3 | answered | What starts it, and can it start itself: it runs on every pull request, in the health run and by hand, and starts nothing. Fact 4 and the consumer rule both refuse Daedalus as its own consumer |
-| 4 | answered | An input is missing: a missing fact always gives a lower rung, because the rung is the last gate passed. No `interface.json` means `unasked`, no release `canaried`, no use record `released`, and the register names the missing fact |
-| 5 | answered | A person answers late or never: the signature never comes and the capability sits at `released`. Nothing blocks and nothing times out. The card that puts the unsigned first finding in front of its owner is **not built** |
-| 6 | answered | The same event arrives twice: a use record is keyed by the check-run id, and `rung` and `unused` are pure functions of a set, so a repeat changes nothing |
-| 7 | answered | An answer is wrong: `NeverFlagsUsed` and `TestsRankLower` are the invariants, each with a bug config and a known-bad corpus case, and the health run catches a rule that stopped firing |
-| 8 | answered | What bounds its cost and time: git's file list, each consumer's `interface.json`, the corpus coverage and the tags, no other file contents, no model, and one paged check-run call per capability, the cost |
-| 9 | answered | What leaves the box: the health run's issue, and a retirement's deletion through a five-step entry a person agreed. Neither is the rule's own write |
-| 10 | answered | Two of it run at once: it is a pure function of one tree at one commit, so two heads get two answers and the merge re-derives. The only written state is a shrink-only list, and the only write to it lowers it |
-| 11 | answered | It is retired part way: retirement is guarded by the flag and `NoDanglingUse` is the invariant, with unguarded.cfg the path when the guard is off. Carrying it out is a five-step delete, acceptance test the deletions check |
-| 12 | answered | Who may act on it: nobody sends an event, because every state is derived. A person decides three things, each recorded as a message id, as the Authority face names |
+| 3 | answered | What starts it, and can it start itself: it runs on every pull request, in the health run and by hand, and starts nothing. Fact 4 and the [consumer rule](#derivation) both refuse Daedalus as its own consumer |
+| 4 | answered | An input is missing: a missing fact always gives a lower rung, because the rung is the [last gate passed](#observation). No `interface.json` means `unasked`, no release `canaried`, no use record `released`, and the register names the missing fact |
+| 5 | answered | A person answers late or never: the signature never comes and the capability sits at `released`. Nothing blocks and nothing times out. The health run's [card](#a-consumers-pipeline-proves-it) stays with its owner; roadmap item `daedalus-consumer-readiness` builds it |
+| 6 | answered | The same event arrives twice: a use record is keyed by the check-run id, and `rung` and `unused` are [pure functions](#models) of a set, so a repeat changes nothing |
+| 7 | answered | An answer is wrong: `NeverFlagsUsed` and `TestsRankLower` are the [invariants](#models), each with a bug config and a known-bad corpus case, and the health run catches a rule that stopped firing |
+| 8 | answered | Its cost and time: it reads files and tags, asks no model, and makes one paged [check-run call](#effects) per capability |
+| 9 | answered | What leaves the box: the health run's issue, and a retirement's deletion through a five-step entry a person agreed. [Neither](#effects) is the rule's own write |
+| 10 | answered | Two of it run at once: it is a [pure function](#derivation) of one tree at one commit, so two heads get two answers and the merge re-derives. The only written state is a shrink-only list, and the only write to it lowers it |
+| 11 | answered | It is retired part way: retirement is guarded by the flag and `NoDanglingUse` is [the invariant](#models), with unguarded.cfg the path when the guard is off. Carrying it out is a five-step delete, acceptance test the deletions check |
+| 12 | answered | Who may act on it: nobody sends an event, because every state is derived. A person decides three things, each recorded as a message id, as the [Authority](#authority) face names |
 
 ## Open work
 

@@ -293,16 +293,16 @@ Torian approved these three decisions on 2026-12-19, on the recommendations in p
 |---|---|---|
 | 1 | answered | A published member changes while consumers pin it: rule 2 (not built) fails any pull request whose member hash moved without re-pinning every consumer in the same pull request, verified by `NoSilentBreak` in [nocheck.cfg](./model/nocheck.cfg) |
 | 2 | answered | A published member is removed while still used: rule 1 rejects any dangling `uses`, verified by `NoDanglingUse` in [removenocheck.cfg](./model/removenocheck.cfg) and [removeused.cfg](./model/removeused.cfg) |
-| 3 | answered | A consumer needs a member that does not exist yet: it files a request in the target view's `interface.json` and points its `uses` at `<target>#<id>`, waiting on the owner's person without designing inside the target view |
-| 4 | answered | A request sits unanswered too long: the health run escalates it onto the owner's person's card, verified by `WaitBounded` in [never.cfg](./model/never.cfg) |
-| 5 | answered | A request is refused while a consumer still points at it: rule 4 fails the pull request that rejects the request unless every `uses` pointing at it is dropped or redirected, verified by `RejectedLeavesNoUse` in [rejectkeeps.cfg](./model/rejectkeeps.cfg) |
-| 6 | answered | An agent tries to answer a request or publish on behalf of an owner: rule 3 requires a person's message id in `answered_by`, and owner publication is guarded by the view's verification header (finding from [caller.cfg](./model/caller.cfg)) |
-| 7 | answered | A README links to another view without declaring `uses`: rule 5 catches undeclared cross-view links against the shrink-only `view-links.json` baseline (D-group binding pointers exempt) |
-| 8 | answered | A consumer relies on a prose rule not yet in a kind contract: rule 6 (not built) requires it to be listed in `off_graph`, which may only shrink as rules move onto the graph |
-| 9 | answered | A black-box entry has no white-box realization: rule 7 (not built) requires every black-box entry to name the white-box entry that realizes it, complementing the EE-410 white-box binding check |
-| 10 | answered | Purpose aspect has no kind-contract member yet: held in `interface.json`'s `purpose` field until the optional `purpose` member approved in [EE-469](../../../decisions/EE-469.json) is built |
-| 11 | answered | Gray-box test needs internal access: recorded as `gray-box` on the `verify` edge ([EE-378](../../../decisions/EE-378.json)), signalling an incomplete black-box face to promote |
-| 12 | answered | Six interface terms not yet in the ontology: proposed for entry through the term engine (provided interface, required interface, interface request, correspondence, black-box view, white-box view) |
+| 3 | answered | A consumer's design starts a request, and a pull request starts the check. The check starts nothing ([a design asks for an interface](#a-design-asks-for-an-interface-the-documents-view-has-not-published)) |
+| 4 | answered | A consumer needs a member that does not exist yet: it files a request in the target view's `interface.json` and points its `uses` at `<target>#<id>`, waiting on the owner's person without designing inside the target view ([interface.json](#interfacejson)). The purpose aspect has no kind-contract member yet: it is held in the file's `purpose` field until the optional `purpose` member approved in [EE-469](../../../decisions/EE-469.json) is built |
+| 5 | answered | A request sits unanswered too long: the health run escalates it onto the owner's person's card, verified by `WaitBounded` in [never.cfg](./model/never.cfg) |
+| 6 | answered | Every state is derived from the files on main, so a second run finds what the first one found ([Lifecycle](#lifecycle-model-checked)) |
+| 7 | answered | A README links to another view without declaring `uses`: rule 5 catches undeclared cross-view links against the shrink-only `view-links.json` baseline (D-group binding pointers exempt; [the check rules](#the-seven-check-rules)) |
+| 8 | answered | The check reads the views and their `interface.json` files, and calls no model ([the check rules](#the-seven-check-rules)) |
+| 9 | not applicable | A request, its answer and a pin are lines in the repository's files. Nothing leaves it |
+| 10 | answered | Two pull requests that move one member are joined one after the other, and the rules are asked again of the joined tree ([the check rules](#the-seven-check-rules)) |
+| 11 | answered | A request is refused while a consumer still points at it: rule 4 fails the pull request that rejects the request unless every `uses` pointing at it is dropped or redirected, verified by `RejectedLeavesNoUse` in [rejectkeeps.cfg](./model/rejectkeeps.cfg) |
+| 12 | answered | An agent tries to answer a request or publish on behalf of an owner: rule 3 requires a person's message id in `answered_by`, and owner publication is guarded by the view's verification header (finding from [caller.cfg](./model/caller.cfg)) |
 
 ## Open work
 
