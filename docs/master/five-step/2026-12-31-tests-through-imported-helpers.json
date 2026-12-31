@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-31-tests-through-imported-helpers",
+  "date": "2026-12-31",
+  "about": "The design check says that a test is not there when the test file makes it through a helper from another file, because it reads one file at a time. Question: does an import alone count? No, the file itself has to call the helper with a name. Delete: nothing. Simplify: one function reads a file for its tests and for the helpers it exports. Accelerate: each file is read once for a whole design. Automate: one test holds both sides.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/standard/plumbing.ts",
+      "verdict": "keep",
+      "why": "Follows named imports and re-exports to the helper that makes the test."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/check-design-grid.ts",
+      "verdict": "keep",
+      "why": "Hands over the files it has read already."
+    },
+    {
+      "paths": "packages/daedalus/src/standard/imported-helpers-test.ts",
+      "verdict": "add",
+      "why": "Holds a helper that is found, and an import alone that is not."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the new test."
+    },
+    {
+      "paths": "packages/daedalus/skills/check-design/SKILL.md",
+      "verdict": "keep",
+      "why": "Says where the check finds a test."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/tests-through-imported-helpers.json",
+      "verdict": "add",
+      "why": "The build record."
+    },
+    {
+      "paths": "docs/master/roadmap/**",
+      "verdict": "keep",
+      "why": "Every build record is listed by a roadmap item."
+    }
+  ]
+}

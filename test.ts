@@ -780,6 +780,7 @@ export const steps: Step[] = [
   ["design grid: every design in the repository answers each question in each aspect of each place it touches, and names only parts and proofs that are there (EE-556)", "node", ["packages/daedalus/src/checks/check-design-grid.ts", "--landing"]],
   ["design grid check: each cell, part and proof taken out of a whole design is named (EE-556)", "node", ["packages/daedalus/src/checks/check-design-grid-test.ts"]],
   ["plumbing: a part is found where the code defines it, and a test by its name, never where they are only mentioned (EE-556)", "node", ["packages/daedalus/src/standard/plumbing-test.ts"]],
+  ["imported helpers: a test made through a helper in another file is found, and an import alone is no test (EE-556)", "node", ["packages/daedalus/src/standard/imported-helpers-test.ts"]],
   ["stand-ins: a test that runs against a stand-in is found from the files it loads or starts (EE-556)", "node", ["packages/daedalus/src/standard/stand-ins-test.ts"]],
   ["Daedalus's skills: the plugin is listed and enabled, every skill's links resolve, and the way in names every instruction (EE-527)", "node", ["packages/daedalus/src/checks/daedalus-skills-test.ts"]],
   ["view sections, list retired: a view with one section removed fails and is named, and no list excuses it (EE-406, EE-409)", "node", ["packages/daedalus/src/checks/view-sections-retired-test.ts"]],

@@ -1,0 +1,53 @@
+{
+  "id": "tests-through-imported-helpers",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-31-tests-through-imported-helpers",
+  "decisions": [
+    "EE-556"
+  ],
+  "no_design": "A repair of how the design check reads test files. No node kind, statechart or record type is added.",
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "TypeScript's type checker",
+        "where": "the typescript package, which the check already uses to read a file",
+        "outcome": "It follows every import. It needs a whole program on disk and all its types, and the check reads the texts it is handed, so it was left out."
+      },
+      {
+        "name": "node --test with a name pattern",
+        "where": "Node itself",
+        "outcome": "It finds every test, because it runs the file. The check would then start the tests of a design, some of which need a database, so it was left out."
+      }
+    ],
+    "decided": "build",
+    "decided_by": "EE-556"
+  },
+  "outside": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-556",
+        "case": "a test that a file makes through a helper imported by name from another file is found, also when the helper is renamed or handed on by a third file",
+        "test": "packages/daedalus/src/standard/imported-helpers-test.ts"
+      },
+      {
+        "source": "EE-556",
+        "case": "a file that only imports a helper, or hands a name to something that makes no test, holds no test, and a proof that names one is refused",
+        "test": "packages/daedalus/src/standard/imported-helpers-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/standard/imported-helpers-test.ts"
+    ],
+    "skeleton": "e8edaa0a7aafcc0c8125c5452818b5c0a56431f1",
+    "frozen": [
+      "packages/daedalus/src/standard/imported-helpers-test.ts"
+    ],
+    "agreed_by": "EE-556"
+  }
+}
