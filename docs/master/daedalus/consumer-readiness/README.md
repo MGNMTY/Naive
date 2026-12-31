@@ -291,14 +291,14 @@ The 12 questions of [EE-341](../../../decisions/EE-341.json), HAZOP guide words 
 | 2 | open | Something it read changes: a consumer drops its `uses` edge, a release is yanked, a canary case is deleted. The consumer model has the drop and the flag returns. A rung that falls when a fact falls is **not built** in the readiness model; the intended answer is that it falls, and that a fall on main is a finding |
 | 3 | answered | What starts it, and can it start itself: it runs on every pull request, in the health run and by hand, and starts nothing. Fact 4 and the [consumer rule](#derivation) both refuse Daedalus as its own consumer |
 | 4 | answered | An input is missing: a missing fact always gives a lower rung, because the rung is the [last gate passed](#observation). No `interface.json` means `unasked`, no release `canaried`, no use record `released`, and the register names the missing fact |
-| 5 | answered | A person answers late or never: the signature never comes and the capability sits at `released`. Nothing blocks and nothing times out. The health run's [card](#a-consumers-pipeline-proves-it) stays with its owner; roadmap item `daedalus-consumer-readiness` builds it |
+| 5 | answered | A person answers late or never: unsigned, the capability sits at `released`. Nothing blocks and nothing times out. The card that asks for it comes with build 5 of the [open work](#open-work) |
 | 6 | answered | The same event arrives twice: a use record is keyed by the check-run id, and `rung` and `unused` are [pure functions](#models) of a set, so a repeat changes nothing |
 | 7 | answered | An answer is wrong: `NeverFlagsUsed` and `TestsRankLower` are the [invariants](#models), each with a bug config and a known-bad corpus case, and the health run catches a rule that stopped firing |
 | 8 | answered | Its cost and time: it reads files and tags, asks no model, and makes one paged [check-run call](#effects) per capability |
 | 9 | answered | What leaves the box: the health run's issue, and a retirement's deletion through a five-step entry a person agreed. [Neither](#effects) is the rule's own write |
 | 10 | answered | Two of it run at once: it is a [pure function](#derivation) of one tree at one commit, so two heads get two answers and the merge re-derives. The only written state is a shrink-only list, and the only write to it lowers it |
 | 11 | answered | It is retired part way: retirement is guarded by the flag and `NoDanglingUse` is [the invariant](#models), with unguarded.cfg the path when the guard is off. Carrying it out is a five-step delete, acceptance test the deletions check |
-| 12 | answered | Who may act on it: nobody sends an event, because every state is derived. A person decides three things, each recorded as a message id, as the [Authority](#authority) face names |
+| 12 | answered | Who may act on it: nobody sends an event, because every state is derived. A person decides three things, each recorded as a message id, as [Authority](#authority) names |
 
 ## Open work
 
@@ -309,5 +309,6 @@ Five builds, each a skeleton with frozen tests a check can decide. None is built
 3. **The capability kind and the two pure rules.** `rung`, `counts` and `unused` over `CapabilityFacts`. Acceptance: a test that breaks each rule on a copy and replays every bug path of both models. Not built, roadmap item `daedalus-rule-registry`.
 4. **The consumer rule over the resolved `uses` edges.** It inverts what the view interface check reads, flags a capability with no consumer after N releases, and opens one health-run issue per finding. Acceptance: a corpus case per finding and a seeded tree holding one unused capability. Not built, roadmap item `daedalus-rule-registry`.
 5. **The use record and the readiness rule.** The record written through the router by whichever pipeline ran the capability, with `from` from `kitRun`, and the rung in the register. It comes after build 2, because until the pin moves every run reads as a branch run. Not built, roadmap item `daedalus-rule-registry`.
+   With it comes the card that puts the unsigned first finding in front of its owner.
 
 Two gaps have no build yet. A rung that falls when a fact falls is not built, which is row 2 above. Reading a phase's exit row off the register is not built.
