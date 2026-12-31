@@ -42,6 +42,11 @@
       "paths": "test.ts",
       "verdict": "keep",
       "why": "Gains the step of the new test."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/models-placed-test.ts",
+      "verdict": "keep",
+      "why": "One line places the commit gate's model. No assertion changes."
     }
   ]
 }

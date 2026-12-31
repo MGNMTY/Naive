@@ -92,7 +92,7 @@ export const readRan = Effect.fn("diffCoverage.readRan")(function* (folder: stri
     const report = yield* fs.readText(`${folder}/${name}`).pipe(Effect.mapError(cannot(name)), Effect.flatMap(Schema.decodeUnknownEffect(Report)), Effect.option);
     if (report._tag === "None") continue;
     for (const { url, functions } of report.value.result) {
-      if (!url.startsWith("file://")) continue;
+      if (!/^file:/.test(url)) continue;
       const path = fileURLToPath(url.replace(/[?#].*$/, ""));
       const file = path.startsWith(`${tree}/`) ? path.slice(tree.length + 1) : "";
       if (!files.has(file)) continue;
