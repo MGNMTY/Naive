@@ -1,0 +1,31 @@
+{
+  "id": "EE-795",
+  "date": "2026-12-31",
+  "decision": "Our own rules read the code for the weaknesses of the quality measures (EE-732), and each of the standard's 135 detection patterns has an answer: a rule of ours holds it, or it can't occur, or it stands on a list of what is owed.\n\nThe selection is the agents' choice. Torian has not decided it and can change it. What Torian agreed is that all four lists are scanned for, that a weakness which can't occur in TypeScript is marked so (EE-732), and that the rules are our own, run by Opengrep (EE-794).\n\n(1) Security comes first. Twelve rules hold thirteen patterns: a path, a database query, an XPath expression, a page, a command, code, a rebuilt object, a place in a list, a message's format and a loop's end that come from someone outside, an XML reader told to fetch other files, and a password written in the code. (2) Thirty patterns can't occur, for three fixed reasons: the language manages memory by itself, has no destructors or copy constructors, and has one type of ordinary number. Each reason is about the language, so it holds in every repository. That a technology is not used here is no reason, because Daedalus runs in other repositories too. (3) Ninety-two patterns have no rule yet. Forty-three of them count for security, and seven of those for nothing else. Their numbers stand on a list that may only shrink, so none is left out in silence. (4) A finding stops a change. A place that a check of our own makes safe goes on a second list with that check, and that list may only shrink too. A comment in the code can't hide a place. (5) A rule goes in only with code it must refuse and code it must leave alone, tried with the real program.\n\nWhat this does not do: a value is followed inside one file and not into another, and a request is known by its type or by the names people give it. A clean scan is no proof that no weakness is there.",
+  "why": "EE-732 asks that every weakness of the four lists is looked for or marked, and EE-794 that Opengrep does it with rules we write. Neither says which pattern gets a rule first, what counts as a reason that a pattern can't occur, or what happens to the rest.",
+  "status": "in-force",
+  "related": [
+    "EE-409",
+    "EE-729",
+    "EE-732",
+    "EE-794"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/scan/code-rules.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/scan/patterns-owed.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "check",
+    "target": "packages/daedalus/src/scan/code.ts"
+  }
+}

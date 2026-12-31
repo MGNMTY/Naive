@@ -273,6 +273,7 @@
     "sarif-located-findings",
     "sarif-direct-producer",
     "sarif-schema-check",
+    "scan-our-own-code",
     "assurance-claims",
     "check-all",
     "rule-range",
