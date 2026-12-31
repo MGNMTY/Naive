@@ -767,7 +767,7 @@ export const steps: Step[] = [
   ["view sections check: each rule breaks on a copy (EE-355)", "node", ["packages/daedalus/src/checks/check-view-sections-test.ts"]],
   ["draft check: Daedalus's rules read a draft wherever it sits, each breaks on a copy, and every view on main passes as a draft of itself (EE-527)", "node", ["packages/daedalus/src/checks/check-draft-test.ts"]],
   ["draft check: a record type the shared gap table answers for owes only its own rows in a draft too (EE-603)", "node", ["packages/daedalus/src/checks/check-draft-shared-rows-test.ts"]],
-  ["draft check: a run of every rule checks every design draft in the repository, each page this branch writes, and cannot run where main is not there to compare with (EE-762)", "node", ["packages/daedalus/src/checks/every-draft-test.ts"]],
+  ["draft check: a run of every rule checks every design draft in the repository, each view's README and each page right beside one that this branch writes, and cannot run where main is not there to compare with (EE-762)", "node", ["packages/daedalus/src/checks/every-draft-test.ts"]],
   ["design grid: every design in the repository answers each question in each aspect of each place it touches, and names only parts and proofs that are there (EE-556)", "node", ["packages/daedalus/src/checks/check-design-grid.ts", "--landing"]],
   ["design grid check: each cell, part and proof taken out of a whole design is named (EE-556)", "node", ["packages/daedalus/src/checks/check-design-grid-test.ts"]],
   ["plumbing: a part is found where the code defines it, and a test by its name, never where they are only mentioned (EE-556)", "node", ["packages/daedalus/src/standard/plumbing-test.ts"]],
