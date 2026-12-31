@@ -6,8 +6,8 @@
 //   node packages/daedalus/src/checks/check-draft.ts --all [--findings]
 //
 //   --all        every design draft in the repository (EE-762): each view's README in docs/master, and each page right
-//                beside one, that differs from the commit this branch left main at. A page main already holds has had its reading, and the checks on
-//                docs/master go on holding it. The output says how many pages that was.
+//                beside one, that differs from the commit this branch left main at. A page main already holds has had
+//                its reading, and the checks on docs/master go on holding it. The output says how many pages that was.
 //   --as <view>  the view the draft lands in: its id (B9), its folder of docs/master, or daedalus/<folder>. A new
 //                view's folder name works too. Links are read from there. Without it, links are not checked, and the
 //                output says so.
