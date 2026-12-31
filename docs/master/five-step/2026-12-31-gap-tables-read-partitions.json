@@ -1,0 +1,57 @@
+{
+  "id": "2026-12-31-gap-tables-read-partitions",
+  "date": "2026-12-31",
+  "about": "The gap table check read the lettered views and left out those of the partitions, so Daedalus and the kernel were never asked the twelve questions they ask of every other view. Question: must they answer? Yes, EE-341 says every view. Delete: rows that answered other questions than the twelve. Simplify: the partitions come from the list Daedalus already keeps. Accelerate: nothing to add. Automate: a view of a partition with no table is refused like any other.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/checks/gap-tables.ts",
+      "verdict": "keep",
+      "why": "The walk reads the partitions too."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/gap-tables-partitions-test.ts",
+      "verdict": "add",
+      "why": "Holds the walk and the answers."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/shard-seconds.ts",
+      "verdict": "keep",
+      "why": "Plans the new test's time."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the new test."
+    },
+    {
+      "paths": "docs/master/README.md",
+      "verdict": "keep",
+      "why": "Says which views the check reads."
+    },
+    {
+      "paths": "docs/master/daedalus/**",
+      "verdict": "keep",
+      "why": "Daedalus's views and pages answer the twelve questions, each with a link."
+    },
+    {
+      "paths": "docs/master/kernel/**",
+      "verdict": "keep",
+      "why": "The page on what a node is answers them too."
+    },
+    {
+      "paths": "docs/debt/not-built/**",
+      "verdict": "keep",
+      "why": "Six lines whose work stands in the views' own open work go, and one follows its row."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/gap-tables-read-partitions.json",
+      "verdict": "add",
+      "why": "The build record."
+    },
+    {
+      "paths": "docs/master/roadmap/**",
+      "verdict": "keep",
+      "why": "Every build record is listed by a roadmap item."
+    }
+  ]
+}

@@ -219,18 +219,18 @@ A defect that appears only because main moved after the push is caught by the me
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | The definition changing: a criterion's station moves only by a person, and earlier only by a rule that now runs there |
-| 2 | answered | Something it read changing: main moving under an open pull request is caught by the merge group and is not an escape |
-| 3 | answered | What starts it: a push, a check run or a merge on the forge; the review runs weekly |
-| 4 | answered | An input missing: a rule with no station is local by default; a window short of 50 meets no target |
-| 5 | answered | A person answering late: a goal past due stays active until a person settles it |
-| 6 | answered | The same event twice: a nonconformity is one per rule and head, so a second report is the same node |
-| 7 | answered | An answer being wrong: a late correction is a new line with an earlier valid time; the review of a past week does not change |
-| 8 | answered | What bounds its cost: the local station runs only the rules the change reads |
-| 9 | answered | What cannot be undone: a merge to main; the queue and the andon guard it |
-| 10 | answered | Two at once: the queue merges one at a time; two failures on one head are two nodes |
-| 11 | answered | Retired part way: a rule retired by the registry leaves its criterion without a rule, and the criteria table says so |
-| 12 | answered | Who may act: only a person signs the policy, settles a goal, makes a rule required or moves its station later |
+| 1 | answered | The definition changing: a criterion's station moves only by a person, and earlier only by a rule that now runs there. See [Black box: Authority](#black-box) |
+| 2 | answered | Something it read changing: main moving under an open pull request is caught by the merge group and is not an escape. See [Models](#models) |
+| 3 | answered | What starts it: a push, a check run or a merge on the forge; the review runs weekly. See [a pull request lands right the first time](#a-pull-request-lands-right-the-first-time) |
+| 4 | answered | An input missing: a rule with no station is local by default; a window short of 50 meets no target. See [White box: Function](#white-box) |
+| 5 | answered | A person answering late: a goal past due stays active until a person settles it. See [White box: Authority](#white-box) |
+| 6 | answered | The same event twice: a nonconformity is one per rule and head, so a second report is the same node. See [a failure's node](../healing-and-learning/README.md#black-box) |
+| 7 | answered | An answer being wrong: a late correction is a new line with an earlier valid time; the review of a past week does not change. See [White box: Observation](#white-box) |
+| 8 | answered | What bounds its cost: the local station runs only the rules the change reads. See [a pull request lands right the first time](#a-pull-request-lands-right-the-first-time) |
+| 9 | answered | What cannot be undone: a merge to main; the queue and the andon guard it. See [White box: Effects](#white-box) |
+| 10 | answered | Two at once: the queue merges one at a time; two failures on one head are two nodes. See [a failure's node](../healing-and-learning/README.md#black-box) |
+| 11 | answered | Retired part way: a rule retired by the registry leaves its criterion without a rule, and the criteria table says so. See [the criteria and their stations](#the-criteria-of-perfect-and-their-stations) |
+| 12 | answered | Who may act: only a person signs the policy, settles a goal, makes a rule required or moves its station later. See [Black box: Authority](#black-box) |
 
 ## Open work
 

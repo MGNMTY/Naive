@@ -324,22 +324,20 @@ Torian approved these two decisions on 2026-12-19 at 11:32Z, on the recommendati
 
 ## Gap table
 
-Lifecycle audit for the proposed `element-coverage` node kind (not built):
-
-| # | Status | Answer or gap |
+| # | State | Answer |
 |---|---|---|
-| 1 | answered | Created when a free-source indexing pass adds an element id from a standard preview or handbook into `packages/daedalus/src/standard/coverage/<standard>.json` (`SourceAgrees`) |
-| 2 | answered | Owned by Daedalus (`packages/daedalus/src/standard/`); identity of the parent standard stays in Naive's catalog (`packages/naive/src/terms/standards/`) |
-| 3 | answered | Transitions monotonically through `not-indexed -> indexed -> homed -> text-read -> signed-off` per [Coverage.tla](./model/Coverage.tla) |
-| 4 | answered | Validated on every `node test.ts` run by K1 to K4 in `coverage.ts` and C1 to C4 in `citations.ts` |
-| 5 | answered | Human sign-off (`text: "checked"` and `signed_off`) is strictly required before "Coverage unproven" is dropped (K4) |
-| 6 | answered | Tailoring exclusions are restricted to the fixed set `out-of-scope`, `outside-party`, or `merged`; free-form reasons fail K2 |
-| 7 | gap | Re-indexing when a standard publishes a new edition (for example 15288:2023 to a future revision) and invalidating prior `signed_off` states is not yet modeled or built (proposed EE decision in open work) |
-| 8 | answered | Missing homes are tracked in the shrink-only baseline `packages/daedalus/src/standard/coverage.json`; `--complete` fails on any unhomed element |
-| 9 | answered | Deleting or renaming a view referenced by a home fails K3 immediately on the next check run |
-| 10 | answered | Multiple standards can be indexed concurrently because each standard owns its own JSON file under `packages/daedalus/src/standard/coverage/<standard>.json` |
-| 11 | answered | Failed or partial check runs never mutate repository files; `--fix` only writes a strictly smaller baseline |
-| 12 | gap | Archiving or superseding a retired standard element once `element-coverage` becomes a live graph node is not yet specified (not built) |
+| 1 | answered | A standard publishes a new edition: each element's `text` goes back to `not-held` and the sign-off goes, until a person checks it ([EE-457](../../../decisions/EE-457.json)); its code is [open work](#open-work) |
+| 2 | answered | Deleting or renaming a view that a home names fails K3 on the next run ([Function](#function)) |
+| 3 | answered | An indexing pass adds an element, and `node test.ts` asks K1 to K4 and C1 to C4. Neither starts itself ([Flow 2](#flow-2-an-element-moves-from-free-source-index-to-signed-off-coverage)) |
+| 4 | answered | Missing homes are tracked in the shrink-only `coverage.json`; `--complete` fails on any unhomed element ([Observation](#observation)). A home needs at least one source (`HomeNeedsEvidence` in [Coverage.tla](./model/Coverage.tla)) |
+| 5 | answered | An unread element stays unproven, with no timeout ([Behavior](#behavior)) |
+| 6 | answered | Coverage is worked out from the files on each run and never kept, and `--fix` only writes a strictly smaller baseline ([Derivation](#derivation)) |
+| 7 | answered | A person's sign-off is required before "Coverage unproven" is dropped (K4). A free-form tailoring reason fails K2 ([Flow 2](#flow-2-an-element-moves-from-free-source-index-to-signed-off-coverage)) |
+| 8 | answered | No network calls are made during a check, and no model is asked ([Effects](#effects)) |
+| 9 | answered | Nothing leaves. The index holds our own words, because nobody may store copyrighted standard text ([Authority](#authority)) |
+| 10 | answered | Each standard owns its own JSON file, so two can be indexed at once ([Function](#function)) |
+| 11 | answered | [EE-458](../../../decisions/EE-458.json) decides it: what an edition removes or splits stays, as `retired`. The rule waits for the `element-coverage` kind in [Open work](#open-work) |
+| 12 | answered | Only a person checks an element, signs off an index or adopts a standard ([Authority](#authority)) |
 
 ## Open work
 

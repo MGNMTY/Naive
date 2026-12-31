@@ -241,7 +241,7 @@ Torian's four approved design decisions (2026-12-19): (1) dedicated `Configurati
 | 6 | answered | Same event arrives twice: [White box](#white-box) uses pure sorted derivation so re-running `--fix` produces zero diff and re-running checks is idempotent |
 | 7 | answered | Check answer is wrong (false positive or missed drift): [Quality](#quality) forbids waivers; parser bugs are caught by canary tests and fixed in check code |
 | 8 | answered | Cost and time bounds: [Quality](#quality) caps checks to local filesystem and JSON/Markdown parsing under 2 seconds on docs-only PRs |
-| 9 | answered | What leaves the box and cannot be undone: check mode is read-only; `--fix` edits only marker spans in git-tracked files, reversible via git |
+| 9 | answered | What leaves the box and cannot be undone: check mode is read-only; `--fix` edits only marker spans in git-tracked files, reversible via git. See [the core rule](#core-rule-generate-the-inventory-assert-the-prose) |
 | 10 | answered | Two PRs run at once: [Canonical manifest scope](#canonical-manifest-scope) keeps high-churn per-PR files decentralized so parallel PRs do not contend; simultaneous manifest edits serialize in the merge queue |
 | 11 | answered | Package, skill, or folder retired part way: removing it from the manifest fails metadata and all-root path checks in [ConfigItem.tla](./model/ConfigItem.tla) until all references are removed |
 | 12 | answered | Who may act and who decides: [Authority](#black-box) assigns check execution to Daedalus ([EE-408](../../../decisions/EE-408.json)) and manifest identity or rule changes to a person |

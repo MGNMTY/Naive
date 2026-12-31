@@ -270,18 +270,18 @@ Torian approved EE-474 to EE-477 on 2026-12-19 (chat message t1090u).
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | Standard changes while views are live: a standard amendment requires a signed decision and a build PR that starts a new shrink-only list, so existing views remain checked against it until rewritten |
-| 2 | answered | A cited binding moves or is deleted: `check-view-sections.ts` resolves every white-box binding path on every run and fails immediately if the target disappears |
-| 3 | answered | Partial completion of a view: the check names each miss on its own (`black-box:<aspect>`, `white-box:<aspect>`, `binding:<aspect>`), and a view with any miss does not pass |
-| 4 | answered | Two places claim to be authoritative for one configuration item: forbidden by [EIA-649](ref:eia-649) and modeled in [ViewState.tla](./model/ViewState.tla); automated detection is open work (not built) |
-| 5 | answered | A section does not apply to a view: the section heading still appears and explains why it does not apply, and is never silently omitted |
-| 6 | answered | A white-box aspect has no code binding: the row states `none: <reason>`; placeholder tokens like `TBD` and `TODO` are rejected by `check-view-sections.ts` |
-| 7 | answered | Software-specific assumptions leaking into the general metamodel: Effects and Quality have general definitions ([EE-372](../../../decisions/EE-372.json)), and software vs physical bindings are separated into distinct tables and views |
-| 8 | answered | Stale section numbers from before the restructure: caught by `check-view-header.ts` (finding rule 4) |
-| 9 | answered | Unlinked external standard citations: caught by `packages/daedalus/src/citations.ts` against the standards catalog |
-| 10 | answered | Concurrent PRs shrinking the same baseline: a list split by `packages/daedalus/src/baseline-shards.ts` holds one file per subject, so two PRs write different files |
-| 11 | answered | View index drift from actual view completeness: the index columns (view, viewpoint, context, black box, white box, built) should be derived from `check-view-sections.ts --json` rather than maintained by hand (derivation script not built) |
-| 12 | answered | Verification of gray-box tests: gray box is modeled as a property of the `verify` edge (`black-box`, `white-box`, `gray-box`), not a fourth view side ([EE-372](../../../decisions/EE-372.json)) |
+| 1 | answered | A standard amendment requires a signed decision and a build PR that rewrites every view or starts a new shrink-only list ([amending the standard](#amending-the-standard)) |
+| 2 | answered | `check-view-sections.ts` resolves every white-box binding path on every run, so a binding that moves or goes fails ([Sections](#the-13-sections-of-a-complete-view)) |
+| 3 | answered | A writer runs the checks, and every pull request runs them. A check starts nothing ([authoring and checking a view](#authoring-and-checking-a-view)) |
+| 4 | answered | A section that does not apply still appears and says why. A white-box aspect with no code binding states `none: <reason>`, and `TBD` and `TODO` are rejected ([Sections](#the-13-sections-of-a-complete-view)) |
+| 5 | answered | An amendment waits for a person's signed decision, and until it is signed the standard in force stays the one every view is checked against ([amending the standard](#amending-the-standard)) |
+| 6 | answered | A verdict is worked out from the files alone, so a second run gives the same one ([Derivation](#black-box)) |
+| 7 | answered | Software assumptions in the general metamodel: Effects and Quality have general definitions, and the two [bindings](#bindings-software-and-physical) stay apart. Stale section numbers are caught by `check-view-header.ts`, and unlinked external standard citations by `packages/daedalus/src/citations.ts` |
+| 8 | answered | The checks read the views' files at one commit and call no model ([Derivation](#black-box)) |
+| 9 | not applicable | The checks read files and shorten lists that git holds. Nothing leaves the repository |
+| 10 | answered | Two PRs that shrink one list write different files, because `packages/daedalus/src/baseline-shards.ts` splits it by subject. Two places that claim authority for one configuration item are forbidden by [EIA-649](ref:eia-649) and modeled in [ViewState.tla](./model/ViewState.tla) |
+| 11 | answered | The check names each miss of a partly written view on its own (`binding:<aspect>` for one), and a view with any miss does not pass ([the failure scenario](#failure-scenario-unbound-white-box-row-or-dropped-section)) |
+| 12 | answered | Only a person amends the standard or resets a list. A check refuses, and decides nothing ([Authority](#black-box)) |
 
 ## Open work
 

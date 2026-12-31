@@ -1,0 +1,65 @@
+{
+  "id": "gap-tables-read-partitions",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-31-gap-tables-read-partitions",
+  "decisions": [
+    "EE-341",
+    "EE-485",
+    "EE-361"
+  ],
+  "no_design": "The rule that every view answers the twelve gap questions is in force (EE-341, EE-485). This has its check read the views it left out and writes the answers those views owe. It adds no node kind, statechart, record type or layer of a business.",
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "The gap table check on main",
+        "where": "packages/daedalus/src/checks/gap-tables.ts",
+        "outcome": "Used as it is. Only the walk of the view folders changes, and it takes the partitions from packages/daedalus/src/manifest.ts."
+      }
+    ],
+    "decided": "adopt",
+    "decided_by": "cmsg_01TRojivaFzywKqAKrsycdv8BUeydWkFB4KPRdarNQvaBV"
+  },
+  "outside": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-361",
+        "case": "the views of a partition are read under the partition's name, and its folders that are not views are not",
+        "test": "packages/daedalus/src/checks/gap-tables-partitions-test.ts"
+      },
+      {
+        "source": "EE-341",
+        "case": "a tree with no partition is read as before",
+        "test": "packages/daedalus/src/checks/gap-tables-partitions-test.ts"
+      },
+      {
+        "source": "EE-341",
+        "case": "every view of Daedalus and of the kernel in this repository is among the views the rule reads",
+        "test": "packages/daedalus/src/checks/gap-tables-partitions-test.ts"
+      },
+      {
+        "source": "EE-341",
+        "case": "a view of a partition with no table is refused by its name",
+        "test": "packages/daedalus/src/checks/gap-tables-partitions-test.ts"
+      },
+      {
+        "source": "EE-485",
+        "case": "each of them has its table or is covered, and none is on the list of those that owe one",
+        "test": "packages/daedalus/src/checks/gap-tables-partitions-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/gap-tables-partitions-test.ts"
+    ],
+    "skeleton": "babf3f5b717a05172456f950cc591da813d1aeae",
+    "frozen": [
+      "packages/daedalus/src/checks/gap-tables-partitions-test.ts"
+    ],
+    "agreed_by": "EE-341"
+  }
+}

@@ -766,6 +766,7 @@ export const steps: Step[] = [
   ["gap table check: each rule breaks on a copy (EE-341)", "node", ["packages/daedalus/src/checks/check-gap-table-test.ts"]],
   ["shared gap answers: a record type answers only its own questions, and fails without them (EE-341)", "node", ["packages/daedalus/src/checks/shared-gap-rows-test.ts"]],
   ["page gap table: each rule for a page under a view breaks on a copy (EE-485)", "node", ["packages/daedalus/src/checks/check-gap-table-pages-test.ts"]],
+  ["every view answers the 12 gap questions: the views of Daedalus and the kernel are read too, each has its table, and none is on the list (EE-341)", "node", ["packages/daedalus/src/checks/gap-tables-partitions-test.ts"]],
   ["page gap table: an open row on a page is owned in the not-built ledger and passes both checks (EE-485)", "node", ["packages/daedalus/src/checks/check-not-built-pages-test.ts"]],
   ["view header: every master design view has the header rows, a Serves row citing an A0 driver, resolving Evidence links and no old section numbers, or is listed, and the list only shrinks (EE-346)", "node", ["packages/daedalus/src/checks/check-view-header.ts"]],
   ["view header check: each rule breaks on a copy (EE-346)", "node", ["packages/daedalus/src/checks/check-view-header-test.ts"]],

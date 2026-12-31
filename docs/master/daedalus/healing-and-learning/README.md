@@ -190,18 +190,18 @@ NeverOnMain holds in every config: the classifier routes every main failure to e
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | The definition changing while a failure is live: the classifier reads the lesson at classify time; a fixer added mid-run applies to the next failure |
-| 2 | answered | Something it read changing: a push supersedes an open failure (stale.cfg) |
-| 3 | answered | What starts it: a forge observation only; it cannot start itself, and a healer push starts a new run that the verifier judges |
-| 4 | answered | An input missing: no fixer means route model; an unreachable forge leaves the failure failed and the watchdog's next pass retries |
-| 5 | answered | A person answering late: an escalation waits as a DurableDeferred; the PR stays red, which is honest |
-| 6 | answered | The same event twice: one failure per check and head (the node id), so a duplicate observation is idempotent |
-| 7 | answered | An answer being wrong: a model's patch counts only when the failing step passes, and the verifier still judges the head; a fixer that stops working shows as its lesson failing after a fix |
-| 8 | answered | What bounds its cost: at most two model patches per pull request, then the healer escalates (Torian, 2026-12-22 03:36Z); one re-run per failure (`rerunloop.cfg`); a fixer is code and costs one run |
-| 9 | answered | What cannot be undone: a push to a PR branch is undone by a revert; nothing reaches main except through the steward's gates |
-| 10 | answered | Two at once: one healer run per failure node; two failures on one head are two nodes and their pushes are pinned, so the second is refused and re-runs on the new head |
-| 11 | answered | Retired part way: a closed pull request supersedes its failures |
-| 12 | answered | Who may act: the healer pushes to PR branches only; the learner opens PRs; only a person promotes a rule or answers an escalation; no model routes |
+| 1 | answered | The definition changing while a failure is live: the classifier reads the lesson at classify time; a fixer added mid-run applies to the next failure. See [the classifier](#the-classifier-a-rule-table-no-model) |
+| 2 | answered | Something it read changing: a push supersedes an open failure (stale.cfg). See [the branch moves while the fix is verified](#failure-scenario-the-branch-moves-while-the-fix-is-verified-tlc-stalecfg) |
+| 3 | answered | What starts it: a forge observation only; it cannot start itself, and a healer push starts a new run that the verifier judges. See [White box: Effects](#white-box) |
+| 4 | answered | An input missing: no fixer means route model; an unreachable forge leaves the failure failed and the watchdog's next pass retries. See [the classifier](#the-classifier-a-rule-table-no-model) |
+| 5 | answered | A person answering late: an escalation waits as a DurableDeferred; the PR stays red, which is honest. See [White box: Effects](#white-box) |
+| 6 | answered | The same event twice: one failure per check and head (the node id), so a duplicate observation is idempotent. See [Black box: Structure](#black-box) |
+| 7 | answered | An answer being wrong: a model's patch counts only when the failing step passes, and the verifier still judges the head; a fixer that stops working shows as its lesson failing after a fix. See [a model writes the patch](#a-novel-failure-a-model-writes-the-patch) |
+| 8 | answered | What bounds its cost: at most two model patches per pull request, then the healer escalates (Torian, 2026-12-22 03:36Z); one re-run per failure (`rerunloop.cfg`); a fixer is code and costs one run. See [Models](#models) |
+| 9 | answered | What cannot be undone: a push to a PR branch is undone by a revert; nothing reaches main except through the steward's gates. See [Black box: Authority](#black-box) |
+| 10 | answered | Two at once: one healer run per failure node; two failures on one head are two nodes and their pushes are pinned, so the second is refused and re-runs on the new head. See [the branch moves while the fix is verified](#failure-scenario-the-branch-moves-while-the-fix-is-verified-tlc-stalecfg) |
+| 11 | answered | Retired part way: a closed pull request supersedes its failures. See [the end state `superseded`](../models/heal/Heal.tla) |
+| 12 | answered | Who may act: the healer pushes to PR branches only; the learner opens PRs; only a person promotes a rule or answers an escalation; no model routes. See [Black box: Authority](#black-box) |
 
 ## Open work
 

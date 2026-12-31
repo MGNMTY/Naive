@@ -74,3 +74,20 @@ The sentence that started the rule was a resolution order: "widen an existing el
 |---|---|---|---|
 | AS-C1 | If a view states a condition, then a row of its conditions table holds it and names a test. | code predicate | none: not built |
 | AS-C2 | If a row says `none:`, then it is on the shrink-only list. | code predicate | none: not built |
+
+## Gap table
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | A changed rule finds what breaks it at the next run, and what broke it on the day the check ships is on its shrink-only list ([the check](#the-check)) |
+| 2 | answered | A test that moves or goes leaves its row unbound, and an unbound row is a finding ([the check](#the-check)) |
+| 3 | answered | It is asked of every view the 13-section check reads, and it starts nothing ([the check](#the-check)) |
+| 4 | answered | A row with no test says `none: <reason>`, with one of two reasons, and stands on the list ([rule 5](#the-rule)) |
+| 5 | not applicable | The check waits for nobody. A person's act is one kind of test, and the act's own kind says what happens when it is late |
+| 6 | answered | Rows and findings are read from the files on every run, so a second run finds the same ([the check](#the-check)) |
+| 7 | answered | A bound test can be the wrong test, and a condition can hide from a word match. What catches each is named ([what it does not prove](#what-it-does-not-prove)) |
+| 8 | answered | It matches words and resolves paths, and calls no model ([what it does not prove](#what-it-does-not-prove)) |
+| 9 | not applicable | It reads files and prints findings. Nothing leaves the repository |
+| 10 | not applicable | It changes nothing, so two runs cannot meet |
+| 11 | answered | A view with some of its conditions written down has a finding for each of the others ([rule 6](#the-rule)) |
+| 12 | answered | A person's act is a test only when its kind names a person as the sender ([rule 4](#the-rule)) |

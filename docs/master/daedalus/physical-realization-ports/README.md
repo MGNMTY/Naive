@@ -221,12 +221,12 @@ Torian approved these two decisions on 2026-12-19 at 11:32Z, on the recommendati
 |---|---|---|
 | 1 | answered | Standard versions are pinned per catalog record and per driven-port contract; adapters evolve in registry data without breaking core code ([Black box: Structure](#structure)) |
 | 2 | answered | Daedalus stores only derived graph state and registry metadata; authoritative CAD, PLM, MES and plant records stay in the external systems ([Black box: Derivation](#derivation)) |
-| 3 | answered | Port design starts from checked open-standard records; adapter work starts only when a real user needs one (`DrivenPort.tla`) |
-| 4 | open | Seven standard records currently have `checked: null` and PLM change orders have no standard record yet; no port contract may be treated as verified until checked against published texts |
-| 5 | answered | If no vendor fills a role, work pauses on a recorded gap until code ranks options and a person decides whether to build a tool ourselves (`DrivenPort.tla`, `Recommendation.tla`) |
+| 3 | answered | Port design starts from checked open-standard records; adapter work starts only when a real user needs one (`DrivenPort.tla`). See [Behavior](#behavior) |
+| 4 | answered | A port contract whose standard nobody has checked against the published text is not verified. The record shows it as `checked: null` until a person checks it ([Observation](#observation)) |
+| 5 | answered | If no vendor fills a role, work pauses on a recorded gap until code ranks options and a person decides whether to build a tool ourselves (`DrivenPort.tla`, `Recommendation.tla`). See [Authority](#authority) |
 | 6 | answered | Re-reading the same external engineering change order or STEP revision produces the same derived state in Daedalus ([Black box: Derivation](#derivation)) |
-| 7 | answered | Hardcoding a vendor in code, building an adapter without a user, or self-building without a recorded gap are caught by `DrivenPort.tla` bug configs and registry checks |
-| 8 | answered | Scope is bounded to the eight named roles and pull-driven adapters; no speculative adapters are built (`DrivenPort.tla`) |
+| 7 | answered | Hardcoding a vendor in code, building an adapter without a user, or self-building without a recorded gap are caught by `DrivenPort.tla` bug configs and registry checks. See [Failure scenarios](#failure-scenarios-from-tlc-bug-configs) |
+| 8 | answered | Scope is bounded to the eight named roles and pull-driven adapters; no speculative adapters are built (`DrivenPort.tla`). See [Function](#function) |
 | 9 | open | Writing back to an external PLM, MES or plant controller is physically and operationally irreversible; write-back safeguards and authorization boundaries are not built |
 | 10 | answered | Multiple physical systems or plants can bind different vendor adapters to the same driven port concurrently via independent Effect `Layer` instances ([White box: Effects](#effects)) |
 | 11 | answered | A failed or cancelled external read leaves Daedalus's last derived graph snapshot intact and never mutates the external system ([Black box: Effects](#effects)) |
