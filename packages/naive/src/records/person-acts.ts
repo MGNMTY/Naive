@@ -5,6 +5,7 @@
 //
 //   claimsPersonAct(schema, stored, next)   the first marked field the write newly fills or changes, as a path, or null
 //   personActFields(schema)                 every field whose name or description says who did something, and whether it is marked
+//   personActMarks(schema)                  every marked field with the way to it, for the tables on Postgres, which ask the same question
 //
 // Pure. In a list a claim belongs to the whole entry, the outermost one where lists nest: what a person approved or signed there was the entry as it stood, so
 // changing any part of it counts as a new claim. Taking a claim away is not a claim: a revised document that drops its approval says less, not more.
@@ -95,4 +96,22 @@ export function personActFields(schema: unknown): readonly { readonly path: stri
   };
   walk(schema, "");
   return [...out].map(([path, marked]) => ({ path, marked }));
+}
+
+/** Where a marked field stands in a record, as the keys that lead to it, `[]` for each entry of a list, and the words that say Naive set it. */
+export type PersonActMark = { readonly at: readonly string[]; readonly unless?: readonly string[] };
+
+/** Every marked field of a schema, references followed, as data the tables on Postgres can walk (store/postgres/person-moves.json). */
+export function personActMarks(schema: unknown): readonly PersonActMark[] {
+  const out = new Map<string, PersonActMark>();
+  const walk = (node: Node, at: readonly string[]): void => {
+    for (const { schema: here, root } of shapes(node)) {
+      const mark = here["x-person-act"];
+      if (mark === true || isObj(mark)) out.set(at.join("\n"), { at, ...(isObj(mark) && Array.isArray(mark["unless"]) && { unless: mark["unless"].map(String) }) });
+      for (const [key, inner] of Object.entries(isObj(here["properties"]) ? here["properties"] : {})) if (isObj(inner)) walk({ schema: inner, root }, [...at, key]);
+      if (isObj(here["items"])) walk({ schema: here["items"], root }, [...at, "[]"]);
+    }
+  };
+  if (isObj(schema)) walk({ schema, root: schema }, []);
+  return [...out.values()];
 }
