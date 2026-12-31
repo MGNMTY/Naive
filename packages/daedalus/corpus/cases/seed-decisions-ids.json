@@ -1,0 +1,27 @@
+[
+  {
+    "id": "decisions-ids-hold",
+    "check": "daedalus:decisions-ids",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "The decisions compose from one file each.",
+    "expect": "pass"
+  },
+  {
+    "id": "decisions-ids-combined-file-back",
+    "check": "daedalus:decisions-ids",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "The combined file every pull request used to edit is back.",
+    "edits": [
+      {
+        "write": "docs/decisions/decisions.json",
+        "text": "{}\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "docs/decisions/decisions.json is back"
+  }
+]

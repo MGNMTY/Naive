@@ -1,0 +1,28 @@
+[
+  {
+    "id": "not-built-hold",
+    "check": "daedalus:not-built",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Every such line is owned.",
+    "expect": "pass"
+  },
+  {
+    "id": "not-built-nobody-owns-it",
+    "check": "daedalus:not-built",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A README says a thing is not built, and the ledger does not hold it.",
+    "edits": [
+      {
+        "replace": "packages/daedalus/README.md",
+        "from": "\n## ",
+        "to": "\nNot built: the canary's own thing.\n\n## "
+      }
+    ],
+    "expect": "fail",
+    "says": "\"Not built: the canary's own thing.\" is not in docs/debt/not-built"
+  }
+]

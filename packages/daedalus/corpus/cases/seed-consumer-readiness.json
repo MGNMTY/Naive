@@ -1,0 +1,27 @@
+[
+  {
+    "id": "consumer-readiness-hold",
+    "check": "daedalus:consumer-readiness",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Every capability has its consumer or is not asked for yet.",
+    "expect": "pass"
+  },
+  {
+    "id": "consumer-readiness-stale-line",
+    "check": "daedalus:consumer-readiness",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "The list holds a capability that does not exist.",
+    "edits": [
+      {
+        "write": "packages/daedalus/src/consumer-readiness/unused.json",
+        "text": "{\n  \"says\": \"A canary.\",\n  \"unused\": [\n    \"canary-gone\"\n  ]\n}\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "unused canary-gone: listed in"
+  }
+]

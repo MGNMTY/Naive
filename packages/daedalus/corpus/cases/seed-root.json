@@ -1,0 +1,27 @@
+[
+  {
+    "id": "root-hold",
+    "check": "daedalus:root",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "The root holds what the list names.",
+    "expect": "pass"
+  },
+  {
+    "id": "root-stray-file",
+    "check": "daedalus:root",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A file sits at the root that the list does not name.",
+    "edits": [
+      {
+        "write": "canary-stray.txt",
+        "text": "canary\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "canary-stray.txt: a root file"
+  }
+]

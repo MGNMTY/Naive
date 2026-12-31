@@ -1,0 +1,27 @@
+[
+  {
+    "id": "roadmap-coverage-hold",
+    "check": "daedalus:roadmap-coverage",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "The roadmap covers the views and builds, or lists them.",
+    "expect": "pass"
+  },
+  {
+    "id": "roadmap-coverage-build-in-no-item",
+    "check": "daedalus:roadmap-coverage",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A build record that no roadmap item lists.",
+    "edits": [
+      {
+        "write": "docs/master/daedalus/builds/canary-unlisted.json",
+        "text": "{\n  \"id\": \"canary-unlisted\",\n  \"realizes\": [\n    \"D11\"\n  ]\n}\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "build record canary-unlisted is listed by no roadmap item"
+  }
+]

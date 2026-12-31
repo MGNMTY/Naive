@@ -522,6 +522,8 @@ export const SHARD_SECONDS = {
     "record schema catalog: a branch main has moved past is not blamed for the schemas main changed since, and is for its own (B1 R5)": 1.7,
     "the finished rule (EE-589): a roadmap item is not done while the recorded use of a merged build it lists fails, the use-ignored bug path of docs/master/daedalus/models/roadmap-plan": 3.1,
     "shrink-only baselines: a branch that is only behind main has grown nothing, and one that adds an entry fails, behind or in the merge queue (EE-409)": 13.3,
+    "every rule whose check is written has a check entry in the corpus, so the canary shows its check refuses a fault; a new rule without one is a gap (EE-359)": 4,
+    "a check has one entry in the corpus: a second one with the same id is a gap (EE-359)": 1,
     "shrink-only baselines: the check reads its files in one go, so more files start no more processes, and letters of several bytes shift nothing (EE-409)": 6,
   "shrink-only baselines: a change that writes more decisions starts no more git processes (EE-409)": 3,
     "lists that only shrink: a list main added or took away since the branch was made is not the branch's to answer for, and one the branch adds or takes away is (EE-409)": 7,

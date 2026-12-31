@@ -1,0 +1,27 @@
+[
+  {
+    "id": "placement-hold",
+    "check": "daedalus:placement",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Every module is placed or listed.",
+    "expect": "pass"
+  },
+  {
+    "id": "placement-no-view-names-it",
+    "check": "daedalus:placement",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A new folder no view names.",
+    "edits": [
+      {
+        "write": "packages/canary-orphan/README.md",
+        "text": "# canary\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "packages/canary-orphan: orphan, not listed"
+  }
+]

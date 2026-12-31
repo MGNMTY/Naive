@@ -1,0 +1,27 @@
+[
+  {
+    "id": "effect-foundation-hold",
+    "check": "daedalus:effect-foundation",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Nothing runs outside Effect beyond the list.",
+    "expect": "pass"
+  },
+  {
+    "id": "effect-foundation-throws",
+    "check": "daedalus:effect-foundation",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A new file throws a plain error.",
+    "edits": [
+      {
+        "write": "packages/daedalus/src/checks/canary-throws.ts",
+        "text": "export const stop = (): never => { throw new Error(\"canary\"); };\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "canary-throws.ts: 1 throw-error"
+  }
+]

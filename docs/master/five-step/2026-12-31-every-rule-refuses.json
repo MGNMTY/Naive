@@ -1,0 +1,52 @@
+{
+  "id": "2026-12-31-every-rule-refuses",
+  "date": "2026-12-31",
+  "about": "26 rules of Daedalus had no planted fault, so a check of theirs that reads nothing would pass unseen, as the root rule's did. Question: must each have one? Yes, the Testing and releases view asks it of every rule. Delete: eight checks leave the list of those with no case. Simplify: a case writes its own small file into the repository, where it can, so a later change of a page does not break it. Accelerate: the cases run in the canary, four at once. Automate: a test names a rule that arrives without them.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/corpus/**",
+      "verdict": "add",
+      "why": "The cases of the rules that had none, and eight checks off the list of those without."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/coverage.ts",
+      "verdict": "keep",
+      "why": "Names each rule the corpus gives no entry."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/entry-once-test.ts",
+      "verdict": "add",
+      "why": "Holds a check to one entry."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/every-rule-refuses-test.ts",
+      "verdict": "add",
+      "why": "Holds every rule to its entry."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/README.md",
+      "verdict": "keep",
+      "why": "Says what a rule owes the corpus."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/shard-seconds.ts",
+      "verdict": "keep",
+      "why": "Plans the new test's time."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the new test."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/every-rule-refuses.json",
+      "verdict": "add",
+      "why": "The build record."
+    },
+    {
+      "paths": "docs/master/roadmap/**",
+      "verdict": "keep",
+      "why": "Every build record is listed by a roadmap item."
+    }
+  ]
+}

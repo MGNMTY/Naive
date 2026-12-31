@@ -1,0 +1,27 @@
+[
+  {
+    "id": "registries-hold",
+    "check": "daedalus:registries",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Every new file is in its registries.",
+    "expect": "pass"
+  },
+  {
+    "id": "registries-test-never-run",
+    "check": "daedalus:registries",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A new test file is in no step of the test suite.",
+    "edits": [
+      {
+        "write": "packages/daedalus/src/canary-unlisted-test.ts",
+        "text": "export {};\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "canary-unlisted-test.ts"
+  }
+]

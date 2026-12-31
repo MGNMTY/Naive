@@ -2,6 +2,7 @@
 // (so a check that fails on main is never counted as firing, HealthRun.tla nobaseline.cfg) and a known-bad case. Every
 // check file and every model config in the tree is in the corpus or in the baseline, and the baseline may only shrink.
 import { Schema } from "effect";
+import type { Rule } from "../rules/schema.ts";
 import type { Case, CheckEntry } from "./case.ts";
 
 /** The checks and models not in the corpus yet. Step 8 and later passes drain it; a line may only go. */
@@ -24,7 +25,11 @@ export type Gap = { readonly about: string; readonly problem: string };
 /** Every gap between the corpus, the baseline and the tree. Empty when the corpus is whole. Pure. */
 export function coverage(tree: Tree, entries: readonly CheckEntry[], cases: readonly Case[], baseline: Baseline): Gap[] {
   const gaps: Gap[] = [];
-  const ids = new Set(entries.map((e) => e.id));
+  const ids = new Set<string>();
+  for (const e of entries) {
+    if (ids.has(e.id)) gaps.push({ about: e.id, problem: "two check entries have this id" });
+    ids.add(e.id);
+  }
   const seen = new Set<string>();
   for (const c of cases) {
     if (seen.has(c.id)) gaps.push({ about: c.id, problem: "two cases have this id" });
@@ -57,4 +62,12 @@ export function coverage(tree: Tree, entries: readonly CheckEntry[], cases: read
     if (cfgs === undefined || cfgs.length === 0 || covered(m, cfgs)) gaps.push({ about: m, problem: "is covered or gone: remove it from the baseline" });
   }
   return gaps;
+}
+
+/** Every rule in force whose check is written and that the corpus gives no check entry, so nothing shows its check still refuses a fault. Pure. */
+export function rulesUnproven(rules: readonly Rule[], entries: readonly CheckEntry[]): Gap[] {
+  const proven = new Set<string>(entries.map((e) => e.id));
+  return rules
+    .filter((r) => r.retired === undefined && r.run._tag === "command" && r.run.argv.length > 0 && !proven.has(r.id))
+    .map((r) => ({ about: r.id, problem: "is a rule with no check entry in the corpus: give it one, with a known-good case and a case it must refuse" }));
 }

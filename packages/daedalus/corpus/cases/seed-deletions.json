@@ -1,0 +1,31 @@
+[
+  {
+    "id": "deletions-hold",
+    "check": "daedalus:deletions",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Every file a delete line names is gone.",
+    "expect": "pass"
+  },
+  {
+    "id": "deletions-deleted-file-still-there",
+    "check": "daedalus:deletions",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A build's five-step entry says a file goes, and the file is still there.",
+    "edits": [
+      {
+        "write": "docs/master/five-step/2026-12-31-canary.json",
+        "text": "{\n  \"id\": \"2026-12-31-canary\",\n  \"date\": \"2026-12-31\",\n  \"about\": \"A canary.\",\n  \"lines\": [\n    {\n      \"paths\": \"package.json\",\n      \"verdict\": \"delete\",\n      \"why\": \"A canary.\"\n    }\n  ]\n}\n"
+      },
+      {
+        "write": "docs/master/daedalus/builds/canary-deletes.json",
+        "text": "{\n  \"id\": \"canary-deletes\",\n  \"realizes\": [\n    \"D11\"\n  ],\n  \"five_step\": \"2026-12-31-canary\"\n}\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "2026-12-31-canary package.json: a delete line that still matches"
+  }
+]

@@ -1,0 +1,27 @@
+[
+  {
+    "id": "decisions-unsettled-hold",
+    "check": "daedalus:decisions-unsettled",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Every decision is in force or listed.",
+    "expect": "pass"
+  },
+  {
+    "id": "decisions-unsettled-only-proposed",
+    "check": "daedalus:decisions-unsettled",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A decision that is only proposed sits among those in force, and the list does not hold it.",
+    "edits": [
+      {
+        "write": "docs/decisions/EE-99999.json",
+        "text": "{\n  \"id\": \"EE-99999\",\n  \"date\": \"2026-12-31\",\n  \"decision\": \"A canary.\",\n  \"why\": \"A canary.\",\n  \"status\": \"proposed\",\n  \"related\": [],\n  \"affects\": []\n}\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "EE-99999 is proposed on main and not listed"
+  }
+]
