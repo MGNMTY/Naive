@@ -263,6 +263,7 @@
     "every-rule-refuses",
     "baselines-read-at-once",
     "effect-reads-daedalus",
+    "init-writes-the-workflow",
     "records-and-documents",
     "sarif-rule-runs",
     "sarif-validator-check",

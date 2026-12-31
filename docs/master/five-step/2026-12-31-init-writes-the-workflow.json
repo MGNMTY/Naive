@@ -1,0 +1,57 @@
+{
+  "id": "2026-12-31-init-writes-the-workflow",
+  "date": "2026-12-31",
+  "about": "A repository that installs Daedalus gets the file that has GitHub run it on each pull request (EE-790). Question: must each repository write that file by hand? No, it is the same file but for the install command. Delete: nothing. Simplify: one template and two install commands. Accelerate: a set-up is one command. Automate: init writes the file, and the preflight takes it as part of the set-up.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/ports/init.ts",
+      "verdict": "keep",
+      "why": "Writes the workflow when asked."
+    },
+    {
+      "paths": "packages/daedalus/src/ports/cli.ts",
+      "verdict": "keep",
+      "why": "Takes the flag."
+    },
+    {
+      "paths": "packages/daedalus/src/where.ts",
+      "verdict": "keep",
+      "why": "Says where the workflow sits."
+    },
+    {
+      "paths": "packages/daedalus/scripts/preflight.ts",
+      "verdict": "keep",
+      "why": "Takes the workflow as part of a set-up."
+    },
+    {
+      "paths": "packages/daedalus/src/ports/init-workflow-test.ts",
+      "verdict": "add",
+      "why": "Holds the file, the manifest and the preflight to it."
+    },
+    {
+      "paths": "packages/daedalus/src/ports/README.md",
+      "verdict": "keep",
+      "why": "Says what the flag does."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/shard-seconds.ts",
+      "verdict": "keep",
+      "why": "Plans the new test's time."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the new test."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/init-writes-the-workflow.json",
+      "verdict": "add",
+      "why": "The build record."
+    },
+    {
+      "paths": "docs/master/roadmap/**",
+      "verdict": "keep",
+      "why": "Every build record is listed by a roadmap item."
+    }
+  ]
+}
