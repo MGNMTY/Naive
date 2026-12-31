@@ -52,7 +52,7 @@ import { Effect, Schema } from "effect";
 import { CannotRun } from "../../effect-base/src/errors.ts";
 import { readJson, Files, writeJson } from "../../effect-base/src/fs.ts";
 import { runProcess } from "../../effect-base/src/process.ts";
-import { describe, runMain } from "../../effect-base/src/run.ts";
+import { describe, handOver, runMain } from "../../effect-base/src/run.ts";
 import { startedAs } from "../../effect-base/src/started.ts";
 import { allSpecifiers, CODE, unitOf } from "./dependency-rules.ts";
 import { labelOf, parseLayers, type LayerMap } from "./layer-rules.ts";
@@ -284,6 +284,7 @@ if (import.meta.url === startedAs()) {
       console.log(`code placement: --fix took ${listed.files.length - lower.files.length} line(s) off ${LIST}; it never adds one`);
       return;
     }
+    if (handOver(errors, `${found.length} file(s) sit away from everything that uses them, ${listed.files.length} listed in ${LIST}`)) return;
     if (args.includes("--json")) console.log(JSON.stringify({ errors, verdicts: Object.fromEntries(verdicts(tree)) }, null, 2));
     else {
       if (args.includes("--report")) for (const m of found) console.log(`  ${messageOf(m)}`);

@@ -1,7 +1,8 @@
 // The build kit's testing phase (EE-359): its data and its pure rules. A check entry names a check the kit reaches
 // (the existing checks are reached here, never copied, until step 8 moves them). A case is one input to one check with
 // the verdict it must reach: a past pull request kept as known-good or known-bad, a model's config, or a seeded bad
-// input. The canary runs every case on the branch under test; the health run runs them on main on a schedule.
+// input. The canary runs every case on the branch under test but those kept for the run over every model;
+// the health run runs the same ones on main on a schedule.
 import { Schema } from "effect";
 
 /** A check's id in the kit's namespace (EE-353): `daedalus:<id>`. */
@@ -56,8 +57,13 @@ const common = {
   base: Schema.optional(Schema.Array(Edit)),
   /** Committed on top of the base, as the change the check reads. */
   edits: Schema.optional(Schema.Array(Edit)),
-  /** Appended to the check's argv: `{args}` for a command, the model folder and config for TLC. */
+  /**
+   * Appended to the check's argv: `{args}` for a command. For TLC the model folder and the config, then the module when the
+   * config's name does not say which of the folder's modules it checks.
+   */
   args: Schema.optional(Schema.Array(Schema.String)),
+  /** Set on a case that only the run over every model checks (EE-762). The canary, which every change to the kit waits for, leaves it out. */
+  kept_for: Schema.optional(Schema.Literal("every-model")),
 };
 
 /**

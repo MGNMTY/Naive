@@ -12,6 +12,7 @@ import { CannotRun, Refused } from "../core/effect/errors.ts";
 import { VentureFs } from "../core/effect/fs.ts";
 import { out } from "../core/effect/print.ts";
 import { runMain } from "../core/effect/run.ts";
+import { handOver } from "../../../effect-base/src/run.ts";
 
 const ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
 export const DATA_MODEL = "packages/naive/src/records/data-model.json";
@@ -59,6 +60,7 @@ const check = Effect.fnUntraced(function* (): Effect.fn.Return<void, CannotRun |
   const model = JSON.parse(yield* io(fs.readText(join(ROOT, DATA_MODEL)))) as { records: ModelEntry[] };
   const baseline = JSON.parse(yield* io(fs.readText(join(ROOT, BASELINE)))) as Baseline;
   const problems = sourceRoleProblems(model.records, baseline);
+  if (handOver(problems, `${model.records.length} record types`)) return;
   if (problems.length > 0) {
     for (const p of problems) yield* out(`FAIL  ${p}`);
     return yield* new Refused({ rule: "source-roles", message: `${problems.length} record types disagree with ${BASELINE}` });

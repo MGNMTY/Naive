@@ -1,0 +1,16 @@
+[
+  {
+    "id": "model-playbook-bessemer-saas-metrics-bessemer-saas-metrics",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "packages/naive/test/verification/playbook-bessemer-saas-metrics",
+      "BessemerSaasMetrics.cfg"
+    ],
+    "about": "playbook-bessemer-saas-metrics/BessemerSaasMetrics.cfg holds. packages/naive/test/verification/playbook-bessemer-saas-metrics/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  }
+]

@@ -1,0 +1,31 @@
+[
+  {
+    "id": "model-plugin-setup-role-agent-promotes",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/role",
+      "AgentPromotes.cfg"
+    ],
+    "about": "role/AgentPromotes.cfg breaks DurableNeedsPerson. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks DurableNeedsPerson",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-plugin-setup-role-role",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/role",
+      "Role.cfg"
+    ],
+    "about": "role/Role.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  }
+]

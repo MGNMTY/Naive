@@ -1,0 +1,16 @@
+[
+  {
+    "id": "model-playbook-sales-founder-led-founder-led-sales",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "packages/naive/test/verification/playbook-sales-founder-led",
+      "FounderLedSales.cfg"
+    ],
+    "about": "playbook-sales-founder-led/FounderLedSales.cfg holds. packages/naive/test/verification/playbook-sales-founder-led/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  }
+]

@@ -25,12 +25,12 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
 import { isDocsPath } from "./ci-paths.ts";
-import { lostLines, nothingLost } from "./preflight-lost.ts";
+import { lostFound, lostLines, nothingLost } from "./preflight-lost.ts";
 import { BASELINES, isShrinkWork, sameBesides, SHRINK_ONLY } from "./preflight-baselines.ts";
 import { CannotRun, Refused } from "../../effect-base/src/errors.ts";
 import { NodeFs, Files } from "../../effect-base/src/fs.ts";
 import { runProcess } from "../../effect-base/src/process.ts";
-import { runMain } from "../../effect-base/src/run.ts";
+import { handOver, runMain } from "../../effect-base/src/run.ts";
 import { startedAs } from "../../effect-base/src/started.ts";
 import { buildState, type BuildState } from "../../../packages/naive/src/engine/kinds/build.ts";
 import type { EdgeKind, Effective, NodeId } from "../../statechart/src/machine.ts";
@@ -784,6 +784,7 @@ if (import.meta.url === startedAs()) {
       const { lostSentencesGate, verdictLines } = yield* Effect.promise(() => import("../src/checks/check-lost-sentences.ts"));
       const body = (yield* draftBody) ?? (yield* readPull(root, yield* repoAt(root, arg("--repo")), yield* pullNumber("--lost-sentences", lostSentences))).body;
       const r = yield* lostSentencesGate(root, base, arg("--head") ?? "HEAD", body);
+      if (handOver(r.verdict.failing)) return;
       for (const line of verdictLines(r.lost, r.verdict)) console.log(line);
       if (r.verdict.failing.length > 0) process.exitCode = 1;
       return;
@@ -791,6 +792,7 @@ if (import.meta.url === startedAs()) {
     const r = yield* preflight(root, base, arg("--head") ?? "HEAD", arg("--proof-head"));
     // Nothing main holds is taken out in silence (preflight-lost.ts), whatever kind of change this is.
     const lost = yield* nothingLost(root, base, arg("--head") ?? "HEAD", arg("--proof-head"));
+    if (handOver([...(r.state === "ready" || r.state === "exempt" ? [] : r.failing.length > 0 ? r.failing : [`the build is ${r.state}, not ready`]), ...lostFound(lost)], `the change is ${r.state}`)) return;
     if (args.includes("--json")) console.log(JSON.stringify({ ...r, lost }, null, 2));
     else for (const line of [...report(r), ...lostLines(lost)]) console.log(line);
     if ((r.state !== "ready" && r.state !== "exempt") || lost.decisions.length + lost.undone.length > 0) process.exitCode = 1;

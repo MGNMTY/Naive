@@ -20,7 +20,7 @@ export const SHARD_SECONDS = {
     "The Finance activities on billing, credit and collecting (9.2) do the same where a business really keeps its records, on a real Postgres with its tables, its rights and its door": 173,
     "The Finance activities on project accounting, bills to pay and the treasury (9.4, 9.6, 9.7) do the same where a business really keeps its records, on a real Postgres with its tables, its rights and its door": 148,
     "The Finance activities on controls, taxes, currencies and trade (9.8 to 9.11) do the same where a business really keeps its records, on a real Postgres with its tables, its rights and its door": 189,
-    "the build kit's canary: every case of packages/daedalus/corpus reaches its verdict on this checkout, known-good past pull requests pass, known-bad ones and the models' bug configs fail with the finding they name (EE-359)": 510,
+    "the build kit's canary: every case of packages/daedalus/corpus but those kept for the run over every model reaches its verdict on this checkout, known-good past pull requests pass, known-bad ones and the models' bug configs fail with the finding they name (EE-359)": 510,
     "the branch's own canary: the kit under test runs its own corpus on this checkout, because this change touches packages/daedalus (EE-371)": 510,
     "eslint (npm run lint)": 69.7,
     "types (tsc checkJs, every file)": 105.1,

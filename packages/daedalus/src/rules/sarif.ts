@@ -4,14 +4,22 @@
 import type { Invocation, Log, Notification, ReportingConfiguration, Result } from "sarif";
 import { SarifBuilder, SarifResultBuilder, SarifRuleBuilder, SarifRunBuilder } from "node-sarif-builder";
 import { Refused } from "../../../effect-base/src/errors.ts";
+import { FINDINGS_FLAG } from "../../../effect-base/src/findings.ts";
 import type { Located, RuleRunReport } from "./dispatch.ts";
+import { RULES } from "./registry.ts";
 import type { Rule, Severity } from "./schema.ts";
 
 /** The key, in a result's property bag, that says the result stands for a whole rule run and not for one located finding. */
 export const WHOLE_RUN = "wholeRun";
 
-/** The rules whose runner hands over its findings one by one. Every other rule is listed in sarif-whole-run.json. */
-export const LOCATED: ReadonlySet<string> = new Set(["daedalus:config-manifest"]);
+/**
+ * The rules that hand over their findings one by one: those the kit runs itself, and those whose command asks for them.
+ * Every other rule is listed in sarif-whole-run.json.
+ */
+export const LOCATED: ReadonlySet<string> = new Set([
+  "daedalus:config-manifest", "daedalus:tlc",
+  ...RULES.filter((r) => r.run._tag === "command" && r.run.argv.includes(FINDINGS_FLAG)).map((r) => r.id),
+]);
 
 /** The base every file address in the log is relative to: the top of the repository (SARIF 3.4.4). */
 const SRCROOT = "SRCROOT";

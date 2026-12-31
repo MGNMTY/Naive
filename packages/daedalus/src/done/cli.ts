@@ -18,7 +18,7 @@ import { Effect, Schema } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { Files, readJson, writeJson } from "../../../effect-base/src/fs.ts";
 import { runProcess } from "../../../effect-base/src/process.ts";
-import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { describe, handOver, runMain } from "../../../effect-base/src/run.ts";
 import { startedAs } from "../../../effect-base/src/started.ts";
 import { dispatchRule } from "../rules/dispatch.ts";
 import { RULES } from "../rules/registry.ts";
@@ -178,6 +178,7 @@ if (import.meta.url === startedAs()) {
         return;
       }
       const errors = compare(standings, idle, listed);
+      if (handOver(errors, `${standings.filter((s) => s.done).length} of ${standings.length} items hold, ${listed.items.length} listed as open`)) return;
       for (const e of errors) console.log(`FAIL  ${e}`);
       console.log(`${errors.length ? "FAIL" : "pass"}  done: ${standings.filter((s) => s.done).length} of ${standings.length} items hold, ${listed.items.length} listed as open, ${idle.length} tests and checks nothing runs`);
       process.exitCode = errors.length ? 1 : 0;

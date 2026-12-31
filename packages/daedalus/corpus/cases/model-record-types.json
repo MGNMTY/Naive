@@ -1,0 +1,1368 @@
+[
+  {
+    "id": "model-record-types-case-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Case-anyone.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Case-anyone.cfg"
+    ],
+    "about": "record-types/Case-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-case-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Case-design.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Case-design.cfg"
+    ],
+    "about": "record-types/Case-design.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-commitment-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Commitment-anyone.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Commitment-anyone.cfg"
+    ],
+    "about": "record-types/Commitment-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-commitment-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Commitment-design.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Commitment-design.cfg"
+    ],
+    "about": "record-types/Commitment-design.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-document-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Document-anyone.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Document-anyone.cfg"
+    ],
+    "about": "record-types/Document-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-document-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Document-design.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Document-design.cfg"
+    ],
+    "about": "record-types/Document-design.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-fixed-asset-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "FixedAsset-anyone.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "FixedAsset-anyone.cfg"
+    ],
+    "about": "record-types/FixedAsset-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-fixed-asset-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "FixedAsset-design.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "FixedAsset-design.cfg"
+    ],
+    "about": "record-types/FixedAsset-design.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-fixed-asset-logfirst",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "FixedAsset-logfirst.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "FixedAsset-logfirst.cfg"
+    ],
+    "about": "record-types/FixedAsset-logfirst.cfg breaks LineIsNeverAhead. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks LineIsNeverAhead",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-fixed-asset-norecheck",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "FixedAsset-norecheck.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "FixedAsset-norecheck.cfg"
+    ],
+    "about": "record-types/FixedAsset-norecheck.cfg breaks EveryMoveHasARow. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks EveryMoveHasARow",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-improvement-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Improvement-anyone.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Improvement-anyone.cfg"
+    ],
+    "about": "record-types/Improvement-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-improvement-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Improvement-design.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Improvement-design.cfg"
+    ],
+    "about": "record-types/Improvement-design.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-invoice-payment",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "InvoicePayment.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "InvoicePayment.cfg"
+    ],
+    "about": "record-types/InvoicePayment.cfg holds. docs/master/D2-element-and-record-type-modules-in-effect/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-invoice-payment-naive",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "InvoicePaymentNaive.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "InvoicePaymentNaive.cfg"
+    ],
+    "about": "record-types/InvoicePaymentNaive.cfg breaks NeverOverpaid. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks NeverOverpaid",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-lease-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Lease-anyone.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Lease-anyone.cfg"
+    ],
+    "about": "record-types/Lease-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-lease-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Lease-design.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Lease-design.cfg"
+    ],
+    "about": "record-types/Lease-design.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-lease-logfirst",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Lease-logfirst.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Lease-logfirst.cfg"
+    ],
+    "about": "record-types/Lease-logfirst.cfg breaks LineIsNeverAhead. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks LineIsNeverAhead",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-lease-norecheck",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Lease-norecheck.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Lease-norecheck.cfg"
+    ],
+    "about": "record-types/Lease-norecheck.cfg breaks EveryMoveHasARow. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks EveryMoveHasARow",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-mirror-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Mirror-anyone.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Mirror-anyone.cfg"
+    ],
+    "about": "record-types/Mirror-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-mirror-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Mirror-design.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Mirror-design.cfg"
+    ],
+    "about": "record-types/Mirror-design.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-obligation-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Obligation-anyone.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Obligation-anyone.cfg"
+    ],
+    "about": "record-types/Obligation-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-obligation-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Obligation-design.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Obligation-design.cfg"
+    ],
+    "about": "record-types/Obligation-design.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-obligation-logfirst",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Obligation-logfirst.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Obligation-logfirst.cfg"
+    ],
+    "about": "record-types/Obligation-logfirst.cfg breaks LineIsNeverAhead. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks LineIsNeverAhead",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-obligation-norecheck",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Obligation-norecheck.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Obligation-norecheck.cfg"
+    ],
+    "about": "record-types/Obligation-norecheck.cfg breaks EveryMoveHasARow. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks EveryMoveHasARow",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-opening-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Opening-anyone.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Opening-anyone.cfg"
+    ],
+    "about": "record-types/Opening-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-opening-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Opening-design.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Opening-design.cfg"
+    ],
+    "about": "record-types/Opening-design.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-opportunity-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Opportunity-anyone.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Opportunity-anyone.cfg"
+    ],
+    "about": "record-types/Opportunity-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-opportunity-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Opportunity-design.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Opportunity-design.cfg"
+    ],
+    "about": "record-types/Opportunity-design.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-opportunity-logfirst",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Opportunity-logfirst.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Opportunity-logfirst.cfg"
+    ],
+    "about": "record-types/Opportunity-logfirst.cfg breaks LineIsNeverAhead. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks LineIsNeverAhead",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-opportunity-norecheck",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Opportunity-norecheck.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Opportunity-norecheck.cfg"
+    ],
+    "about": "record-types/Opportunity-norecheck.cfg breaks EveryMoveHasARow. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks EveryMoveHasARow",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-postmortem-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Postmortem-anyone.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Postmortem-anyone.cfg"
+    ],
+    "about": "record-types/Postmortem-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-postmortem-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Postmortem-design.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Postmortem-design.cfg"
+    ],
+    "about": "record-types/Postmortem-design.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-postmortem-logfirst",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Postmortem-logfirst.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Postmortem-logfirst.cfg"
+    ],
+    "about": "record-types/Postmortem-logfirst.cfg breaks LineIsNeverAhead. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks LineIsNeverAhead",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-postmortem-norecheck",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Postmortem-norecheck.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Postmortem-norecheck.cfg"
+    ],
+    "about": "record-types/Postmortem-norecheck.cfg breaks EveryMoveHasARow. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks EveryMoveHasARow",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-process-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Process-anyone.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Process-anyone.cfg"
+    ],
+    "about": "record-types/Process-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-process-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Process-design.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Process-design.cfg"
+    ],
+    "about": "record-types/Process-design.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-process-logfirst",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Process-logfirst.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Process-logfirst.cfg"
+    ],
+    "about": "record-types/Process-logfirst.cfg breaks LineIsNeverAhead. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks LineIsNeverAhead",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-process-norecheck",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Process-norecheck.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Process-norecheck.cfg"
+    ],
+    "about": "record-types/Process-norecheck.cfg breaks EveryMoveHasARow. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks EveryMoveHasARow",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-product-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Product-anyone.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Product-anyone.cfg"
+    ],
+    "about": "record-types/Product-anyone.cfg breaks PersonMovesPhase. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks PersonMovesPhase",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-product-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Product-design.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Product-design.cfg"
+    ],
+    "about": "record-types/Product-design.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-product-logfirst",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Product-logfirst.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Product-logfirst.cfg"
+    ],
+    "about": "record-types/Product-logfirst.cfg breaks LineIsNeverAhead. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks LineIsNeverAhead",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-product-norecheck",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Product-norecheck.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Product-norecheck.cfg"
+    ],
+    "about": "record-types/Product-norecheck.cfg breaks EveryMoveHasARow. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks EveryMoveHasARow",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-program-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Program-anyone.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Program-anyone.cfg"
+    ],
+    "about": "record-types/Program-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-program-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Program-design.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Program-design.cfg"
+    ],
+    "about": "record-types/Program-design.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-purchase-order-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "PurchaseOrder-anyone.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "PurchaseOrder-anyone.cfg"
+    ],
+    "about": "record-types/PurchaseOrder-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-purchase-order-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "PurchaseOrder-design.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "PurchaseOrder-design.cfg"
+    ],
+    "about": "record-types/PurchaseOrder-design.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-purchase-order-logfirst",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "PurchaseOrder-logfirst.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "PurchaseOrder-logfirst.cfg"
+    ],
+    "about": "record-types/PurchaseOrder-logfirst.cfg breaks LineIsNeverAhead. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks LineIsNeverAhead",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-purchase-order-norecheck",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "PurchaseOrder-norecheck.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "PurchaseOrder-norecheck.cfg"
+    ],
+    "about": "record-types/PurchaseOrder-norecheck.cfg breaks EveryMoveHasARow. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks EveryMoveHasARow",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-register-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Register-anyone.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Register-anyone.cfg"
+    ],
+    "about": "record-types/Register-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-register-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Register-design.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Register-design.cfg"
+    ],
+    "about": "record-types/Register-design.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-request-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Request-anyone.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Request-anyone.cfg"
+    ],
+    "about": "record-types/Request-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-request-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Request-design.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Request-design.cfg"
+    ],
+    "about": "record-types/Request-design.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-risk-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Risk-anyone.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Risk-anyone.cfg"
+    ],
+    "about": "record-types/Risk-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-risk-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Risk-design.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Risk-design.cfg"
+    ],
+    "about": "record-types/Risk-design.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-run-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Run-anyone.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Run-anyone.cfg"
+    ],
+    "about": "record-types/Run-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-run-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Run-design.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Run-design.cfg"
+    ],
+    "about": "record-types/Run-design.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-service-engagement-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "ServiceEngagement-anyone.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "ServiceEngagement-anyone.cfg"
+    ],
+    "about": "record-types/ServiceEngagement-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-service-engagement-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "ServiceEngagement-design.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "ServiceEngagement-design.cfg"
+    ],
+    "about": "record-types/ServiceEngagement-design.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-service-engagement-logfirst",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "ServiceEngagement-logfirst.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "ServiceEngagement-logfirst.cfg"
+    ],
+    "about": "record-types/ServiceEngagement-logfirst.cfg breaks LineIsNeverAhead. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks LineIsNeverAhead",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-service-engagement-norecheck",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "ServiceEngagement-norecheck.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "ServiceEngagement-norecheck.cfg"
+    ],
+    "about": "record-types/ServiceEngagement-norecheck.cfg breaks EveryMoveHasARow. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks EveryMoveHasARow",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-service-engagement-changes-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "ServiceEngagementChanges-anyone.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "ServiceEngagementChanges-anyone.cfg"
+    ],
+    "about": "record-types/ServiceEngagementChanges-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-service-engagement-changes-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "ServiceEngagementChanges-design.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "ServiceEngagementChanges-design.cfg"
+    ],
+    "about": "record-types/ServiceEngagementChanges-design.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-service-engagement-changes-logfirst",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "ServiceEngagementChanges-logfirst.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "ServiceEngagementChanges-logfirst.cfg"
+    ],
+    "about": "record-types/ServiceEngagementChanges-logfirst.cfg breaks LineIsNeverAhead. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks LineIsNeverAhead",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-service-engagement-changes-norecheck",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "ServiceEngagementChanges-norecheck.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "ServiceEngagementChanges-norecheck.cfg"
+    ],
+    "about": "record-types/ServiceEngagementChanges-norecheck.cfg breaks EveryMoveHasARow. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks EveryMoveHasARow",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-service-engagement-deliverables-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "ServiceEngagementDeliverables-anyone.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "ServiceEngagementDeliverables-anyone.cfg"
+    ],
+    "about": "record-types/ServiceEngagementDeliverables-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-service-engagement-deliverables-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "ServiceEngagementDeliverables-design.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "ServiceEngagementDeliverables-design.cfg"
+    ],
+    "about": "record-types/ServiceEngagementDeliverables-design.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-service-engagement-deliverables-logfirst",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "ServiceEngagementDeliverables-logfirst.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "ServiceEngagementDeliverables-logfirst.cfg"
+    ],
+    "about": "record-types/ServiceEngagementDeliverables-logfirst.cfg breaks LineIsNeverAhead. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks LineIsNeverAhead",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-service-engagement-deliverables-norecheck",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "ServiceEngagementDeliverables-norecheck.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "ServiceEngagementDeliverables-norecheck.cfg"
+    ],
+    "about": "record-types/ServiceEngagementDeliverables-norecheck.cfg breaks EveryMoveHasARow. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks EveryMoveHasARow",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-service-offer-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "ServiceOffer-anyone.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "ServiceOffer-anyone.cfg"
+    ],
+    "about": "record-types/ServiceOffer-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-service-offer-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "ServiceOffer-design.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "ServiceOffer-design.cfg"
+    ],
+    "about": "record-types/ServiceOffer-design.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-service-offer-logfirst",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "ServiceOffer-logfirst.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "ServiceOffer-logfirst.cfg"
+    ],
+    "about": "record-types/ServiceOffer-logfirst.cfg breaks LineIsNeverAhead. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks LineIsNeverAhead",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-service-offer-norecheck",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "ServiceOffer-norecheck.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "ServiceOffer-norecheck.cfg"
+    ],
+    "about": "record-types/ServiceOffer-norecheck.cfg breaks EveryMoveHasARow. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks EveryMoveHasARow",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-service-run-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "ServiceRun-anyone.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "ServiceRun-anyone.cfg"
+    ],
+    "about": "record-types/ServiceRun-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-service-run-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "ServiceRun-design.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "ServiceRun-design.cfg"
+    ],
+    "about": "record-types/ServiceRun-design.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-supplier-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Supplier-anyone.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Supplier-anyone.cfg"
+    ],
+    "about": "record-types/Supplier-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-supplier-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Supplier-design.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Supplier-design.cfg"
+    ],
+    "about": "record-types/Supplier-design.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-supplier-logfirst",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Supplier-logfirst.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Supplier-logfirst.cfg"
+    ],
+    "about": "record-types/Supplier-logfirst.cfg breaks LineIsNeverAhead. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks LineIsNeverAhead",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-supplier-norecheck",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Supplier-norecheck.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Supplier-norecheck.cfg"
+    ],
+    "about": "record-types/Supplier-norecheck.cfg breaks EveryMoveHasARow. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks EveryMoveHasARow",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-system-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "System-anyone.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "System-anyone.cfg"
+    ],
+    "about": "record-types/System-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-system-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "System-design.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "System-design.cfg"
+    ],
+    "about": "record-types/System-design.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-relationship-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Relationship-anyone.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Relationship-anyone.cfg"
+    ],
+    "about": "record-types/Relationship-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-record-types-relationship-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-types",
+      "cfg": "Relationship-design.cfg"
+    },
+    "args": [
+      "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+      "Relationship-design.cfg"
+    ],
+    "about": "record-types/Relationship-design.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  }
+]

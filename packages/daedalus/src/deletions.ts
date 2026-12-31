@@ -14,7 +14,7 @@ import { Effect, Schema } from "effect";
 import { CannotRun } from "../../effect-base/src/errors.ts";
 import { Files, writeJson } from "../../effect-base/src/fs.ts";
 import { runProcess } from "../../effect-base/src/process.ts";
-import { describe, runMain } from "../../effect-base/src/run.ts";
+import { describe, handOver, runMain } from "../../effect-base/src/run.ts";
 import { startedAs } from "../../effect-base/src/started.ts";
 import { globRegExp } from "../../naive/src/records/index.ts";
 import { buildRecords } from "./builds.ts";
@@ -120,6 +120,7 @@ if (import.meta.url === startedAs()) {
       console.log(`deletions: --fix lowered ${PENDING} to the lines still undone; it never adds a line`);
       return;
     }
+    if (handOver(r.errors, `${r.undone.length} delete line(s) still match files, listed in ${PENDING}`)) return;
     console.log(`deletions: ${r.undone.length} delete line(s) still match files; ${r.errors.length ? "new or stale lines below" : `every one listed in ${PENDING}`}`);
     for (const e of r.errors) console.log(`  ${e}`);
     process.exitCode = r.errors.length ? 1 : 0;

@@ -1,0 +1,35 @@
+[
+  {
+    "id": "model-build-cached",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "build",
+      "cfg": "cached.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/build",
+      "cached.cfg"
+    ],
+    "about": "build/cached.cfg breaks MergedOnlyWhenReady. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks MergedOnlyWhenReady",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-build-derived",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "build",
+      "cfg": "derived.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/build",
+      "derived.cfg"
+    ],
+    "about": "build/derived.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  }
+]

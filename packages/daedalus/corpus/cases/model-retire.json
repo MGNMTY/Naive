@@ -1,0 +1,52 @@
+[
+  {
+    "id": "model-retire-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "retire",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/retire",
+      "design.cfg"
+    ],
+    "about": "retire/design.cfg holds. docs/master/B15-programs/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-retire-nofreeze",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "retire",
+      "cfg": "nofreeze.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/retire",
+      "nofreeze.cfg"
+    ],
+    "about": "retire/nofreeze.cfg breaks NoDangling. docs/master/B15-programs/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoDangling",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-retire-noguard",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "retire",
+      "cfg": "noguard.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/retire",
+      "noguard.cfg"
+    ],
+    "about": "retire/noguard.cfg breaks NoDangling. docs/master/B15-programs/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoDangling",
+    "kept_for": "every-model"
+  }
+]

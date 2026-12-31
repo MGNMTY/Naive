@@ -1,0 +1,188 @@
+[
+  {
+    "id": "model-team-seat-bug",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "team-seat",
+      "cfg": "Bug.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/team-seat",
+      "Bug.cfg",
+      "Seat.tla"
+    ],
+    "about": "team-seat/Bug.cfg breaks UniqueIds. docs/master/D4-durability-cluster-and-workers/README.md names it.",
+    "expect": "fail",
+    "says": "breaks UniqueIds",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-team-seat-bug-seat",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "team-seat",
+      "cfg": "BugSeat.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/team-seat",
+      "BugSeat.cfg",
+      "Seat.tla"
+    ],
+    "about": "team-seat/BugSeat.cfg breaks StoredHoldsSeat. docs/master/D4-durability-cluster-and-workers/README.md names it.",
+    "expect": "fail",
+    "says": "breaks StoredHoldsSeat",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-team-seat-fixed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "team-seat",
+      "cfg": "Fixed.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/team-seat",
+      "Fixed.cfg",
+      "Seat.tla"
+    ],
+    "about": "team-seat/Fixed.cfg holds. docs/master/D4-durability-cluster-and-workers/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-team-seat-fixed-seat",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "team-seat",
+      "cfg": "FixedSeat.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/team-seat",
+      "FixedSeat.cfg",
+      "Seat.tla"
+    ],
+    "about": "team-seat/FixedSeat.cfg holds. docs/master/D4-durability-cluster-and-workers/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-team-seat-move-bug",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "team-seat",
+      "cfg": "MoveBug.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/team-seat",
+      "MoveBug.cfg"
+    ],
+    "about": "team-seat/MoveBug.cfg breaks MadeFromRead. docs/master/D4-durability-cluster-and-workers/README.md names it.",
+    "expect": "fail",
+    "says": "breaks MadeFromRead",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-team-seat-move-fixed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "team-seat",
+      "cfg": "MoveFixed.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/team-seat",
+      "MoveFixed.cfg"
+    ],
+    "about": "team-seat/MoveFixed.cfg holds. docs/master/D4-durability-cluster-and-workers/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-team-seat-team-both",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "team-seat",
+      "cfg": "TeamBoth.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/team-seat",
+      "TeamBoth.cfg"
+    ],
+    "about": "team-seat/TeamBoth.cfg holds. docs/master/D4-durability-cluster-and-workers/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-team-seat-team-bug",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "team-seat",
+      "cfg": "TeamBug.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/team-seat",
+      "TeamBug.cfg"
+    ],
+    "about": "team-seat/TeamBug.cfg breaks SeatKept. docs/master/D4-durability-cluster-and-workers/README.md names it.",
+    "expect": "fail",
+    "says": "breaks SeatKept",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-team-seat-team-bug-rename",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "team-seat",
+      "cfg": "TeamBugRename.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/team-seat",
+      "TeamBugRename.cfg"
+    ],
+    "about": "team-seat/TeamBugRename.cfg breaks RenameKept. docs/master/D4-durability-cluster-and-workers/README.md names it.",
+    "expect": "fail",
+    "says": "breaks RenameKept",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-team-seat-team-seat",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "team-seat",
+      "cfg": "TeamSeat.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/team-seat",
+      "TeamSeat.cfg"
+    ],
+    "about": "team-seat/TeamSeat.cfg holds. docs/master/D4-durability-cluster-and-workers/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-team-seat-team-seat-only",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "team-seat",
+      "cfg": "TeamSeatOnly.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/team-seat",
+      "TeamSeatOnly.cfg"
+    ],
+    "about": "team-seat/TeamSeatOnly.cfg breaks SeatKept. docs/master/D4-durability-cluster-and-workers/README.md names it.",
+    "expect": "fail",
+    "says": "breaks SeatKept",
+    "kept_for": "every-model"
+  }
+]

@@ -31,7 +31,7 @@ import { join } from "node:path";
 
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { readJson, Files, writeJson } from "../../../effect-base/src/fs.ts";
-import { runMain } from "../../../effect-base/src/run.ts";
+import { handOver, runMain } from "../../../effect-base/src/run.ts";
 import { startedAs } from "../../../effect-base/src/started.ts";
 import { OWNERS, readOwners } from "./check-not-built.ts";
 import { listAt, repository } from "../where.ts";
@@ -158,6 +158,8 @@ if (import.meta.url === startedAs()) {
   const enforce = positional.length === 0;
   const program = Effect.gen(function* () {
     const { dups, misnamed, files, folder } = yield* checkDecisions(path);
+    const ids = [...dups.map((d) => `duplicate decision id: ${d}`), ...misnamed];
+    if (ids.length > 0 && handOver(ids)) return;
     if (folder) {
       if (dups.length > 0) console.error(`duplicate decision id: ${dups.join("; ")}`);
       for (const m of misnamed) console.error(m);
@@ -165,6 +167,7 @@ if (import.meta.url === startedAs()) {
     } else if (dups.length > 0) { console.error(`duplicate decision id: ${dups.join(", ")}`); process.exitCode = 1; return; }
     if (!enforce) { console.log(folder ? `ok (${files} decision files)` : "ok"); return; }
     const { errors, next } = yield* checkEnforcers(root);
+    if (handOver(errors, `${files} decision files`)) return;
     if (fix) {
       yield* writeJson(join(root, ENFORCERS), next).pipe(Effect.mapError((e) => new CannotRun({ message: `cannot write ${ENFORCERS}`, cause: e })));
       const left = errors.filter((e) => !e.startsWith("enforcer-stale"));
