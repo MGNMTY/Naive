@@ -1,0 +1,52 @@
+{
+  "id": "2026-12-31-keys-in-documents",
+  "date": "2026-12-31",
+  "about": "A key pasted into a document passed every check, because GitHub skips the tests of a change to documents alone (EE-729). Question: must the documents run the whole suite for it? No, one scan is enough. Delete: nothing. Simplify: the preflight runs on every pull request already, so no workflow changes. Accelerate: it scans only when the tests don't. Automate: nobody has to remember to look.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/scripts/preflight-keys.ts",
+      "verdict": "add",
+      "why": "Runs the scan for a change to documents alone."
+    },
+    {
+      "paths": "packages/daedalus/scripts/preflight.ts",
+      "verdict": "keep",
+      "why": "Prints what the scan found and refuses it."
+    },
+    {
+      "paths": "packages/daedalus/scripts/preflight-keys-test.ts",
+      "verdict": "add",
+      "why": "Holds both, the real preflight with the real scanner included."
+    },
+    {
+      "paths": "packages/daedalus/src/scan/README.md",
+      "verdict": "keep",
+      "why": "Says where the scan runs."
+    },
+    {
+      "paths": "docs/decisions/EE-794.json",
+      "verdict": "keep",
+      "why": "The limit it named is gone."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/shard-seconds.ts",
+      "verdict": "keep",
+      "why": "Plans the new test's time."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the new test."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/keys-in-documents.json",
+      "verdict": "add",
+      "why": "The build record."
+    },
+    {
+      "paths": "docs/master/roadmap/**",
+      "verdict": "keep",
+      "why": "Every build record is listed by a roadmap item."
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "id": "keys-in-documents",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-31-keys-in-documents",
+  "decisions": [
+    "EE-729",
+    "EE-794"
+  ],
+  "no_design": "The preflight runs a scan that exists for the one kind of change whose tests GitHub skips. No node kind, statechart or record type is added.",
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "Gitleaks",
+        "where": "github.com/gitleaks/gitleaks",
+        "outcome": "Used, through the scan that is there."
+      },
+      {
+        "name": "GitHub secret scanning",
+        "where": "GitHub",
+        "outcome": "Not used here. It is a setting of GitHub, and this look is part of Daedalus, so it goes along to any repository that installs it."
+      }
+    ],
+    "decided": "both",
+    "decided_by": "EE-794"
+  },
+  "outside": [
+    {
+      "system": "Gitleaks, a program downloaded from GitHub",
+      "proved_by": "packages/daedalus/scripts/preflight-keys-test.ts",
+      "needs": "github.com, once for each version"
+    }
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-729",
+        "case": "a change to documents alone is scanned, and a key is named by file, line and kind and never by its words",
+        "test": "packages/daedalus/scripts/preflight-keys-test.ts"
+      },
+      {
+        "source": "EE-729",
+        "case": "a change that starts the tests is left to them, and the scanner is not started twice",
+        "test": "packages/daedalus/scripts/preflight-keys-test.ts"
+      },
+      {
+        "source": "EE-729",
+        "case": "a scanner that fails is no pass",
+        "test": "packages/daedalus/scripts/preflight-keys-test.ts"
+      },
+      {
+        "source": "EE-729",
+        "case": "the preflight itself refuses a key in a document and passes the document without it",
+        "test": "packages/daedalus/scripts/preflight-keys-test.ts"
+      },
+      {
+        "source": "EE-729",
+        "case": "a document with an accent in its name is a document too: it needs no build record, and its key is refused",
+        "test": "packages/daedalus/scripts/preflight-keys-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/preflight-keys-test.ts"
+    ],
+    "skeleton": "849330c7e899c15478d73c15b7fc8946c90075fa",
+    "frozen": [
+      "packages/daedalus/scripts/preflight-keys-test.ts"
+    ],
+    "agreed_by": "EE-794"
+  }
+}
