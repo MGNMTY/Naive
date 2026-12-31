@@ -2,17 +2,20 @@
 //
 //   node packages/daedalus/src/testing/cli.ts canary [--root <dir>]
 //   node packages/daedalus/src/testing/cli.ts health [--root <dir>] [--repo <owner/name> --run <url>]
+//   node packages/daedalus/src/testing/cli.ts told [--root <dir>] --repo <owner/name>
 //   node packages/daedalus/src/testing/cli.ts due --event <schedule|workflow_dispatch|push> [--before <n> --after <n>]
 //
 // canary runs every case of this kit's corpus against the checkout at --root (default: the working folder), but those
 // kept for the run over every model, and checks
 // the corpus covers the tree; it exits 1 when a case does not reach its verdict or a gap is found. health does the same
-// and, given --repo, opens, comments on or closes one issue per check (label daedalus-health). due prints due=true or
-// due=false for the workflow. The corpus read is the one beside this file, so a released kit runs its own corpus
-// against another checkout.
+// and, given --repo, opens, comments on or closes one issue per check (label daedalus-health) and then does what told does.
+// told says where each build that landed in the last two days stands and when it got there (EE-796). It reports, and its
+// answer changes no verdict. due prints due=true or due=false for the workflow. The corpus read is the one beside this
+// file, so a released kit runs its own corpus against another checkout.
 import { Effect } from "effect";
 import { resolve } from "node:path";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
+import { runProcess } from "../../../effect-base/src/process.ts";
 import { runMain } from "../../../effect-base/src/run.ts";
 import { startedAs } from "../../../effect-base/src/started.ts";
 import { lineOf } from "./case.ts";
@@ -72,13 +75,22 @@ const trigger = (): Trigger | undefined => {
 const main = Effect.gen(function* () {
   const command = process.argv[2];
   if (command === "canary") return yield* runAll();
-  if (command === "health") return yield* health();
+  // Where the builds that landed lately stand, told and never judged (EE-796): after a health run on GitHub, or by itself.
+  const repo = arg("--repo");
+  if (command === "health") yield* health();
+  if (command === "told" && repo === undefined) return yield* new CannotRun({ message: "told needs --repo <owner/name>" });
+  if (repo !== undefined && (command === "health" || command === "told")) {
+    const told = yield* runProcess({ feature: "essence-told", command: process.execPath, args: [`${KIT}packages/daedalus/scripts/essence-told.ts`, "--root", root, "--repo", repo], cwd: root })
+      .pipe(Effect.catch((e) => Effect.succeed({ status: 1, stdout: "", stderr: e.message })));
+    console.log(told.status === 0 ? told.stdout.trimEnd() : `Where the builds that landed lately stand\nnot known: ${told.stderr.trim()}`);
+  }
+  if (command === "health" || command === "told") return;
   if (command === "due") {
     const t = trigger();
     if (t === undefined) return yield* new CannotRun({ message: "due needs --event schedule, workflow_dispatch, or push with --before and --after" });
     return console.log(`due=${due(t)}`);
   }
-  return yield* new CannotRun({ message: "usage: cli.ts canary|health|due (see the header of packages/daedalus/src/testing/cli.ts)" });
+  return yield* new CannotRun({ message: "usage: cli.ts canary|health|told|due (see the header of packages/daedalus/src/testing/cli.ts)" });
 });
 
 if (import.meta.url === startedAs()) await runMain(main);

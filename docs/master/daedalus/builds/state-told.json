@@ -130,7 +130,7 @@
       "packages/daedalus/src/essence/history-test.ts",
       "packages/daedalus/scripts/essence-told-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "f073c5ef1b5b05052a36ac9d11656db89e165365",
     "frozen": [
       "packages/daedalus/src/essence/history-test.ts",
       "packages/daedalus/scripts/essence-told-test.ts"
