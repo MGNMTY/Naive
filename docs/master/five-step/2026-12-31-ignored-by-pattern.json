@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-31-ignored-by-pattern",
+  "date": "2026-12-31",
+  "about": "The manifest check fails for some seconds while the package is built, because the build writes a folder .gitignore names with a pattern and the check reads only plain names. Question: must the folder stand in the root? Yes, so that moving it into place is one rename. Delete: nothing. Simplify: one function says whether a folder is ignored. Accelerate: no run fails by chance any more. Automate: one test holds it.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/checks/check-config-manifest.ts",
+      "verdict": "keep",
+      "why": "Reads the patterns of .gitignore for the folders in the root."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/check-config-manifest-test.ts",
+      "verdict": "keep",
+      "why": "Holds a pattern, a line that takes a folder back, and a folder no line names."
+    },
+    {
+      "paths": "docs/master/daedalus/configuration-management/README.md",
+      "verdict": "keep",
+      "why": "Says which lines of .gitignore the check reads."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/ignored-by-pattern.json",
+      "verdict": "add",
+      "why": "The build record."
+    },
+    {
+      "paths": "docs/master/roadmap/**",
+      "verdict": "keep",
+      "why": "Every build record is listed by a roadmap item."
+    }
+  ]
+}

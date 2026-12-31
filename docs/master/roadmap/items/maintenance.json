@@ -264,6 +264,7 @@
     "baselines-read-at-once",
     "effect-reads-daedalus",
     "init-writes-the-workflow",
+    "ignored-by-pattern",
     "records-and-documents",
     "sarif-rule-runs",
     "sarif-validator-check",
