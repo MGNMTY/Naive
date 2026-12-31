@@ -18,7 +18,7 @@ Each bug config of [MethodRun.tla](../models/method-run/MethodRun.tla) produces 
 |---|---|---|
 | 1 | answered | Scenario 3: an instruction changes while a run is live ([midrundrift.cfg](../models/method-run/midrundrift.cfg)) |
 | 2 | answered | Scenario 7: the sketch changes after its research ([staleresearch.cfg](../models/method-run/staleresearch.cfg)) |
-| 3 | answered | A person or an agent starts a run, as [the view's Authority](./README.md#authority) says. None of these scenarios starts one by itself |
+| 3 | answered | A command starts a run, and code or an agent calls it, as [the view's Authority](./README.md#authority) says. None of these scenarios starts one by itself |
 | 4 | answered | Scenario 2, no survey, and scenario 5, no research ([uncontested.cfg](../models/method-run/uncontested.cfg), [unresearched.cfg](../models/method-run/unresearched.cfg)) |
 | 5 | answered | A run waits in `agree` until the person answers or it is cancelled ([the view's Behavior](./README.md#behavior)) |
 | 6 | not applicable | Each scenario takes every event once. The view's own row 6 holds the question for a run |

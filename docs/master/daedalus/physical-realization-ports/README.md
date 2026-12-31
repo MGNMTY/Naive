@@ -222,7 +222,7 @@ Torian approved these two decisions on 2026-12-19 at 11:32Z, on the recommendati
 | 1 | answered | Standard versions are pinned per catalog record and per driven-port contract; adapters evolve in registry data without breaking core code ([Black box: Structure](#structure)) |
 | 2 | answered | Daedalus stores only derived graph state and registry metadata; authoritative CAD, PLM, MES and plant records stay in the external systems ([Black box: Derivation](#derivation)) |
 | 3 | answered | Port design starts from checked open-standard records; adapter work starts only when a real user needs one (`DrivenPort.tla`). See [Behavior](#behavior) |
-| 4 | answered | A port contract whose standard nobody has checked against the published text is not verified. The record shows it as `checked: null` until a person checks it ([Observation](#observation)); which records still wait is in [Open work](#open-work) |
+| 4 | answered | A port contract whose standard nobody has checked against the published text is not verified. The record shows it as `checked: null` until a person checks it ([Observation](#observation)) |
 | 5 | answered | If no vendor fills a role, work pauses on a recorded gap until code ranks options and a person decides whether to build a tool ourselves (`DrivenPort.tla`, `Recommendation.tla`). See [Authority](#authority) |
 | 6 | answered | Re-reading the same external engineering change order or STEP revision produces the same derived state in Daedalus ([Black box: Derivation](#derivation)) |
 | 7 | answered | Hardcoding a vendor in code, building an adapter without a user, or self-building without a recorded gap are caught by `DrivenPort.tla` bug configs and registry checks. See [Failure scenarios](#failure-scenarios-from-tlc-bug-configs) |
