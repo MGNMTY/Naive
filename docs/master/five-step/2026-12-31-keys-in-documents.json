@@ -1,7 +1,7 @@
 {
   "id": "2026-12-31-keys-in-documents",
   "date": "2026-12-31",
-  "about": "A key pasted into a document passed every check, because GitHub skips the tests of a change to documents alone (EE-729). Question: must the documents run the whole suite for it? No, one scan is enough. Delete: nothing. Simplify: the preflight runs on every pull request already, so no workflow changes. Accelerate: it scans only when the tests don't. Automate: nobody has to remember to look.",
+  "about": "A key pasted into a document passed every check, because GitHub skips the tests of a change to documents alone (EE-729). Question: must the documents run the whole suite for it? No, one scan is enough. Delete: nothing. Simplify: the preflight runs on every pull request already, so no workflow gains a step. Accelerate: it scans only when the tests don't. Automate: nobody has to remember to look.",
   "lines": [
     {
       "paths": "packages/daedalus/scripts/preflight-keys.ts",
@@ -12,6 +12,11 @@
       "paths": "packages/daedalus/scripts/preflight.ts",
       "verdict": "keep",
       "why": "Prints what the scan found and refuses it."
+    },
+    {
+      "paths": ".github/workflows/preflight.yml",
+      "verdict": "keep",
+      "why": "Its opening comment said that such a change passes at once. No step changes."
     },
     {
       "paths": "packages/daedalus/scripts/preflight-keys-test.ts",
