@@ -62,14 +62,24 @@
       "thing": "Stakeholders",
       "state": "Recognized",
       "item": "The responsibilities of the stakeholder representatives have been defined.",
-      "because": "The view says what Torian alone decides.",
+      "because": "Torian speaks for all four groups for now, and the page says what that asks of them.",
       "shown": [
         {
-          "in": "docs/master/daedalus/purpose-and-context/README.md",
-          "says": "| Change Daedalus's name, scope or non-goals | Torian (person only) |"
+          "in": "docs/master/daedalus/purpose-and-context/the-whole-system.md",
+          "says": "Torian speaks for all four groups for now"
+        },
+        {
+          "in": "docs/master/daedalus/purpose-and-context/the-whole-system.md",
+          "says": "says what each group needs from Daedalus and whether the result is good enough"
         }
       ],
-      "lacks": "no page says what the representatives of the other three groups are responsible for"
+      "said": [
+        {
+          "by": "Torian",
+          "message": "cmsg_01TRojivaFzywKqAKrsycdv8F8WrkMU7dSyvUYz1tG4yBQ",
+          "words": "Go with your recommendations"
+        }
+      ]
     },
     {
       "thing": "Opportunity",
@@ -164,14 +174,17 @@
       "thing": "Opportunity",
       "state": "Solution Needed",
       "item": "Any underlying problems and their root causes have been identified.",
-      "because": "The reasons are spread over the decisions.",
+      "because": "Five problems, each with its cause and the decision that answers it.",
       "shown": [
         {
-          "in": "docs/decisions/EE-359.json",
-          "says": "a broken build tool silently defects everything built with it"
+          "in": "docs/master/daedalus/purpose-and-context/the-whole-system.md",
+          "says": "A broken check passed everything, and nobody knew."
+        },
+        {
+          "in": "docs/master/daedalus/purpose-and-context/the-whole-system.md",
+          "says": "No check was run against an input it had to refuse."
         }
-      ],
-      "lacks": "no page brings the problems and their root causes together"
+      ]
     },
     {
       "thing": "Opportunity",
@@ -279,7 +292,13 @@
       "thing": "Software System",
       "state": "Architecture Selected",
       "item": "Hardware platforms have been identified.",
-      "lacks": "the pages name the runtime it needs and no machine or operating system"
+      "because": "GitHub's hosted Linux machines.",
+      "shown": [
+        {
+          "in": "docs/master/daedalus/purpose-and-context/the-whole-system.md",
+          "says": "Its tests run on GitHub's hosted Linux machines, `ubuntu-latest`."
+        }
+      ]
     },
     {
       "thing": "Software System",
@@ -321,14 +340,21 @@
       "thing": "Software System",
       "state": "Architecture Selected",
       "item": "Buy, build, and reuse decisions have been made.",
-      "because": "Each new build says what was looked at before writing our own.",
+      "because": "Named for the whole, and each new build says it for itself.",
       "shown": [
         {
-          "in": "docs/decisions/EE-742.json",
-          "says": "what was looked at before writing our own"
+          "in": "docs/master/daedalus/purpose-and-context/the-whole-system.md",
+          "says": "**Bought:** nothing it runs on."
+        },
+        {
+          "in": "docs/master/daedalus/purpose-and-context/the-whole-system.md",
+          "says": "**Reused:** Effect for programs"
+        },
+        {
+          "in": "docs/master/daedalus/purpose-and-context/the-whole-system.md",
+          "says": "**Built:** the rules and their registry"
         }
-      ],
-      "lacks": "no page says it for Daedalus as a whole"
+      ]
     },
     {
       "thing": "Software System",
@@ -480,14 +506,13 @@
       "thing": "Team",
       "state": "Seeded",
       "item": "The composition of the team is defined.",
-      "because": "Two outside builders are named.",
+      "because": "Torian and agents in three harnesses.",
       "shown": [
         {
-          "in": "packages/daedalus/BUILDERS.md",
-          "says": "Two outside builders share the work"
+          "in": "docs/master/daedalus/purpose-and-context/the-whole-system.md",
+          "says": "Torian, and agents in three harnesses: Claude Code threads, Cursor and Hermes."
         }
-      ],
-      "lacks": "the page does not name the Claude threads that do most of the work now"
+      ]
     },
     {
       "thing": "Team",
@@ -533,13 +558,25 @@
       "thing": "Team",
       "state": "Seeded",
       "item": "Required competencies are identified.",
-      "lacks": "no page names the competencies the work needs"
+      "because": "The standard's six, with where the work needs each.",
+      "shown": [
+        {
+          "in": "docs/master/daedalus/purpose-and-context/the-whole-system.md",
+          "says": "The six of Essence 1.2, clause 8.1.6, each at the third level or above"
+        }
+      ]
     },
     {
       "thing": "Team",
       "state": "Seeded",
       "item": "The team size is determined.",
-      "lacks": "no page gives a number for the whole team"
+      "because": "A rule gives it, not a number.",
+      "shown": [
+        {
+          "in": "docs/master/daedalus/purpose-and-context/the-whole-system.md",
+          "says": "One person, and as many agents as hold a claim."
+        }
+      ]
     },
     {
       "thing": "Team",
@@ -585,13 +622,39 @@
       "thing": "Way-of-Working",
       "state": "Principles Established",
       "item": "Principles and constraints are agreed to by the stakeholders.",
-      "lacks": "no message is named in which Torian agreed to them as a whole"
+      "because": "Torian, who speaks for all four groups, took the recommendation to agree with the way of working as a whole.",
+      "shown": [
+        {
+          "in": "docs/master/daedalus/purpose-and-context/the-whole-system.md",
+          "says": "pstack for how to work, Daedalus's rules for what a finished design holds, and the decision log"
+        }
+      ],
+      "said": [
+        {
+          "by": "Torian",
+          "message": "cmsg_01TRojivaFzywKqAKrsycdv8F8WrkMU7dSyvUYz1tG4yBQ",
+          "words": "Go with your recommendations"
+        }
+      ]
     },
     {
       "thing": "Way-of-Working",
       "state": "Principles Established",
       "item": "The tool needs of the work and its stakeholders are agreed.",
-      "lacks": "the tools in use are listed, and what is still needed is not"
+      "because": "Torian took the recommendation that the tools in use and the three free scanners are enough.",
+      "shown": [
+        {
+          "in": "docs/master/daedalus/purpose-and-context/the-whole-system.md",
+          "says": "The tools in use and the three free scanners are enough"
+        }
+      ],
+      "said": [
+        {
+          "by": "Torian",
+          "message": "cmsg_01TRojivaFzywKqAKrsycdv8F8WrkMU7dSyvUYz1tG4yBQ",
+          "words": "Go with your recommendations"
+        }
+      ]
     },
     {
       "thing": "Way-of-Working",
