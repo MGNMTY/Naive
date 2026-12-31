@@ -1,0 +1,26 @@
+{
+  "id": "EE-776",
+  "date": "2026-12-29",
+  "decision": "What Torian agreed: the verifier does not refuse a pull request for two things. (1) The site of a cited source gave no answer. The verifier leaves that source to the required check `test`. (2) A pull request says what it does not show. That is a limit, and not a claim to prove.\n\nOne part of the question no longer holds. It said that `test` stays red until every site has answered. EE-783 changed that: a source that could not be read stops no pull request, the check names it as not opened, and every night a run on main opens the sources again. EE-783 is the choice of the project's coordinator, an agent, and Torian has not answered it.\n\nHow the agents read this beside EE-777: its third point, that the reviewer stops a pull request only for a fault it can name that no other check covers, takes in both things. So `packages/daedalus/scripts/ship/verifier.md` holds them in EE-777's wider words.",
+  "why": "On 2026-12-29 at 05:01Z the agent asked, as number 74 of a list that says \"three decisions need you. I recommend yes to each\": \"Our reviewer refuses a whole pull request when a cited website is silent, or when the text admits what it doesn't show. May I tell it that the required test settles silent sites, and that an admitted limit isn't a claim to prove? The test still stays red until every site has answered.\" (cmsg_01TRojivaFzywKqAKrsycdv8DJuSf35HhRDuesYjEW6pMK). At 05:09Z Torian answered: \"Keep going with your recommendations as you have been.\" (cmsg_01TRojivaFzywKqAKrsycdv8LGHWXvB4M9msQjPu7dLqXN).",
+  "status": "in-force",
+  "related": [
+    "EE-507",
+    "EE-746",
+    "EE-777",
+    "EE-783"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/ship/verifier.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "The verifier refuses a pull request because the site of a cited source gave no answer, or because the pull request says what it does not show.",
+    "owner": "F-master"
+  }
+}
