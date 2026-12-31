@@ -17,6 +17,9 @@ import { namesAnAgent, reachRefusal } from "../engine/agents/reach.ts";
 import { entries as provEntries } from "../core/provenance.ts";
 import { checksFor, configFor } from "../engine/naive-config.ts";
 import { ventureFile } from "../core/venture-paths.ts";
+import { globRegExp } from "../records/index.ts";
+import { resolve } from "../records/routes/routes.ts";
+import { LOCAL, asNaive, connectEffect, sourceForEffect } from "../store/connectors/index.ts";
 import type { CallProvenance, RouteEntry } from "./router.ts";
 import type { Appended } from "./detection-ledger.ts";
 import type { DetectorTrial } from "../records/types/records.d.ts";
@@ -83,18 +86,37 @@ export const prerequisiteOfWriteEffect = Effect.fnUntraced(function* ({ dir, r, 
 });
 
 /**
+ * Why the source that keeps this route's record type, when it is not the business's own folder, does not have one: null
+ * when it has one, and nothing to add when the type is kept at home. A source that cannot be asked counts as having none.
+ */
+const lackedElsewhere = Effect.fnUntraced(function* (dir: string, after: string): Effect.fn.Return<string | null, NaiveError, "kernel/Files"> {
+  const { r } = resolve(after);
+  if (!r || r.kind !== "record" || !r.record) return "";
+  const source = yield* sourceForEffect(dir, r.record);
+  if (source.id === LOCAL) return "";
+  const files = r.files.map((f) => globRegExp(f));
+  return yield* connectEffect(source, dir).pipe(
+    Effect.flatMap((c) => Effect.tryPromise({ try: () => c.list(), catch: asNaive })),
+    Effect.map((items) => (items.some((x) => files.some((f) => f.test(x.path))) ? null : `. ${source.id}, where it is kept, has none`)),
+    Effect.catch((e) => Effect.succeed(`. ${source.id}, where it is kept, could not be asked: ${e.message}`)));
+});
+
+/**
  * What waits to go live, checked when a write would make a record live (EE-700, packages/naive/src/engine/live-after.ts).
  * Before the test plan is there, an agent's strategy document is held as a draft, whatever its class or confidence, and a
  * person's yes or a person's own write is refused, saying that the test plan is missing. A person may make it live anyway
  * by saying why (--override --by <person> --why <text>), which the provenance line keeps. A record that is
- * only proposed is not live, so it does not wait, and neither does the projector.
+ * only proposed is not live, so it does not wait, and neither does the projector. The test plan counts where the business
+ * keeps it, which may be another source.
  */
 export const liveWaitOfWrite = Effect.fnUntraced(function* ({ dir, r, route, body, actor, acting = false, projector = false, override }: {
   dir: string; r: RouteEntry; route: string; body: unknown; actor: string; acting?: boolean; projector?: boolean; override?: Override | null;
 }): Effect.fn.Return<{ refusal?: Refusal; hold?: Verdict; override?: OverrideRecord } | null, NaiveError, "kernel/Files"> {
   if (projector || !r.record) return null;
-  const not = yield* notLiveYet(dir, { record: r.record, body, route, table: r.route });
-  if (!not) return null;
+  const lacks = yield* notLiveYet(dir, { record: r.record, body, route, table: r.route });
+  const elsewhere = lacks && (yield* lackedElsewhere(dir, lacks.wait.after));
+  if (!lacks || elsewhere === null) return null;
+  const not = { ...lacks, why: `${lacks.why}${elsewhere}` };
   const by = { rule: "live-after", source: "packages/naive/src/engine/live-after.ts" };
   if (actor !== "person" || acting) return { hold: { then: "draft", ...by, why: not.why } };
   const no = overrideProblem({ actor, acting, override });

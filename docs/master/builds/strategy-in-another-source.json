@@ -55,7 +55,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/strategy-in-another-source-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "8853450b02176cf59abe3a122e06935defed2475",
     "frozen": [
       "packages/naive/src/interfaces/tests/strategy-in-another-source-test.ts"
     ],
