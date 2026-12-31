@@ -1,0 +1,27 @@
+[
+  {
+    "id": "layer-rules-hold",
+    "check": "daedalus:layer-rules",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "No import goes the wrong way beyond the list.",
+    "expect": "pass"
+  },
+  {
+    "id": "layer-rules-wrong-way",
+    "check": "daedalus:layer-rules",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "The record store imports the framework above it.",
+    "edits": [
+      {
+        "write": "packages/naive/src/platform/canary-wrong-way.ts",
+        "text": "import \"../engine/program/program.ts\";\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "direction: packages/naive/src/platform/canary-wrong-way.ts (A)"
+  }
+]

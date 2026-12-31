@@ -1,0 +1,28 @@
+[
+  {
+    "id": "gap-table-hold",
+    "check": "daedalus:gap-table",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Every gap table is there or listed.",
+    "expect": "pass"
+  },
+  {
+    "id": "gap-table-question-unanswered",
+    "check": "daedalus:gap-table",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A view loses its gap table.",
+    "edits": [
+      {
+        "replace": "docs/master/B6-decisions/README.md",
+        "from": "Gap table",
+        "to": "Other table"
+      }
+    ],
+    "expect": "fail",
+    "says": "view:B6: no gap table"
+  }
+]

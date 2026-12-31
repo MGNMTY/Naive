@@ -1,0 +1,28 @@
+[
+  {
+    "id": "stack-rules-hold",
+    "check": "daedalus:stack-rules",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Every file is in its stack layer or listed.",
+    "expect": "pass"
+  },
+  {
+    "id": "stack-rules-model-outside",
+    "check": "daedalus:stack-rules",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A file tagged as picking a model sits outside the interfaces and is not listed.",
+    "edits": [
+      {
+        "replace": "packages/daedalus/scripts/stack-layers.json",
+        "from": "\"paths\": {",
+        "to": "\"paths\": {\n    \"packages/daedalus/src/root.ts\": \"model\","
+      }
+    ],
+    "expect": "fail",
+    "says": "outside: packages/daedalus/src/root.ts is model"
+  }
+]

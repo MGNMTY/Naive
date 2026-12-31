@@ -18,7 +18,7 @@
       }
     ],
     "decided": "adopt",
-    "decided_by": "EE-359"
+    "decided_by": "cmsg_01TRojivaFzywKqAKrsycdv8BUeydWkFB4KPRdarNQvaBV"
   },
   "outside": [],
   "spec": {
@@ -45,7 +45,7 @@
     "acceptance": [
       "packages/daedalus/src/testing/every-rule-refuses-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "9d2db92658e8378aa3b5cd287c4087960cbca951",
     "frozen": [
       "packages/daedalus/src/testing/every-rule-refuses-test.ts"
     ],

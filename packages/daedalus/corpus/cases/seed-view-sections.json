@@ -1,0 +1,28 @@
+[
+  {
+    "id": "view-sections-hold",
+    "check": "daedalus:view-sections",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Every section is there.",
+    "expect": "pass"
+  },
+  {
+    "id": "view-sections-section-missing",
+    "check": "daedalus:view-sections",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A view loses its runtime view.",
+    "edits": [
+      {
+        "replace": "docs/master/daedalus/healing-and-learning/README.md",
+        "from": "## Runtime view",
+        "to": "## What happens"
+      }
+    ],
+    "expect": "fail",
+    "says": "daedalus/healing-and-learning runtime"
+  }
+]

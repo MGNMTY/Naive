@@ -61,6 +61,9 @@ export function coverage(tree: Tree, entries: readonly CheckEntry[], cases: read
 }
 
 /** Every rule in force whose check is written and that the corpus gives no check entry, so nothing shows its check still refuses a fault. Pure. */
-export function rulesUnproven(_rules: readonly Rule[], _entries: readonly CheckEntry[]): Gap[] {
-  throw new Error("NotImplemented: rulesUnproven");
+export function rulesUnproven(rules: readonly Rule[], entries: readonly CheckEntry[]): Gap[] {
+  const proven = new Set<string>(entries.map((e) => e.id));
+  return rules
+    .filter((r) => r.retired === undefined && r.run._tag === "command" && r.run.argv.length > 0 && !proven.has(r.id))
+    .map((r) => ({ about: r.id, problem: "is a rule with no check entry in the corpus: give it one, with a known-good case and a case it must refuse" }));
 }

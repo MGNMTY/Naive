@@ -1,0 +1,27 @@
+[
+  {
+    "id": "ledger-shape-hold",
+    "check": "daedalus:ledger-shape",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "The ledgers are one file per item.",
+    "expect": "pass"
+  },
+  {
+    "id": "ledger-shape-one-file-again",
+    "check": "daedalus:ledger-shape",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A new ledger sits in one file that every pull request would edit.",
+    "edits": [
+      {
+        "write": "docs/debt/canary.json",
+        "text": "[]\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "docs/debt/canary.json is a single-file ledger"
+  }
+]

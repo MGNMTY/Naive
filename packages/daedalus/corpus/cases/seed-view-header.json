@@ -1,0 +1,28 @@
+[
+  {
+    "id": "view-header-hold",
+    "check": "daedalus:view-header",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Every header is whole.",
+    "expect": "pass"
+  },
+  {
+    "id": "view-header-serves-nothing",
+    "check": "daedalus:view-header",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A view's header loses the row that says what it serves.",
+    "edits": [
+      {
+        "replace": "docs/master/D11-build-readiness/README.md",
+        "from": "| Serves |",
+        "to": "| Was for |"
+      }
+    ],
+    "expect": "fail",
+    "says": "docs/master/D11-build-readiness/README.md: header row \"Serves\" is missing"
+  }
+]

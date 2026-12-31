@@ -1,0 +1,27 @@
+[
+  {
+    "id": "dependency-rules-hold",
+    "check": "daedalus:dependency-rules",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "The imports hold.",
+    "expect": "pass"
+  },
+  {
+    "id": "dependency-rules-ships-a-test",
+    "check": "daedalus:dependency-rules",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Code that ships imports a test file.",
+    "edits": [
+      {
+        "write": "packages/daedalus/src/canary-ships.ts",
+        "text": "import \"./deletions-test.ts\";\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "canary-ships.ts imports packages/daedalus/src/deletions-test.ts, a test"
+  }
+]

@@ -1,0 +1,27 @@
+[
+  {
+    "id": "preflight-baselines-hold",
+    "check": "daedalus:preflight-baselines",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "No list grew.",
+    "expect": "pass"
+  },
+  {
+    "id": "preflight-baselines-list-nobody-registered",
+    "check": "daedalus:preflight-baselines",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A new list says it may only shrink and is not registered.",
+    "edits": [
+      {
+        "write": "packages/daedalus/src/checks/canary-list.json",
+        "text": "{\n  \"says\": \"This list may only shrink.\",\n  \"files\": [\n    \"canary\"\n  ]\n}\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "packages/daedalus/src/checks/canary-list.json"
+  }
+]

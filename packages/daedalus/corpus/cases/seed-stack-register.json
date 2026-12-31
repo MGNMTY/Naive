@@ -1,0 +1,27 @@
+[
+  {
+    "id": "stack-register-hold",
+    "check": "daedalus:stack-register",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "The register matches the manifests.",
+    "expect": "pass"
+  },
+  {
+    "id": "stack-register-not-in-the-register",
+    "check": "daedalus:stack-register",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A manifest names a package the register does not hold.",
+    "edits": [
+      {
+        "write": "packages/canary-stack/package.json",
+        "text": "{\n  \"name\": \"canary-stack\",\n  \"private\": true,\n  \"dependencies\": {\n    \"canary-no-such-package\": \"1.0.0\"\n  }\n}\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "canary-no-such-package"
+  }
+]

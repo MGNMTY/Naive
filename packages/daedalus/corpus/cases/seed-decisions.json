@@ -1,0 +1,27 @@
+[
+  {
+    "id": "decisions-hold",
+    "check": "daedalus:decisions",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Every decision names its enforcer or is listed.",
+    "expect": "pass"
+  },
+  {
+    "id": "decisions-names-no-enforcer",
+    "check": "daedalus:decisions",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A decision in force names nothing that fails when the repository disagrees with it.",
+    "edits": [
+      {
+        "write": "docs/decisions/EE-99999.json",
+        "text": "{\n  \"id\": \"EE-99999\",\n  \"date\": \"2026-12-31\",\n  \"decision\": \"A canary.\",\n  \"why\": \"A canary.\",\n  \"status\": \"in-force\",\n  \"related\": [],\n  \"affects\": []\n}\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "EE-99999 is in force and names no enforcer"
+  }
+]

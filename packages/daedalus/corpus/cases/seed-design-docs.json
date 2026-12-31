@@ -1,0 +1,28 @@
+[
+  {
+    "id": "design-docs-hold",
+    "check": "daedalus:design-docs",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "The views keep the rules or are listed.",
+    "expect": "pass"
+  },
+  {
+    "id": "design-docs-bare-platform",
+    "check": "daedalus:design-docs",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A view says platform and not whose.",
+    "edits": [
+      {
+        "replace": "docs/master/B6-decisions/README.md",
+        "from": "\n## ",
+        "to": "\nThe platform keeps the canary.\n\n## "
+      }
+    ],
+    "expect": "fail",
+    "says": "a bare \"platform\""
+  }
+]

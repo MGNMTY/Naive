@@ -1,0 +1,28 @@
+[
+  {
+    "id": "extensions-hold",
+    "check": "daedalus:extensions",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Daedalus installs as an extension.",
+    "expect": "pass"
+  },
+  {
+    "id": "extensions-element-not-there",
+    "check": "daedalus:extensions",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "The extension says it carries an element the process framework does not hold.",
+    "edits": [
+      {
+        "replace": "packages/daedalus/src/extension.ts",
+        "from": "realizes: [",
+        "to": "realizes: [\"99.9.9\", "
+      }
+    ],
+    "expect": "fail",
+    "says": "it realizes 99.9.9"
+  }
+]

@@ -1,0 +1,27 @@
+[
+  {
+    "id": "citations-hold",
+    "check": "daedalus:citations",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Every citation has its catalog record or is listed.",
+    "expect": "pass"
+  },
+  {
+    "id": "citations-record-not-there",
+    "check": "daedalus:citations",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A page cites a standard no catalog record holds.",
+    "edits": [
+      {
+        "write": "docs/master/D11-build-readiness/canary-citation.md",
+        "text": "# canary\n\nIt follows [a standard](ref:canary-no-such-record).\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "ref:canary-no-such-record names no record"
+  }
+]

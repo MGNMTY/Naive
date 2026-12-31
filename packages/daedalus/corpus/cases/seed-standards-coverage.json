@@ -1,0 +1,28 @@
+[
+  {
+    "id": "standards-coverage-hold",
+    "check": "daedalus:standards-coverage",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Every element has its home or is listed.",
+    "expect": "pass"
+  },
+  {
+    "id": "standards-coverage-home-gone",
+    "check": "daedalus:standards-coverage",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "An element's home is a view that does not exist.",
+    "edits": [
+      {
+        "replace": "packages/daedalus/src/standard/coverage/iso-iec-ieee-15288.json",
+        "from": "\"ref\": \"",
+        "to": "\"ref\": \"canary-gone/"
+      }
+    ],
+    "expect": "fail",
+    "says": "is not a view folder"
+  }
+]

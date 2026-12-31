@@ -1,0 +1,28 @@
+[
+  {
+    "id": "roadmap-index-hold",
+    "check": "daedalus:roadmap-index",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "The page is generated.",
+    "expect": "pass"
+  },
+  {
+    "id": "roadmap-index-edited-by-hand",
+    "check": "daedalus:roadmap-index",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Somebody edits the generated page.",
+    "edits": [
+      {
+        "replace": "docs/master/roadmap/README.md",
+        "from": "# The master roadmap",
+        "to": "# The roadmap"
+      }
+    ],
+    "expect": "fail",
+    "says": "is not the generated master roadmap index"
+  }
+]
