@@ -56,7 +56,7 @@
     "acceptance": [
       "packages/daedalus/scripts/steps-in-parts-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "8b9b30621a82edf5d0076252fa54f6b53e263a66",
     "frozen": [
       "packages/daedalus/scripts/steps-in-parts-test.ts"
     ],
