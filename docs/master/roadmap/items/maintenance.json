@@ -270,6 +270,7 @@
     "rule-range",
     "pins-left-alone",
     "erased-words-leave-the-files",
+    "person-acts-on-postgres",
     "run-again-on-change",
     "shared-record-types-first-part",
     "count-written-whole",
