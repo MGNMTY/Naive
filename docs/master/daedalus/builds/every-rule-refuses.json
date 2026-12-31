@@ -26,11 +26,6 @@
       "source": "EE-359",
       "case": "the corpus is whole when every entry has a known-good and a known-bad case and the baseline lists the rest",
       "test": "packages/daedalus/src/testing/testing-test.ts"
-    },
-    {
-      "source": "EE-359",
-      "case": "a second check entry with the same id is a gap, and entries with ids of their own are none",
-      "test": "packages/daedalus/src/testing/entry-once-test.ts"
     }
   ],
   "spec": {
