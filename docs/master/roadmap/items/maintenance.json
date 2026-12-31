@@ -265,6 +265,7 @@
     "effect-reads-daedalus",
     "init-writes-the-workflow",
     "ignored-by-pattern",
+    "gap-tables-read-partitions",
     "records-and-documents",
     "sarif-rule-runs",
     "sarif-validator-check",
