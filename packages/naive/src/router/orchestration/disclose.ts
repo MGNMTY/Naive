@@ -140,8 +140,8 @@ export const approve = Effect.fn("approve")(function* (dir: string, id: string, 
 
 /**
  * Logs a disclosure, then marks it delivered, in that order. The log is refused unless the kind rendered again with
- * the same date and reader hashes to the approved sha256. A disclosure already logged is only delivered, so a run
- * that stopped between the two writes finishes; one already delivered is refused, because it is sent once.
+ * the same date and reader hashes to the approved sha256. One already logged is only delivered, so a run that stopped
+ * between the two writes finishes. One marked for a reader inside the business, or delivered already, is refused.
  */
 export const sent = Effect.fn("sent")(function* (dir: string, id: string, by?: string): Effect.fn.Return<Disclosure, NaiveError, VentureServices> {
   const who = yield* personActing(dir, by, "says a disclosure was sent");
