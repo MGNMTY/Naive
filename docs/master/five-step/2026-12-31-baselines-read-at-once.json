@@ -19,6 +19,11 @@
       "why": "Plans the new test's time."
     },
     {
+      "paths": "packages/daedalus/README.md",
+      "verdict": "keep",
+      "why": "Says how the check reads and names the new test."
+    },
+    {
       "paths": "test.ts",
       "verdict": "keep",
       "why": "Runs the new test."
