@@ -161,6 +161,9 @@ for (const f of changed) if (code(f) && under(f, ...effectScope)) {
   break;
 }
 
+// The scan for keys names no path either: any file may hold a key (EE-729).
+if (changed.length > 0) for (const step of steps) if (step[2][0] === "packages/daedalus/src/scan/secrets.ts") add(step);
+
 // A test that lists every checker in its folder fails when one is added, renamed or removed, yet names no new file:
 // the EE-095 bypass guard's registry, naive check's list and the rule map (CI caught this on 2026-12-15). Such a step's
 // script lists a folder and picks the files whose names start with check-, and the bypass guard also lists gates.

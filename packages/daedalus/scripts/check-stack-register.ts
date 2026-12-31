@@ -7,7 +7,7 @@
 // check holds it to two kinds of source. The manifests are every package.json git tracks, tools/repos/ left out as vendored
 // source: each name in dependencies, devDependencies, peerDependencies, optionalDependencies and engines, except a
 // package of this repository that another names (naive-framework in company/site/). The pin files are the ones PINS lists:
-// the Lean toolchain, the Lean libraries lakefile.toml requires, the tla2tools jar packages/daedalus/scripts/tla.ts pins,
+// the Lean toolchain, the Lean libraries lakefile.toml requires, the tla2tools jar packages/daedalus/scripts/tla.ts pins, the scanners src/scan/scanners.ts pins,
 // and Postgres twice: the version the database tests accept and the image the site job of test.yml starts.
 //
 // Its rules, each pure so a test breaks it on a copy:
@@ -74,6 +74,8 @@ export const PINS: readonly Pin[] = [
     const version = /TLA2TOOLS_PIN\s*=\s*\{[^}]*?\bversion:\s*"([^"]+)"/.exec(text)?.[1];
     return version ? [{ name: "tla+", version }] : [];
   } },
+  // Each scanner of the code we build: its name and its version (EE-729).
+  { path: "packages/daedalus/src/scan/scanners.ts", read: (text) => [...text.matchAll(/^ {2}name: "([^"]+)",\n {2}version: "([^"]+)"/gm)].map((m) => ({ name: m[1]!, version: m[2]! })) },
   // POSTGRES_VERSION: the one major version the database tests run on.
   { path: "packages/naive/src/store/postgres/postgres-for-tests.ts", read: (text) => {
     const version = /\bPOSTGRES_VERSION\s*=\s*"([^"]+)"/.exec(text)?.[1];

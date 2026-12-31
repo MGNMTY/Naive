@@ -10,18 +10,17 @@
 // where the first run downloads it with curl. Java comes from JAVA, or `java` on the path. A jar with another checksum,
 // a missing java or curl, or a model TLC cannot parse is a CannotRun: it never counts as holding or as breaking.
 
-import { homedir } from "node:os";
 import { basename, join } from "node:path";
-import { createHash, randomUUID } from "node:crypto";
 import { Effect } from "effect";
 import { CannotRun, type IoError, type NotFound } from "../../effect-base/src/errors.ts";
 import { Files, NodeFs } from "../../effect-base/src/fs.ts";
 import { NodeProcessLive, runProcess } from "../../effect-base/src/process.ts";
 import { runMain } from "../../effect-base/src/run.ts";
 import { startedAs } from "../../effect-base/src/started.ts";
+import { partFor, pinnedFile } from "../src/scan/pinned.ts";
 import { tlcArgs } from "../src/testing/case.ts";
 
-export { tlcArgs };
+export { partFor, tlcArgs };
 
 /** The pinned TLC: the same jar the pstack statechart skill pins. */
 export const TLA2TOOLS_PIN = {
@@ -47,36 +46,13 @@ export function moduleFor(files: readonly string[], cfg: string): string | undef
 }
 
 const cannot = (message: string) => (e: IoError | NotFound) => new CannotRun({ message: `${message}: ${e.message}`, cause: e });
-const sha256 = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
-
-/** Where one download writes the jar: a file of its own, because one run may start two at once, beside the jar, so the rename stays on one disk. Pure. */
-export function partFor(jar: string, by: number | string): string {
-  return `${jar}.${by}.part`;
-}
 
 /**
- * The pinned jar's path, downloaded to the cache on first use. Its checksum is checked every time. It brings its own
- * services, because a released kit's canary calls it (packages/daedalus/src/testing/runner.ts) and that kit may know
- * them by other keys.
+ * The pinned jar's path (../src/scan/pinned.ts). It brings its own services, because a released kit's canary calls it
+ * (packages/daedalus/src/testing/runner.ts) and that kit may know them by other keys.
  */
 export const tlaJar = Effect.fn("tla.jar")(function* () {
-  const fs = yield* Files;
-  const given = process.env["TLA2TOOLS"];
-  const cache = join(process.env["XDG_CACHE_HOME"] ?? join(homedir(), ".cache"), "naive");
-  const jar = given ?? join(cache, `tla2tools-${TLA2TOOLS_PIN.version}.jar`);
-  if (given === undefined && !(yield* fs.exists(jar))) {
-    yield* fs.makeDirectory(cache).pipe(Effect.mapError(cannot("cannot make the TLC cache")));
-    const part = partFor(jar, randomUUID());
-    const r = yield* runProcess({ feature: "tla", command: "curl", args: ["-fsSL", "--retry", "3", "-o", part, TLA2TOOLS_PIN.url] });
-    if (r.status !== 0) return yield* new CannotRun({ message: `tla: cannot download ${TLA2TOOLS_PIN.url}: ${r.stderr.trim()}` });
-    yield* fs.rename(part, jar).pipe(Effect.mapError(cannot("cannot keep the downloaded jar")));
-  }
-  const sum = sha256(yield* fs.readBytes(jar).pipe(Effect.mapError(cannot(`tla: cannot read ${jar}`))));
-  if (sum !== TLA2TOOLS_PIN.sha256) {
-    if (given === undefined) yield* Effect.ignore(fs.remove(jar));
-    return yield* new CannotRun({ message: `tla: ${jar} has sha256 ${sum}, not the pinned tla2tools ${TLA2TOOLS_PIN.version} (${TLA2TOOLS_PIN.sha256})` });
-  }
-  return jar;
+  return yield* pinnedFile({ name: "tla2tools", ...TLA2TOOLS_PIN, keptAs: `tla2tools-${TLA2TOOLS_PIN.version}.jar` }, process.env["TLA2TOOLS"]);
 }, Effect.provide([NodeFs, NodeProcessLive]));
 
 /** Runs TLC on one config of the model in `folder` (an absolute path) and says whether it holds. */

@@ -1,0 +1,41 @@
+[
+  {
+    "id": "scan-packages-hold",
+    "check": "daedalus:scan-packages",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "The lock files name no package, so none is weak. A lock file that names some could turn weak on any day.",
+    "edits": [
+      {
+        "write": "package-lock.json",
+        "text": "{\"name\":\"canary\",\"lockfileVersion\":3,\"packages\":{\"\":{\"name\":\"canary\"}}}\n"
+      },
+      {
+        "write": "company/site/package-lock.json",
+        "text": "{\"name\":\"canary\",\"lockfileVersion\":3,\"packages\":{\"\":{\"name\":\"canary\"}}}\n"
+      }
+    ],
+    "expect": "pass"
+  },
+  {
+    "id": "scan-packages-a-weak-one",
+    "check": "daedalus:scan-packages",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A lock file names lodash 4.17.4, whose weakness has been public since 2019.",
+    "edits": [
+      {
+        "write": "package-lock.json",
+        "text": "{\"name\":\"canary\",\"lockfileVersion\":3,\"packages\":{\"\":{\"name\":\"canary\"},\"node_modules/lodash\":{\"version\":\"4.17.4\",\"resolved\":\"https://registry.npmjs.org/lodash/-/lodash-4.17.4.tgz\"}}}\n"
+      },
+      {
+        "write": "company/site/package-lock.json",
+        "text": "{\"name\":\"canary\",\"lockfileVersion\":3,\"packages\":{\"\":{\"name\":\"canary\"}}}\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "Package 'lodash@4.17.4' is vulnerable to 'CVE-2019-10744'"
+  }
+]

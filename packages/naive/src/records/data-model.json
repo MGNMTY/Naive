@@ -14026,6 +14026,10 @@
       "reason": "The JSON schema for SARIF 2.1.0 as fetched from OASIS's address, kept with OASIS's notice (EE-747) and read by packages/daedalus/src/rules/sarif-schema.ts; a standard's schema, not a record"
     },
     {
+      "path": "packages/daedalus/src/scan/known-secrets.json",
+      "reason": "The places in the files that look like a key and are none (EE-729), each with why, a list that may only shrink, read by packages/daedalus/src/scan/secrets.ts; repository tooling, not a record"
+    },
+    {
       "path": "packages/daedalus/src/rules/sarif-validator-notes.json",
       "reason": "The notes Microsoft's SARIF validator gives that Daedalus accepts, each with its reason (EE-735), a list that may only shrink, read by packages/daedalus/src/rules/sarif-validator-test.ts; repository tooling, not a record"
     },

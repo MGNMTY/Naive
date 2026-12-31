@@ -706,5 +706,29 @@
         "packages/daedalus/scripts/preflight-baselines.ts"
       ]
     }
+  },
+  {
+    "id": "daedalus:scan-packages",
+    "file": "packages/daedalus/src/scan/packages.ts",
+    "about": "No package a lock file names has a weakness on the public list at osv.dev (EE-729).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/scan/packages.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:scan-secrets",
+    "file": "packages/daedalus/src/scan/secrets.ts",
+    "about": "No password or key stands in the files git tracks beyond the listed made-up ones (EE-729).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/scan/secrets.ts"
+      ]
+    }
   }
 ]

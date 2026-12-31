@@ -71,6 +71,7 @@ export const BASELINES: readonly Baseline[] = [
   b("packages/daedalus/src/checks/groundwork.json", "packages/daedalus/src/checks/check-groundwork.ts", [{ paths: "packages/**/*.design.ts" }]),
   b("packages/daedalus/src/standard/coverage.json", "packages/daedalus/src/standard/coverage.ts"),
   b("packages/daedalus/src/checks/contact-details.json", "packages/daedalus/src/checks/check-contact-details.ts", [{ paths: "packages/naive/src/records/**/*.schema.json" }]),
+  b("packages/daedalus/src/scan/known-secrets.json", "packages/daedalus/src/scan/secrets.ts", [{ paths: "**/*-test.ts" }, { paths: "company/site/pr-review/fixtures/**" }], ["known"]),
   b("packages/daedalus/src/checks/decision-enforcers.json", "packages/daedalus/src/checks/check-decisions.ts"),
   b("packages/daedalus/src/checks/context-budgets/", "packages/daedalus/src/checks/check-context-budgets.ts", [{ paths: "AGENTS.md" }, { paths: "**/SKILL.md" }]),
   b("packages/daedalus/src/checks/design-docs/", "packages/daedalus/src/checks/check-design-docs.ts"),
@@ -217,15 +218,20 @@ export function growthExemption(pinBumped: boolean, decisions: readonly Decision
   return reset ? `${reset.path} is a person-signed baseline reset` : null;
 }
 
-/** What a change to a baseline held entry by entry may not do: each entry the base does not hold, and each one moved
- *  back, by name. Pure. */
+/** What an entry with a count is about: the entry without its count and its reason. Any other entry is itself. */
+const about = (entry: unknown): unknown =>
+  typeof field(entry, "count") === "number" ? JSON.stringify({ ...(entry as object), count: undefined, why: undefined }) : entry;
+
+/** What a change to a baseline held entry by entry may not do: each entry the base does not hold, each one moved back and
+ *  each count raised, by name. Pure. */
 export function moveProblems(moves: readonly string[], before: unknown, after: unknown): string[] {
   const entries = (value: unknown, list: string): readonly unknown[] => { const l = field(value, list); return Array.isArray(l) ? l : []; };
-  const was = new Map(moves.flatMap((list, i) => entries(before, list).map((x) => [x, i] as const)));
+  const was = new Map(moves.flatMap((list, i) => entries(before, list).map((x) => [about(x), { i, count: field(x, "count") }] as const)));
   return moves.flatMap((list, i) => entries(after, list).flatMap((x) => {
-    const from = was.get(x);
-    if (from === undefined) return [`${String(x)} is new under ${list}; an entry may only leave or move along ${moves.join(", then ")}`];
-    return from > i ? [`${String(x)} moved back from ${moves[from]} to ${list}; an entry may only leave or move along ${moves.join(", then ")}`] : [];
+    const name = about(x), old = was.get(name), now = field(x, "count");
+    if (old === undefined) return [`${String(name)} is new under ${list}; an entry may only leave or move along ${moves.join(", then ")}`];
+    if (typeof now === "number" && typeof old.count === "number" && now > old.count) return [`${String(name)} counts ${now} under ${list}, and ${old.count} before; a count may only go down`];
+    return old.i > i ? [`${String(name)} moved back from ${moves[old.i]} to ${list}; an entry may only leave or move along ${moves.join(", then ")}`] : [];
   }));
 }
 
