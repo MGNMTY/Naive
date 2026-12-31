@@ -1,0 +1,101 @@
+{
+  "id": "effect-reads-daedalus",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-31-effect-reads-daedalus",
+  "decisions": [
+    "EE-542",
+    "EE-359"
+  ],
+  "already_held": [
+    {
+      "source": "EE-445",
+      "case": "runFullMethodProgram executes all 6 stages, preserves MethodRun.tla invariants, and persists one JSON per run",
+      "test": "packages/daedalus/src/method/method-test.ts"
+    },
+    {
+      "source": "EE-517",
+      "case": "clean research on the sketch lets a person be asked",
+      "test": "packages/daedalus/src/method/research-guard-test.ts"
+    },
+    {
+      "source": "EE-359",
+      "case": "CLI runs cleanly with --json on repo root and fails non-zero on deliberate unused capability break, then --fix lowers stale list",
+      "test": "packages/daedalus/src/consumer-readiness/consumer-readiness-test.ts"
+    },
+    {
+      "source": "EE-359",
+      "case": "linkWorktreeNodeModules creates a verified symlink and unlinkWorktreeNodeModules removes only the link",
+      "test": "packages/daedalus/src/testing/runner-worktree-test.ts"
+    },
+    {
+      "source": "EE-542",
+      "case": "an answer is typed at a real terminal when the program asks, and a question that never comes is named",
+      "test": "packages/daedalus/src/groundwork/run-use-test.ts"
+    },
+    {
+      "source": "EE-542",
+      "case": "each pattern is counted once in a file that holds one of each",
+      "test": "packages/daedalus/src/checks/check-effect-foundation-test.ts"
+    }
+  ],
+  "no_design": "The rule that code is an Effect program is in force (EE-542). This gives it the folders of Daedalus it left out and repairs what it finds there. It adds no node kind, statechart, record type or layer of a business.",
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "Effect's own Effect.fn",
+        "where": "tools/repos/effect/LLMS.md",
+        "outcome": "Used. It is what the rule asks for in place of a function that only returns Effect.gen."
+      }
+    ],
+    "decided": "adopt",
+    "decided_by": "cmsg_01TRojivaFzywKqAKrsycdv8BUeydWkFB4KPRdarNQvaBV"
+  },
+  "outside": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-542",
+        "case": "a file of any folder of Daedalus is read, a new folder included",
+        "test": "packages/daedalus/src/checks/effect-reads-daedalus-test.ts"
+      },
+      {
+        "source": "EE-542",
+        "case": "the walk of this repository reaches folders the rule left out before",
+        "test": "packages/daedalus/src/checks/effect-reads-daedalus-test.ts"
+      },
+      {
+        "source": "EE-542",
+        "case": "the quick check runs the rule for a change to any folder the rule reads",
+        "test": "packages/daedalus/src/checks/effect-reads-daedalus-test.ts"
+      },
+      {
+        "source": "EE-542",
+        "case": "of Daedalus's own folders only a command line counts as an entry point",
+        "test": "packages/daedalus/src/checks/effect-reads-daedalus-test.ts"
+      },
+      {
+        "source": "EE-542",
+        "case": "a view's research is what its module exports, and a module that does not load is named",
+        "test": "packages/daedalus/src/checks/effect-reads-daedalus-test.ts"
+      },
+      {
+        "source": "EE-542",
+        "case": "the practices check still answers for this repository: every view has its research or is on the list of those that owe it",
+        "test": "packages/daedalus/src/checks/effect-reads-daedalus-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/effect-reads-daedalus-test.ts"
+    ],
+    "skeleton": "625e55709294ebc455fb6e65ca2f7e70249fb5a1",
+    "frozen": [
+      "packages/daedalus/src/checks/effect-reads-daedalus-test.ts"
+    ],
+    "agreed_by": "EE-542"
+  }
+}

@@ -262,6 +262,7 @@
     "slow-steps-ask-once",
     "every-rule-refuses",
     "baselines-read-at-once",
+    "effect-reads-daedalus",
     "records-and-documents",
     "sarif-rule-runs",
     "sarif-validator-check",

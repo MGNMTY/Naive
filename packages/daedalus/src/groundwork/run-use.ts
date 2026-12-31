@@ -9,7 +9,6 @@
 //
 // A browser step needs playwright-core and Chromium, a row needs psql, and an answer needs the `script` command of Linux.
 // What it does not prove: that the steps are the ones a real person would take. A person reads the recording for that.
-import { existsSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { Clock, Console, Deferred, Effect, Fiber, Queue, Ref, Schema, Stream } from "effect";
@@ -50,7 +49,7 @@ const running = Effect.fnUntraced(function* (world: World, command: readonly str
 
 const typing = Effect.fnUntraced(function* (world: World, step: Extract<Step, { _tag: "Type" }>) {
   const answers = step.answers ?? [], input = answers.length ? yield* Queue.unbounded<Uint8Array>() : null, next = yield* Ref.make({ answer: 0, from: 0 });
-  const heard = (all: string): Effect.Effect<void> => Effect.gen(function* () {
+  const heard = Effect.fnUntraced(function* (all: string): Effect.fn.Return<void> {
     const { answer, from } = yield* Ref.get(next), a = answers[answer];
     if (!a || !input || !all.slice(from).includes(a.when)) return;
     yield* Ref.set(next, { answer: answer + 1, from: all.length });
@@ -85,8 +84,9 @@ const killing = Effect.fnUntraced(function* (world: World, step: Extract<Step, {
 const browser = Effect.fnUntraced(function* () {
   const { chromium } = yield* Effect.tryPromise({ try: () => import("playwright-core"), catch: cannot("a browser step needs playwright-core") });
   const here = "/opt/pw-browsers/chromium";
+  const installed = yield* (yield* Files).exists(here);
   const open = yield* Effect.acquireRelease(
-    Effect.tryPromise({ try: () => chromium.launch(existsSync(here) ? { executablePath: here } : { channel: "chrome" }), catch: cannot("no browser") }),
+    Effect.tryPromise({ try: () => chromium.launch(installed ? { executablePath: here } : { channel: "chrome" }), catch: cannot("no browser") }),
     (b) => Effect.promise(() => b.close()));
   const context: BrowserContext = yield* Effect.tryPromise({ try: () => open.newContext({ deviceScaleFactor: 2, viewport: { width: 1280, height: 860 } }), catch: cannot("the browser") });
   const page: Page = yield* Effect.tryPromise({ try: () => context.newPage(), catch: cannot("the browser") });

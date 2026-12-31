@@ -1166,6 +1166,7 @@ export const steps: Step[] = [
   ["direct writes: the check breaks on copies that write directly, add a write, or keep a stale entry", "node", ["packages/naive/src/platform/check-direct-writes-test.ts"]],
   ["Effect is the foundation: no source file runs more outside Effect than packages/daedalus/src/checks/effect-foundation.json allows, a baseline that only shrinks (EE-125)", "node", ["packages/daedalus/src/checks/check-effect-foundation.ts"]],
   ["Effect is the foundation: each rule breaks on a copy, a pattern in a string or at an entry point is not counted, and the baseline only shrinks", "node", ["packages/daedalus/src/checks/check-effect-foundation-test.ts"]],
+  ["Effect is the foundation: the rule reads every folder of Daedalus's own code, a new one included, and only a command line of it is an entry point (EE-542)", "node", ["packages/daedalus/src/checks/effect-reads-daedalus-test.ts"]],
   ["every line of a living doc that says a thing the code does not do yet is owned by a workstream in docs/debt/not-built/, a ledger that only shrinks", "node", ["packages/daedalus/src/checks/check-not-built.ts"]],
   ["the split ledgers stay one file per item: docs/debt/not-built.json and docs/decisions/decisions.json are not back, and docs/debt holds no new single-file ledger", "node", ["packages/daedalus/src/checks/check-ledger-shape.ts"]],
   ["the ledger shape check fails when a combined ledger or a new single-file ledger under docs/debt is put back", "node", ["packages/daedalus/src/checks/check-ledger-shape-test.ts"]],

@@ -94,13 +94,10 @@ export const unlinkWorktreeNodeModules = Effect.fn("daedalus.unlinkWorktreeNodeM
   worktreeDir: string,
 ): Effect.fn.Return<void> {
   const target = join(worktreeDir, "node_modules");
-  yield* Effect.tryPromise({
-    try: async () => {
-      const info = await lstat(target);
-      if (info.isSymbolicLink()) await unlink(target);
-    },
-    catch: () => undefined,
-  }).pipe(Effect.catch(() => Effect.void));
+  yield* Effect.tryPromise(() => lstat(target)).pipe(
+    Effect.flatMap((info) => info.isSymbolicLink() ? Effect.tryPromise(() => unlink(target)) : Effect.void),
+    Effect.ignore,
+  );
 });
 
 const readJson = Effect.fnUntraced(function* <A>(path: string, schema: Schema.Codec<A, unknown>): Effect.fn.Return<A, CannotRun, "kernel/Files"> {

@@ -33,11 +33,12 @@ const modules = Effect.fn("practiceModules")(function* () {
   return out.sort();
 });
 
-const load = (path: string): Effect.Effect<Research, CannotRun> =>
+/** The research the module at `path` exports. */
+export const loadResearch = (path: string): Effect.Effect<Research, CannotRun> =>
   Effect.tryPromise({
-    try: async () => ((await import(pathToFileURL(join(root, path)).href)) as { research: Research }).research,
+    try: (): Promise<{ readonly research: Research }> => import(pathToFileURL(path).href),
     catch: (e) => new CannotRun({ message: `${path}: ${e instanceof Error ? e.message : String(e)}` }),
-  });
+  }).pipe(Effect.map((held) => held.research));
 
 const catalogIds = Effect.fn("catalogIds")(function* () {
   const fs = yield* Files;
@@ -48,7 +49,7 @@ const catalogIds = Effect.fn("catalogIds")(function* () {
 
 export const checkPractices = Effect.fn("checkPractices")(function* () {
   const fs = yield* Files;
-  const found = yield* Effect.forEach(yield* modules(), load);
+  const found = yield* Effect.forEach(yield* modules(), (path) => loadResearch(join(root, path)));
   const all = [...yield* readViews(), ...yield* readAllPartitionViews()];
   const views = all.map((v) => v.id);
   const listed = (yield* readJson(join(root, BASELINE))) as { readonly views: readonly string[] };
