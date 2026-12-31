@@ -1,0 +1,37 @@
+{
+  "id": "EE-796",
+  "date": "2026-12-31",
+  "decision": "Where a build stands is said without anybody asking for it, and it is a report.\n\nThis is the agents' choice, recommended to Torian on 2026-12-31 and not answered by itself. (1) The preflight of every change prints the state of each build it carries, with every checkpoint in the way, after its own verdict. It does not ask GitHub, whose checks are still running then. (2) The health run prints it again for every build that landed in the last two days, with what GitHub says. (3) When a build reached each state, and whether it went back, is worked out from the pushes, checks, verdicts and merge GitHub kept of its pull request. No log is written, because a log in one copy of the repository differs from the log in the next. The log the state command kept until now is taken out with its test. (4) Nothing is refused for a state. A state that can't be worked out is said to be unknown, with the reason.\n\nIt narrows EE-727 for builds: what that decision has the watcher put on the timeline is worked out here instead. The other things whose states follow Essence are not touched.",
+  "why": "On 2026-12-31 at 05:33Z Torian pointed out that a person or an agent has to call the state command, and that no check and no workflow does (cmsg_01TRojivaFzywKqAKrsycdv8NQS7FwDKUPf786L3qGUvdq). At 04:58Z the same day Torian had said: \"Please do not stop. Just go with your recommendations and let me know what you chose.\" (cmsg_01TRojivaFzywKqAKrsycdv8BUeydWkFB4KPRdarNQvaBV).",
+  "status": "in-force",
+  "related": [
+    "EE-359",
+    "EE-727",
+    "EE-731",
+    "EE-789"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/essence/history.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/essence-told.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/essence/watch-log-test.ts",
+      "root": "repo",
+      "expect": "absent"
+    }
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/daedalus/scripts/essence-told-test.ts"
+  }
+}
