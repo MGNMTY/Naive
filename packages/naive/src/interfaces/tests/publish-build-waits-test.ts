@@ -16,7 +16,7 @@ import { dirname, join } from "node:path";
 import { Effect, Exit, Cause, Layer } from "effect";
 import { NodeFs } from "../../core/effect/fs.ts";
 import { Deployer } from "../../engine/deploy.ts";
-import { PublishLock, build, publish as publishEffect } from "../../engine/publish.ts";
+import { PublishLock, publish as publishEffect } from "../../engine/publish.ts";
 
 const src = new URL("../../", import.meta.url).pathname;
 const ws = mkdtempSync(join(tmpdir(), "publish-build-waits-")), host = mkdtempSync(join(tmpdir(), "publish-build-host-"));
@@ -34,6 +34,11 @@ const words = (says: string): void => put("marketing/content/test-home.mdx", `--
 /** The person approves the artifact that stands now. */
 const approve = (): void => put(RECORD, { ...artifact(RECORD), approved_by: PERSON });
 const builds = (): string[] => readdirSync(join(dir, BUILT)).filter((f) => f.endsWith(".md")).sort();
+const build = (): string => {
+  const r = spawnSync(process.execPath, [join(src, "engine/publish.ts"), dir, "build", "test-site"], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  return r.stdout;
+};
 const accept = (...more: string[]) => {
   const r = spawnSync(process.execPath, [join(src, "interfaces/cli/mentura.ts"), "accept", "interface/artifact/test-site", "--venture", "steadfast", ...more], { cwd: ws, encoding: "utf8" });
   return { status: r.status, out: r.stdout + r.stderr };
@@ -51,7 +56,7 @@ beforeEach(() => {
   put("governance/publication-policy.json", { venture: "steadfast", channels: [{ id: "test-site", name: "Test site", kind: "docs-site", rules: [], deploy: { adapter: "folder", path: host, file: "index.md" } }] });
   put("governance/delegation.json", { founder: [PERSON], delegations: [] });
   words(FIRST);
-  build(dir, "test-site");
+  build();
 });
 after(() => { rmSync(ws, { recursive: true, force: true }); rmSync(host, { recursive: true, force: true }); });
 
@@ -59,7 +64,7 @@ test("a build with other words leaves the approved build and the person's name, 
   approve();
   const record = text(RECORD), approved = artifact(RECORD).output;
   words(SECOND);
-  const made = build(dir, "test-site");
+  const made = build();
   assert.equal(text(RECORD), record);
   assert.equal(sha(text(approved.path)), approved.sha256, "the approved words are still there");
   const waits = artifact(DRAFT);
@@ -67,20 +72,20 @@ test("a build with other words leaves the approved build and the person's name, 
   assert.equal(waits.title, artifact(RECORD).title);
   assert.match(text(waits.output.path), /one short session a day/);
   assert.equal(sha(text(waits.output.path)), waits.output.sha256);
-  assert.equal(made.output, waits.output.path);
+  assert.match(made, /stays in force and this one waits.*accept interface\/artifact\/test-site/s);
 });
 
 test("a build that waits is not published, and the refusal says how to take it", async () => {
   approve();
   words(SECOND);
-  build(dir, "test-site");
+  build();
   assert.match(await publish(), /waits.*accept interface\/artifact\/test-site/s);
 });
 
 test("a person takes the new build, it carries that person's name, and it is what goes out", async () => {
   approve();
   words(SECOND);
-  build(dir, "test-site");
+  build();
   const said = accept("--by", PERSON);
   assert.equal(said.status, 0, said.out);
   assert.equal(artifact(RECORD).approved_by, PERSON);
@@ -92,9 +97,9 @@ test("a person takes the new build, it carries that person's name, and it is wha
 test("a build made while one waits takes its place, and one copy waits", () => {
   approve();
   words(SECOND);
-  build(dir, "test-site");
+  build();
   words(THIRD);
-  build(dir, "test-site");
+  build();
   assert.match(text(artifact(DRAFT).output.path), /ten minutes a day/);
   assert.equal(builds().length, 2, builds().join(", "));
 });
@@ -102,9 +107,9 @@ test("a build made while one waits takes its place, and one copy waits", () => {
 test("a build that says what was approved keeps the approval, and nothing waits any more", () => {
   approve();
   words(SECOND);
-  build(dir, "test-site");
+  build();
   words(FIRST);
-  build(dir, "test-site");
+  build();
   assert.equal(artifact(RECORD).approved_by, PERSON);
   assert.equal(existsSync(join(dir, DRAFT)), false);
   assert.deepEqual(builds(), ["test-site.md"]);
@@ -112,7 +117,7 @@ test("a build that says what was approved keeps the approval, and nothing waits 
 
 test("a build nobody approved is replaced in place, as before", () => {
   words(SECOND);
-  build(dir, "test-site");
+  build();
   assert.equal(existsSync(join(dir, DRAFT)), false);
   assert.match(text(artifact(RECORD).output.path), /one short session a day/);
   assert.deepEqual(builds(), ["test-site.md"]);

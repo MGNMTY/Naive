@@ -52,7 +52,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/publish-build-waits-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "35b9c1e1ff8e2de2e1cd35053cdca38e9cdb6cf8",
     "frozen": [
       "packages/naive/src/interfaces/tests/publish-build-waits-test.ts"
     ],
