@@ -39,7 +39,7 @@
     "It asks GitHub nothing unless a pull request is named."
   ],
   "outcomes": [
-    "essence-state.ts --items prints each item of the standard with how it stands and what says so.",
+    "essence-state.ts --items prints each checklist item of a build's three things with how it stands and what says so.",
     "judge.ts adds one entry to `judged` in the build's record, or refuses with its reason."
   ],
   "spec": {
