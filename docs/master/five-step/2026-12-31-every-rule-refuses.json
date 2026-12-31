@@ -14,6 +14,11 @@
       "why": "Names each rule the corpus gives no entry."
     },
     {
+      "paths": "packages/daedalus/src/testing/entry-once-test.ts",
+      "verdict": "add",
+      "why": "Holds a check to one entry."
+    },
+    {
       "paths": "packages/daedalus/src/testing/every-rule-refuses-test.ts",
       "verdict": "add",
       "why": "Holds every rule to its entry."

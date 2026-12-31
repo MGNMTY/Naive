@@ -523,6 +523,7 @@ export const SHARD_SECONDS = {
     "the finished rule (EE-589): a roadmap item is not done while the recorded use of a merged build it lists fails, the use-ignored bug path of docs/master/daedalus/models/roadmap-plan": 3.1,
     "shrink-only baselines: a branch that is only behind main has grown nothing, and one that adds an entry fails, behind or in the merge queue (EE-409)": 13.3,
     "every rule whose check is written has a check entry in the corpus, so the canary shows its check refuses a fault; a new rule without one is a gap (EE-359)": 4,
+    "a check has one entry in the corpus: a second one with the same id is a gap (EE-359)": 1,
     "lists that only shrink: a list main added or took away since the branch was made is not the branch's to answer for, and one the branch adds or takes away is (EE-409)": 7,
     "before a push: after one full pass a repeat runs only the quick checks and the reader, unless the repair is large, touches a check, or a join clashed (EE-779)": 18.5,
     "before a push: a later reading is told that words which explain a fault are no repair of it (EE-763)": 2,

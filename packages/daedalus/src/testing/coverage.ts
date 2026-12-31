@@ -25,7 +25,11 @@ export type Gap = { readonly about: string; readonly problem: string };
 /** Every gap between the corpus, the baseline and the tree. Empty when the corpus is whole. Pure. */
 export function coverage(tree: Tree, entries: readonly CheckEntry[], cases: readonly Case[], baseline: Baseline): Gap[] {
   const gaps: Gap[] = [];
-  const ids = new Set(entries.map((e) => e.id));
+  const ids = new Set<string>();
+  for (const e of entries) {
+    if (ids.has(e.id)) gaps.push({ about: e.id, problem: "two check entries have this id" });
+    ids.add(e.id);
+  }
   const seen = new Set<string>();
   for (const c of cases) {
     if (seen.has(c.id)) gaps.push({ about: c.id, problem: "two cases have this id" });
