@@ -219,6 +219,17 @@ expect("an http channel whose token variable is empty is refused and left failed
 process.env.PUBLISH_TEST_TOKEN = "t0ken";
 const pw = await publish(dir, "web", { by: "Torian" });
 expect("the http adapter PUTs the bytes with the bearer token and reads them back with a GET", stored !== null && String(stored).includes("One page for the web") && auth === "Bearer t0ken" && pw.entry.deployment?.state === "live" && pw.entry.deployment.served === bw.sha256 && pw.entry.url === `http://127.0.0.1:${port}/home`);
+
+// A newer build waits beside the approved one (EE-597). Nothing the approved build was made from changed, so its state
+// is fresh throughout: the build that waits is what holds the publish.
+w("artifacts/web.json", { ...load("artifacts/web.json"), approved_by: "Torian" });
+w("marketing/content/web-more.mdx", "---\npublish: true\napproved_by: Torian\nchannel: web\n---\nA second page for the web.\n");
+await build(dir, "web");
+expect("a publish is refused while a build with an added page waits", await refused(() => publish(dir, "web", { by: "Torian" }), /waits for a person.*naive accept interface\/artifact\/web/));
+rmSync(join(dir, "marketing/content/web-more.mdx"));
+expect("the build still waits when the page is taken away again, and the refusal says to build again", await refused(() => publish(dir, "web", { by: "Torian" }), /naive publish build web/));
+await build(dir, "web");
+expect("built again without the page, nothing waits: the approved build stands, and it is live already", await refused(() => publish(dir, "web", { by: "Torian" }), /live already/));
 delete process.env.PUBLISH_TEST_TOKEN;
 server.close();
 
