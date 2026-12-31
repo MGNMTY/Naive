@@ -6,12 +6,17 @@
     {
       "paths": "packages/daedalus/scripts/preflight-baselines.ts",
       "verdict": "keep",
-      "why": "Reads the lists through one git process for each commit it reads."
+      "why": "Reads the lists, and the decisions the change writes, a whole commit's files at a time."
     },
     {
       "paths": "packages/daedalus/scripts/preflight-baselines-at-once-test.ts",
       "verdict": "add",
       "why": "Counts the processes and holds the findings."
+    },
+    {
+      "paths": "packages/daedalus/scripts/preflight-baselines-decisions-test.ts",
+      "verdict": "add",
+      "why": "Counts the processes for a change that writes many decisions."
     },
     {
       "paths": "packages/daedalus/src/testing/shard-seconds.ts",

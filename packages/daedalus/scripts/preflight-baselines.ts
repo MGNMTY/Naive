@@ -349,8 +349,8 @@ export const checkBaselines = Effect.fn("checkBaselines")(function* (base: strin
     return pinFileRaised(pin, before._tag === "Some" ? parse(before.value) : undefined, after._tag === "Some" ? parse(after.value) : undefined, before._tag === "Some");
   }))).some(Boolean);
   const changedDecisions = (yield* git(["diff", "--name-only", "--diff-filter=AM", base, head, "--", "docs/decisions/"]).pipe(Effect.orElseSucceed(() => ""))).split("\n").filter(Boolean);
-  const decisions: DecisionChange[] = [];
-  for (const path of changedDecisions) decisions.push({ path, value: parse(yield* git(["show", `${head}:${path}`]).pipe(Effect.orElseSucceed(() => ""))) });
+  const decided = yield* filesAt(head, changedDecisions);
+  const decisions: DecisionChange[] = changedDecisions.map((path) => ({ path, value: parse(decided.get(path) ?? "") }));
   const exempt = growthExemption(pinBumped, decisions);
   const there = (names: readonly string[], file: string): boolean => names.some((f) => (file.endsWith("/") ? f.startsWith(file) : f === file));
   // Another repository keeps only some of these lists, so there one counts once the base or the head holds it.
