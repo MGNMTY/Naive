@@ -2,6 +2,7 @@
 // (so a check that fails on main is never counted as firing, HealthRun.tla nobaseline.cfg) and a known-bad case. Every
 // check file and every model config in the tree is in the corpus or in the baseline, and the baseline may only shrink.
 import { Schema } from "effect";
+import type { Rule } from "../rules/schema.ts";
 import type { Case, CheckEntry } from "./case.ts";
 
 /** The checks and models not in the corpus yet. Step 8 and later passes drain it; a line may only go. */
@@ -57,4 +58,9 @@ export function coverage(tree: Tree, entries: readonly CheckEntry[], cases: read
     if (cfgs === undefined || cfgs.length === 0 || covered(m, cfgs)) gaps.push({ about: m, problem: "is covered or gone: remove it from the baseline" });
   }
   return gaps;
+}
+
+/** Every rule in force whose check is written and that the corpus gives no check entry, so nothing shows its check still refuses a fault. Pure. */
+export function rulesUnproven(_rules: readonly Rule[], _entries: readonly CheckEntry[]): Gap[] {
+  throw new Error("NotImplemented: rulesUnproven");
 }

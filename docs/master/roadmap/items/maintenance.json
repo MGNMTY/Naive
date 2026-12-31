@@ -260,6 +260,7 @@
     "document-sources-says-all",
     "document-sources-unread",
     "slow-steps-ask-once",
+    "every-rule-refuses",
     "records-and-documents",
     "sarif-rule-runs",
     "sarif-validator-check",

@@ -43,9 +43,15 @@
     "id": "daedalus:groundwork",
     "file": "packages/daedalus/src/checks/check-groundwork.ts",
     "about": "A design has running code, a finish line that failed before it, every layer it reaches, an answer to each earlier decision near it, and a recorded run as the person it is for (EE-557).",
-    "run": { "_tag": "command", "argv": ["node", "packages/daedalus/src/checks/check-groundwork.ts"] }
-    },
-    {
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-groundwork.ts"
+      ]
+    }
+  },
+  {
     "id": "daedalus:design-grid",
     "file": "packages/daedalus/src/checks/check-design-grid.ts",
     "about": "A design answers all five questions in all eight aspects of every place it touches, and every part and proof it names is in the code (EE-556).",
@@ -384,6 +390,1238 @@
         "{base}",
         "--head",
         "{head}"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:builds",
+    "file": "packages/daedalus/src/builds.ts",
+    "about": "Every build record's id is in one of the two build folders, the one its views name.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/builds.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:citations",
+    "file": "packages/daedalus/src/citations.ts",
+    "about": "Every ref link of the master design names a catalog record that names the view back.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/citations.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:consumer-readiness",
+    "file": "packages/daedalus/src/consumer-readiness/check.ts",
+    "about": "Every released capability has a consumer or is listed.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/consumer-readiness/check.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:decisions",
+    "file": "packages/daedalus/src/checks/check-decisions.ts",
+    "about": "Every decision in force names what fails when the repository disagrees with it.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-decisions.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:decisions-ids",
+    "file": "packages/daedalus/scripts/decisions.ts",
+    "about": "Every decision is one file named by its id, and the combined file is gone.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/decisions.ts",
+        "--check"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:decisions-unsettled",
+    "file": "packages/daedalus/scripts/decisions-unsettled.ts",
+    "about": "Only decisions in force stand on main, but those listed.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/decisions-unsettled.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:deletions",
+    "file": "packages/daedalus/src/deletions.ts",
+    "about": "A delete line of a five-step entry leaves no file it names.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/deletions.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:dependency-rules",
+    "file": "packages/daedalus/scripts/dependency-rules.ts",
+    "about": "Units import each other without new cycles, and nothing that ships imports a test.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/dependency-rules.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:design-docs",
+    "file": "packages/daedalus/src/checks/check-design-docs.ts",
+    "about": "Every view keeps the design rules, but for the listed exceptions.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-design-docs.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:effect-foundation",
+    "file": "packages/daedalus/src/checks/check-effect-foundation.ts",
+    "about": "No file does more outside Effect than the list allows.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-effect-foundation.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:extensions",
+    "file": "packages/daedalus/scripts/check-extensions.ts",
+    "about": "The bundled extensions keep the install rules.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/check-extensions.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:gap-table",
+    "file": "packages/daedalus/src/checks/check-gap-table.ts",
+    "about": "Every view, kind and page that describes behavior answers the twelve gap questions or is listed.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-gap-table.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:layer-rules",
+    "file": "packages/daedalus/scripts/layer-rules.ts",
+    "about": "No layer imports a layer above it, but for the listed imports.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/layer-rules.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:ledger-shape",
+    "file": "packages/daedalus/src/checks/check-ledger-shape.ts",
+    "about": "A ledger is one file per item.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-ledger-shape.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:not-built",
+    "file": "packages/daedalus/src/checks/check-not-built.ts",
+    "about": "Every line that says a thing is not built has an owner.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-not-built.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:placement",
+    "file": "packages/daedalus/src/placement.ts",
+    "about": "Every module sits where a view on main puts it, or is listed.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/placement.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:registries",
+    "file": "packages/daedalus/scripts/check-registries.ts",
+    "about": "A new file a registry must cover is in it.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/check-registries.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:roadmap-coverage",
+    "file": "packages/daedalus/scripts/roadmap-coverage.ts",
+    "about": "Every view is in one roadmap item and every build in one, or listed.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/roadmap-coverage.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:roadmap-index",
+    "file": "packages/daedalus/scripts/roadmap-index.ts",
+    "about": "The roadmap's page is what the plan generates.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/roadmap-index.ts",
+        "--check"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:root",
+    "file": "packages/daedalus/src/root.ts",
+    "about": "Only what the list names sits at the repository's root.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/root.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:stack-register",
+    "file": "packages/daedalus/scripts/check-stack-register.ts",
+    "about": "Every technology a manifest names is in the register at its version.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/check-stack-register.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:stack-rules",
+    "file": "packages/daedalus/scripts/stack-rules.ts",
+    "about": "Files that speak to models, harnesses and runtimes sit in the interfaces.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/stack-rules.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:standards-coverage",
+    "file": "packages/daedalus/src/standard/coverage.ts",
+    "about": "Every element of an indexed standard has a home.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/standard/coverage.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:view-header",
+    "file": "packages/daedalus/src/checks/check-view-header.ts",
+    "about": "Every view opens with its whole header.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-view-header.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:view-sections",
+    "file": "packages/daedalus/src/checks/check-view-sections.ts",
+    "about": "Every view has the thirteen sections.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-view-sections.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:builds",
+    "file": "packages/daedalus/src/builds.ts",
+    "about": "Every build record's id is in one of the two build folders, the one its views name.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/builds.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:citations",
+    "file": "packages/daedalus/src/citations.ts",
+    "about": "Every ref link of the master design names a catalog record that names the view back.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/citations.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:consumer-readiness",
+    "file": "packages/daedalus/src/consumer-readiness/check.ts",
+    "about": "Every released capability has a consumer or is listed.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/consumer-readiness/check.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:decisions",
+    "file": "packages/daedalus/src/checks/check-decisions.ts",
+    "about": "Every decision in force names what fails when the repository disagrees with it.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-decisions.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:decisions-ids",
+    "file": "packages/daedalus/scripts/decisions.ts",
+    "about": "Every decision is one file named by its id, and the combined file is gone.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/decisions.ts",
+        "--check"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:decisions-unsettled",
+    "file": "packages/daedalus/scripts/decisions-unsettled.ts",
+    "about": "Only decisions in force stand on main, but those listed.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/decisions-unsettled.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:deletions",
+    "file": "packages/daedalus/src/deletions.ts",
+    "about": "A delete line of a five-step entry leaves no file it names.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/deletions.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:dependency-rules",
+    "file": "packages/daedalus/scripts/dependency-rules.ts",
+    "about": "Units import each other without new cycles, and nothing that ships imports a test.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/dependency-rules.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:design-docs",
+    "file": "packages/daedalus/src/checks/check-design-docs.ts",
+    "about": "Every view keeps the design rules, but for the listed exceptions.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-design-docs.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:effect-foundation",
+    "file": "packages/daedalus/src/checks/check-effect-foundation.ts",
+    "about": "No file does more outside Effect than the list allows.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-effect-foundation.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:extensions",
+    "file": "packages/daedalus/scripts/check-extensions.ts",
+    "about": "The bundled extensions keep the install rules.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/check-extensions.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:gap-table",
+    "file": "packages/daedalus/src/checks/check-gap-table.ts",
+    "about": "Every view, kind and page that describes behavior answers the twelve gap questions or is listed.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-gap-table.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:layer-rules",
+    "file": "packages/daedalus/scripts/layer-rules.ts",
+    "about": "No layer imports a layer above it, but for the listed imports.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/layer-rules.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:ledger-shape",
+    "file": "packages/daedalus/src/checks/check-ledger-shape.ts",
+    "about": "A ledger is one file per item.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-ledger-shape.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:not-built",
+    "file": "packages/daedalus/src/checks/check-not-built.ts",
+    "about": "Every line that says a thing is not built has an owner.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-not-built.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:placement",
+    "file": "packages/daedalus/src/placement.ts",
+    "about": "Every module sits where a view on main puts it, or is listed.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/placement.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:registries",
+    "file": "packages/daedalus/scripts/check-registries.ts",
+    "about": "A new file a registry must cover is in it.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/check-registries.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:roadmap-coverage",
+    "file": "packages/daedalus/scripts/roadmap-coverage.ts",
+    "about": "Every view is in one roadmap item and every build in one, or listed.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/roadmap-coverage.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:roadmap-index",
+    "file": "packages/daedalus/scripts/roadmap-index.ts",
+    "about": "The roadmap's page is what the plan generates.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/roadmap-index.ts",
+        "--check"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:root",
+    "file": "packages/daedalus/src/root.ts",
+    "about": "Only what the list names sits at the repository's root.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/root.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:stack-register",
+    "file": "packages/daedalus/scripts/check-stack-register.ts",
+    "about": "Every technology a manifest names is in the register at its version.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/check-stack-register.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:stack-rules",
+    "file": "packages/daedalus/scripts/stack-rules.ts",
+    "about": "Files that speak to models, harnesses and runtimes sit in the interfaces.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/stack-rules.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:standards-coverage",
+    "file": "packages/daedalus/src/standard/coverage.ts",
+    "about": "Every element of an indexed standard has a home.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/standard/coverage.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:view-header",
+    "file": "packages/daedalus/src/checks/check-view-header.ts",
+    "about": "Every view opens with its whole header.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-view-header.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:view-sections",
+    "file": "packages/daedalus/src/checks/check-view-sections.ts",
+    "about": "Every view has the thirteen sections.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-view-sections.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:builds",
+    "file": "packages/daedalus/src/builds.ts",
+    "about": "Every build record's id is in one of the two build folders, the one its views name.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/builds.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:citations",
+    "file": "packages/daedalus/src/citations.ts",
+    "about": "Every ref link of the master design names a catalog record that names the view back.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/citations.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:consumer-readiness",
+    "file": "packages/daedalus/src/consumer-readiness/check.ts",
+    "about": "Every released capability has a consumer or is listed.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/consumer-readiness/check.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:decisions",
+    "file": "packages/daedalus/src/checks/check-decisions.ts",
+    "about": "Every decision in force names what fails when the repository disagrees with it.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-decisions.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:decisions-ids",
+    "file": "packages/daedalus/scripts/decisions.ts",
+    "about": "Every decision is one file named by its id, and the combined file is gone.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/decisions.ts",
+        "--check"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:decisions-unsettled",
+    "file": "packages/daedalus/scripts/decisions-unsettled.ts",
+    "about": "Only decisions in force stand on main, but those listed.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/decisions-unsettled.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:deletions",
+    "file": "packages/daedalus/src/deletions.ts",
+    "about": "A delete line of a five-step entry leaves no file it names.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/deletions.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:dependency-rules",
+    "file": "packages/daedalus/scripts/dependency-rules.ts",
+    "about": "Units import each other without new cycles, and nothing that ships imports a test.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/dependency-rules.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:design-docs",
+    "file": "packages/daedalus/src/checks/check-design-docs.ts",
+    "about": "Every view keeps the design rules, but for the listed exceptions.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-design-docs.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:effect-foundation",
+    "file": "packages/daedalus/src/checks/check-effect-foundation.ts",
+    "about": "No file does more outside Effect than the list allows.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-effect-foundation.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:extensions",
+    "file": "packages/daedalus/scripts/check-extensions.ts",
+    "about": "The bundled extensions keep the install rules.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/check-extensions.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:gap-table",
+    "file": "packages/daedalus/src/checks/check-gap-table.ts",
+    "about": "Every view, kind and page that describes behavior answers the twelve gap questions or is listed.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-gap-table.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:layer-rules",
+    "file": "packages/daedalus/scripts/layer-rules.ts",
+    "about": "No layer imports a layer above it, but for the listed imports.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/layer-rules.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:ledger-shape",
+    "file": "packages/daedalus/src/checks/check-ledger-shape.ts",
+    "about": "A ledger is one file per item.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-ledger-shape.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:not-built",
+    "file": "packages/daedalus/src/checks/check-not-built.ts",
+    "about": "Every line that says a thing is not built has an owner.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-not-built.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:placement",
+    "file": "packages/daedalus/src/placement.ts",
+    "about": "Every module sits where a view on main puts it, or is listed.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/placement.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:preflight-baselines",
+    "file": "packages/daedalus/scripts/preflight-baselines.ts",
+    "about": "Every list that may only shrink is registered, and none grew.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/preflight-baselines.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:registries",
+    "file": "packages/daedalus/scripts/check-registries.ts",
+    "about": "A new file a registry must cover is in it.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/check-registries.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:roadmap-coverage",
+    "file": "packages/daedalus/scripts/roadmap-coverage.ts",
+    "about": "Every view is in one roadmap item and every build in one, or listed.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/roadmap-coverage.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:roadmap-index",
+    "file": "packages/daedalus/scripts/roadmap-index.ts",
+    "about": "The roadmap's page is what the plan generates.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/roadmap-index.ts",
+        "--check"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:root",
+    "file": "packages/daedalus/src/root.ts",
+    "about": "Only what the list names sits at the repository's root.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/root.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:stack-register",
+    "file": "packages/daedalus/scripts/check-stack-register.ts",
+    "about": "Every technology a manifest names is in the register at its version.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/check-stack-register.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:stack-rules",
+    "file": "packages/daedalus/scripts/stack-rules.ts",
+    "about": "Files that speak to models, harnesses and runtimes sit in the interfaces.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/stack-rules.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:standards-coverage",
+    "file": "packages/daedalus/src/standard/coverage.ts",
+    "about": "Every element of an indexed standard has a home.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/standard/coverage.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:view-header",
+    "file": "packages/daedalus/src/checks/check-view-header.ts",
+    "about": "Every view opens with its whole header.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-view-header.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:view-sections",
+    "file": "packages/daedalus/src/checks/check-view-sections.ts",
+    "about": "Every view has the thirteen sections.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-view-sections.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:builds",
+    "file": "packages/daedalus/src/builds.ts",
+    "about": "Every build record's id is in one of the two build folders, the one its views name.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/builds.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:citations",
+    "file": "packages/daedalus/src/citations.ts",
+    "about": "Every ref link of the master design names a catalog record that names the view back.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/citations.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:consumer-readiness",
+    "file": "packages/daedalus/src/consumer-readiness/check.ts",
+    "about": "Every released capability has a consumer or is listed.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/consumer-readiness/check.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:decisions",
+    "file": "packages/daedalus/src/checks/check-decisions.ts",
+    "about": "Every decision in force names what fails when the repository disagrees with it.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-decisions.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:decisions-ids",
+    "file": "packages/daedalus/scripts/decisions.ts",
+    "about": "Every decision is one file named by its id, and the combined file is gone.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/decisions.ts",
+        "--check"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:decisions-unsettled",
+    "file": "packages/daedalus/scripts/decisions-unsettled.ts",
+    "about": "Only decisions in force stand on main, but those listed.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/decisions-unsettled.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:deletions",
+    "file": "packages/daedalus/src/deletions.ts",
+    "about": "A delete line of a five-step entry leaves no file it names.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/deletions.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:dependency-rules",
+    "file": "packages/daedalus/scripts/dependency-rules.ts",
+    "about": "Units import each other without new cycles, and nothing that ships imports a test.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/dependency-rules.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:design-docs",
+    "file": "packages/daedalus/src/checks/check-design-docs.ts",
+    "about": "Every view keeps the design rules, but for the listed exceptions.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-design-docs.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:effect-foundation",
+    "file": "packages/daedalus/src/checks/check-effect-foundation.ts",
+    "about": "No file does more outside Effect than the list allows.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-effect-foundation.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:extensions",
+    "file": "packages/daedalus/scripts/check-extensions.ts",
+    "about": "The bundled extensions keep the install rules.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/check-extensions.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:gap-table",
+    "file": "packages/daedalus/src/checks/check-gap-table.ts",
+    "about": "Every view, kind and page that describes behavior answers the twelve gap questions or is listed.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-gap-table.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:layer-rules",
+    "file": "packages/daedalus/scripts/layer-rules.ts",
+    "about": "No layer imports a layer above it, but for the listed imports.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/layer-rules.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:ledger-shape",
+    "file": "packages/daedalus/src/checks/check-ledger-shape.ts",
+    "about": "A ledger is one file per item.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-ledger-shape.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:not-built",
+    "file": "packages/daedalus/src/checks/check-not-built.ts",
+    "about": "Every line that says a thing is not built has an owner.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-not-built.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:placement",
+    "file": "packages/daedalus/src/placement.ts",
+    "about": "Every module sits where a view on main puts it, or is listed.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/placement.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:preflight-baselines",
+    "file": "packages/daedalus/scripts/preflight-baselines.ts",
+    "about": "Every list that may only shrink is registered, and none grew.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/preflight-baselines.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:registries",
+    "file": "packages/daedalus/scripts/check-registries.ts",
+    "about": "A new file a registry must cover is in it.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/check-registries.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:roadmap-coverage",
+    "file": "packages/daedalus/scripts/roadmap-coverage.ts",
+    "about": "Every view is in one roadmap item and every build in one, or listed.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/roadmap-coverage.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:roadmap-index",
+    "file": "packages/daedalus/scripts/roadmap-index.ts",
+    "about": "The roadmap's page is what the plan generates.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/roadmap-index.ts",
+        "--check"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:root",
+    "file": "packages/daedalus/src/root.ts",
+    "about": "Only what the list names sits at the repository's root.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/root.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:stack-register",
+    "file": "packages/daedalus/scripts/check-stack-register.ts",
+    "about": "Every technology a manifest names is in the register at its version.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/check-stack-register.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:stack-rules",
+    "file": "packages/daedalus/scripts/stack-rules.ts",
+    "about": "Files that speak to models, harnesses and runtimes sit in the interfaces.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/stack-rules.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:standards-coverage",
+    "file": "packages/daedalus/src/standard/coverage.ts",
+    "about": "Every element of an indexed standard has a home.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/standard/coverage.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:view-header",
+    "file": "packages/daedalus/src/checks/check-view-header.ts",
+    "about": "Every view opens with its whole header.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-view-header.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:view-sections",
+    "file": "packages/daedalus/src/checks/check-view-sections.ts",
+    "about": "Every view has the thirteen sections.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-view-sections.ts"
       ]
     }
   }

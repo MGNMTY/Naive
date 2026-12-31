@@ -1,0 +1,54 @@
+{
+  "id": "every-rule-refuses",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-31-every-rule-refuses",
+  "decisions": [
+    "EE-359",
+    "EE-371"
+  ],
+  "no_design": "The Testing and releases view already asks a known-good and a known-bad case of every rule. This gives the rules that had none their cases, and a test that names a rule without them. It adds no node kind, statechart, record type or layer of a business.",
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "the canary corpus",
+        "where": "packages/daedalus/corpus",
+        "outcome": "Used. It already runs a check on a repository with a planted fault and asks for the finding by its words."
+      }
+    ],
+    "decided": "adopt",
+    "decided_by": "EE-359"
+  },
+  "outside": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-359",
+        "case": "a rule whose check is written and that the corpus does not hold is a gap, and one it holds is none",
+        "test": "packages/daedalus/src/testing/every-rule-refuses-test.ts"
+      },
+      {
+        "source": "EE-359",
+        "case": "a rule whose check is not written yet, or that is retired, owes nothing",
+        "test": "packages/daedalus/src/testing/every-rule-refuses-test.ts"
+      },
+      {
+        "source": "EE-359",
+        "case": "every rule of the registry whose check is written has its check entry",
+        "test": "packages/daedalus/src/testing/every-rule-refuses-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/testing/every-rule-refuses-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/src/testing/every-rule-refuses-test.ts"
+    ],
+    "agreed_by": "EE-359"
+  }
+}
