@@ -1,0 +1,72 @@
+{
+  "id": "2026-12-31-effect-reads-daedalus",
+  "date": "2026-12-31",
+  "about": "The Effect rule read two folders of packages/daedalus/src and left the others out, so Daedalus did not hold most of its own code to the rule it holds Naive to. Question: must it? Yes, EE-542 names no exception. Delete: the two folder names in the scope. Simplify: one name, the whole folder. Accelerate: nothing to add, the walk is the same. Automate: a test names a folder the scope misses.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/checks/check-effect-foundation.ts",
+      "verdict": "keep",
+      "why": "Reads the whole of packages/daedalus/src and names its three command lines."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/effect-reads-daedalus-test.ts",
+      "verdict": "add",
+      "why": "Holds the scope."
+    },
+    {
+      "paths": "packages/daedalus/src/consumer-readiness/check.ts",
+      "verdict": "keep",
+      "why": "Three functions are Effect.fnUntraced."
+    },
+    {
+      "paths": "packages/daedalus/src/groundwork/run-use.ts",
+      "verdict": "keep",
+      "why": "Looks for the browser through Files."
+    },
+    {
+      "paths": "packages/daedalus/src/method/**",
+      "verdict": "keep",
+      "why": "Its functions are Effect.fn or Effect.fnUntraced."
+    },
+    {
+      "paths": "packages/daedalus/src/research/check-practices.ts",
+      "verdict": "keep",
+      "why": "Loads a view's research without an async function."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/runner.ts",
+      "verdict": "keep",
+      "why": "Removes a link in two Effect steps."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/shard-seconds.ts",
+      "verdict": "keep",
+      "why": "Plans the new test's time."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the new test."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/effect-reads-daedalus.json",
+      "verdict": "add",
+      "why": "The build record."
+    },
+    {
+      "paths": "docs/master/roadmap/**",
+      "verdict": "keep",
+      "why": "Every build record is listed by a roadmap item."
+    },
+    {
+      "paths": "packages/daedalus/README.md",
+      "verdict": "keep",
+      "why": "Says that the check reads the whole of the source."
+    },
+    {
+      "paths": "packages/daedalus/scripts/quick-check.ts",
+      "verdict": "keep",
+      "why": "Runs the rule for a change to any folder the rule reads."
+    }
+  ]
+}
