@@ -1,5 +1,5 @@
-// A run of every rule checks every design draft in the repository (EE-762): each view's README, and each page right
-// beside one, that this branch writes. A stand-in process answers for git; the pages and the rules are the repository's own.
+// A run of every rule checks every design draft in the repository (EE-762): the pages of docs/master this branch
+// writes. A stand-in process answers for git; the pages and the rules are the repository's own.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Effect, Layer } from "effect";
@@ -31,7 +31,7 @@ test("a view's README is a whole view, a page beside it is a page, and a file de
   for (const none of ["docs/master/B9-x/models/m/README.md", "docs/master/README.md", "docs/master/B9-x/data.json", "packages/naive/README.md"]) assert.equal(pageAt(none, folders), null, none);
 });
 
-test("each view's README, and each page right beside one, that this branch writes is checked, changed or new, once each, and each finding names its page and its rule", async () => {
+test("every page this branch writes is checked, changed or new, once each, and each finding names its page and its rule", async () => {
   const r = await run({ changed: [VIEW, SKILLS, "docs/master/roadmap/items/maintenance.json"], untracked: [SKILLS] });
   assert.equal(r.refused, undefined);
   assert.equal(r.drafts, 2);
