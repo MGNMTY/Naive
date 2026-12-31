@@ -6,10 +6,11 @@
 //   node packages/daedalus/src/checks/check-draft.ts --all [--findings]
 //
 //   --all        every design draft in the repository (EE-762): each page of docs/master that differs from the commit
-//                this branch left main at. A view's README and a page right beside it meet every rule below. A page
-//                deeper down, such as a model's own note, or outside a view meets the rules for any text: runtime view,
-//                platform word and binding terms. A page main already holds has had its reading, and the checks on
-//                docs/master go on holding it. The output says how many pages that was.
+//                this branch left main at. A view's README meets every rule below that its view owes. A page beside it
+//                meets those that --page leaves, all but sections and header. A page deeper down, such as a model's own
+//                note, or outside a view meets the rules for any text: runtime view, platform word and binding terms.
+//                A page main already holds has had its reading, and the checks on docs/master go on holding it.
+//                The output says how many pages that was.
 //   --as <view>  the view the draft lands in: its id (B9), its folder of docs/master, or daedalus/<folder>. A new
 //                view's folder name works too. Links are read from there. Without it, links are not checked, and the
 //                output says so.
