@@ -10,6 +10,7 @@ import { PgClient } from "@effect/sql-pg";
 import { Effect, ManagedRuntime, Redacted } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
 import { NodeFs } from "../../core/effect/fs.ts";
+import { heldTypes } from "../../../importers/person-moves.ts";
 import { readSchema, listSchemas } from "../../records/index.ts";
 import { claimsPersonAct, personActMarks, type PersonActMark } from "../../records/person-acts.ts";
 import { startPostgres } from "./postgres-for-tests.ts";
@@ -102,6 +103,8 @@ test("every marked field of every record type gets the answer the files' door gi
   for (const type of listSchemas().map((f) => f.replace(".schema.json", ""))) {
     const schema = readSchema(type);
     if (JSON.stringify(schema).includes('"x-person-act"')) assert.ok(personActMarks(schema).length > 0, `${type} marks a field and the tables are told of none`);
+    const told: object | undefined = heldTypes([type])[0];
+    assert.deepEqual(told && "acts" in told ? told.acts : [], personActMarks(schema), `${type}: what the tables are told is what the schema marks`);
     for (const { at, unless } of personActMarks(schema) as readonly PersonActMark[]) {
       marks++;
       const one = holding(at, "test-one", "a"), other = holding(at, "test-other", "a"), moved = holding(at, "test-one", "b"), blank = holding(at, "", "a");
