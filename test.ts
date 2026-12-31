@@ -303,6 +303,7 @@ export const steps: Step[] = [
   ["the check on quoted messages reads a choice on a card: only the option the person chose counts, and a card a Claude closed never does (EE-661)", "node", ["packages/daedalus/scripts/ship/quotes-card-test.ts"]],
   ["a verdict that waits for the quotes settles though GitHub shows a status late, and a refused quote never keeps a pass (EE-661, quotes/lateread.cfg)", "node", ["packages/daedalus/scripts/ship/quotes-late-read-test.ts"]],
   ["main tests once: a push to main skips the suite only when the merge queue passed every commit it brings, and no answer runs it (EE-759)", "node", ["packages/daedalus/scripts/ship/queue-passed-test.ts"]],
+  ["shipping lesson: the daily job writes an issue, with a token that may do no more, and the ledger is the one list of lessons (EE-802)", "node", ["--test", "packages/daedalus/scripts/ship/lesson-as-issue-test.ts"]],
   ["claims hardening: the preflight workflow checks claims on open-build pull requests, and a scheduled job expires stale claims (gaps-first item 6)", "node", ["packages/daedalus/scripts/claims-ci-test.ts"]],
   ["claims hardening: the claim check step gives gh api a token", "node", ["packages/daedalus/scripts/claims-ci-token-test.ts"]],
   ["contact details never enter a box: no record schema could hold one beyond the shrink-only list (EE-412)", "node", ["packages/daedalus/src/checks/check-contact-details-test.ts"]],

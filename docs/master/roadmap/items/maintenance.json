@@ -260,6 +260,7 @@
     "document-sources-says-all",
     "document-sources-unread",
     "slow-steps-ask-once",
+    "lesson-as-issue",
     "scan-secrets-and-packages",
     "baselines-read-at-once",
     "effect-reads-daedalus",
