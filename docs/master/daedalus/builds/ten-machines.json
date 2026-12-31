@@ -1,0 +1,65 @@
+{
+  "id": "ten-machines",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-31-ten-machines",
+  "decisions": [
+    "EE-793",
+    "EE-515",
+    "EE-371"
+  ],
+  "no_design": "It changes how many machines run the suite's steps, the planned times of the steps, and how the cases of five long tests are divided over steps. No case, check or limit changes, and no record, state or event of a business.",
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "the matrix of GitHub Actions",
+        "where": "GitHub itself, and .github/workflows/test.yml",
+        "outcome": "Kept. It runs the machines side by side today, and ten instead of eight is one number."
+      },
+      {
+        "name": "--test-name-pattern and --test-skip-pattern",
+        "where": "Node's own test runner",
+        "outcome": "Used for the one split test that runs on node:test. The others are plain scripts, and take a flag of their own."
+      }
+    ],
+    "decided": "both",
+    "decided_by": "cmsg_01TRojivaFzywKqAKrsycdv8F8WrkMU7dSyvUYz1tG4yBQ"
+  },
+  "outside": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-793",
+        "case": "every part of a split test is a step of the suite, once, and a missing, doubled or differently cut part is found",
+        "test": "packages/daedalus/scripts/steps-in-parts-test.ts"
+      },
+      {
+        "source": "EE-793",
+        "case": "the suite fills ten machines and never more",
+        "test": "packages/daedalus/scripts/steps-in-parts-test.ts"
+      },
+      {
+        "source": "EE-793",
+        "case": "a split test refuses a part it does not have, and runs nothing",
+        "test": "packages/daedalus/scripts/steps-in-parts-test.ts"
+      },
+      {
+        "source": "EE-793",
+        "case": "on a change to the kit, no machine is planned over 12 minutes",
+        "test": "packages/daedalus/scripts/shard-wide-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/steps-in-parts-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/daedalus/scripts/steps-in-parts-test.ts"
+    ],
+    "agreed_by": "EE-793"
+  }
+}

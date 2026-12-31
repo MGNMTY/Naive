@@ -1,4 +1,4 @@
-// The suite is packed onto eight shards by the seconds each step took on a runner, four workers a shard.
+// The suite is packed onto ten shards by the seconds each step took on a runner, four workers a shard.
 import { exclusive, planShards, SHARD_SECONDS, stepSeconds, steps } from "../../../test.ts";
 
 let failed = 0;
@@ -8,7 +8,7 @@ const expect = (name: string, ok: boolean, detail = "") => {
 };
 
 const open = steps.filter(([name]) => !exclusive.has(name));
-const shards = 8;
+const shards = 10;
 const preload = Array.from({ length: shards }, (_, s) => s === 0 ? SHARD_SECONDS.cheapSeconds : 0);
 const { assigned, makespan } = planShards(open, shards, preload);
 const slowest = Math.max(...makespan);

@@ -24,6 +24,10 @@ const installs = (repo: string, names: string[]): string[] => {
   return [...seen];
 };
 
+// CI runs the case that packs and installs the framework as a step of its own (--part 2/2) and the others as another (--part 1/2). With no flag every case runs.
+const partAt = process.argv.indexOf("--part"), part = partAt >= 0 ? process.argv[partAt + 1] : "all";
+if (part !== "all" && part !== "1/2" && part !== "2/2") { console.error("--part takes 1/2 or 2/2"); process.exit(2); }
+
 const repo = new URL("../..", import.meta.url).pathname;
 const base = mkdtempSync(join(tmpdir(), "create-venture-test-"));
 const home = join(base, "home");
@@ -361,10 +365,14 @@ async function devTest() {
   } finally { child.kill(); rmSync(ventureFile(v, "strategy/icp"), { recursive: true, force: true }); }
 }
 
+let ran = 0;
 for (const [name, fn] of tests) {
+  if (part !== "all" && name.startsWith("installed from the registry") !== (part === "2/2")) continue;
+  ran++;
   try { fn(); console.log(`ok   ${name}`); } catch (e) { failed++; console.log(`FAIL ${name}: ${(e as Error).message}`); }
 }
-try { await devTest(); console.log("ok   naive dev serves the board, writes a missing root layout, and checks each record as you save it"); }
+if (!ran) { failed++; console.log(`FAIL part ${part} holds no case`); }
+if (part !== "2/2") try { await devTest(); console.log("ok   naive dev serves the board, writes a missing root layout, and checks each record as you save it"); }
 catch (e) { failed++; console.log(`FAIL naive dev: ${(e as Error).message}`); }
 rmSync(base, { recursive: true, force: true });
 process.exit(failed ? 1 : 0);

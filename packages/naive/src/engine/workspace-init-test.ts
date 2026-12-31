@@ -26,6 +26,10 @@ const installs = (repo: string, names: string[]): string[] => {
   return [...seen];
 };
 
+// CI runs the case that packs and installs the framework as a step of its own (--part 2/2) and the others as another (--part 1/2). With no flag every case runs.
+const partAt = process.argv.indexOf("--part"), part = partAt >= 0 ? process.argv[partAt + 1] : "all";
+if (part !== "all" && part !== "1/2" && part !== "2/2") { console.error("--part takes 1/2 or 2/2"); process.exit(2); }
+
 const repo = new URL("../../../..", import.meta.url).pathname;
 const naive = join(repo, "packages/naive/src/interfaces/cli/naive.ts");
 const base = mkdtempSync(join(tmpdir(), "workspace-init-"));
@@ -34,7 +38,7 @@ delete env.MENTURA_WORKSPACE;
 const sh = (args: string[], opts: { cwd?: string, input?: string, env?: NodeJS.ProcessEnv } = {}) => spawnSync("node", [naive, ...args], { cwd: base, env, encoding: "utf8", ...opts });
 const load = (f: string) => JSON.parse(readFileSync(f, "utf8"));
 let failed = 0;
-const t = async (name: string, fn: () => unknown) => { try { await fn(); console.log(`ok    ${name}`); } catch (e) { failed++; console.log(`FAIL  ${name}\n      ${(e as Error).message}`); } };
+const t = async (name: string, fn: () => unknown, packed = false) => { if (part !== "all" && packed !== (part === "2/2")) return; try { await fn(); console.log(`ok    ${name}`); } catch (e) { failed++; console.log(`FAIL  ${name}\n      ${(e as Error).message}`); } };
 const ok = (c: unknown, m?: string) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const FLAGS = ["--skip-install", "--no-git", "--layout", "flat"];
 const validate = (schema: string, file: string) => spawnSync(process.execPath, [join(repo, "packages/naive/src/records/validate.ts"), "--schema", schema, "--file", file], { encoding: "utf8" });
@@ -244,7 +248,7 @@ await t("from a packed npm install: naive workspace init makes the workspace and
   // naive check runs the installed CLI, router and checks from node_modules with no type stripping.
   const c = spawnSync(bin, ["check"], { cwd: join(app, "ws1/kettle"), env: noStrip, encoding: "utf8" });
   ok(c.status === 0 && /all passing/.test(c.stdout), c.stdout + c.stderr);
-});
+}, true);
 
 rmSync(base, { recursive: true, force: true });
 if (failed) { console.log(`${failed} failed`); process.exit(1); }
