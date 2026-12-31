@@ -8,7 +8,9 @@
 //       Compiles the channel's public MDX variants (marketing/content/**/*.mdx with publish: true,
 //       approved_by, and channel: <channel>) into .release/publish/<channel>/<artifact>.md, runs the
 //       leak check on that output, and writes artifacts/<artifact>.json built from the MDX files and
-//       the records they are variants of.
+//       the records they are variants of. When a person approved the artifact that stands and the new
+//       build says something else, the approved one stays in force and the new one waits as a draft
+//       until a person takes it with naive accept (EE-597).
 //   naive publish <channel> --by <person> [--as <role>] [--door one-way|two-way]
 //       [--exposure low|medium|high] [--who competitor,investor,...] [--reversibility "<how>"] [--url <url>]
 //       Writes decisions/publications.<channel>-<stamp>.decision.json and, when the approver may approve
@@ -34,12 +36,15 @@ import { leaks } from "./check-leaks.ts";
 import { check, frontmatter } from "./publish-lint.ts";
 import { actingAgent, record } from "../core/provenance.ts";
 import { writeRecord, programWriter, writerFromEnv, type WriteInput } from "../store/record-write.ts";
-import type { PublicationPolicy, Publications } from "../records/types/records.d.ts";
+import type { Artifact, PublicationPolicy, Publications } from "../records/types/records.d.ts";
 import { now as clockNow } from "../platform/clock.ts";
 import { writeBlobEffect } from "../core/blobs.ts";
 import { NodeFs, VentureFs } from "../core/effect/fs.ts";
+import { ProvenanceLog } from "../core/effect/provenance.ts";
 import { capabilityState } from "./capabilities.ts";
 import { Deployer, servesTarget, sha256, targetOf, type DeployTarget } from "./deploy.ts";
+import { draftFile, sidecar } from "./gate-drafts.ts";
+import { artifactRoute, dropWaiting, holdNewVersion, parsed, storedText } from "./new-version.ts";
 import { statusOf, transition, type Firer, type PublicationEvent, type PublicationStatus, type Around as PublicationAround } from "./kinds/publication.ts";
 
 /** A publishing channel as the gate reads it; kind is read loosely, since older policies name kinds the schema no longer lists. */
@@ -106,35 +111,49 @@ export function sources(dir: string, channel: string) {
   return out;
 }
 
-/** naive publish build: compile the channel's MDX into one artifact output and leak-check it. */
-export function build(dir: string, channel: string, { artifact }: { artifact?: string } = {}) {
-  const ch = channelOf(dir, channel);
-  const id = artifact ?? manifest(dir).entries.find((e) => e.channel === channel)?.artifact ?? channel;
-  const srcs = sources(dir, channel);
-  if (!srcs.length) refuse(`no approved public MDX for channel ${channel}: a variant needs publish: true, approved_by and channel: ${channel}`);
+/**
+ * naive publish build: compile the channel's MDX into one artifact output and leak-check it. What a person approved is
+ * not written over: a build with other words gets an output of its own, and its record waits as a draft (`waits`).
+ */
+export const build = Effect.fn("publish.build")(function* (dir: string, channel: string, { artifact }: { artifact?: string } = {}) {
+  const ch = yield* attempt(() => channelOf(dir, channel));
+  const id = artifact ?? (yield* attempt(() => manifest(dir))).entries.find((e) => e.channel === channel)?.artifact ?? channel;
+  const srcs = yield* attempt(() => sources(dir, channel));
+  if (!srcs.length) return yield* new Refused({ rule: "publish", message: `no approved public MDX for channel ${channel}: a variant needs publish: true, approved_by and channel: ${channel}` });
   const text = srcs.map((s) => s.body.replace(/\{\/\*[\s\S]*?\*\/\}/g, "").trim()).join("\n\n") + "\n";
-  const rel = `.release/publish/${channel}/${id}.md`;
-  const out = ventureFile(dir, rel);
-  mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, text);
-  const found = leaks([out], { venture: dir });
-  const sha = shaFile(out);
+  const file = `artifacts/${id}.json`, sha = sha256(Buffer.from(text));
+  const live = yield* storedText(dir, file), stands = live === null ? null : yield* parsed(file, live);
+  const waits = !!stands?.approved_by && stands.output?.sha256 !== sha;
+  const rel = waits ? `.release/publish/${channel}/${id}.${sha.slice(0, 12)}.md` : (stands?.approved_by && stands.output?.path) || `.release/publish/${channel}/${id}.md`;
+  yield* (yield* VentureFs).writeText(ventureFile(dir, rel), text);
+  const found = yield* attempt(() => leaks([ventureFile(dir, rel)], { venture: dir }));
   // Built from the MDX variants and the records they vary, so a changed record marks this artifact stale.
-  const from = new Map();
-  for (const s of srcs) {
-    from.set(s.file, shaFile(ventureFile(dir, s.file)));
-    const variant = s.meta.variant_of;
-    const rec = typeof variant === "string" ? variant.split("#")[0] : undefined;
-    if (rec && existsSync(ventureFile(dir, rec))) from.set(rec, shaFile(ventureFile(dir, rec)));
+  const from = yield* attempt(() => {
+    const read = new Map<string, string>();
+    for (const s of srcs) {
+      read.set(s.file, shaFile(ventureFile(dir, s.file)));
+      const variant = s.meta.variant_of;
+      const rec = typeof variant === "string" ? variant.split("#")[0] : undefined;
+      if (rec && existsSync(ventureFile(dir, rec))) read.set(rec, shaFile(ventureFile(dir, rec)));
+    }
+    return read;
+  });
+  const agent = programWriter("naive-publish");
+  const recordOver = (prior: Partial<Artifact>): Artifact => ({ ...prior, id, kind: prior.kind ?? (ch.kind === "docs-site" || ch.kind === "site" ? "site" : "page"), title: prior.title ?? ch.name ?? id,
+    built_at: clockNow().toISOString(), built_from: [...from].map(([r, s]) => ({ record: r, sha256: s })), output: { path: rel, sha256: sha, channel } });
+  if (waits) {
+    const { approved_by, ...prior } = stands;
+    yield* holdNewVersion(dir, { file, live, record: recordOver(prior), from: [...from.keys()], agent, note: `naive publish build ${channel}: a new version of what ${approved_by} approved` });
+  } else {
+    yield* attempt(() => writeRecord(dir, file, (stored: unknown) => {
+      const prior = (stored ?? {}) as Partial<Artifact>;
+      if (prior.approved_by && prior.output?.sha256 !== sha) refuse(`${prior.approved_by} approved ${id} while this build was being made, so its record was left as it is: run naive publish build ${channel} again`);
+      return recordOver(prior);
+    }, { agent, activity: live === null ? "create" : "write", note: `naive publish build ${channel}: the artifact record of ${rel}` }));
+    yield* dropWaiting(dir, file, null);
   }
-  const aFile = ventureFile(dir, `artifacts/${id}.json`);
-  writeRecord(dir, `artifacts/${id}.json`, (stored: unknown) => {
-    const prior = (stored ?? {}) as { kind?: string, title?: string };
-    return { ...prior, id, kind: prior.kind ?? (ch.kind === "docs-site" || ch.kind === "site" ? "site" : "page"), title: prior.title ?? ch.name ?? id,
-      built_at: clockNow().toISOString(), built_from: [...from].map(([r, s]) => ({ record: r, sha256: s })), output: { path: rel, sha256: sha, channel } };
-  }, { agent: programWriter("naive-publish"), activity: existsSync(aFile) ? "write" : "create", note: `naive publish build ${channel}: the artifact record of ${rel}` });
-  return { artifact: id, output: rel, sha256: sha, sources: srcs.map((s) => s.file), leaks: found };
-}
+  return { artifact: id, output: rel, sha256: sha, sources: srcs.map((s) => s.file), leaks: found, waits };
+}, Effect.provide(ProvenanceLog), Effect.mapError((e) => (e instanceof Refused ? e : new Refused({ rule: "publish", message: e.message }))));
 
 function delegation(dir: string): PublishDelegation | null { const f = ventureFile(dir, "governance/delegation.json"); return existsSync(f) ? load(f) : null; }
 
@@ -234,6 +253,7 @@ function preflight(dir: string, channel: string, now: Date) {
   const sha = sha256(bytes);
   if (sha !== a.output.sha256) refuse(`the output of ${id} changed after it was built: rebuild it`);
   const state = artifacts(dir).find((x: { id: string }) => x.id === id)?.state;
+  if (sidecar(dir, draftFile(`artifacts/${id}.json`))) refuse(`a newer build of ${id} waits for a person: read it, then put it in force with naive accept ${artifactRoute(id)} --by <your name>, and publish again. If its pages changed since, run naive publish build ${channel} first`);
   if (state !== "fresh") refuse(`artifact ${id} is ${state}: a record it was built from changed; rebuild and re-lint it`);
   const found = leaks([out], { venture: dir });
   if (found.length) refuse(`the output carries internal text (${found.map((l: { pattern: string }) => l.pattern).join(", ")})`);
@@ -415,22 +435,22 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const who = opt("who")?.split(",").map((s) => s.trim()).filter(Boolean);
   try {
     if (!dir || !sub) { console.error("usage: node packages/naive/src/engine/publish.ts <venture dir> build|publish|rollback|status <channel> [options]"); process.exit(2); }
+    /** The program's value, or what it failed with, thrown for the refusal below to print. */
+    const run = <A,>(program: Effect.Effect<A, Refused, Deployer | "kernel/Files">): Promise<A> =>
+      Effect.runPromiseExit(program.pipe(Effect.provide(Layer.provideMerge(Deployer.layer, NodeFs)))).then((exit) => {
+        if (Exit.isFailure(exit)) throw Cause.squash(exit.cause);
+        return exit.value;
+      });
     if (sub === "build") {
-      const r = build(dir, pos[0], { artifact: opt("artifact") });
+      const r = await run(build(dir, pos[0], { artifact: opt("artifact") }));
       for (const l of r.leaks) console.error(`FAIL  ${l.file}: ${l.pattern} "${l.text}" (${l.why})`);
       console.log(`built ${r.artifact} for ${pos[0]}: ${r.output} (${r.sha256.slice(0, 12)}) from ${r.sources.length} MDX file${r.sources.length === 1 ? "" : "s"}${r.leaks.length ? `; ${r.leaks.length} leak${r.leaks.length === 1 ? "" : "s"}, so it cannot be published` : ""}`);
+      if (r.waits) console.log(`the build a person approved stays in force and this one waits: to put it in force as a person, naive accept ${artifactRoute(r.artifact)} --by <your name>`);
       process.exit(r.leaks.length ? 1 : 0);
     } else if (sub === "publish" || sub === "rollback") {
-      const program = sub === "publish"
+      const r = await run(sub === "publish"
         ? publish(dir, pos[0], { by: opt("by"), as: opt("as"), door: opt("door"), exposure: opt("exposure"), who, reversibility: opt("reversibility"), url: opt("url") })
-        : rollback(dir, pos[0], { by: opt("by"), as: opt("as") });
-      const exit = await Effect.runPromiseExit(program.pipe(Effect.provide(Layer.provideMerge(Deployer.layer, NodeFs))));
-      if (Exit.isFailure(exit)) {
-        const e = Cause.squash(exit.cause);
-        if (e instanceof Refused) { console.error(`refused: ${e.message}`); process.exit(1); }
-        throw e;
-      }
-      const r = exit.value;
+        : rollback(dir, pos[0], { by: opt("by"), as: opt("as") }));
       console.log(`${sub === "publish" ? "published" : "rolled back"} ${r.entry.artifact} on ${r.entry.channel} (${(r.entry.sha256 ?? "").slice(0, 12)}), approved by ${r.entry.approved_by}, live at ${r.entry.deployment?.location ?? r.entry.url ?? "?"} and read back; decision ${r.decision}`);
     } else if (sub === "status") {
       const s = new Set(stale(dir).map((x) => x.channel));
