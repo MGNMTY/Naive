@@ -1,0 +1,47 @@
+{
+  "id": "2026-12-31-sarif-direct-producer",
+  "date": "2026-12-31",
+  "about": "Daedalus's SARIF log is held to what the standard asks of a log and of the direct producer that wrote it (EE-734). Question: must the schema and Microsoft's validator be enough? No, both passed a log that named no column unit. Delete: nothing. Simplify: every message goes through one function. Accelerate: nothing new runs but one test. Automate: the test reads one log with everything Daedalus writes.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/rules/sarif.ts",
+      "verdict": "keep",
+      "why": "Writes the messages, the context region and the column unit as the standard asks."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/sarif-producer-test.ts",
+      "verdict": "add",
+      "why": "Holds the log to the requirements the schema cannot say."
+    },
+    {
+      "paths": "packages/daedalus/src/ports/cli.ts",
+      "verdict": "keep",
+      "why": "Prints a message with each brace once and no bracket escaped."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/README.md",
+      "verdict": "keep",
+      "why": "Says what the log claims and names the test."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/shard-seconds.ts",
+      "verdict": "keep",
+      "why": "Plans the new test's time."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the new test."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/sarif-direct-producer.json",
+      "verdict": "add",
+      "why": "The build record."
+    },
+    {
+      "paths": "docs/master/roadmap/**",
+      "verdict": "keep",
+      "why": "Every build record is listed by a roadmap item."
+    }
+  ]
+}
