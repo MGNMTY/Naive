@@ -19,6 +19,7 @@ The build kit's testing phase (EE-359). A broken build tool silently defects eve
 | [`coverage.ts`](./coverage.ts) | `coverage`: every gap between the corpus, the baseline and the tree |
 | [`health.ts`](./health.ts) | `due` (nightly, by hand, and on the push that crosses each 20th merge) and `issuePlan` (one issue per check that did not fire) |
 | [`runner.ts`](./runner.ts) | Effect programs: `loadCorpus`, `readTree`, `applyEdit`, `runCase`, `runCorpus` |
+| [`diff-coverage.ts`](./diff-coverage.ts) | Which functions a change adds or edits, and which of them a test ran, read from Node's own coverage ([the commit gate](../../../../docs/master/D11-build-readiness/commit-gate.md), EE-787) |
 | [`every-model.ts`](./every-model.ts) | The rule `daedalus:tlc` over the whole repository (EE-762): `modelConfigs` finds every config, `checkEveryModel` runs TLC on each and gives one finding for a config that misses the verdict its case gives, that has no case, or that TLC cannot run. When TLC can run none, the rule could not run |
 | [`github.ts`](./github.ts) | The health run's issues, through `gh api` |
 | [`release.ts`](./release.ts) | The pin's schema and `tagOf` |

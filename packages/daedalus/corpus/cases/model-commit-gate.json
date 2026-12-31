@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-commit-gate-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "commit-gate",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/commit-gate",
+      "design.cfg"
+    ],
+    "about": "commit-gate/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-commit-gate-nohook",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "commit-gate",
+      "cfg": "nohook.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/commit-gate",
+      "nohook.cfg"
+    ],
+    "about": "commit-gate/nohook.cfg is a bug config: TLC must find NoCodeWithoutARule broken.",
+    "expect": "fail",
+    "says": "breaks NoCodeWithoutARule"
+  },
+  {
+    "id": "model-commit-gate-loadedonly",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "commit-gate",
+      "cfg": "loadedonly.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/commit-gate",
+      "loadedonly.cfg"
+    ],
+    "about": "commit-gate/loadedonly.cfg is a bug config: TLC must find LandedCodeRan broken.",
+    "expect": "fail",
+    "says": "breaks LandedCodeRan"
+  },
+  {
+    "id": "model-commit-gate-unnamed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "commit-gate",
+      "cfg": "unnamed.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/commit-gate",
+      "unnamed.cfg"
+    ],
+    "about": "commit-gate/unnamed.cfg is a bug config: TLC must find LandedTestHoldsARule broken.",
+    "expect": "fail",
+    "says": "breaks LandedTestHoldsARule"
+  }
+]
