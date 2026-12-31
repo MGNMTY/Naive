@@ -1,0 +1,52 @@
+[
+  {
+    "id": "model-owner-migration-om-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "owner-migration",
+      "cfg": "om-design.cfg"
+    },
+    "args": [
+      "docs/master/B7-ownership-and-master-records/models/owner-migration",
+      "om-design.cfg"
+    ],
+    "about": "owner-migration/om-design.cfg holds. docs/master/B7-ownership-and-master-records/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-owner-migration-om-nomigration",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "owner-migration",
+      "cfg": "om-nomigration.cfg"
+    },
+    "args": [
+      "docs/master/B7-ownership-and-master-records/models/owner-migration",
+      "om-nomigration.cfg"
+    ],
+    "about": "owner-migration/om-nomigration.cfg breaks RecordsWithOwner. docs/master/B7-ownership-and-master-records/README.md names it.",
+    "expect": "fail",
+    "says": "breaks RecordsWithOwner",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-owner-migration-om-partial",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "owner-migration",
+      "cfg": "om-partial.cfg"
+    },
+    "args": [
+      "docs/master/B7-ownership-and-master-records/models/owner-migration",
+      "om-partial.cfg"
+    ],
+    "about": "owner-migration/om-partial.cfg breaks DraftWithOwner. docs/master/B7-ownership-and-master-records/README.md names it.",
+    "expect": "fail",
+    "says": "breaks DraftWithOwner",
+    "kept_for": "every-model"
+  }
+]

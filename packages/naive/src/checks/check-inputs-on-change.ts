@@ -16,6 +16,7 @@
 
 import { Effect } from "effect";
 import { CannotRun } from "../core/effect/errors.ts";
+import { handOver } from "../../../effect-base/src/run.ts";
 import { runMain } from "../core/effect/run.ts";
 import recorded from "./inputs-on-change.json" with { type: "json" };
 import { Input, ON_CHANGE, valueOf, type Element, type InputOnChange, type OnChange } from "../functions/metamodel/element.ts";
@@ -67,6 +68,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const argv = process.argv.slice(2);
   runMain(checkInputsOnChange().pipe(Effect.map((out) => {
     const c = out.counts;
+    if (handOver(out.failures, `${c.inputs} inputs on ${c.elements} elements`)) return;
     if (argv.includes("--json")) console.log(JSON.stringify(out, null, 2));
     for (const f of out.failures) console.log(`FAIL ${f}`);
     if (!argv.includes("--json")) {

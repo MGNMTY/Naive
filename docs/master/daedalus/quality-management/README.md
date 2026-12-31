@@ -147,6 +147,14 @@ The local station is one command, [`before-push.ts`](../../../../packages/daedal
 3. In `before-push/oldanswer.cfg` another pull request opens after the pass, and the question it asks goes up unanswered. The command asks GitHub again right before it pushes.
 4. End state: a ready pull request holds what passed. A draft may hold unfinished work: GitHub's test suite, documents check and verifier skip it.
 
+### Failure scenario: a change no rule asked for (TLC `commit-gate/nohook.cfg`)
+
+Git asks [the commit gate](../../D11-build-readiness/commit-gate.md) at every commit, and the preflight asks it again before the change lands (EE-787).
+
+1. The author commits code before any build record covers it, and git refuses. In `commit-gate/nohook.cfg` nothing asks, and `NoCodeWithoutARule` breaks.
+2. The author writes the record and a test that loads the file and never calls the function. The preflight names the function. In `commit-gate/loadedonly.cfg` loading counts as running, and `LandedCodeRan` breaks.
+3. Another test calls the function and holds no rule of the build. In `commit-gate/unnamed.cfg` that is enough, and `LandedTestHoldsARule` breaks. The preflight asks the record which rule the test holds.
+
 ## Models
 
 [`models/qms`](../models/qms/README.md): one change on its way to main through the stations, main turning red from outside, and main moving under an open pull request.
@@ -161,6 +169,8 @@ The local station is one command, [`before-push.ts`](../../../../packages/daedal
 A defect that appears only because main moved after the push is caught by the merge group and does not count against right first time: no station before the push could see it.
 
 [`models/before-push`](../models/before-push/README.md): one pull request, its commit, its text and the others open beside it. `before-push/design.cfg` holds `OnlyWhatPassed`; `before-push/anycommit.cfg`, `before-push/anytext.cfg`, `before-push/oldanswer.cfg` and `before-push/nohook.cfg` each break it.
+
+[`models/commit-gate`](../models/commit-gate/README.md): one change, from the first edit to main. `commit-gate/design.cfg` holds all three rules; `commit-gate/nohook.cfg`, `commit-gate/loadedonly.cfg` and `commit-gate/unnamed.cfg` each break one.
 
 ## Quality
 

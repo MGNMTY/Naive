@@ -1,0 +1,16 @@
+[
+  {
+    "id": "model-playbook-amazon-6-pager-amazon-six-pager",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "packages/naive/test/verification/cursor/playbook-amazon-6-pager",
+      "AmazonSixPager.cfg"
+    ],
+    "about": "playbook-amazon-6-pager/AmazonSixPager.cfg holds. packages/naive/test/verification/cursor/playbook-amazon-6-pager/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  }
+]

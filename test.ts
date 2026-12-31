@@ -318,6 +318,7 @@ export const steps: Step[] = [
   ["the preflight on a merge group: the queue squashes, so the pull request's head proves the skeleton when every file it changes lands whole (D11, EE-339)", "node", ["packages/daedalus/scripts/preflight-merge-queue-test.ts"]],
   ["a view whose folder moved, on main or in the change, is read where it will stand (EE-777)", "node", ["packages/daedalus/scripts/preflight-view-moved-test.ts"]],
   ["a build's view, five-step line and decision may arrive with its code, its record and its locked tests still hold, and nothing asks how it relates to other pull requests (EE-777)", "node", ["packages/daedalus/scripts/preflight-plan-with-code-test.ts"]],
+  ["code needs a build record before git commits it, and a test that holds a rule has to run each changed function before it lands (EE-787, CommitGate.tla)", "node", ["packages/daedalus/scripts/commit-gate-test.ts"]],
   ["a test has to fail before the code only for a bug a build names, and every other build still brings a locked test that passes (EE-778)", "node", ["packages/daedalus/scripts/preflight-bug-first-test.ts"]],
   ["the reviewer stops a change only for a fault it can name that no other check covers (EE-777)", "node", ["packages/daedalus/scripts/ship/verifier-named-fault-test.ts"]],
   ["the preflight on a merge group: a squash is the pull request whole when main gained something beside its change, and no proof when it is not exactly what git makes of the two (EE-339)", "node", ["packages/daedalus/scripts/preflight-queue-beside-test.ts"]],
@@ -328,11 +329,13 @@ export const steps: Step[] = [
   ["the build kit's release pin names a released version, no newer than the package (EE-359)", "node", ["packages/daedalus/src/testing/release-pin-test.ts"]],
   ["the build kit's testing phase: a case is judged by its verdict and the finding it must print, TLC's output reads as the rule it broke, the corpus covers every check and model or lists it in a shrink-only baseline, a health run is due nightly or on the 20th merge, and one issue per check that did not fire (EE-359, HealthRun.tla)", "node", ["packages/daedalus/src/testing/testing-test.ts"]],
   ["the model checker's words for a broken action property are read as that property, broken (EE-359)", "node", ["packages/daedalus/src/testing/action-property-test.ts"]],
-  ["the build kit's canary: every case of packages/daedalus/corpus reaches its verdict on this checkout, known-good past pull requests pass, known-bad ones and the models' bug configs fail with the finding they name (EE-359)", "node", daedalus.canary.argv],
+  ["the build kit's canary: every case of packages/daedalus/corpus but those kept for the run over every model reaches its verdict on this checkout, known-good past pull requests pass, known-bad ones and the models' bug configs fail with the finding they name (EE-359)", "node", daedalus.canary.argv],
   ["an open build's failing acceptance tests in the green list (owed-by-build.ts): the step holds only while every failing test failed by the skeleton's thrown not-built error, a failed assertion, any other throw and a crash are red on node's own output, and the real step of each open build it lists, none today, holds as it stands and goes red on a wrong body (D11)", "node", ["packages/daedalus/src/testing/owed-by-build-test.ts"]],
   ["the build kit's pin: which Daedalus check a pull request runs from the released kit and which from the branch under test, with no checkout, no release pinned, a pin older than the check and a pin that holds it (EE-371, Inherit.tla)", "node", ["packages/daedalus/src/testing/kit-test.ts"]],
   ["the build kit's runner worktree isolation: node_modules symlinking, verification, dangling-link rejection and cleanup (EE-371, daedalus-ci-pin)", "node", ["packages/daedalus/src/testing/runner-worktree-test.ts"]],
   ["the build kit's canary runs several cases at once: every case runs and is reported in order, git's worktrees are added and removed one at a time, and each TLC run has its own temporary folder (EE-359, EE-371)", "node", ["packages/daedalus/src/testing/runner-at-once-test.ts"]],
+  ["a run of every rule checks every model in the repository: each config is found wherever its folder is, held to the verdict its case gives, and never counted as checked when it was not (EE-762)", "node", ["packages/daedalus/src/testing/every-model-test.ts"]],
+  ["the canary leaves out a case kept for the run over every model, and still shows that each check holds and fires (EE-762)", "node", ["packages/daedalus/src/testing/kept-for-the-full-run-test.ts"]],
   ["the build kit's canary starts none of git's own housekeeping: a case's commit leaves a worktree another case is halfway through adding (EE-359)", "node", ["packages/daedalus/src/testing/git-housekeeping-test.ts"]],
   ["git's own housekeeping: whether this machine's git removes a half-made worktree when a commit starts it, and that maintenance.auto=false keeps the worktree (EE-359)", "node", ["packages/daedalus/src/testing/git-half-made-worktree-test.ts"]],
   ["the build kit's canary says why: a case that cannot run names the signal or exit code that ended it and the machine's memory, still fails, and is run once (EE-359)", "node", ["packages/daedalus/src/testing/canary-says-why-test.ts"]],
@@ -766,6 +769,8 @@ export const steps: Step[] = [
   ["view sections check: each rule breaks on a copy (EE-355)", "node", ["packages/daedalus/src/checks/check-view-sections-test.ts"]],
   ["draft check: Daedalus's rules read a draft wherever it sits, each breaks on a copy, and every view on main passes as a draft of itself (EE-527)", "node", ["packages/daedalus/src/checks/check-draft-test.ts"]],
   ["draft check: a record type the shared gap table answers for owes only its own rows in a draft too (EE-603)", "node", ["packages/daedalus/src/checks/check-draft-shared-rows-test.ts"]],
+  ["draft check: a run of every rule checks every design draft in the repository, each page this branch writes, and cannot run where main is not there to compare with (EE-762)", "node", ["packages/daedalus/src/checks/every-draft-test.ts"]],
+  ["draft check: a page deeper down than a view, such as a model's own note, or outside every view is read by the rules for any text, and a finding names it (EE-762)", "node", ["packages/daedalus/src/checks/every-draft-notes-test.ts"]],
   ["design grid: every design in the repository answers each question in each aspect of each place it touches, and names only parts and proofs that are there (EE-556)", "node", ["packages/daedalus/src/checks/check-design-grid.ts", "--landing"]],
   ["design grid check: each cell, part and proof taken out of a whole design is named (EE-556)", "node", ["packages/daedalus/src/checks/check-design-grid-test.ts"]],
   ["plumbing: a part is found where the code defines it, and a test by its name, never where they are only mentioned (EE-556)", "node", ["packages/daedalus/src/standard/plumbing-test.ts"]],
@@ -1178,6 +1183,8 @@ export const steps: Step[] = [
   ["a rule that compares two commits is given them: started with the commits in place of their names, not started without them, a commit written as an option refused, and the command line, the MCP tool and the HTTP port hand them on (EE-758)", "node", ["packages/daedalus/src/ports/check-range-test.ts"]],
   ["an empty commit is refused at the command line, the MCP server and the HTTP port, for one rule and for all, and nothing is started (EE-758)", "node", ["packages/daedalus/src/ports/empty-commit-test.ts"]],
   ["a rule with no check of its own yet is not started and is never a pass (EE-431, EE-757)", "node", ["packages/daedalus/src/rules/no-check-yet-test.ts"]],
+  ["a check asked for its findings hands them over one by one, each a result of its own in the SARIF log, and a verdict its findings do not agree with could not run (EE-730, EE-762)", "node", ["packages/daedalus/src/rules/findings-handed-test.ts"]],
+  ["every written check hands over its findings one by one: the file and line where a finding's words begin, an address only for a file that is there, and the root rule reads the root (EE-730, EE-762)", "node", ["packages/daedalus/src/rules/findings-each-test.ts"]],
   ["the manifest rule says which line each finding is on: a JSON field's real line with its text and the lines around it, no line for a whole file, a missing one or a top field that is not there, and Microsoft's validator warns on exactly those (EE-730)", "node", ["packages/daedalus/src/checks/manifest-lines-test.ts"]],
   ["the docs baselines, one file for each subject: each shard keeps its shrink-only rule", "node", ["packages/daedalus/src/checks/baseline-shards-test.ts"]],
   ["the vendor-fact and recommendation models: every config has a canary case, the design ones hold and the bug ones break (EE-394 to EE-397)", "node", ["packages/daedalus/src/testing/aspects-corpus-test.ts"]],
@@ -1337,7 +1344,7 @@ export const WORKERS_PER_SHARD = 4;
 
 /** Steps that fill a whole runner: each starts four checks at once itself. Beside other steps it slows them and itself (EE-371). */
 export const wide: ReadonlySet<string> = new Set([
-  "the build kit's canary: every case of packages/daedalus/corpus reaches its verdict on this checkout, known-good past pull requests pass, known-bad ones and the models' bug configs fail with the finding they name (EE-359)",
+  "the build kit's canary: every case of packages/daedalus/corpus but those kept for the run over every model reaches its verdict on this checkout, known-good past pull requests pass, known-bad ones and the models' bug configs fail with the finding they name (EE-359)",
   "the branch's own canary: the kit under test runs its own corpus on this checkout, because this change touches packages/daedalus (EE-371)"
 ]);
 

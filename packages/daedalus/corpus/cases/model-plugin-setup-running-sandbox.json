@@ -1,0 +1,61 @@
+[
+  {
+    "id": "model-plugin-setup-running-sandbox-cut",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/running-sandbox",
+      "Cut.cfg"
+    ],
+    "about": "running-sandbox/Cut.cfg holds. docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/running-sandbox/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-plugin-setup-running-sandbox-cut-late-log",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/running-sandbox",
+      "CutLateLog.cfg"
+    ],
+    "about": "running-sandbox/CutLateLog.cfg breaks UsedOnlyWhenConnected. docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/running-sandbox/README.md names it.",
+    "expect": "fail",
+    "says": "breaks UsedOnlyWhenConnected",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-plugin-setup-running-sandbox-cut-no-recheck",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/running-sandbox",
+      "CutNoRecheck.cfg"
+    ],
+    "about": "running-sandbox/CutNoRecheck.cfg breaks UsedOnlyWhenConnected. docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/running-sandbox/README.md names it.",
+    "expect": "fail",
+    "says": "breaks UsedOnlyWhenConnected",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-plugin-setup-running-sandbox-cut-stays-open",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/running-sandbox",
+      "CutStaysOpen.cfg"
+    ],
+    "about": "running-sandbox/CutStaysOpen.cfg breaks UsedOnlyWhenConnected. docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/running-sandbox/README.md names it.",
+    "expect": "fail",
+    "says": "breaks UsedOnlyWhenConnected",
+    "kept_for": "every-model"
+  }
+]

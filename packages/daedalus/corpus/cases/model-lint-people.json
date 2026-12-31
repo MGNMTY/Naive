@@ -1,0 +1,16 @@
+[
+  {
+    "id": "model-lint-people-people-lint",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "packages/naive/test/verification/lint-people",
+      "PeopleLint.cfg"
+    ],
+    "about": "lint-people/PeopleLint.cfg holds. packages/naive/test/verification/lint-people/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  }
+]

@@ -1,0 +1,69 @@
+[
+  {
+    "id": "model-target-gap-tg-agentaccepts",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "target-gap",
+      "cfg": "tg-agentaccepts.cfg"
+    },
+    "args": [
+      "docs/master/B11-outcomes-and-cost-metering/models/target-gap",
+      "tg-agentaccepts.cfg"
+    ],
+    "about": "target-gap/tg-agentaccepts.cfg breaks AcceptedByPerson. docs/master/B11-outcomes-and-cost-metering/models/target-gap/README.md names it.",
+    "expect": "fail",
+    "says": "breaks AcceptedByPerson",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-target-gap-tg-agentdecides",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "target-gap",
+      "cfg": "tg-agentdecides.cfg"
+    },
+    "args": [
+      "docs/master/B11-outcomes-and-cost-metering/models/target-gap",
+      "tg-agentdecides.cfg"
+    ],
+    "about": "target-gap/tg-agentdecides.cfg breaks DecidedByPerson. docs/master/B11-outcomes-and-cost-metering/models/target-gap/README.md names it.",
+    "expect": "fail",
+    "says": "breaks DecidedByPerson",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-target-gap-tg-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "target-gap",
+      "cfg": "tg-design.cfg"
+    },
+    "args": [
+      "docs/master/B11-outcomes-and-cost-metering/models/target-gap",
+      "tg-design.cfg"
+    ],
+    "about": "target-gap/tg-design.cfg holds. docs/master/B11-outcomes-and-cost-metering/models/target-gap/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-target-gap-tg-noreason",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "target-gap",
+      "cfg": "tg-noreason.cfg"
+    },
+    "args": [
+      "docs/master/B11-outcomes-and-cost-metering/models/target-gap",
+      "tg-noreason.cfg"
+    ],
+    "about": "target-gap/tg-noreason.cfg breaks TargetChangedHasReason. docs/master/B11-outcomes-and-cost-metering/models/target-gap/README.md names it.",
+    "expect": "fail",
+    "says": "breaks TargetChangedHasReason",
+    "kept_for": "every-model"
+  }
+]

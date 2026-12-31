@@ -16,7 +16,7 @@ import { pathToFileURL } from "node:url";
 import { Effect, Schema } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { readJson, Files } from "../../../effect-base/src/fs.ts";
-import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { describe, handOver, runMain } from "../../../effect-base/src/run.ts";
 import { DaedalusManifest, MANIFEST_PATH } from "./check-config-manifest.ts";
 import { INSTALLED, repository } from "../where.ts";
 
@@ -338,6 +338,7 @@ if (isMain) {
         return;
       }
       const result = yield* checkGeneratedBlocks(root);
+      if (handOver(result.findings.map((f) => ({ message: `${f.rule} [${f.blockId}]: ${f.message}`, file: f.file, line: f.line })), `${result.blocksChecked} generated block(s) across ${result.filesScanned} Markdown files`)) return;
       if (asJson) {
         process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
       } else if (result.findings.length > 0) {

@@ -27,7 +27,7 @@ import { Effect, Schema } from "effect";
 import { CannotRun } from "../../effect-base/src/errors.ts";
 import { Files } from "../../effect-base/src/fs.ts";
 import { runProcess } from "../../effect-base/src/process.ts";
-import { describe, runMain } from "../../effect-base/src/run.ts";
+import { describe, handOver, runMain } from "../../effect-base/src/run.ts";
 import { startedAs } from "../../effect-base/src/started.ts";
 import { viewId } from "../src/checks/check-design-docs-baseline.ts";
 import { listAt, repository } from "../src/where.ts";
@@ -163,6 +163,7 @@ if (import.meta.url === startedAs()) {
   const root = repository().replace(/\/$/, "");
   await runMain(Effect.gen(function* () {
     const r = yield* checkStackRegister(root);
+    if (handOver(r.problems, `${r.entries} entries over ${r.manifests.length} manifests`)) return;
     if (process.argv.includes("--json")) console.log(JSON.stringify(r, null, 2));
     else for (const line of report(r)) console.log(line);
     if (r.problems.length) process.exitCode = 1;

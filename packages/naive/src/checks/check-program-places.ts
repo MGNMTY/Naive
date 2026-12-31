@@ -23,6 +23,7 @@ import { CannotRun, Refused } from "../core/effect/errors.ts";
 import { VentureFs } from "../core/effect/fs.ts";
 import { out } from "../core/effect/print.ts";
 import { runMain } from "../core/effect/run.ts";
+import { handOver } from "../../../effect-base/src/run.ts";
 
 const ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
 export const FUNCTIONS = "packages/naive/src/functions";
@@ -119,6 +120,7 @@ const check = Effect.fnUntraced(function* (lower: boolean): Effect.fn.Return<voi
   const baseline = JSON.parse(yield* io(fs.readText(join(ROOT, BASELINE)))) as Baseline;
   if (lower) return yield* out(JSON.stringify({ ...baseline, places: lowered(tally(found), baseline.places) }, null, 2));
   const problems = placeProblems(found, baseline.places);
+  if (handOver(problems, `${read} program files read`)) return;
   if (problems.length > 0) {
     for (const p of problems) yield* out(`FAIL  ${p}`);
     return yield* new Refused({ rule: "program-places", message: `${problems.length} record types named by a string` });

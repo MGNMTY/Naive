@@ -1,6 +1,0 @@
-{
-  "subject": "run-lifecycle/tc-nocheck.cfg",
-  "gates": {
-    "bug-paths": 1
-  }
-}

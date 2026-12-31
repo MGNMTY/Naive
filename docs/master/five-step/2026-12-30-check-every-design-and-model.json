@@ -1,0 +1,87 @@
+{
+  "id": "2026-12-30-check-every-design-and-model",
+  "date": "2026-12-30",
+  "about": "A run of every rule checks every design draft and every model in the repository (EE-762). Question: what does the run check today? Neither: both rules needed a file named by hand, so they were written as rules that could not run. Delete: the list of 59 models whose configs no case covered; each of their configs has a case now. Simplify: a draft is a page of docs/master this branch writes, so nobody names one, and a model's verdict is read from the corpus the canary already runs. Accelerate: TLC runs four configs at once, as the canary does. Automate: the rules' own command does both, and a new model with no case is a finding. The six configs of the staleness and trigger cycle models sat in the folder of another model, whose module TLC then read, so none of them could run; they move beside their own modules.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/testing/**",
+      "verdict": "keep",
+      "why": "Gains the run over every model and its test. A case may name its module, and the canary asks for a case for every config in the repository."
+    },
+    {
+      "paths": "packages/daedalus/scripts/tla.ts",
+      "verdict": "keep",
+      "why": "Takes the module by name where a folder holds several."
+    },
+    {
+      "paths": "packages/daedalus/corpus/**",
+      "verdict": "keep",
+      "why": "Gains a case for each model config that had none, and the baseline of uncovered models empties."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/check-draft.ts",
+      "verdict": "keep",
+      "why": "Gains --all, which checks every page this branch writes."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/every-draft-test.ts",
+      "verdict": "add",
+      "why": "Holds which files are drafts, and that a checkout without main cannot run the check."
+    },
+    {
+      "paths": "packages/effect-base/**",
+      "verdict": "keep",
+      "why": "Gains the one form in which a check hands over its findings."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/**",
+      "verdict": "keep",
+      "why": "The dispatch reads findings handed over, and both rules leave the list of rules with one result for a whole run."
+    },
+    {
+      "paths": "packages/daedalus/src/ports/**",
+      "verdict": "keep",
+      "why": "The kit runs the model checker itself, and the README says what the whole run now covers."
+    },
+    {
+      "paths": "packages/daedalus/README.md",
+      "verdict": "keep",
+      "why": "Names --all."
+    },
+    {
+      "paths": "docs/master/B15-programs/**",
+      "verdict": "keep",
+      "why": "Six configs move beside the modules they check, and the three that break get the runtime scenario they never had."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/design-docs/**",
+      "verdict": "keep",
+      "why": "The three bug paths leave the list of configs no runtime scenario walks."
+    },
+    {
+      "paths": "docs/decisions/EE-762.json",
+      "verdict": "keep",
+      "why": "No longer says the run is not built."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the three new tests."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/check-every-design-and-model.json",
+      "verdict": "add",
+      "why": "The build record."
+    },
+    {
+      "paths": "docs/master/roadmap/**",
+      "verdict": "keep",
+      "why": "Every build record is listed by a roadmap item."
+    },
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "keep",
+      "why": "Pinned claims follow the lines they name."
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+[
+  {
+    "id": "model-channels-bug-answer-any-reply",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "channels",
+      "cfg": "BugAnswerAnyReply.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/channels",
+      "BugAnswerAnyReply.cfg"
+    ],
+    "about": "channels/BugAnswerAnyReply.cfg breaks AnsweredInItsConversation. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
+    "expect": "fail",
+    "says": "breaks AnsweredInItsConversation",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-channels-bug-cross-party-auto",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "channels",
+      "cfg": "BugCrossPartyAuto.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/channels",
+      "BugCrossPartyAuto.cfg"
+    ],
+    "about": "channels/BugCrossPartyAuto.cfg breaks NoAutoCrossParty. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoAutoCrossParty",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-channels-bug-grade-by-relay",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "channels",
+      "cfg": "BugGradeByRelay.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/channels",
+      "BugGradeByRelay.cfg"
+    ],
+    "about": "channels/BugGradeByRelay.cfg breaks OriginalOnlyIfFetched. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
+    "expect": "fail",
+    "says": "breaks OriginalOnlyIfFetched",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-channels-bug-join-by-thread-only",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "channels",
+      "cfg": "BugJoinByThreadOnly.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/channels",
+      "BugJoinByThreadOnly.cfg"
+    ],
+    "about": "channels/BugJoinByThreadOnly.cfg holds. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-channels-bug-move-one-activity",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "channels",
+      "cfg": "BugMoveOneActivity.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/channels",
+      "BugMoveOneActivity.cfg"
+    ],
+    "about": "channels/BugMoveOneActivity.cfg breaks AnsweredInItsConversation. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
+    "expect": "fail",
+    "says": "breaks AnsweredInItsConversation",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-channels-channels",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "channels",
+      "cfg": "Channels.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/channels",
+      "Channels.cfg"
+    ],
+    "about": "channels/Channels.cfg holds. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-channels-one-thread-reachable",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "channels",
+      "cfg": "OneThreadReachable.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/channels",
+      "OneThreadReachable.cfg"
+    ],
+    "about": "channels/OneThreadReachable.cfg breaks NeverOneThread. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NeverOneThread",
+    "kept_for": "every-model"
+  }
+]

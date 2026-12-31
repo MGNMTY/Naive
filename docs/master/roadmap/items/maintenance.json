@@ -274,6 +274,10 @@
     "shared-record-types-first-part",
     "count-written-whole",
     "section-filter",
+    "persons-act-held",
+    "check-every-design-and-model",
+    "each-finding-its-own-result",
+    "commit-gate",
     "person-acts-on-postgres",
     "persons-act-held"
   ],

@@ -1,0 +1,35 @@
+[
+  {
+    "id": "model-prereq-lock-prereq-lock",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "prereq-lock",
+      "cfg": "PrereqLock.cfg"
+    },
+    "args": [
+      "docs/master/B7-ownership-and-master-records/models/prereq-lock",
+      "PrereqLock.cfg"
+    ],
+    "about": "prereq-lock/PrereqLock.cfg holds. docs/master/B7-ownership-and-master-records/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-prereq-lock-prereq-lock-only-process",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "prereq-lock",
+      "cfg": "PrereqLockOnlyProcess.cfg"
+    },
+    "args": [
+      "docs/master/B7-ownership-and-master-records/models/prereq-lock",
+      "PrereqLockOnlyProcess.cfg"
+    ],
+    "about": "prereq-lock/PrereqLockOnlyProcess.cfg breaks NoDeadlock. docs/master/B7-ownership-and-master-records/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoDeadlock",
+    "kept_for": "every-model"
+  }
+]

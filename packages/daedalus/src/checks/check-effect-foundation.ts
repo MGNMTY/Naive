@@ -37,7 +37,7 @@ import { Effect } from "effect";
 import ts from "typescript";
 import { CannotRun, type KernelError } from "../../../effect-base/src/errors.ts";
 import { readJson, Files } from "../../../effect-base/src/fs.ts";
-import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { describe, handOver, runMain } from "../../../effect-base/src/run.ts";
 import { startedAs } from "../../../effect-base/src/started.ts";
 import { listAt, repository } from "../where.ts";
 
@@ -293,6 +293,7 @@ if (import.meta.url === startedAs()) {
       console.log(`lowered ${BASELINE} to ${Object.keys(next.files).length} files, ${gone} dropped: ${totals.map(([id, n]) => `${id} ${n}`).join(", ")}. A baseline never rises; a new count is code to write as an Effect.`);
       return;
     }
+    if (handOver(r.errors, `${Object.keys(r.found).length} files read`)) return;
     if (args.includes("--json")) console.log(JSON.stringify({ files: Object.keys(r.found).length, totals: Object.fromEntries(totals), errors: r.errors }, null, 2));
     else if (args.includes("--report")) for (const line of report(r.found)) console.log(line);
     else {

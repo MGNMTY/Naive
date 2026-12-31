@@ -1,0 +1,51 @@
+[
+  {
+    "id": "model-trigger-cycle-tc-acyclic",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "trigger-cycle",
+      "cfg": "tc-acyclic.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/trigger-cycle",
+      "tc-acyclic.cfg"
+    ],
+    "about": "trigger-cycle/tc-acyclic.cfg holds. docs/master/B15-programs/models/trigger-cycle/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-trigger-cycle-tc-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "trigger-cycle",
+      "cfg": "tc-design.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/trigger-cycle",
+      "tc-design.cfg"
+    ],
+    "about": "trigger-cycle/tc-design.cfg holds. docs/master/B15-programs/models/trigger-cycle/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-trigger-cycle-tc-nocheck",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "trigger-cycle",
+      "cfg": "tc-nocheck.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/trigger-cycle",
+      "tc-nocheck.cfg"
+    ],
+    "about": "trigger-cycle/tc-nocheck.cfg breaks RunsBounded. docs/master/B15-programs/models/trigger-cycle/README.md names it.",
+    "expect": "fail",
+    "says": "breaks RunsBounded",
+    "kept_for": "every-model"
+  }
+]
