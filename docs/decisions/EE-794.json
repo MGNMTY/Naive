@@ -1,0 +1,24 @@
+{
+ "id": "EE-794",
+ "date": "2026-12-31",
+ "decision": "Three free scanners look for security weaknesses in the code Daedalus builds: OSV-Scanner, Gitleaks and Opengrep, the last with rules we write.\n\nWhat Torian agreed: Daedalus runs these three, Opengrep with our own rules, and it costs nothing. This answers which scanners run, which EE-729 and EE-730 left open.\n\nWhat the agents add, and Torian has not answered by itself: (1) Each scanner is one rule of Daedalus, held to one version and one checksum for each kind of machine, and checked every time it starts. (2) Gitleaks: a key or password in the files stops a change whose tests run. GitHub skips the tests of a change to documents alone, so a key in one is found by the next change to code. Made-up keys of tests and examples stand on a list that may only shrink. A report names the file, the line and the kind, and never the key. A real key is told to Torian privately. (3) OSV-Scanner: a package with a known weakness is reported and stops nothing, because a weakness made public today would otherwise stop every change at once. The names and versions of the packages go to osv.dev, and nothing else does. (4) Opengrep comes in a build of its own, with the rules for the four lists of EE-732. The rules are ours because ready-made ones may not be passed on inside a package. (5) The scans are rules of Daedalus, so they run in any repository that installs it.",
+ "why": "The three were compared with their licences and costs, and put to Torian on a card that asked: \"Let Daedalus scan code with the free scanners, plus rules we write?\" On 2026-12-31 at 04:58Z Torian tapped \"Yes, the free set\" (cmsg_01TRojivaFzywKqAKrsycdv8YLG72VT65MrurrRqzChn79), whose line on the card reads: \"Daedalus runs OSV-Scanner, Gitleaks and Opengrep with our own rules, for $0.\"",
+ "status": "in-force",
+ "related": [
+  "EE-729",
+  "EE-730",
+  "EE-732"
+ ],
+ "affects": [
+  {
+   "kind": "path",
+   "target": "packages/daedalus/src/scan/scanners.ts",
+   "root": "repo",
+   "expect": "exists"
+  }
+ ],
+ "enforcer": {
+  "kind": "check",
+  "target": "packages/daedalus/src/scan/secrets.ts"
+ }
+}
