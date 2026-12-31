@@ -282,7 +282,7 @@ export const RULES: readonly Rule[] = [
   },
   {
     id: "daedalus:draft",
-    about: "Every view's README this change writes, every page right beside one, or a design draft in any file by name, meets the rules its view must meet before a person reads it.",
+    about: "Every page of the master design this change writes, or a design draft in any file by name, meets the rules for a page in its place before a person reads it.",
     subject: "tree",
     move: "in-kit",
     file: "packages/daedalus/src/checks/check-draft.ts",

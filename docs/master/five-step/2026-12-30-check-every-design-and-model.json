@@ -1,7 +1,7 @@
 {
   "id": "2026-12-30-check-every-design-and-model",
   "date": "2026-12-30",
-  "about": "A run of every rule checks every design draft and every model in the repository (EE-762). Question: what does the run check today? Neither: both rules needed a file named by hand, so they were written as rules that could not run. Delete: the list of 59 models whose configs no case covered; each of their configs has a case now. Simplify: a draft is a view's README in docs/master, or a page right beside one, that this branch writes, so nobody names one, and a model's verdict is read from the corpus the canary already runs. Accelerate: TLC runs four configs at once, as the canary does. Automate: the rules' own command does both, and a new model with no case is a finding. The six configs of the staleness and trigger cycle models sat in the folder of another model, whose module TLC then read, so none of them could run; they move beside their own modules.",
+  "about": "A run of every rule checks every design draft and every model in the repository (EE-762). Question: what does the run check today? Neither: both rules needed a file named by hand, so they were written as rules that could not run. Delete: the list of 59 models whose configs no case covered; each of their configs has a case now. Simplify: a draft is a page of docs/master this branch writes, so nobody names one, and a model's verdict is read from the corpus the canary already runs. Accelerate: TLC runs four configs at once, as the canary does. Automate: the rules' own command does both, and a new model with no case is a finding. The six configs of the staleness and trigger cycle models sat in the folder of another model, whose module TLC then read, so none of them could run; they move beside their own modules.",
   "lines": [
     {
       "paths": "packages/daedalus/src/testing/**",
@@ -21,7 +21,7 @@
     {
       "paths": "packages/daedalus/src/checks/check-draft.ts",
       "verdict": "keep",
-      "why": "Gains --all, which checks every view's README, and every page right beside one, that this branch writes."
+      "why": "Gains --all, which checks every page this branch writes."
     },
     {
       "paths": "packages/daedalus/src/checks/every-draft-test.ts",
