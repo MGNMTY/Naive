@@ -1,0 +1,106 @@
+{
+  "id": "scan-our-own-code",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-31-scan-our-own-code",
+  "decisions": [
+    "EE-729",
+    "EE-730",
+    "EE-732",
+    "EE-794",
+    "EE-795"
+  ],
+  "no_design": "One rule joins the registry the build method already has, a command that starts a program and reads its log, as the two scans before it. It adds no node kind, statechart, record type or layer of a business.",
+  "already_held": [
+    {
+      "source": "B4",
+      "case": "a saved view's rows come back with the view's filter and sort, each row keeping the id, the view's fields and its group_by field",
+      "test": "packages/naive/src/interfaces/tests/views-rows-test.ts"
+    },
+    {
+      "source": "EE-409",
+      "case": "the list of made-up keys only shrinks, read and lowered by the code both scans now share",
+      "test": "packages/daedalus/src/scan/scan-test.ts"
+    }
+  ],
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "Opengrep",
+        "where": "https://github.com/opengrep/opengrep",
+        "outcome": "Adopted, 2.2.0, LGPL 2.1 licence, free. It runs rules of our own."
+      },
+      {
+        "name": "Semgrep's ready-made rules",
+        "where": "https://semgrep.dev/legal/rules-license",
+        "outcome": "Not used: they may not be passed on inside a package, so the rules are written here."
+      }
+    ],
+    "decided": "both",
+    "decided_by": "EE-794"
+  },
+  "outside": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-795",
+        "case": "every rule marks each example it must refuse, and leaves alone each it must",
+        "test": "packages/daedalus/src/scan/code-test.ts"
+      },
+      {
+        "source": "EE-795",
+        "case": "a comment or a file that tells the scanner to pass over a place is not obeyed",
+        "test": "packages/daedalus/src/scan/code-test.ts"
+      },
+      {
+        "source": "EE-732",
+        "case": "each of the 135 patterns is held by a rule, can't occur for a fixed reason, or is on the list of what is owed, and stands in one of them only",
+        "test": "packages/daedalus/src/scan/code-test.ts"
+      },
+      {
+        "source": "EE-730",
+        "case": "a marked place is a finding with its file, its line and what to do, and a listed one is none",
+        "test": "packages/daedalus/src/scan/code-test.ts"
+      },
+      {
+        "source": "EE-409",
+        "case": "the list only shrinks, and --fix never adds a line",
+        "test": "packages/daedalus/src/scan/code-test.ts"
+      },
+      {
+        "source": "EE-795",
+        "case": "only our own code with something to start from is read, and a repository with none starts no scanner",
+        "test": "packages/daedalus/src/scan/code-test.ts"
+      },
+      {
+        "source": "EE-729",
+        "case": "a scan that did not finish is never a clean one",
+        "test": "packages/daedalus/src/scan/code-test.ts"
+      },
+      {
+        "source": "EE-729",
+        "case": "the command runs from the command line and ends with its verdict",
+        "test": "packages/daedalus/src/scan/code-test.ts"
+      },
+      {
+        "source": "EE-732",
+        "case": "a name someone outside sends finds a business inside the workspace only, and a word every object carries is no verb of the API",
+        "test": "packages/naive/src/interfaces/tests/names-from-outside-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/scan/code-test.ts",
+      "packages/naive/src/interfaces/tests/names-from-outside-test.ts"
+    ],
+    "skeleton": "c534be8cdf60ac24a2370fce2221c81bbc001f5c",
+    "frozen": [
+      "packages/daedalus/src/scan/code-test.ts",
+      "packages/naive/src/interfaces/tests/names-from-outside-test.ts"
+    ],
+    "agreed_by": "EE-795"
+  }
+}

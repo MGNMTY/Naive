@@ -462,6 +462,16 @@
       "decision": "EE-794"
     },
     {
+      "name": "opengrep",
+      "kind": "tool",
+      "version": "2.2.0",
+      "purpose": "Reads our code by the rules we write for the weaknesses of the quality measures (packages/daedalus/src/scan/code.ts). LGPL 2.1 licence, free.",
+      "view": "none",
+      "standard": null,
+      "status": "adopted",
+      "decision": "EE-794"
+    },
+    {
       "name": "osv-scanner",
       "kind": "tool",
       "version": "2.8.1",

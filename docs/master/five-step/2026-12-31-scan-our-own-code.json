@@ -1,0 +1,87 @@
+{
+  "id": "2026-12-31-scan-our-own-code",
+  "date": "2026-12-31",
+  "about": "Nothing read our own code for the weaknesses EE-732 names. Question: must we? Yes, Torian agreed the four lists. Delete: the reason 'we don't use that technology', because Daedalus runs elsewhere too. Simplify: one table says what each pattern gets, and the two scans with a list share one list. Accelerate: a file with no word a rule could start from is not read. Automate: the scan runs on every change, and a rule without its examples fails.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/scan/**",
+      "verdict": "add",
+      "why": "The rules, the table of patterns, the command, its lists, tests and README. The list the scan for keys had moves to a file both use."
+    },
+    {
+      "paths": "packages/daedalus/scripts/stack-register.json",
+      "verdict": "keep",
+      "why": "One tool joins."
+    },
+    {
+      "paths": "packages/daedalus/scripts/preflight-baselines.ts",
+      "verdict": "keep",
+      "why": "Registers the two lists."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/**",
+      "verdict": "keep",
+      "why": "One rule joins the registry."
+    },
+    {
+      "paths": "packages/daedalus/corpus/**",
+      "verdict": "keep",
+      "why": "A clean case and a planted fault for the rule."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/shard-seconds.ts",
+      "verdict": "keep",
+      "why": "Plans the new steps' time."
+    },
+    {
+      "paths": "packages/daedalus/README.md",
+      "verdict": "keep",
+      "why": "Names the new scan."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the test and the scan."
+    },
+    {
+      "paths": "docs/decisions/EE-795.json",
+      "verdict": "add",
+      "why": "Which patterns get a rule."
+    },
+    {
+      "paths": "docs/decisions/EE-732.json",
+      "verdict": "keep",
+      "why": "The scanners are chosen and the lists are in the repository, so the sentences that say otherwise go."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/scan-our-own-code.json",
+      "verdict": "add",
+      "why": "The build record."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Says that the two lists are no business records."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/names-from-outside-test.ts",
+      "verdict": "add",
+      "why": "Tests the two places the scan marked that were not safe."
+    },
+    {
+      "paths": "packages/naive/src/records/routes/routes.ts",
+      "verdict": "keep",
+      "why": "A business named by .. was found outside the workspace. It is not any more."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/api/server.ts",
+      "verdict": "keep",
+      "why": "The verbs and a view's fields are looked up by their own names only."
+    },
+    {
+      "paths": "docs/master/roadmap/**",
+      "verdict": "keep",
+      "why": "Every build record is listed by a roadmap item."
+    }
+  ]
+}

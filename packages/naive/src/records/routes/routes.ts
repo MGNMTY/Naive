@@ -365,11 +365,11 @@ export function ventureDir(id: string | null | undefined, workspace: string = de
  */
 export function venturesNamed(id: string, workspace: string = defaultWorkspace()): string[] {
   const idOf = (d: string): string | undefined => { try { return load<Venture>(ventureFile(d, "venture.json")).id; } catch { return basename(d); } };
-  const direct = join(workspace, id);
+  const direct = join(workspace, id), inside = !relative(workspace, direct).startsWith("..");
   const byId = walkVentures(workspace).filter((d) => idOf(d) === id);
-  if (byId.includes(direct) || (!byId.length && isVentureDir(direct))) return [direct];
+  if (byId.includes(direct) || (!byId.length && inside && isVentureDir(direct))) return [direct];
   // The folder is one business and the id is another's: naming either would be a guess.
-  return isVentureDir(direct) ? [direct, ...byId] : byId;
+  return inside && isVentureDir(direct) ? [direct, ...byId] : byId;
 }
 
 /** The ventures under a workspace: id, name, phase, path (the [...venture] segment) and folder. */
