@@ -5,9 +5,9 @@
 //   node packages/daedalus/src/checks/check-draft.ts <file> [--as <view>] [--page] [--json]
 //   node packages/daedalus/src/checks/check-draft.ts --all [--findings]
 //
-//   --all        every design draft in the repository (EE-762): each page of docs/master that differs from the commit
-//                this branch left main at. A page main already holds has had its reading, and the checks on
-//                docs/master go on holding it. The output says how many pages that was.
+//   --all        every design draft in the repository (EE-762): each view's README in docs/master, and each page right
+//                beside one, that differs from the commit this branch left main at. A page main already holds has had
+//                its reading, and the checks on docs/master go on holding it. The output says how many pages that was.
 //   --as <view>  the view the draft lands in: its id (B9), its folder of docs/master, or daedalus/<folder>. A new
 //                view's folder name works too. Links are read from there. Without it, links are not checked, and the
 //                output says so.
@@ -222,7 +222,7 @@ export function pageAt(path: string, folders: readonly string[]): { readonly as:
   return file.includes("/") ? null : { as, page: file !== "README.md" };
 }
 
-/** Every design draft in the repository, checked: the pages of docs/master this branch writes. */
+/** Every design draft in the repository, checked: the views' READMEs in docs/master, and the pages right beside them, that this branch writes. */
 export const checkEveryDraft = Effect.fn("checkEveryDraft")(function* () {
   const p = yield* Process;
   const git = (...args: string[]) => p.run({ feature: "draft", command: "git", args: ["-C", root, ...args] }).pipe(
@@ -261,7 +261,7 @@ export function parseArgs(argv: readonly string[]): { readonly file: string; rea
 if (import.meta.url === startedAs()) {
   const all = Effect.gen(function* () {
     const { drafts, findings } = yield* checkEveryDraft();
-    const says = `${drafts} design draft${drafts === 1 ? "" : "s"} checked: the pages of ${MASTER} that differ from main`;
+    const says = `${drafts} design draft${drafts === 1 ? "" : "s"} checked: the views' READMEs in ${MASTER}, and the pages right beside them, that differ from main`;
     if (process.argv.includes(FINDINGS_FLAG)) console.log(findingsLine(findings, says));
     else for (const line of [...findings.map((f) => `${f.file}: ${f.message}`), says]) console.log(line);
     process.exitCode = findings.length ? 1 : 0;
