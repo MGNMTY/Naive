@@ -1,12 +1,17 @@
 #!/bin/bash
 # Deletes 160 leftover branches of MGNMTY/Naive, agreed on December 30.
-# A branch that has moved since is refused by GitHub and stays.
+# A branch that has moved since stays; one that is already gone is skipped.
 # Run: bash delete-branches.sh
 REMOTE="${1:-https://github.com/MGNMTY/Naive.git}"
 work=$(mktemp -d); cd "$work" || exit 1; git init -q .
-args=(); refs=()
+have=$(git ls-remote --heads "$REMOTE") || exit 1
+[ -n "$have" ] || { echo "GitHub's list of branches can't be read; nothing deleted."; exit 1; }
+args=(); refs=(); gone=0; moved=0
 while read -r sha name; do
   [ -n "$name" ] || continue
+  now=$(echo "$have" | awk -v r="refs/heads/$name" '$2==r{print $1}')
+  [ -n "$now" ] || { gone=$((gone+1)); continue; }
+  [ "$now" = "$sha" ] || { echo "moved, kept: $name"; moved=$((moved+1)); continue; }
   args+=("--force-with-lease=refs/heads/$name:$sha"); refs+=(":refs/heads/$name")
 done <<'LIST'
 d2603cc4897a47de79fe111294a67da17541a576 claude/1-1-1-failure-modes-docs
@@ -177,5 +182,5 @@ while [ $n -lt ${#refs[@]} ]; do
 done
 left=0; now=$(git ls-remote --heads "$REMOTE")
 for r in "${refs[@]}"; do if echo "$now" | cut -f2 | grep -qxF "${r#:}"; then echo "still there: ${r#:refs/heads/}"; left=$((left+1)); fi; done
-echo "$((${#refs[@]}-left)) of ${#refs[@]} branches are gone."
+echo "deleted now: $((${#refs[@]}-left)); gone before: $gone; moved and kept: $moved; still there: $left"
 rm -rf "$work"
