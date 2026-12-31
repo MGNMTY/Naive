@@ -1,0 +1,86 @@
+[
+  {
+    "id": "model-import-request-agent-produces-person-record",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "import-request",
+      "cfg": "AgentProducesPersonRecord.cfg"
+    },
+    "args": [
+      "docs/master/B8-inputs-import-fail-request/models/import-request",
+      "AgentProducesPersonRecord.cfg"
+    ],
+    "about": "import-request/AgentProducesPersonRecord.cfg breaks PersonOnlyPerson. docs/master/B8-inputs-import-fail-request/README.md names it.",
+    "expect": "fail",
+    "says": "breaks PersonOnlyPerson",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-import-request-cycle",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "import-request",
+      "cfg": "Cycle.cfg"
+    },
+    "args": [
+      "docs/master/B8-inputs-import-fail-request/models/import-request",
+      "Cycle.cfg"
+    ],
+    "about": "import-request/Cycle.cfg breaks deadlock. docs/master/B8-inputs-import-fail-request/README.md names it.",
+    "expect": "fail",
+    "says": "breaks deadlock",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-import-request-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "import-request",
+      "cfg": "Design.cfg"
+    },
+    "args": [
+      "docs/master/B8-inputs-import-fail-request/models/import-request",
+      "Design.cfg"
+    ],
+    "about": "import-request/Design.cfg holds. docs/master/B8-inputs-import-fail-request/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-import-request-no-dedupe",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "import-request",
+      "cfg": "NoDedupe.cfg"
+    },
+    "args": [
+      "docs/master/B8-inputs-import-fail-request/models/import-request",
+      "NoDedupe.cfg"
+    ],
+    "about": "import-request/NoDedupe.cfg breaks OneRequest. docs/master/B8-inputs-import-fail-request/README.md names it.",
+    "expect": "fail",
+    "says": "breaks OneRequest",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-import-request-no-lock",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "import-request",
+      "cfg": "NoLock.cfg"
+    },
+    "args": [
+      "docs/master/B8-inputs-import-fail-request/models/import-request",
+      "NoLock.cfg"
+    ],
+    "about": "import-request/NoLock.cfg breaks ProducedWhenReady. docs/master/B8-inputs-import-fail-request/README.md names it.",
+    "expect": "fail",
+    "says": "breaks ProducedWhenReady",
+    "kept_for": "every-model"
+  }
+]

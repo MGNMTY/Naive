@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-30-each-finding-its-own-result",
+  "date": "2026-12-30",
+  "about": "Every written Daedalus check gives a SARIF result for each finding (EE-730). Question: what does the log say today when a check fails? One result for the whole run, so a reader cannot tell one fault from the next. Delete: the rules listed as giving one result for a whole run, all but the five whose check is not written. Simplify: one function prints the findings, sets the exit status and reads the file and line from where a finding's words begin, so no check changes what it finds. Accelerate: nothing runs twice. Automate: a rule whose command does not ask for its findings fails a test. The root rule's command started a module with no entry point, so it passed and read nothing; it reads the root now.",
+  "lines": [
+    {
+      "paths": "packages/effect-base/**",
+      "verdict": "keep",
+      "why": "The shared command-line runner gains the one function that hands findings over."
+    },
+    {
+      "paths": "packages/daedalus/src/**",
+      "verdict": "keep",
+      "why": "The checks hand over their findings, the root rule has an entry point, and the kit drops an address that is no file."
+    },
+    {
+      "paths": "packages/daedalus/scripts/**",
+      "verdict": "keep",
+      "why": "The checks that sit with the scripts hand over their findings."
+    },
+    {
+      "paths": "packages/naive/src/checks/**",
+      "verdict": "keep",
+      "why": "The checks that sit with Naive hand over their findings."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the new test."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/each-finding-its-own-result.json",
+      "verdict": "add",
+      "why": "The build record."
+    },
+    {
+      "paths": "docs/master/roadmap/**",
+      "verdict": "keep",
+      "why": "Every build record is listed by a roadmap item."
+    }
+  ]
+}

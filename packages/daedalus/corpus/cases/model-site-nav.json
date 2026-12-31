@@ -1,0 +1,16 @@
+[
+  {
+    "id": "model-site-nav-site-nav",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "company/site/verification/site-nav",
+      "SiteNav.cfg"
+    ],
+    "about": "site-nav/SiteNav.cfg holds. company/site/verification/site-nav/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  }
+]

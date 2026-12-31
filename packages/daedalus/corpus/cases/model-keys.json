@@ -1,0 +1,108 @@
+[
+  {
+    "id": "model-keys-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "keys",
+      "cfg": "Design.cfg"
+    },
+    "args": [
+      "docs/master/B12-authority-and-threat-model/models/keys",
+      "Design.cfg",
+      "KeyRecovery.tla"
+    ],
+    "about": "keys/Design.cfg holds. docs/master/B12-authority-and-threat-model/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-keys-no-wait",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "keys",
+      "cfg": "NoWait.cfg"
+    },
+    "args": [
+      "docs/master/B12-authority-and-threat-model/models/keys",
+      "NoWait.cfg",
+      "KeyRecovery.tla"
+    ],
+    "about": "keys/NoWait.cfg breaks NoTakeoverBehindFounder. docs/master/B12-authority-and-threat-model/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoTakeoverBehindFounder",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-keys-one-key",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "keys",
+      "cfg": "OneKey.cfg"
+    },
+    "args": [
+      "docs/master/B12-authority-and-threat-model/models/keys",
+      "OneKey.cfg",
+      "KeyRecovery.tla"
+    ],
+    "about": "keys/OneKey.cfg breaks NoLockout. docs/master/B12-authority-and-threat-model/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoLockout",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-keys-open-enrol",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "keys",
+      "cfg": "OpenEnrol.cfg"
+    },
+    "args": [
+      "docs/master/B12-authority-and-threat-model/models/keys",
+      "OpenEnrol.cfg",
+      "KeyRecovery.tla"
+    ],
+    "about": "keys/OpenEnrol.cfg breaks EveryKeySigned. docs/master/B12-authority-and-threat-model/README.md names it.",
+    "expect": "fail",
+    "says": "breaks EveryKeySigned",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-keys-revoke",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "keys",
+      "cfg": "Revoke.cfg"
+    },
+    "args": [
+      "docs/master/B12-authority-and-threat-model/models/keys",
+      "Revoke.cfg",
+      "SessionKey.tla"
+    ],
+    "about": "keys/Revoke.cfg holds. docs/master/B12-authority-and-threat-model/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-keys-stale",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "keys",
+      "cfg": "Stale.cfg"
+    },
+    "args": [
+      "docs/master/B12-authority-and-threat-model/models/keys",
+      "Stale.cfg",
+      "SessionKey.tla"
+    ],
+    "about": "keys/Stale.cfg breaks NoActAfterRevoke. docs/master/B12-authority-and-threat-model/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoActAfterRevoke",
+    "kept_for": "every-model"
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "id": "model-bug-bug-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "bug",
+      "cfg": "Bug-anyone.cfg"
+    },
+    "args": [
+      "docs/master/C2-2-products-apqc-2-0/models/bug",
+      "Bug-anyone.cfg"
+    ],
+    "about": "bug/Bug-anyone.cfg breaks AgentNeverMoves. docs/master/C2-2-products-apqc-2-0/models/bug/README.md names it.",
+    "expect": "fail",
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-bug-bug-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "bug",
+      "cfg": "Bug-design.cfg"
+    },
+    "args": [
+      "docs/master/C2-2-products-apqc-2-0/models/bug",
+      "Bug-design.cfg"
+    ],
+    "about": "bug/Bug-design.cfg holds. docs/master/C2-2-products-apqc-2-0/models/bug/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  }
+]

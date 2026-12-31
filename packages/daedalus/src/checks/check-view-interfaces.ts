@@ -30,7 +30,7 @@ import { join } from "node:path";
 import { Effect, Schema } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { readJson, Files, writeJson } from "../../../effect-base/src/fs.ts";
-import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { describe, handOver, runMain } from "../../../effect-base/src/run.ts";
 import { startedAs } from "../../../effect-base/src/started.ts";
 import { MASTER, readViews, root, viewId, type View } from "./check-design-docs-baseline.ts";
 import { NOT_VIEWS } from "../manifest.ts";
@@ -243,6 +243,7 @@ if (import.meta.url === startedAs()) {
     }
     if (process.argv.includes("--edges")) { console.log(JSON.stringify(r.edges, null, 2)); return; }
     const pairs = Object.values(r.unlinked).reduce((n, tos) => n + tos.length, 0);
+    if (handOver(r.errors, `${r.views} views, ${r.edges.length} declared edges, ${pairs} linked pairs with no edge listed in ${LIST}`)) return;
     if (process.argv.includes("--json")) console.log(JSON.stringify({ views: r.views, edges: r.edges.length, unlinked: pairs, errors: r.errors }, null, 2));
     else {
       console.log(`view interfaces: ${r.views} views, ${r.edges.length} declared edges, ${pairs} linked pairs with no edge; ${r.errors.length ? "findings below" : `all listed in ${LIST}`}`);

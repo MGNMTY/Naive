@@ -21,7 +21,7 @@ import { outsideGraph, ROOT_LIST, RootList, rootErrors } from "./root.ts";
 import { CannotRun } from "../../effect-base/src/errors.ts";
 import { readJson, Files, writeJson } from "../../effect-base/src/fs.ts";
 import { runProcess } from "../../effect-base/src/process.ts";
-import { describe, runMain } from "../../effect-base/src/run.ts";
+import { describe, handOver, runMain } from "../../effect-base/src/run.ts";
 import { startedAs } from "../../effect-base/src/started.ts";
 import { listAt } from "./where.ts";
 
@@ -199,6 +199,7 @@ if (import.meta.url === startedAs()) {
       console.log(`placement: --fix lowered ${LIST} to what still fails; it never adds a line`);
       return;
     }
+    if (handOver(r.errors, `${r.placements.length} modules`)) return;
     const counts = Object.fromEntries(MODULE_ORDER.map((s) => [s, r.placements.filter((p) => p.state === s).length]));
     if (args.includes("--json")) console.log(JSON.stringify({ modules: r.placements.length, counts, errors: r.errors }, null, 2));
     else {

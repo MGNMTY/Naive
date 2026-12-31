@@ -46,6 +46,7 @@ import { localDate, now } from "../platform/clock.ts";
 import { type Register, registersIn } from "./check-document-contents.ts";
 import listed from "./registers-without-sources.json" with { type: "json" };
 import { plain, sourceText } from "./source-text.ts";
+import { FINDINGS_FLAG, findingsLine, foundAt } from "../../../effect-base/src/findings.ts";
 
 const root = new URL("../../../..", import.meta.url).pathname;
 
@@ -366,10 +367,13 @@ const openOne = Effect.fn("openOne")(function* (url: string) {
   return { ok: text !== "", line: text === "" ? `FAIL  ${url} opens, and no text can be read in it` : `pass  ${url} opens and holds ${text.length} letters and digits` };
 });
 
+/** True when what became of this source fails the run. Pure. */
+const failsRun = (x: Read, strict: boolean): boolean => x.problem !== null && (strict || !notOpened(x));
+
 /** What a whole run says, a line for each source it opened and each finding, and the code it ends with. A `strict` run also fails for a source that was not opened. Pure. */
 export const sayRun = (r: { readonly reads: readonly Read[]; readonly findings: readonly string[]; readonly entries: number; readonly registers: number; readonly byHand: number }, strict = false): { readonly lines: readonly string[]; readonly code: 0 | 1 } => {
   const said = [...r.reads.map(sayRead), ...r.findings.map((f) => `FAIL  ${f}`)];
-  if (r.findings.length > 0 || r.reads.some((x) => x.problem !== null && (strict || !notOpened(x)))) return { lines: said, code: 1 };
+  if (r.findings.length > 0 || r.reads.some((x) => failsRun(x, strict))) return { lines: said, code: 1 };
   const closed = r.reads.filter(notOpened).length;
   return { code: 0, lines: [...said,
     ...(closed ? [`note  ${closed} sources could not be read from this machine and are not checked`] : []),
@@ -406,6 +410,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const r = await runMain(checkDocumentSources(root, mode, localDate(now(), "UTC"), all >= 0 ? process.argv[all + 1] : undefined).pipe(Effect.provide(OpenerLive)));
   if (r) {
     const { lines, code } = sayRun(r, mode === "all");
-    endWith(lines, code);
+    if (process.argv.includes(FINDINGS_FLAG)) endWith([findingsLine([...r.reads.filter((x) => failsRun(x, mode === "all")).map(sayRead), ...r.findings].map(foundAt), `${r.entries} rows of ${r.registers} registers`)], code);
+    else endWith(lines, code);
   } else process.exit(1);
 }

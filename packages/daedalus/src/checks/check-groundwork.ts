@@ -19,8 +19,7 @@ import { Clock, Console, Effect, Schema } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { Files, readJson, writeJson } from "../../../effect-base/src/fs.ts";
 import { Process } from "../../../effect-base/src/process.ts";
-import { describe, runMain } from "../../../effect-base/src/run.ts";
-import { startedAs } from "../../../effect-base/src/started.ts";
+import { describe, handOver, runMain } from "../../../effect-base/src/run.ts";
 import { readViews, root } from "./check-design-docs-baseline.ts";
 import { readAllPartitionViews } from "./check-view-sections.ts";
 import { Layer, readDesign, type Design as DesignType } from "../standard/shape.ts";
@@ -28,6 +27,8 @@ import { nearest, type Decided } from "../groundwork/decisions-before.ts";
 import { Before, lacks, statementsIn, type Finding, type Neighbour, type World } from "../groundwork/groundwork.ts";
 import { loadUse } from "../groundwork/run-use.ts";
 import { Recording } from "../groundwork/use.ts";
+import { FINDINGS_FLAG } from "../../../effect-base/src/findings.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 import { listAt } from "../where.ts";
 
 export const BASELINE = listAt("packages/daedalus/src/checks/groundwork.json");
@@ -146,7 +147,7 @@ const printed = (file: string, found: readonly Finding[]): string[] => [`${file}
 if (import.meta.url === startedAs()) {
   await runMain(Effect.gen(function* () {
     const args = process.argv.slice(2), file = args.find((a) => !a.startsWith("--")), back = args.includes("--before");
-    if (args.some((a) => a.startsWith("--") && a !== "--before") || (back && !file) || (file && !file.endsWith(".design.ts")))
+    if (args.some((a) => a.startsWith("--") && a !== "--before" && a !== FINDINGS_FLAG) || (back && !file) || (file && !file.endsWith(".design.ts")))
       return yield* new CannotRun({ message: "usage: node packages/daedalus/src/checks/check-groundwork.ts [<file.design.ts> [--before]]" });
     if (back) {
       const b = yield* lookBack(file!);
@@ -155,6 +156,11 @@ if (import.meta.url === startedAs()) {
       return;
     }
     const e = file ? { files: [relative(root, resolve(file))], listed: 0, views: [] } : yield* every();
+    if (process.argv.includes(FINDINGS_FLAG)) {
+      const each = yield* Effect.forEach(e.files, (f) => Effect.map(checkDesign(join(root, f)), (found) => found.map((x) => ({ message: `${x.rule}: ${x.message}`, file: f }))));
+      handOver([...each.flat(), ...e.views.map((message) => ({ message }))], `${e.files.length} designs`);
+      return;
+    }
     let missing = e.views.length;
     for (const f of e.files) { const found = yield* checkDesign(join(root, f)); missing += found.length; for (const l of printed(f, found)) yield* Console.log(l); }
     for (const v of e.views) yield* Console.log(v);

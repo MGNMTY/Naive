@@ -1,0 +1,35 @@
+[
+  {
+    "id": "model-support-case-support-case-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "support-case",
+      "cfg": "SupportCase-anyone.cfg"
+    },
+    "args": [
+      "docs/master/C2-6-customer-service-apqc-6-0/models/support-case",
+      "SupportCase-anyone.cfg"
+    ],
+    "about": "support-case/SupportCase-anyone.cfg breaks AgentNeverMoves. docs/master/C2-6-customer-service-apqc-6-0/models/support-case/README.md names it.",
+    "expect": "fail",
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-support-case-support-case-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "support-case",
+      "cfg": "SupportCase-design.cfg"
+    },
+    "args": [
+      "docs/master/C2-6-customer-service-apqc-6-0/models/support-case",
+      "SupportCase-design.cfg"
+    ],
+    "about": "support-case/SupportCase-design.cfg holds. docs/master/C2-6-customer-service-apqc-6-0/models/support-case/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  }
+]

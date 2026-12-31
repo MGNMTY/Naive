@@ -8,11 +8,12 @@ import { readJson, Files } from "../../../effect-base/src/fs.ts";
 import { Process } from "../../../effect-base/src/process.ts";
 import { checkConfigManifest, type ManifestFinding } from "../checks/check-config-manifest.ts";
 import { dispatchRule, type Range, rangeProblem, type RuleRunReport } from "../rules/dispatch.ts";
-import { NEEDS, notApplicable } from "../rules/applies.ts";
 import { findRule, listRules, RULES, type RuleFilter } from "../rules/registry.ts";
+import { NEEDS, notApplicable } from "../rules/applies.ts";
 import { INSTALLED } from "../where.ts";
 import { type CouldNotRun, sarifOf } from "../rules/sarif.ts";
 import type { Rule } from "../rules/schema.ts";
+import { checkEveryModel, TLC } from "../testing/every-model.ts";
 import { MANIFEST_PIN, PIN, type ResolvedPin, resolvePinFromObjects } from "../testing/release.ts";
 import pkg from "../../package.json" with { type: "json" };
 import { GitRepoPort } from "./driven.ts";
@@ -95,6 +96,15 @@ export const DaedalusKitLive: Layer.Layer<
       );
     };
 
+    /** A check's words may begin with a name that is no file at the root: a decision's id, or a file that is gone. Only a file that is there is an address in the log; the words keep the name. */
+    const whereThere = Effect.fnUntraced(function* (root: string, report: RuleRunReport) {
+      if (report.findings === undefined) return report;
+      const findings = yield* Effect.forEach(report.findings, (f) =>
+        f.file === undefined || f.file.split("/").includes("..") ? Effect.succeed({ message: f.message })
+          : Effect.map(fs.exists(join(root, f.file)), (there) => (there ? f : { message: f.message })));
+      return { ...report, findings };
+    });
+
     /** Why a rule says nothing about a repository that installed the kit. In the kit's own repository every rule applies. */
     const outOfScope = Effect.fnUntraced(function* (root: string, idOrLocal: string) {
       const rule = INSTALLED ? findRule(idOrLocal) : undefined;
@@ -111,6 +121,7 @@ export const DaedalusKitLive: Layer.Layer<
         ...(why === null ? {} : { notApplicable: why }),
         ...(range === undefined ? {} : { range }),
         inProcess: {
+          [TLC]: (dir) => checkEveryModel(dir).pipe(Effect.provide(repoLayer)),
           "daedalus:config-manifest": (dir) =>
             checkManifestAt(dir).pipe(
               Effect.map((report) => ({
@@ -127,7 +138,10 @@ export const DaedalusKitLive: Layer.Layer<
               })),
             ),
         },
-      }).pipe(Effect.provide(procLayer));
+      }).pipe(
+        Effect.flatMap((report) => (findRule(idOrLocal)?.run._tag === "command" && report.id !== "daedalus:config-manifest" ? whereThere(root, report) : Effect.succeed(report))),
+        Effect.provide(procLayer),
+      );
     });
 
     const checkAllAt = Effect.fn("daedalus.kit.check.all")(function* (root: string, range?: Range) {

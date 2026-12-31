@@ -60,7 +60,7 @@ Ensure every Daedalus check is continuously proved to fire on bad inputs and pas
 
 | Capability | Input | Output | Rule |
 |---|---|---|---|
-| Run the canary corpus | repository tree and `packages/daedalus/corpus/` cases | pass or failing case report | every known-good case must pass, every known-bad case must exit non-zero and print its expected finding, and every model bug config must break its invariant |
+| Run the canary corpus | repository tree and `packages/daedalus/corpus/` cases | pass or failing case report | every known-good case must pass, every known-bad case must exit non-zero and print its expected finding, and every model bug config must break its invariant; a case marked `kept_for` is left to the run over every model |
 | Run the scheduled health run | `main` at pinned release tag, nightly or every 20 merges | GitHub issue plan (open, comment or close) | a check counts as sound only when it passes on `main` and fails on its seeded bad input printing its finding; crashes without the finding count as unhealthy |
 | Cut a Daedalus release | push to `main` carrying a new semver in `packages/daedalus/package.json` | immutable git tag `daedalus-v<version>` | cut once per version when no tag exists yet ([SemVer](ref:semver)) |
 | Select kit provenance per check | pinned release version, check id | `release` or `branch` with reason | runs from the pinned tag worktree when the pin is at or above the check's `since` version; otherwise runs from the branch and logs why |

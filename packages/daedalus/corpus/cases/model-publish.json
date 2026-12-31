@@ -1,0 +1,35 @@
+[
+  {
+    "id": "model-publish-publish",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "publish",
+      "cfg": "Publish.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/publish",
+      "Publish.cfg"
+    ],
+    "about": "publish/Publish.cfg holds. docs/master/B9-documents-and-snapshots/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-publish-publish-no-verify",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "publish",
+      "cfg": "PublishNoVerify.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/publish",
+      "PublishNoVerify.cfg"
+    ],
+    "about": "publish/PublishNoVerify.cfg breaks LiveIsServed. docs/master/B9-documents-and-snapshots/README.md names it.",
+    "expect": "fail",
+    "says": "breaks LiveIsServed",
+    "kept_for": "every-model"
+  }
+]

@@ -1,0 +1,139 @@
+[
+  {
+    "id": "model-recipe-chart",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "recipe",
+      "cfg": "Chart.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/recipe",
+      "Chart.cfg",
+      "Recipe.tla"
+    ],
+    "about": "recipe/Chart.cfg holds. docs/master/B15-programs/models/recipe/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-recipe-landing",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "recipe",
+      "cfg": "Landing.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/recipe",
+      "Landing.cfg"
+    ],
+    "about": "recipe/Landing.cfg holds. docs/master/B15-programs/models/recipe/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-recipe-landing-any-lock",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "recipe",
+      "cfg": "LandingAnyLock.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/recipe",
+      "LandingAnyLock.cfg"
+    ],
+    "about": "recipe/LandingAnyLock.cfg breaks OneAtATime. docs/master/B15-programs/models/recipe/README.md names it.",
+    "expect": "fail",
+    "says": "breaks OneAtATime",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-recipe-landing-no-journal",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "recipe",
+      "cfg": "LandingNoJournal.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/recipe",
+      "LandingNoJournal.cfg"
+    ],
+    "about": "recipe/LandingNoJournal.cfg breaks EveryLiveRecipeIsLogged. docs/master/B15-programs/models/recipe/README.md names it.",
+    "expect": "fail",
+    "says": "breaks EveryLiveRecipeIsLogged",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-recipe-recipe",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "recipe",
+      "cfg": "Recipe.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/recipe",
+      "Recipe.cfg"
+    ],
+    "about": "recipe/Recipe.cfg holds. docs/master/B15-programs/models/recipe/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-recipe-shipped-gate",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "recipe",
+      "cfg": "ShippedGate.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/recipe",
+      "ShippedGate.cfg",
+      "Recipe.tla"
+    ],
+    "about": "recipe/ShippedGate.cfg breaks OnlyAPersonMakesLive. docs/master/B15-programs/models/recipe/README.md names it.",
+    "expect": "fail",
+    "says": "breaks OnlyAPersonMakesLive",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-recipe-shipped-mask",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "recipe",
+      "cfg": "ShippedMask.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/recipe",
+      "ShippedMask.cfg",
+      "Recipe.tla"
+    ],
+    "about": "recipe/ShippedMask.cfg breaks OnlyAPersonMakesLive. docs/master/B15-programs/models/recipe/README.md names it.",
+    "expect": "fail",
+    "says": "breaks OnlyAPersonMakesLive",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-recipe-shipped-rollback",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "recipe",
+      "cfg": "ShippedRollback.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/recipe",
+      "ShippedRollback.cfg",
+      "Recipe.tla"
+    ],
+    "about": "recipe/ShippedRollback.cfg breaks OneOpenRollbackPerLive. docs/master/B15-programs/models/recipe/README.md names it.",
+    "expect": "fail",
+    "says": "breaks OneOpenRollbackPerLive",
+    "kept_for": "every-model"
+  }
+]

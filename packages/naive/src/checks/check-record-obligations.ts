@@ -38,6 +38,7 @@ import { CLASSES, type DataClass, type Known, type Owed, unkept } from "../recor
 import { COMPUTED_ON_READ, isComputedOnRead } from "../records/computed-on-read.ts";
 import { globRegExp, readDataModel } from "../records/index.ts";
 import { isDated, shapeOfRecords } from "../store/postgres/shape/all-tables.ts";
+import { handOver } from "../../../effect-base/src/run.ts";
 import recorded from "./record-obligations.json" with { type: "json" };
 
 /** The counts the baseline names: every obligation a check can read today, and the record types with no class. */
@@ -160,6 +161,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const at = argv.indexOf("--class");
   const only = at >= 0 && at + 1 < argv.length ? argv[at + 1] as DataClass : null;
   runMain((argv.includes("--fix") ? fixed() : checkRecordObligations()).pipe(Effect.map((out) => {
+    if (handOver([...out.failures, ...out.over, ...out.under], `${out.rows.length} record types`)) return;
     const rows = only === null ? out.rows : out.rows.filter((r) => r.data === only);
     if (argv.includes("--json")) {
       console.log(JSON.stringify(only === null ? out : { class: only, rows }, null, 2));

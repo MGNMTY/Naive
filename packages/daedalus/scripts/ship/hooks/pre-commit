@@ -1,0 +1,4 @@
+#!/bin/sh
+# Git runs this before every commit and refuses the commit when it fails: changed code needs a build record that covers it
+# and names its design, or says why it has none (EE-787). It reads git alone and runs no test.
+exec node "$(dirname "$0")/../../preflight.ts" --staged

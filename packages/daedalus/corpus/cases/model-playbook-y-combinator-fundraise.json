@@ -1,0 +1,16 @@
+[
+  {
+    "id": "model-playbook-y-combinator-fundraise-ycfundraise",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "packages/naive/test/verification/cursor/playbook-y-combinator-fundraise",
+      "YCFundraise.cfg"
+    ],
+    "about": "playbook-y-combinator-fundraise/YCFundraise.cfg holds. packages/naive/test/verification/cursor/playbook-y-combinator-fundraise/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  }
+]

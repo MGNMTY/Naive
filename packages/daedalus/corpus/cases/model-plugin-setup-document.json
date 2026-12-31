@@ -1,0 +1,31 @@
+[
+  {
+    "id": "model-plugin-setup-document-document",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/document",
+      "Document.cfg"
+    ],
+    "about": "document/Document.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-plugin-setup-document-document-no-ladder",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "seed"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/document",
+      "DocumentNoLadder.cfg"
+    ],
+    "about": "document/DocumentNoLadder.cfg breaks LadderHolds. No page names it: the case keeps what TLC finds.",
+    "expect": "fail",
+    "says": "breaks LadderHolds",
+    "kept_for": "every-model"
+  }
+]

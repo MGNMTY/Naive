@@ -1,0 +1,101 @@
+[
+  {
+    "id": "model-workflows-as-effect-reason",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "workflows-as-effect",
+      "cfg": "Reason.cfg"
+    },
+    "args": [
+      "docs/master/D3-models-and-ai/models/workflows-as-effect",
+      "Reason.cfg"
+    ],
+    "about": "workflows-as-effect/Reason.cfg holds. docs/master/D3-models-and-ai/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-workflows-as-effect-reason-drop",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "workflows-as-effect",
+      "cfg": "ReasonDrop.cfg"
+    },
+    "args": [
+      "docs/master/D3-models-and-ai/models/workflows-as-effect",
+      "ReasonDrop.cfg"
+    ],
+    "about": "workflows-as-effect/ReasonDrop.cfg breaks EveryRefusalIsSeen. docs/master/D3-models-and-ai/README.md names it.",
+    "expect": "fail",
+    "says": "breaks EveryRefusalIsSeen",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-workflows-as-effect-run",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "workflows-as-effect",
+      "cfg": "Run.cfg"
+    },
+    "args": [
+      "docs/master/D3-models-and-ai/models/workflows-as-effect",
+      "Run.cfg"
+    ],
+    "about": "workflows-as-effect/Run.cfg holds. docs/master/D3-models-and-ai/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-workflows-as-effect-run-no-check",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "workflows-as-effect",
+      "cfg": "RunNoCheck.cfg"
+    },
+    "args": [
+      "docs/master/D3-models-and-ai/models/workflows-as-effect",
+      "RunNoCheck.cfg"
+    ],
+    "about": "workflows-as-effect/RunNoCheck.cfg breaks AgentStartsOnce. docs/master/D3-models-and-ai/README.md names it.",
+    "expect": "fail",
+    "says": "breaks AgentStartsOnce",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-workflows-as-effect-run-plus",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "workflows-as-effect",
+      "cfg": "RunPlus.cfg"
+    },
+    "args": [
+      "docs/master/D3-models-and-ai/models/workflows-as-effect",
+      "RunPlus.cfg"
+    ],
+    "about": "workflows-as-effect/RunPlus.cfg holds. docs/master/D3-models-and-ai/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-workflows-as-effect-run-plus-no-key",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "workflows-as-effect",
+      "cfg": "RunPlusNoKey.cfg"
+    },
+    "args": [
+      "docs/master/D3-models-and-ai/models/workflows-as-effect",
+      "RunPlusNoKey.cfg"
+    ],
+    "about": "workflows-as-effect/RunPlusNoKey.cfg breaks OneChildPerStep. docs/master/D3-models-and-ai/README.md names it.",
+    "expect": "fail",
+    "says": "breaks OneChildPerStep",
+    "kept_for": "every-model"
+  }
+]

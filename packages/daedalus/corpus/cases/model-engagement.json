@@ -1,0 +1,69 @@
+[
+  {
+    "id": "model-engagement-engagement",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "engagement",
+      "cfg": "Engagement.cfg"
+    },
+    "args": [
+      "docs/master/C3-relationships-stakeholder-profiles-and-the-engagem/models/engagement",
+      "Engagement.cfg"
+    ],
+    "about": "engagement/Engagement.cfg holds. docs/master/C3-relationships-stakeholder-profiles-and-the-engagem/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-engagement-engagement-in-memory",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "engagement",
+      "cfg": "EngagementInMemory.cfg"
+    },
+    "args": [
+      "docs/master/C3-relationships-stakeholder-profiles-and-the-engagem/models/engagement",
+      "EngagementInMemory.cfg"
+    ],
+    "about": "engagement/EngagementInMemory.cfg breaks NoStartBeforeFactors. docs/master/C3-relationships-stakeholder-profiles-and-the-engagem/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoStartBeforeFactors",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-engagement-engagement-retry-decline",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "engagement",
+      "cfg": "EngagementRetryDecline.cfg"
+    },
+    "args": [
+      "docs/master/C3-relationships-stakeholder-profiles-and-the-engagem/models/engagement",
+      "EngagementRetryDecline.cfg"
+    ],
+    "about": "engagement/EngagementRetryDecline.cfg breaks NoStartAfterDecline. docs/master/C3-relationships-stakeholder-profiles-and-the-engagem/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoStartAfterDecline",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-engagement-engagement-spacing-only",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "engagement",
+      "cfg": "EngagementSpacingOnly.cfg"
+    },
+    "args": [
+      "docs/master/C3-relationships-stakeholder-profiles-and-the-engagem/models/engagement",
+      "EngagementSpacingOnly.cfg"
+    ],
+    "about": "engagement/EngagementSpacingOnly.cfg breaks NoStartBeforeFactors. docs/master/C3-relationships-stakeholder-profiles-and-the-engagem/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoStartBeforeFactors",
+    "kept_for": "every-model"
+  }
+]

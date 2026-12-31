@@ -27,7 +27,7 @@
 import { Effect } from "effect";
 import { CannotRun } from "../../effect-base/src/errors.ts";
 import { runProcess } from "../../effect-base/src/process.ts";
-import { runMain } from "../../effect-base/src/run.ts";
+import { handOver, runMain } from "../../effect-base/src/run.ts";
 import { startedAs } from "../../effect-base/src/started.ts";
 import { mainRef } from "../../effect-base/src/main-ref.ts";
 import { INSTALLED, listAt, repository } from "../src/where.ts";
@@ -351,6 +351,7 @@ if (import.meta.url === startedAs()) {
   if (ri >= 0 && args[ri + 1]) ROOT = args[ri + 1];
   await runMain(Effect.gen(function* () {
     const findings = yield* checkBaselines(i >= 0 ? args[i + 1] : yield* mainRef(ROOT), head);
+    if (handOver(findings, `${BASELINES.length} baselines registered`)) return;
     if (args.includes("--json")) console.log(JSON.stringify({ baselines: BASELINES.length, findings }, null, 2));
     else console.log(findings.length ? `baselines: ${findings.length} findings\n${findings.map((f) => `  ${f}`).join("\n")}` : `baselines: ${BASELINES.length} registered, none unregistered, none grew outside an upgrade, a signed baseline reset or a rule new in the change`);
     if (findings.length) process.exitCode = 1;

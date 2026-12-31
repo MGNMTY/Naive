@@ -1,0 +1,205 @@
+[
+  {
+    "id": "model-workflow-run-concurrent",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "workflow-run",
+      "cfg": "Concurrent.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/workflow-run",
+      "Concurrent.cfg",
+      "WorkflowRun.tla"
+    ],
+    "about": "workflow-run/Concurrent.cfg breaks OneProcessPerRun. docs/master/B15-programs/README.md names it.",
+    "expect": "fail",
+    "says": "breaks OneProcessPerRun",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-workflow-run-concurrent-claimed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "workflow-run",
+      "cfg": "ConcurrentClaimed.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/workflow-run",
+      "ConcurrentClaimed.cfg",
+      "WorkflowRun.tla"
+    ],
+    "about": "workflow-run/ConcurrentClaimed.cfg holds. docs/master/B15-programs/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-workflow-run-concurrent-claimed-crash",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "workflow-run",
+      "cfg": "ConcurrentClaimedCrash.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/workflow-run",
+      "ConcurrentClaimedCrash.cfg",
+      "WorkflowRun.tla"
+    ],
+    "about": "workflow-run/ConcurrentClaimedCrash.cfg holds. docs/master/B15-programs/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-workflow-run-concurrent-durable",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "workflow-run",
+      "cfg": "ConcurrentDurable.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/workflow-run",
+      "ConcurrentDurable.cfg",
+      "WorkflowRun.tla"
+    ],
+    "about": "workflow-run/ConcurrentDurable.cfg breaks OneProcessPerRun. docs/master/B15-programs/README.md names it.",
+    "expect": "fail",
+    "says": "breaks OneProcessPerRun",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-workflow-run-concurrent-durable-claimed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "workflow-run",
+      "cfg": "ConcurrentDurableClaimed.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/workflow-run",
+      "ConcurrentDurableClaimed.cfg",
+      "WorkflowRun.tla"
+    ],
+    "about": "workflow-run/ConcurrentDurableClaimed.cfg holds. docs/master/B15-programs/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-workflow-run-workflow-run",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "workflow-run",
+      "cfg": "WorkflowRun.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/workflow-run",
+      "WorkflowRun.cfg"
+    ],
+    "about": "workflow-run/WorkflowRun.cfg breaks HonestRunVerifies. docs/master/B15-programs/README.md names it.",
+    "expect": "fail",
+    "says": "breaks HonestRunVerifies",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-workflow-run-workflow-run-fixed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "workflow-run",
+      "cfg": "WorkflowRunFixed.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/workflow-run",
+      "WorkflowRunFixed.cfg"
+    ],
+    "about": "workflow-run/WorkflowRunFixed.cfg holds. docs/master/B15-programs/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-workflow-run-workflow-wait",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "workflow-run",
+      "cfg": "WorkflowWait.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/workflow-run",
+      "WorkflowWait.cfg"
+    ],
+    "about": "workflow-run/WorkflowWait.cfg holds. docs/master/B15-programs/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-workflow-run-workflow-wait-durable",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "workflow-run",
+      "cfg": "WorkflowWaitDurable.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/workflow-run",
+      "WorkflowWaitDurable.cfg"
+    ],
+    "about": "workflow-run/WorkflowWaitDurable.cfg holds. docs/master/B15-programs/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-workflow-run-workflow-wait-no-answer-first",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "workflow-run",
+      "cfg": "WorkflowWaitNoAnswerFirst.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/workflow-run",
+      "WorkflowWaitNoAnswerFirst.cfg"
+    ],
+    "about": "workflow-run/WorkflowWaitNoAnswerFirst.cfg breaks NeverWaitsOnAnAnsweredPerson. docs/master/B15-programs/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NeverWaitsOnAnAnsweredPerson",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-workflow-run-workflow-wait-old-reply",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "workflow-run",
+      "cfg": "WorkflowWaitOldReply.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/workflow-run",
+      "WorkflowWaitOldReply.cfg"
+    ],
+    "about": "workflow-run/WorkflowWaitOldReply.cfg breaks NeverWaitsOnAnAnsweredPerson. docs/master/B15-programs/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NeverWaitsOnAnAnsweredPerson",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-workflow-run-workflow-wait-skip",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "workflow-run",
+      "cfg": "WorkflowWaitSkip.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/workflow-run",
+      "WorkflowWaitSkip.cfg"
+    ],
+    "about": "workflow-run/WorkflowWaitSkip.cfg breaks PersonSettlesTheirStep. docs/master/B15-programs/README.md names it.",
+    "expect": "fail",
+    "says": "breaks PersonSettlesTheirStep",
+    "kept_for": "every-model"
+  }
+]

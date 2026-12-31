@@ -1,0 +1,207 @@
+[
+  {
+    "id": "model-box-lifecycle-box-anysender",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-lifecycle",
+      "cfg": "Box-anysender.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/box-lifecycle",
+      "Box-anysender.cfg"
+    ],
+    "about": "box-lifecycle/Box-anysender.cfg breaks PersonActsArePersons. docs/master/D13-hosted-platform/README.md names it.",
+    "expect": "fail",
+    "says": "breaks PersonActsArePersons",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-box-lifecycle-box-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-lifecycle",
+      "cfg": "Box-design.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/box-lifecycle",
+      "Box-design.cfg"
+    ],
+    "about": "box-lifecycle/Box-design.cfg holds. docs/master/D13-hosted-platform/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-box-lifecycle-box-nograce",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-lifecycle",
+      "cfg": "Box-nograce.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/box-lifecycle",
+      "Box-nograce.cfg"
+    ],
+    "about": "box-lifecycle/Box-nograce.cfg breaks DeletedAfterGrace. docs/master/D13-hosted-platform/README.md names it.",
+    "expect": "fail",
+    "says": "breaks DeletedAfterGrace",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-box-lifecycle-box-oldexport",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-lifecycle",
+      "cfg": "Box-oldexport.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/box-lifecycle",
+      "Box-oldexport.cfg"
+    ],
+    "about": "box-lifecycle/Box-oldexport.cfg breaks FinalArchiveBeforeDelete. docs/master/D13-hosted-platform/README.md names it.",
+    "expect": "fail",
+    "says": "breaks FinalArchiveBeforeDelete",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-box-lifecycle-folder-import-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-lifecycle",
+      "cfg": "FolderImport-design.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/box-lifecycle",
+      "FolderImport-design.cfg"
+    ],
+    "about": "box-lifecycle/FolderImport-design.cfg holds. No page names it: the case keeps what TLC finds.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-box-lifecycle-folder-import-nocheck",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-lifecycle",
+      "cfg": "FolderImport-nocheck.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/box-lifecycle",
+      "FolderImport-nocheck.cfg"
+    ],
+    "about": "box-lifecycle/FolderImport-nocheck.cfg breaks NoIllegalState. docs/master/D13-hosted-platform/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoIllegalState",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-box-lifecycle-folder-import-nosign",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-lifecycle",
+      "cfg": "FolderImport-nosign.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/box-lifecycle",
+      "FolderImport-nosign.cfg"
+    ],
+    "about": "box-lifecycle/FolderImport-nosign.cfg breaks ApprovedIsSigned. docs/master/D13-hosted-platform/README.md names it.",
+    "expect": "fail",
+    "says": "breaks ApprovedIsSigned",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-box-lifecycle-folder-import-twoway",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-lifecycle",
+      "cfg": "FolderImport-twoway.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/box-lifecycle",
+      "FolderImport-twoway.cfg"
+    ],
+    "about": "box-lifecycle/FolderImport-twoway.cfg breaks NoLostBoxWrite. docs/master/D13-hosted-platform/README.md names it.",
+    "expect": "fail",
+    "says": "breaks NoLostBoxWrite",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-box-lifecycle-deleteall",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-lifecycle",
+      "cfg": "deleteall.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/box-lifecycle",
+      "deleteall.cfg",
+      "BoxLifecycleDO.tla"
+    ],
+    "about": "box-lifecycle/deleteall.cfg breaks DeletedIsUnreadable. docs/master/D13-hosted-platform/README.md names it.",
+    "expect": "fail",
+    "says": "breaks DeletedIsUnreadable",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-box-lifecycle-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-lifecycle",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/box-lifecycle",
+      "design.cfg",
+      "BoxLifecycleDO.tla"
+    ],
+    "about": "box-lifecycle/design.cfg holds. docs/master/D13-hosted-platform/README.md names it.",
+    "expect": "pass",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-box-lifecycle-keyinpitr",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-lifecycle",
+      "cfg": "keyinpitr.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/box-lifecycle",
+      "keyinpitr.cfg",
+      "BoxLifecycleDO.tla"
+    ],
+    "about": "box-lifecycle/keyinpitr.cfg breaks DeletedIsUnreadable. docs/master/D13-hosted-platform/README.md names it.",
+    "expect": "fail",
+    "says": "breaks DeletedIsUnreadable",
+    "kept_for": "every-model"
+  },
+  {
+    "id": "model-box-lifecycle-noexport",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-lifecycle",
+      "cfg": "noexport.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/box-lifecycle",
+      "noexport.cfg",
+      "BoxLifecycleDO.tla"
+    ],
+    "about": "box-lifecycle/noexport.cfg breaks ExportBeforeDelete. docs/master/D13-hosted-platform/README.md names it.",
+    "expect": "fail",
+    "says": "breaks ExportBeforeDelete",
+    "kept_for": "every-model"
+  }
+]
