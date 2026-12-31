@@ -265,6 +265,27 @@ const git = Effect.fn("baselines.git")(function* (args: readonly string[]) {
   return r.stdout;
 });
 
+/** The files at `paths` on `ref`, by path, read by one git process: one process for each file took minutes. A path `ref` does not hold is left out. */
+const filesAt = Effect.fn("baselines.filesAt")(function* (ref: string, paths: readonly string[]) {
+  const out = new Map<string, string>();
+  if (paths.length === 0) return out;
+  const args = ["cat-file", "--batch"];
+  const r = yield* runProcess({ feature: "preflight", command: "git", args, cwd: ROOT, input: `${paths.map((p) => `${ref}:${p}`).join("\n")}\n` });
+  if (r.status !== 0) return yield* new CannotRun({ message: `git ${args.join(" ")}: ${r.stderr.trim()}` });
+  // Each object is "<oid> <type> <size>\n<contents>\n" and its size counts bytes. One that is not there is "<name> missing\n".
+  const bytes = Buffer.from(r.stdout, "utf8");
+  let at = 0;
+  for (const path of paths) {
+    const end = bytes.indexOf(0x0a, at), header = end < 0 ? "" : bytes.subarray(at, end).toString("utf8");
+    if (header === `${ref}:${path} missing`) { at = end + 1; continue; }
+    const size = Number(header.split(" ")[2]);
+    if (end < 0 || !Number.isInteger(size)) return yield* new CannotRun({ message: `git ${args.join(" ")} did not answer for ${path} at ${ref}: ${header}` });
+    out.set(path, bytes.subarray(end + 1, end + 1 + size).toString("utf8"));
+    at = end + 1 + size + 1;
+  }
+  return out;
+});
+
 const parse = (text: string): unknown => { try { return JSON.parse(text); } catch { return undefined; } };
 
 /** The tree of `head` joined with `base`, by the base's own merge attributes, or `head` itself when they conflict: then the branch has to join main anyway, and is judged as it is. */
@@ -287,29 +308,27 @@ export const checkBaselines = Effect.fn("checkBaselines")(function* (base: strin
   const registered = new Set(BASELINES.map((x) => x.file));
   const dirs = BASELINES.map((x) => x.file).filter((f) => f.endsWith("/"));
   const sums = new Map<string, { base: number | null; head: number }>();
-  for (const path of files) {
-    const dir = dirs.find((d) => path.startsWith(d));
+  const dirOf = (path: string) => dirs.find((d) => path.startsWith(d));
+  const read = files.filter((path) => dirOf(path) !== undefined || registered.has(path) || /\/(checks|scripts|src|engine|platform|metamodel|site)\/|^docs\/master\/[^/]+\.json$/.test(path));
+  const headTexts = yield* filesAt(head, read);
+  const at = new Map(read.map((path) => [path, parse(headTexts.get(path) ?? "")] as const));
+  const counted = read.filter((path) => dirOf(path) !== undefined || registered.has(path) || (looksLikeBaseline(path, at.get(path)) && held.has(path)));
+  const baseTexts = yield* filesAt(base, counted);
+  for (const path of counted) {
+    const whole = at.get(path), onBase = parse(baseTexts.get(path) ?? "");
+    const dir = dirOf(path);
     if (dir !== undefined) {
-      const at = parse(yield* git(["show", `${head}:${path}`]).pipe(Effect.orElseSucceed(() => "")));
       const acc = sums.get(dir) ?? { base: 0, head: 0 };
-      acc.head += at === undefined ? 0 : listSize(at);
-      const before = yield* git(["show", `${base}:${path}`]).pipe(Effect.map(parse), Effect.option);
-      if (before._tag === "Some" && before.value !== undefined && acc.base !== null) acc.base += listSize(before.value);
+      acc.head += whole === undefined ? 0 : listSize(whole);
+      if (onBase !== undefined && acc.base !== null) acc.base += listSize(onBase);
       sums.set(dir, acc);
       continue;
     }
-    const quick = registered.has(path) || /\/(checks|scripts|src|engine|platform|metamodel|site)\/|^docs\/master\/[^/]+\.json$/.test(path);
-    if (!quick) continue;
-    const whole = parse(yield* git(["show", `${head}:${path}`]).pipe(Effect.orElseSucceed(() => "")));
-    const baseline = looksLikeBaseline(path, whole);
-    if (!registered.has(path) && (!baseline || !held.has(path))) continue;
-    const before = yield* git(["show", `${base}:${path}`]).pipe(Effect.map(parse), Effect.option);
-    const onBase = before._tag === "Some" ? before.value : undefined;
     const entry = BASELINES.find((x) => x.file === path), order = entry?.moves;
     // With no registry on the base there is nothing to tell a new entry from an old one, so every entry counts.
     const names = entry?.namedIn === undefined ? "" : yield* git(["show", `${base}:${entry.namedIn}`]).pipe(Effect.orElseSucceed(() => ""));
-    const at = names === "" ? whole : withoutNew(names, order ?? [], onBase, whole);
-    seen.push({ path, baseline, base: onBase === undefined ? null : listSize(onBase), head: at === undefined ? null : listSize(at), ...(order && onBase !== undefined ? { moves: moveProblems(order, onBase, at) } : {}) });
+    const now = names === "" ? whole : withoutNew(names, order ?? [], onBase, whole);
+    seen.push({ path, baseline: looksLikeBaseline(path, whole), base: onBase === undefined ? null : listSize(onBase), head: now === undefined ? null : listSize(now), ...(order && onBase !== undefined ? { moves: moveProblems(order, onBase, now) } : {}) });
   }
   for (const dir of dirs) {
     const acc = sums.get(dir);

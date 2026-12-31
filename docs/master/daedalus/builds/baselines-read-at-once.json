@@ -45,7 +45,7 @@
     "acceptance": [
       "packages/daedalus/scripts/preflight-baselines-at-once-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "5ba02dee2f362097780107dc0f0d154ab28fe3bd",
     "frozen": [
       "packages/daedalus/scripts/preflight-baselines-at-once-test.ts"
     ],
