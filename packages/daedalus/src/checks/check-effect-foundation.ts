@@ -8,7 +8,7 @@
 //   node packages/daedalus/src/checks/check-effect-foundation.ts --json     the counts and the findings as JSON
 //   node packages/daedalus/src/checks/check-effect-foundation.ts --fix      lower the baseline to what the code holds now
 //
-// What it reads: every .ts, .mjs and .cjs file under the folders in SCOPE (packages/daedalus/src/checks, packages/naive/src,
+// What it reads: every .ts, .mjs and .cjs file under the folders in SCOPE (packages/daedalus/src, packages/effect-base/src, packages/statechart/src, packages/naive/src,
 // packages/naive/frameworks, packages/naive/importers, packages/daedalus/scripts, scripts).
 // Tests, step definitions, fixtures, examples, declaration files, node_modules and dist are left out, and so is
 // tools/repos/, the vendored reference, which is outside the scope. Each file is parsed with TypeScript, so a pattern inside
@@ -44,7 +44,7 @@ import { listAt, repository } from "../where.ts";
 /** The baseline: how much of each pattern each file still holds. It may only shrink. */
 export const BASELINE = listAt("packages/daedalus/src/checks/effect-foundation.json");
 /** The folders whose code must be Effect. */
-export const SCOPE: readonly string[] = ["packages/daedalus/src/checks", "packages/effect-base/src", "packages/statechart/src", "packages/daedalus/src/ports", "packages/naive/src", "packages/naive/frameworks", "packages/naive/importers", "packages/daedalus/scripts", "scripts"];
+export const SCOPE: readonly string[] = ["packages/daedalus/src", "packages/effect-base/src", "packages/statechart/src", "packages/naive/src", "packages/naive/frameworks", "packages/naive/importers", "packages/daedalus/scripts", "scripts"];
 /** Where a program begins, so running an effect and printing there is the design, with the reason each one is an edge. */
 export const ENTRY_POINTS: Readonly<Record<string, string>> = {
   "packages/naive/src/interfaces/cli": "the CLI: one process per command",
@@ -55,6 +55,9 @@ export const ENTRY_POINTS: Readonly<Record<string, string>> = {
   "packages/daedalus/src/ports/cli.ts": "Daedalus CLI driving port (EE-392, EE-477)",
   "packages/daedalus/src/ports/mcp.ts": "Daedalus MCP stdio driving port (EE-392, EE-425)",
   "packages/daedalus/src/ports/http.ts": "Daedalus local HTTP driving port (EE-392, EE-428)",
+  "packages/daedalus/src/done/cli.ts": "the command that says whether an item is done",
+  "packages/daedalus/src/migrations/cli.ts": "the command that applies a release's migrations",
+  "packages/daedalus/src/testing/cli.ts": "the canary and the health run (EE-359)",
   "scripts": "this repository's own tooling, each script run as a command",
   "packages/daedalus/scripts": "the build kit's own command-line tools, each run as a command",
   "packages/naive/importers": "the product data importers and generators, each run as a command",

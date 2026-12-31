@@ -138,104 +138,102 @@ export function hasGapHuntConceptFamilies(text: string): boolean {
  * Loads all registered work instructions from disk via Files, verifies non-empty prompt text
  * and gap-hunt's concept-families coverage, computes sha256 versions, and builds an immutable PromptBundle.
  */
-export const loadPromptBundle = (
+export const loadPromptBundle = Effect.fn("daedalus.loadPromptBundle")(function* (
   repoRoot: string,
   options?: {
     readonly specs?: readonly WorkInstructionSpec[];
     readonly daedalusVersion?: string;
     readonly pstackVersion?: string;
   },
-): Effect.Effect<PromptBundle, IoError | NotFound | Refused, "kernel/Files"> =>
-  Effect.gen(function* () {
-    const fs = yield* Files;
-    const specs = options?.specs ?? WORK_INSTRUCTION_SPECS;
-    const daedalusVersion = options?.daedalusVersion ?? DEFAULT_DAEDALUS_VERSION;
-    const pstackVersion = options?.pstackVersion ?? DEFAULT_PSTACK_VERSION;
+): Effect.fn.Return<PromptBundle, IoError | NotFound | Refused, "kernel/Files"> {
+  const fs = yield* Files;
+  const specs = options?.specs ?? WORK_INSTRUCTION_SPECS;
+  const daedalusVersion = options?.daedalusVersion ?? DEFAULT_DAEDALUS_VERSION;
+  const pstackVersion = options?.pstackVersion ?? DEFAULT_PSTACK_VERSION;
 
-    const orphans = findOrphanInstructions(specs);
-    if (orphans.length > 0) {
+  const orphans = findOrphanInstructions(specs);
+  if (orphans.length > 0) {
+    return yield* Effect.fail(
+      new Refused({
+        rule: "EE-447:orphan-work-instruction",
+        message: `Work instruction(s) declared by no stage: ${orphans.join(", ")}`,
+      }),
+    );
+  }
+
+  const loadedList: LoadedWorkInstruction[] = [];
+  const instructions: Record<string, LoadedWorkInstruction> = {};
+
+  for (const spec of specs) {
+    const fullPath = join(repoRoot, WORK_INSTRUCTIONS_DIR, spec.file);
+    const exists = yield* fs.exists(fullPath);
+    if (!exists) {
+      return yield* Effect.fail(new NotFound({ what: `work instruction ${spec.id}`, path: fullPath }));
+    }
+    const text = yield* fs.readText(fullPath);
+    if (text.trim().length === 0) {
       return yield* Effect.fail(
         new Refused({
-          rule: "EE-447:orphan-work-instruction",
-          message: `Work instruction(s) declared by no stage: ${orphans.join(", ")}`,
+          rule: "EE-413:empty-work-instruction",
+          message: `Work instruction ${spec.id} at ${fullPath} is empty`,
         }),
       );
     }
-
-    const loadedList: LoadedWorkInstruction[] = [];
-    const instructions: Record<string, LoadedWorkInstruction> = {};
-
-    for (const spec of specs) {
-      const fullPath = join(repoRoot, WORK_INSTRUCTIONS_DIR, spec.file);
-      const exists = yield* fs.exists(fullPath);
-      if (!exists) {
-        return yield* Effect.fail(new NotFound({ what: `work instruction ${spec.id}`, path: fullPath }));
-      }
-      const text = yield* fs.readText(fullPath);
-      if (text.trim().length === 0) {
-        return yield* Effect.fail(
-          new Refused({
-            rule: "EE-413:empty-work-instruction",
-            message: `Work instruction ${spec.id} at ${fullPath} is empty`,
-          }),
-        );
-      }
-      if (spec.id === "gap-hunt" && !hasGapHuntConceptFamilies(text)) {
-        return yield* Effect.fail(
-          new Refused({
-            rule: "EE-413:gap-hunt-concept-families",
-            message: "gap-hunt work instruction must include the concept families step",
-          }),
-        );
-      }
-      const loaded: LoadedWorkInstruction = {
-        ...spec,
-        version: sha256Text(text),
-        text,
-      };
-      loadedList.push(loaded);
-      instructions[spec.id] = loaded;
+    if (spec.id === "gap-hunt" && !hasGapHuntConceptFamilies(text)) {
+      return yield* Effect.fail(
+        new Refused({
+          rule: "EE-413:gap-hunt-concept-families",
+          message: "gap-hunt work instruction must include the concept families step",
+        }),
+      );
     }
-
-    const bundleHash = computeBundleHash(loadedList, pstackVersion);
-    return {
-      daedalusVersion,
-      pstackVersion,
-      bundleHash,
-      instructions,
+    const loaded: LoadedWorkInstruction = {
+      ...spec,
+      version: sha256Text(text),
+      text,
     };
-  });
+    loadedList.push(loaded);
+    instructions[spec.id] = loaded;
+  }
+
+  const bundleHash = computeBundleHash(loadedList, pstackVersion);
+  return {
+    daedalusVersion,
+    pstackVersion,
+    bundleHash,
+    instructions,
+  };
+});
 
 /**
  * Strictly resolves a work instruction from a pinned PromptBundle, refusing mid-run hash drift
  * or missing instructions (MethodRun.tla PinnedInstructionsImmutable).
  */
-export const resolvePinnedPrompt = (
+export const resolvePinnedPrompt = Effect.fn("daedalus.resolvePinnedPrompt")(function* (
   bundle: PromptBundle,
   id: string,
   expectedBundleHash: string,
   expectedInstructionVersion?: string,
-): Effect.Effect<LoadedWorkInstruction, NotFound | Refused> =>
-  Effect.gen(function* () {
-    if (bundle.bundleHash !== expectedBundleHash) {
-      return yield* Effect.fail(
-        new Refused({
-          rule: "EE-413:pinned-instruction-drift",
-          message: `Prompt bundle hash ${bundle.bundleHash} does not match pinned run hash ${expectedBundleHash}`,
-        }),
-      );
-    }
-    const entry = bundle.instructions[id];
-    if (!entry) {
-      return yield* Effect.fail(new NotFound({ what: `pinned work instruction ${id}` }));
-    }
-    if (expectedInstructionVersion !== undefined && entry.version !== expectedInstructionVersion) {
-      return yield* Effect.fail(
-        new Refused({
-          rule: "EE-413:pinned-instruction-drift",
-          message: `Work instruction ${id} version ${entry.version} does not match pinned version ${expectedInstructionVersion}`,
-        }),
-      );
-    }
-    return entry;
-  });
+): Effect.fn.Return<LoadedWorkInstruction, NotFound | Refused> {
+  if (bundle.bundleHash !== expectedBundleHash) {
+    return yield* Effect.fail(
+      new Refused({
+        rule: "EE-413:pinned-instruction-drift",
+        message: `Prompt bundle hash ${bundle.bundleHash} does not match pinned run hash ${expectedBundleHash}`,
+      }),
+    );
+  }
+  const entry = bundle.instructions[id];
+  if (!entry) {
+    return yield* Effect.fail(new NotFound({ what: `pinned work instruction ${id}` }));
+  }
+  if (expectedInstructionVersion !== undefined && entry.version !== expectedInstructionVersion) {
+    return yield* Effect.fail(
+      new Refused({
+        rule: "EE-413:pinned-instruction-drift",
+        message: `Work instruction ${id} version ${entry.version} does not match pinned version ${expectedInstructionVersion}`,
+      }),
+    );
+  }
+  return entry;
+});

@@ -153,10 +153,12 @@ if (changed.some((f) => under(f, "docs/master", "docs/debt/not-built"))) {
 }
 
 // A check that reads every source file of a scope names no path a step could match: the Effect foundation check
-// reads SCOPE in packages/daedalus/src/checks/check-effect-foundation.ts, which these paths must stay in step with.
+// reads SCOPE in packages/daedalus/src/checks/check-effect-foundation.ts. effect-reads-daedalus-test.ts holds this copy to it.
+const effectScope = ["packages/daedalus/src", "packages/effect-base/src", "packages/statechart/src", "packages/naive/src", "packages/naive/frameworks", "packages/naive/importers", "packages/daedalus/scripts", "scripts"];
 const effectFoundation = "packages/daedalus/src/checks/check-effect-foundation.ts";
-if (changed.some((f) => code(f) && under(f, "packages/daedalus/src/checks", "packages/naive/src", "packages/naive/importers", "packages/naive/frameworks", "packages/daedalus/scripts", "scripts"))) {
+for (const f of changed) if (code(f) && under(f, ...effectScope)) {
   for (const step of steps) if (step[2][0] === effectFoundation) add(step);
+  break;
 }
 
 // A test that lists every checker in its folder fails when one is added, renamed or removed, yet names no new file:

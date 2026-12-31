@@ -47,71 +47,65 @@ const AcceptancesFile = Schema.Struct({
 const cannot = (what: string) => (e: Parameters<typeof describe>[0]) =>
   new CannotRun({ message: `${what}: ${describe(e)}`, cause: e });
 
-function readOptionalJson<A>(
+const readOptionalJson = Effect.fnUntraced(function* <A>(
   path: string,
   schema: Schema.Decoder<A, never>,
-): Effect.Effect<A | null, CannotRun, "kernel/Files"> {
-  return Effect.gen(function* () {
-    const fs = yield* Files;
-    if (!(yield* fs.exists(path))) return null;
-    const raw = yield* readJson(path).pipe(Effect.mapError(cannot(path)));
-    return yield* Schema.decodeUnknownEffect(schema)(raw).pipe(
-      Effect.mapError((e) => new CannotRun({ message: `${path}: ${e.message}`, cause: e })),
+): Effect.fn.Return<A | null, CannotRun, "kernel/Files"> {
+  const fs = yield* Files;
+  if (!(yield* fs.exists(path))) return null;
+  const raw = yield* readJson(path).pipe(Effect.mapError(cannot(path)));
+  return yield* Schema.decodeUnknownEffect(schema)(raw).pipe(
+    Effect.mapError((e) => new CannotRun({ message: `${path}: ${e.message}`, cause: e })),
+  );
+});
+
+const readRealUseRecords = Effect.fnUntraced(function* (
+  rootDir: string,
+): Effect.fn.Return<readonly RealUse[], CannotRun, "kernel/Files"> {
+  const fs = yield* Files;
+  const dir = join(rootDir, "docs/master/daedalus/consumer-readiness/uses");
+  if (!(yield* fs.exists(dir))) return [];
+  const entries = yield* fs.listEntries(dir).pipe(Effect.mapError(cannot(dir)));
+  const out: RealUse[] = [];
+  for (const entry of entries) {
+    if (entry.isDirectory || !entry.name.endsWith(".json")) continue;
+    const p = join(dir, entry.name);
+    const raw = yield* readJson(p).pipe(Effect.mapError(cannot(p)));
+    const decoded = yield* Schema.decodeUnknownEffect(UseRecord)(raw).pipe(
+      Effect.mapError((e) => new CannotRun({ message: `${p}: ${e.message}`, cause: e })),
     );
-  });
-}
+    out.push(decoded);
+  }
+  return out;
+});
 
-function readRealUseRecords(
+const readCapabilityUses = Effect.fnUntraced(function* (
   rootDir: string,
-): Effect.Effect<readonly RealUse[], CannotRun, "kernel/Files"> {
-  return Effect.gen(function* () {
-    const fs = yield* Files;
-    const dir = join(rootDir, "docs/master/daedalus/consumer-readiness/uses");
-    if (!(yield* fs.exists(dir))) return [];
-    const entries = yield* fs.listEntries(dir).pipe(Effect.mapError(cannot(dir)));
-    const out: RealUse[] = [];
-    for (const entry of entries) {
-      if (entry.isDirectory || !entry.name.endsWith(".json")) continue;
-      const p = join(dir, entry.name);
-      const raw = yield* readJson(p).pipe(Effect.mapError(cannot(p)));
-      const decoded = yield* Schema.decodeUnknownEffect(UseRecord)(raw).pipe(
-        Effect.mapError((e) => new CannotRun({ message: `${p}: ${e.message}`, cause: e })),
-      );
-      out.push(decoded);
+): Effect.fn.Return<readonly Edge[], CannotRun, "kernel/Files"> {
+  const fs = yield* Files;
+  const edges: Edge[] = [];
+  // Include view-interface uses edges when running against the repository root.
+  if (rootDir === process.cwd()) {
+    const facesOpt = yield* readFaces().pipe(Effect.option);
+    if (facesOpt._tag === "Some") edges.push(...edgesOf(facesOpt.value));
+  }
+  // Also read optional consumer-declared uses.json in consumer repositories.
+  const consumerUsesPath = join(rootDir, "company/daedalus-uses.json");
+  if (yield* fs.exists(consumerUsesPath)) {
+    const raw = yield* readJson(consumerUsesPath).pipe(Effect.mapError(cannot(consumerUsesPath)));
+    const ConsumerUses = Schema.Struct({
+      consumer: Schema.String,
+      uses: Schema.Array(Schema.String),
+    });
+    const decoded = yield* Schema.decodeUnknownEffect(ConsumerUses)(raw).pipe(
+      Effect.mapError((e) => new CannotRun({ message: `${consumerUsesPath}: ${e.message}`, cause: e })),
+    );
+    for (const member of decoded.uses) {
+      edges.push({ from: decoded.consumer, to: "daedalus", member });
     }
-    return out;
-  });
-}
-
-function readCapabilityUses(
-  rootDir: string,
-): Effect.Effect<readonly Edge[], CannotRun, "kernel/Files"> {
-  return Effect.gen(function* () {
-    const fs = yield* Files;
-    const edges: Edge[] = [];
-    // Include view-interface uses edges when running against the repository root.
-    if (rootDir === process.cwd()) {
-      const facesOpt = yield* readFaces().pipe(Effect.option);
-      if (facesOpt._tag === "Some") edges.push(...edgesOf(facesOpt.value));
-    }
-    // Also read optional consumer-declared uses.json in consumer repositories.
-    const consumerUsesPath = join(rootDir, "company/daedalus-uses.json");
-    if (yield* fs.exists(consumerUsesPath)) {
-      const raw = yield* readJson(consumerUsesPath).pipe(Effect.mapError(cannot(consumerUsesPath)));
-      const ConsumerUses = Schema.Struct({
-        consumer: Schema.String,
-        uses: Schema.Array(Schema.String),
-      });
-      const decoded = yield* Schema.decodeUnknownEffect(ConsumerUses)(raw).pipe(
-        Effect.mapError((e) => new CannotRun({ message: `${consumerUsesPath}: ${e.message}`, cause: e })),
-      );
-      for (const member of decoded.uses) {
-        edges.push({ from: decoded.consumer, to: "daedalus", member });
-      }
-    }
-    return edges;
-  });
-}
+  }
+  return edges;
+});
 
 export interface CheckOptions {
   readonly root: string;

@@ -391,6 +391,7 @@ export const SHARD_SECONDS = {
     "direct writes: the check breaks on copies that write directly, add a write, or keep a stale entry": 0.9,
     "Effect is the foundation: no source file runs more outside Effect than packages/daedalus/src/checks/effect-foundation.json allows, a baseline that only shrinks (EE-125)": 4.8,
     "Effect is the foundation: each rule breaks on a copy, a pattern in a string or at an entry point is not counted, and the baseline only shrinks": 5.1,
+    "Effect is the foundation: the rule reads every folder of Daedalus's own code, a new one included, and only a command line of it is an entry point (EE-542)": 6,
     "the ledger check finds each kind of line, excludes code and headings, and breaks on a missing, gone, misanchored or unowned entry": 2.6,
     "Markdown renders reach a reader that waits, whole: check-nouns --md and check-data-model --md flush stdout before they exit": 43.9,
     "knowledge connectors: contract evals": 3.6,
