@@ -8,7 +8,7 @@
 // .github/workflows/preflight.yml runs it on pull_request and merge_group with the event's base and head. The changed paths are `git diff base...head`. Two kinds of change are not builds and need no record:
 // docs-only (packages/daedalus/scripts/ci-paths.ts's isDocsPath for every file) and dependency pins (every file a package.json,
 // package-lock.json or under tools/repos/). The first starts no test on GitHub
-// unless one of its files is plan data (gateFor there), so where none runs its keys are looked for here (preflight-keys.ts).
+// unless one of its files is plan data or it is labelled run-ci (gateFor there), so where none runs its keys are looked for here (preflight-keys.ts).
 //
 // Gates 4 to 6 read a build's spec (D11, "Build specs: gates 4 to 6"): for each build record with a `spec`, TLC on every
 // model config (packages/daedalus/scripts/tla.ts), the skeleton's ancestry and the spec's hash at it, each acceptance test in a temporary
@@ -28,7 +28,7 @@ import { Effect, Schema } from "effect";
 import { isDocsPath } from "./ci-paths.ts";
 import { changedFunctions, changedLines, cutsIn, owes, ranBy, readRan, type Fn, type Ran } from "../src/testing/diff-coverage.ts";
 import { lostFound, lostLines, nothingLost } from "./preflight-lost.ts";
-import { keysInDocuments, keysLine } from "./preflight-keys.ts";
+import { keysInDocuments, keysLine, testsAskedFor } from "./preflight-keys.ts";
 import { BASELINES, isShrinkWork, sameBesides, SHRINK_ONLY } from "./preflight-baselines.ts";
 import { CannotRun, Refused } from "../../effect-base/src/errors.ts";
 import { NodeFs, Files } from "../../effect-base/src/fs.ts";
@@ -881,8 +881,9 @@ if (import.meta.url === startedAs()) {
     const r = yield* preflight(root, base, arg("--head") ?? "HEAD", arg("--proof-head"));
     // Nothing main holds is taken out in silence (preflight-lost.ts), whatever kind of change this is.
     const lost = yield* nothingLost(root, base, arg("--head") ?? "HEAD", arg("--proof-head"));
-    // A change to documents alone starts no test, so its keys are looked for here (preflight-keys.ts).
-    const keys = yield* keysInDocuments(root, lines(yield* git(root, ["diff", "--name-only", `${base}...${arg("--head") ?? "HEAD"}`])));
+    // A change to documents alone starts no test unless it is labelled run-ci, so its keys are looked for here (preflight-keys.ts).
+    const asked = yield* testsAskedFor(arg("--head") ?? "HEAD", process.env.GITHUB_EVENT_PATH);
+    const keys = yield* keysInDocuments(root, lines(yield* git(root, ["diff", "--name-only", `${base}...${arg("--head") ?? "HEAD"}`])), undefined, asked);
     if (handOver([...(r.state === "ready" || r.state === "exempt" ? [] : r.failing.length > 0 ? r.failing : [`the build is ${r.state}, not ready`]), ...lostFound(lost), ...(keys ?? [])], `the change is ${r.state}`)) return;
     if (args.includes("--json")) console.log(JSON.stringify({ ...r, lost, keys }, null, 2));
     else for (const line of [...report(r), ...lostLines(lost), ...(keys === null ? [] : [keysLine(keys)])]) console.log(line);

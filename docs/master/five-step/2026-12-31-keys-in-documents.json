@@ -19,6 +19,11 @@
       "why": "Holds both, the real preflight with the real scanner included."
     },
     {
+      "paths": "packages/daedalus/scripts/preflight-keys-label-test.ts",
+      "verdict": "add",
+      "why": "Holds that the label run-ci, which starts the tests, leaves the scan to them."
+    },
+    {
       "paths": "packages/daedalus/src/scan/README.md",
       "verdict": "keep",
       "why": "Says where the scan runs."
