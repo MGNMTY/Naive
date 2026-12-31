@@ -12,6 +12,8 @@
 //   live_after what a record of this type waits for before it goes live, for the few that wait (engine/live-after.ts,
 //              EE-700): the record type, the place as a folder names it, the decision, and the status in which a record
 //              is only proposed and so not live yet
+//   acts       the fields that say a person did something (x-person-act, records/person-acts.ts): `at` is the way to the
+//              field, with [] for each entry of a list, and `unless` the words that say Naive set it. Left out for none
 //
 //   list       the field its parts sit in, such as a meeting's agenda, and empty for the record itself
 //   part       the field that names one part
@@ -43,6 +45,8 @@ import { KINDS } from "../src/engine/kinds/index.ts";
 import { OPEN_FIELDS } from "../src/engine/kinds/connection.ts";
 import { atProposed } from "../src/engine/kinds/record-kind.ts";
 import { liveWaitOf } from "../src/engine/live-after.ts";
+import { listSchemas, readSchema } from "../src/records/index.ts";
+import { personActMarks, type PersonActMark } from "../src/records/person-acts.ts";
 import { gateOf, resolve, routes } from "../src/records/routes/routes.ts";
 import { CONOPS_FIELD, RECORD as TARGET } from "../src/engine/target-parts.ts";
 import { COMMITMENT_FIELDS } from "../src/engine/version-scopes.ts";
@@ -130,16 +134,17 @@ export const personMoves = (): readonly PersonMoves[] => {
   return [...blocks, ...hand, ...signed, ...parts].sort((a, b) => (`${a.type} ${a.list} ${a.at}` < `${b.type} ${b.list} ${b.at}` ? -1 : 1));
 };
 
-export type HeldType = { readonly type: string; readonly class: string | null; readonly level: string | null; readonly proposed: readonly string[]; readonly live_after?: { readonly type: string; readonly place: string; readonly decision: string; readonly open_at?: string } };
+export type HeldType = { readonly type: string; readonly class: string | null; readonly level: string | null; readonly proposed: readonly string[]; readonly live_after?: { readonly type: string; readonly place: string; readonly decision: string; readonly open_at?: string }; readonly acts?: readonly PersonActMark[] };
 /** Who has to say yes to an AI's change of each of these record types, by the same rule and template as on files. */
-export const heldTypes = (types: readonly string[]): readonly HeldType[] => types.map((type) => {
+export const heldTypes = (types: readonly string[]): readonly HeldType[] => { const schemas = new Set(listSchemas()); return types.map((type) => {
   const mine = routes().filter((r) => r.record === type), at = mine.find((r) => r.decision_class);
   // A place with no register of its own is read by the template alone.
   const gate = at ? gateOf(at, NO_BUSINESS) : null, own = gate ? BLOCKS.filter((b) => b.record === type && !b.own_field_only) : [];
   const proposed = [...new Set(own.flatMap((b) => Object.keys(b.states)))].filter((s) => own.every((b) => atProposed(b, { [b.at]: s })));
   const wait = liveWaitOf(type), waits = wait && { type: resolve(wait.after).r?.record ?? "", place: wait.after, decision: wait.decision, ...(wait.open_at !== undefined && { open_at: wait.open_at }) };
-  return { type, class: gate?.class ?? null, level: gate?.level ?? (mine.length ? null : "escalate"), proposed, ...(waits && { live_after: waits }) };
-});
+  const acts = schemas.has(`${type}.schema.json`) ? personActMarks(readSchema(type)) : [];
+  return { type, class: gate?.class ?? null, level: gate?.level ?? (mine.length ? null : "escalate"), proposed, ...(waits && { live_after: waits }), ...(acts.length > 0 && { acts }) };
+}); };
 
 /** The file's text: every record type that has a module (records/types/<id>.record.ts), and the moves. */
 export const personMovesText = Effect.fn("personMovesText")(function* () {

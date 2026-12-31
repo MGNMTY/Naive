@@ -9,7 +9,7 @@
     "EE-683",
     "EE-546"
   ],
-  "no_design": "A fault in what is built. EE-683 asks for one check that stops any agent's change from being recorded as a person's. A business folder has it, and the tables a business on Postgres is written through never read the marks. This gives them the same marks and the same answer. No record, state or event changes. That it goes first among three open gaps is the coordinator's choice, not Torian's yes. This branch starts from the failing test, and its code is written after it.",
+  "no_design": "A fault in what is built. EE-683 asks for one check that stops any agent's change from being recorded as a person's. A business folder has it, and the tables a business on Postgres is written through never read the marks. This gives them the same marks and the same answer. No record, state or event changes. That it goes first among three open gaps is the coordinator's choice, not Torian's yes. This branch starts from the failing test. One assertion, that the generator tells the tables of every marked field, was added to it after the code was written, in a commit of its own before the code's.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -44,7 +44,7 @@
     "acceptance": [
       "packages/naive/src/store/postgres/person-acts-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "0bc93a9e0c7e4a5bbe72adcb24ccc441addd1e0a",
     "frozen": [
       "packages/naive/src/store/postgres/person-acts-test.ts"
     ],
