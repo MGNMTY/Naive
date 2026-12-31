@@ -60,7 +60,7 @@ must("effects", G, "The verifier's report is the last comment on this head by so
 not("effects", [T, D], "The state command changes nothing of a build, so a second run or a stop halfway leaves nothing behind. The judging command writes one file once, and a person commits it.");
 must("observation", W, "A person reads, for each build, the state of each thing in the standard's words and every checkpoint in the way.", ["linesOf"], tried(FACTS, "the lines say the state of each thing"));
 must("observation", W, "Asked for every item, a person reads each in the standard's words with how it stands and what says so.", ["itemLinesOf"], tried(FACTS, "asked for every item"));
-must("observation", G, "A change of state is recorded once, in one copy of the repository, when the command sees it.", ["changesOf"], tried(WATCH, "only the thing that moved"));
+must("observation", G, "When a build reached each state is worked out from what GitHub kept of its pull request, the same in every copy of the repository.", ["changesOf"], tried(WATCH, "only the thing that moved"));
 not("observation", [E, T, D], "The lines are the whole output. A failed read is asked under effects.");
 
 export const design = {
@@ -69,10 +69,11 @@ export const design = {
     done: [["node", "--test", THINGS, FACTS, STATE, SHOWN, DO]],
     touches: [{ place: "state" }],
     decidedBefore: [
+      { decision: "EE-796", holds: true, because: "This is that decision built: the preflight and the health run tell the states, the history is worked out from what GitHub kept, and the log is gone." },
       { decision: "EE-791", holds: true, because: "This is that decision built: the activities in the standard's shape, and the list worked out from them." },
       { decision: "EE-789", holds: true, because: "No item is left out, each has a fact or a named judge, and the activities have answered the one that waited." },
       { decision: "EE-788", holds: true, because: "The words are the standard's, in the-standard.ts, with its notice beside them. A test holds them." },
-      { decision: "EE-727", holds: true, because: "Each state is worked out from its checklist on every read and never stored, and the watcher records its changes. Its rule that items are in our own words is replaced by EE-788." },
+      { decision: "EE-727", holds: true, because: "Each state is worked out from its checklist on every read and never stored, and when it changed is worked out too (EE-796). Its rule that items are in our own words is replaced by EE-788." },
       { decision: "EE-731", holds: true, because: "This is that decision built: a build as the standard's four things." },
       { decision: "EE-736", holds: true, because: "The three facts are asked of a new build, the rank is worked out, and an older build is not asked them. Its list of items left out is replaced by EE-789." },
       { decision: "EE-763", holds: true, because: "What runs before a push is not changed. Nothing here is part of that command." },

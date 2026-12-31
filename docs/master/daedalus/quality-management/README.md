@@ -155,6 +155,14 @@ Git asks [the commit gate](../../D11-build-readiness/commit-gate.md) at every co
 2. The author writes the record and a test that loads the file and never calls the function. The preflight names the function. In `commit-gate/loadedonly.cfg` loading counts as running, and `LandedCodeRan` breaks.
 3. Another test calls the function and holds no rule of the build. In `commit-gate/unnamed.cfg` that is enough, and `LandedTestHoldsARule` breaks. The preflight asks the record which rule the test holds.
 
+### Failure scenario: nobody knows where a build stands (TLC `state-told/onlyopen.cfg`)
+
+The preflight says of each change where its builds stand and what is in the way, and the health run says it of what landed in the last two days (EE-796). [What a build is after ready](../../D11-build-readiness/after-ready.md#2-what-a-build-is-after-ready) says what the states are.
+
+1. A change lands, and the last thing its build needs is only true on main. In `state-told/onlyopen.cfg` only open changes are told, and two nights later nobody has been told: `LandedIsTold` breaks.
+2. A state can't be worked out, because GitHub does not answer. In `state-told/stops.cfg` that refuses a good change. The telling says why instead, and the verdict stays.
+3. In `state-told/ownlog.cfg` each copy of the repository keeps its own log, and two copies give two histories. The history is worked out from what GitHub kept, so it is the same everywhere.
+
 ## Models
 
 [`models/qms`](../models/qms/README.md): one change on its way to main through the stations, main turning red from outside, and main moving under an open pull request.
@@ -171,6 +179,8 @@ A defect that appears only because main moved after the push is caught by the me
 [`models/before-push`](../models/before-push/README.md): one pull request, its commit, its text and the others open beside it. `before-push/design.cfg` holds `OnlyWhatPassed`; `before-push/anycommit.cfg`, `before-push/anytext.cfg`, `before-push/oldanswer.cfg` and `before-push/nohook.cfg` each break it.
 
 [`models/commit-gate`](../models/commit-gate/README.md): one change, from the first edit to main. `commit-gate/design.cfg` holds all three rules; `commit-gate/nohook.cfg`, `commit-gate/loadedonly.cfg` and `commit-gate/unnamed.cfg` each break one.
+
+[`models/state-told`](../models/state-told/README.md): one change, up to two nights after it landed, and two copies of the repository. `state-told/design.cfg` holds; `state-told/stops.cfg`, `state-told/onlyopen.cfg` and `state-told/ownlog.cfg` each break one rule.
 
 ## Quality
 
