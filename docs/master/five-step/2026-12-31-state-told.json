@@ -1,0 +1,87 @@
+{
+  "id": "2026-12-31-state-told",
+  "date": "2026-12-31",
+  "about": "Where a build stands is told without anybody asking (EE-796). Question: who reads a build's state today? Only somebody who starts the command. Delete: the log each copy of the repository kept, because two copies gave two histories. Simplify: one function says where a build stands, for the command, the preflight and the health run. Accelerate: the preflight hands over the verdict it has, so no gate runs twice. Automate: the workflows that already run tell it, and none is changed.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/essence/history.ts",
+      "verdict": "add",
+      "why": "Works out when a build reached each state from what GitHub kept."
+    },
+    {
+      "paths": "packages/daedalus/src/essence/history-test.ts",
+      "verdict": "add",
+      "why": "Holds that work."
+    },
+    {
+      "paths": "packages/daedalus/src/essence/history-pages-test.ts",
+      "verdict": "add",
+      "why": "Holds that a list longer than one page is read to its end. The two agreed tests stay as they were."
+    },
+    {
+      "paths": "packages/daedalus/scripts/essence-told.ts",
+      "verdict": "add",
+      "why": "Tells where builds stand, for the preflight and the health run."
+    },
+    {
+      "paths": "packages/daedalus/scripts/essence-told-test.ts",
+      "verdict": "add",
+      "why": "Holds the telling on real repositories."
+    },
+    {
+      "paths": "packages/daedalus/scripts/essence-state.ts",
+      "verdict": "keep",
+      "why": "Prints through the same code, so there is one way to say it."
+    },
+    {
+      "paths": "packages/daedalus/scripts/preflight.ts",
+      "verdict": "keep",
+      "why": "Tells where the builds stand after its verdict."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/cli.ts",
+      "verdict": "keep",
+      "why": "Tells what landed lately, after the health run or by itself."
+    },
+    {
+      "paths": "packages/daedalus/src/essence/watch.ts",
+      "verdict": "keep",
+      "why": "Keeps what counts as a change and loses the log."
+    },
+    {
+      "paths": "packages/daedalus/src/essence/watch-log-test.ts",
+      "verdict": "delete",
+      "why": "Its log is gone."
+    },
+    {
+      "paths": "packages/daedalus/src/essence/build-things.design.ts",
+      "verdict": "keep",
+      "why": "Says how the history is worked out."
+    },
+    {
+      "paths": "packages/daedalus/src/essence/build-things.before.json",
+      "verdict": "keep",
+      "why": "The earlier decisions are looked up again for the design's new words."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/models-placed-test.ts",
+      "verdict": "keep",
+      "why": "One line places the new model. No assertion changes."
+    },
+    {
+      "paths": "packages/daedalus/corpus/**",
+      "verdict": "keep",
+      "why": "Gains the cases of the new model's configs."
+    },
+    {
+      "paths": "docs/master/daedalus/models/state-told/**",
+      "verdict": "add",
+      "why": "The order of events, and what goes wrong without each part."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Gains the two new steps and loses the log's."
+    }
+  ]
+}

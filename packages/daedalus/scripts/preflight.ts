@@ -887,6 +887,12 @@ if (import.meta.url === startedAs()) {
       for (const line of failing.length ? failing.map((f) => `FAIL  claim: ${f}`) : [`pass  claims: ${args.includes("--hold") ? "the hold label passes" : `${r.builds.join(", ")} held by this change`}`]) console.log(line);
       if (failing.length) process.exitCode = 1;
     }
+    // Where the builds stand, told and never judged (EE-796, essence-told.ts). GitHub is not asked: its checks are still running.
+    if (r.state !== "exempt" && r.builds.length > 0 && !args.includes("--json")) {
+      const { alsoTold, tell } = yield* Effect.promise(() => import("./essence-told.ts"));
+      yield* alsoTold("Where the builds of this change stand", tell(root, { base, head: arg("--head") ?? "HEAD", builds: r.builds, readiness: r.state, pull: null }), process.env.GITHUB_STEP_SUMMARY);
+    }
   });
-  await runMain(program);
+  // Not awaited here: essence-told.ts imports this file, and a file that still waits for its own run can't be imported.
+  void runMain(program);
 }

@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-state-told-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "state-told",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/state-told",
+      "design.cfg"
+    ],
+    "about": "state-told/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-state-told-stops",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "state-told",
+      "cfg": "stops.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/state-told",
+      "stops.cfg"
+    ],
+    "about": "state-told/stops.cfg is a bug config: TLC must find TellingStopsNothing broken.",
+    "expect": "fail",
+    "says": "breaks TellingStopsNothing"
+  },
+  {
+    "id": "model-state-told-onlyopen",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "state-told",
+      "cfg": "onlyopen.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/state-told",
+      "onlyopen.cfg"
+    ],
+    "about": "state-told/onlyopen.cfg is a bug config: TLC must find LandedIsTold broken.",
+    "expect": "fail",
+    "says": "breaks LandedIsTold"
+  },
+  {
+    "id": "model-state-told-ownlog",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "state-told",
+      "cfg": "ownlog.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/state-told",
+      "ownlog.cfg"
+    ],
+    "about": "state-told/ownlog.cfg is a bug config: TLC must find OneHistory broken.",
+    "expect": "fail",
+    "says": "breaks OneHistory"
+  }
+]

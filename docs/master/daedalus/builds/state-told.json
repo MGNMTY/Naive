@@ -1,0 +1,140 @@
+{
+  "id": "state-told",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-31-state-told",
+  "decisions": [
+    "EE-727",
+    "EE-731",
+    "EE-796"
+  ],
+  "design": "packages/daedalus/src/essence/build-things.design.ts",
+  "already_held": [
+    {
+      "source": "EE-359",
+      "case": "a run is due nightly, by hand and on each 20th merge",
+      "test": "packages/daedalus/src/testing/testing-test.ts"
+    }
+  ],
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "What GitHub keeps of a pull request",
+        "where": "https://docs.github.com/en/rest",
+        "outcome": "Used. Its pushes, checks, verdicts and merge carry the time each happened."
+      },
+      {
+        "name": "A log of our own",
+        "where": "packages/daedalus/src/essence/watch.ts before this build",
+        "outcome": "Taken out. Each copy of the repository had its own, so two copies gave two histories."
+      }
+    ],
+    "decided": "both",
+    "decided_by": "EE-796"
+  },
+  "outside": [],
+  "constraints": [
+    "Telling adds no verdict and no exit code to the run that tells.",
+    "No workflow file changes."
+  ],
+  "outcomes": [
+    "The preflight prints where each build of a change stands after its verdict.",
+    "The health run prints where each build that landed in the last two days stands, with the time of each state."
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts",
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-796",
+        "case": "each check, verdict and the merge counts from the moment it ended",
+        "test": "packages/daedalus/src/essence/history-test.ts"
+      },
+      {
+        "source": "EE-796",
+        "case": "a push starts again from nothing, and what an older head's check says after it does not count",
+        "test": "packages/daedalus/src/essence/history-test.ts"
+      },
+      {
+        "source": "EE-796",
+        "case": "a pull request GitHub kept no head of has no history",
+        "test": "packages/daedalus/src/essence/history-test.ts"
+      },
+      {
+        "source": "EE-796",
+        "case": "a state that goes back is in the history like one that moves on, with the time it happened",
+        "test": "packages/daedalus/src/essence/history-test.ts"
+      },
+      {
+        "source": "StateTold.tla",
+        "case": "asked twice, the history is the same, because nothing is stored",
+        "test": "packages/daedalus/src/essence/history-test.ts"
+      },
+      {
+        "source": "EE-796",
+        "case": "the heads are those pushed while the pull request was open, each from its first check",
+        "test": "packages/daedalus/src/essence/history-test.ts"
+      },
+      {
+        "source": "EE-796",
+        "case": "a run that a newer one cancelled, or that a draft skipped, judged nothing",
+        "test": "packages/daedalus/src/essence/history-test.ts"
+      },
+      {
+        "source": "EE-796",
+        "case": "when GitHub cannot be read there is no history, and never an empty one",
+        "test": "packages/daedalus/src/essence/history-test.ts"
+      },
+      {
+        "source": "EE-796",
+        "case": "the preflight says where each build of the change stands and what is in the way, after its own verdict",
+        "test": "packages/daedalus/scripts/essence-told-test.ts"
+      },
+      {
+        "source": "StateTold.tla",
+        "case": "a build that is refused is told too, and telling it changes nothing about the refusal",
+        "test": "packages/daedalus/scripts/essence-told-test.ts"
+      },
+      {
+        "source": "EE-796",
+        "case": "the job's summary on GitHub gets the same words",
+        "test": "packages/daedalus/scripts/essence-told-test.ts"
+      },
+      {
+        "source": "StateTold.tla",
+        "case": "a state that cannot be worked out is said to be unknown with the reason, and stops nothing",
+        "test": "packages/daedalus/scripts/essence-told-test.ts"
+      },
+      {
+        "source": "StateTold.tla",
+        "case": "what landed in the last two days is told with the time of each state, and one that cannot be read is named beside it",
+        "test": "packages/daedalus/scripts/essence-told-test.ts"
+      },
+      {
+        "source": "EE-796",
+        "case": "with GitHub away the health run's telling says so and still ends well",
+        "test": "packages/daedalus/scripts/essence-told-test.ts"
+      },
+      {
+        "source": "EE-796",
+        "case": "the command says the same through the same code, and a change of nothing has no build to tell",
+        "test": "packages/daedalus/scripts/essence-told-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/essence/history-test.ts",
+      "packages/daedalus/scripts/essence-told-test.ts"
+    ],
+    "skeleton": "f073c5ef1b5b05052a36ac9d11656db89e165365",
+    "frozen": [
+      "packages/daedalus/src/essence/history-test.ts",
+      "packages/daedalus/scripts/essence-told-test.ts"
+    ],
+    "agreed_by": "EE-796"
+  }
+}

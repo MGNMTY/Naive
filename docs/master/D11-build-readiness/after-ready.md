@@ -15,7 +15,9 @@ The preflight asks both of every new build whose five-step entry is dated 2026-1
 
 ## 2. What a build is after ready
 
-Ready means ready to start. What is checked after it has a state too, in the words of OMG Essence 1.2 (Annex A), on the four things a build is. No state is stored; each is worked out when asked, by `node packages/daedalus/scripts/essence-state.ts`. Asked with `--pr <number>`, it also adds each change of a state to a log in the clone's git folder.
+Ready means ready to start. What is checked after it has a state too, in the words of OMG Essence 1.2 (Annex A), on the four things a build is. No state is stored; each is worked out when asked, by `node packages/daedalus/scripts/essence-state.ts`. Asked with `--pr <number>`, it also says when the build reached each state and whether it went back, worked out from what GitHub kept of the pull request ([EE-796](../../decisions/EE-796.json)).
+
+Nobody has to ask. The preflight prints where each build of a change stands and what is in the way, after its own verdict. The health run prints it with the times for each build that landed in the last two days. Both report only: a state that can't be worked out is said to be unknown, with the reason, and stops nothing. The order of events, and what goes wrong without each part, is the model [state-told](../daedalus/models/state-told/README.md).
 
 | Thing | States | What moves it on |
 |---|---|---|
@@ -58,7 +60,7 @@ A view's rank is the number of other views that depend on it, directly or throug
 |---|---|---|
 | 1 | answered | A changed checklist reaches a build the next time its state is asked, because no state is stored: [the states](#2-what-a-build-is-after-ready) |
 | 2 | answered | The fields are read from the record at the head on each run: [the two answers](#1-two-more-answers-on-a-builds-record) |
-| 3 | answered | A push runs the preflight, and a person or an agent asks for the states; neither starts itself, and the one thing written is the log of changes of state, which starts nothing: [the two answers](#1-two-more-answers-on-a-builds-record) |
+| 3 | answered | A push runs the preflight, which tells the states too, and the health run tells them again after a landing; telling starts nothing and writes no record: [the two answers](#1-two-more-answers-on-a-builds-record) |
 | 4 | answered | A build that is asked and gives no answer is refused by the name of what is missing: [the two answers](#1-two-more-answers-on-a-builds-record) |
 | 5 | not applicable | It waits on no person: `decided_by` names a message already written |
 | 6 | answered | The same commit gives the same answer, because every part is a function of the record and what GitHub says of the head: [the states](#2-what-a-build-is-after-ready) |
