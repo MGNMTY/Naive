@@ -1,0 +1,65 @@
+{
+  "id": "strategy-in-another-source",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-700",
+    "EE-714"
+  ],
+  "no_design": "A fault in what is built. EE-700 says that a strategy document goes live only once there is a test plan, and names no place where a document is exempt. The router asks this only for a document kept in the business's own folder, and looks for the test plan only there. This asks it for a document kept in another source that takes a write at once, and looks for the plan where the business keeps it. No record, state or event changes. That EE-700 is read so for another source is the coordinator's choice, not Torian's yes. This branch starts from the failing test, and its code is written after it.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/naive/src/router/gate-hooks.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-700",
+        "case": "an agent's document in another source lands before the test plan",
+        "test": "packages/naive/src/interfaces/tests/strategy-in-another-source-test.ts"
+      },
+      {
+        "source": "EE-700",
+        "case": "a person's document in another source lands before the test plan with no reason given",
+        "test": "packages/naive/src/interfaces/tests/strategy-in-another-source-test.ts"
+      },
+      {
+        "source": "EE-700",
+        "case": "a person makes it live there anyway by saying why, and the reason is kept",
+        "test": "packages/naive/src/interfaces/tests/strategy-in-another-source-test.ts"
+      },
+      {
+        "source": "EE-700",
+        "case": "a document that is only proposed does not wait there, and making it active does",
+        "test": "packages/naive/src/interfaces/tests/strategy-in-another-source-test.ts"
+      },
+      {
+        "source": "EE-700",
+        "case": "the test plan is kept in another source: documents at home and in that source go live once it is there",
+        "test": "packages/naive/src/interfaces/tests/strategy-in-another-source-test.ts"
+      },
+      {
+        "source": "EE-700",
+        "case": "the source that keeps the test plan cannot be asked: the document waits and the refusal names that source",
+        "test": "packages/naive/src/interfaces/tests/strategy-in-another-source-test.ts"
+      },
+      {
+        "source": "EE-700",
+        "case": "a source that takes a write as a pull request holds it itself, and nothing is refused there",
+        "test": "packages/naive/src/interfaces/tests/strategy-in-another-source-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/strategy-in-another-source-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/strategy-in-another-source-test.ts"
+    ],
+    "agreed_by": "EE-700",
+    "bug": "A strategy document kept in another source goes live before there is a test plan, and a test plan kept in another source is not found."
+  }
+}
