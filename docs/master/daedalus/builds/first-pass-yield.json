@@ -1,0 +1,109 @@
+{
+  "id": "first-pass-yield",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-31-first-pass-yield",
+  "decisions": [
+    "EE-505",
+    "EE-796"
+  ],
+  "no_design": "The quality management view already says what the yield counts and when. This build adds the reader the view names, and it starts and stops nothing.",
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "What GitHub keeps of a pull request",
+        "where": "https://docs.github.com/en/rest",
+        "outcome": "Used. Its pushes and checks say which run was the first, and what came after it."
+      },
+      {
+        "name": "cycle-times.sh",
+        "where": "packages/daedalus/scripts/ship/cycle-times.sh",
+        "outcome": "Kept for the hours to merged. It reads no pushed head, so it cannot say what passed the first time."
+      }
+    ],
+    "decided": "both",
+    "decided_by": "EE-505"
+  },
+  "outside": [],
+  "constraints": [
+    "Every measure is worked out on each read and none is stored.",
+    "No workflow file changes."
+  ],
+  "outcomes": [
+    "One command prints how many of the last 50 merged pull requests needed no push after their first CI run.",
+    "The health run and `told` print the same."
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/DateTime.ts",
+      "tools/repos/effect/packages/effect/src/Effect.ts",
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-505",
+        "case": "a pull request with no push after its first CI run was right the first time, and one pushed again was not",
+        "test": "packages/daedalus/scripts/ship/first-pass-test.ts"
+      },
+      {
+        "source": "EE-505",
+        "case": "the heads of a draft, whose tests were never judged, come before the first CI run",
+        "test": "packages/daedalus/scripts/ship/first-pass-test.ts"
+      },
+      {
+        "source": "EE-505",
+        "case": "the yield, the pushes per pull request and the middle time to merged are worked out from the pull requests",
+        "test": "packages/daedalus/scripts/ship/first-pass-test.ts"
+      },
+      {
+        "source": "EE-505",
+        "case": "one whose CI run never came to an end counts in the window and not as right, and is named",
+        "test": "packages/daedalus/scripts/ship/first-pass-test.ts"
+      },
+      {
+        "source": "EE-505",
+        "case": "a window short of 50 meets no target and says so",
+        "test": "packages/daedalus/scripts/ship/first-pass-test.ts"
+      },
+      {
+        "source": "EE-505",
+        "case": "the last merged ones are found although an older one changed later, and the next page is asked only while it can still matter",
+        "test": "packages/daedalus/scripts/ship/first-pass-test.ts"
+      },
+      {
+        "source": "EE-505",
+        "case": "a pull request that comes on two pages counts once, and a page with nothing new is the last one asked for",
+        "test": "packages/daedalus/scripts/ship/first-pass-test.ts"
+      },
+      {
+        "source": "EE-505",
+        "case": "asked about a past day, what merged after it does not count",
+        "test": "packages/daedalus/scripts/ship/first-pass-test.ts"
+      },
+      {
+        "source": "EE-505",
+        "case": "a day given in another time zone is the same moment, one merged at that very moment counts, and a day nobody can read is refused",
+        "test": "packages/daedalus/scripts/ship/first-pass-test.ts"
+      },
+      {
+        "source": "EE-505",
+        "case": "when GitHub cannot be read there is no yield, and never a yield of nothing",
+        "test": "packages/daedalus/scripts/ship/first-pass-test.ts"
+      },
+      {
+        "source": "EE-505",
+        "case": "the command and the health run's telling both print it, and add it to the job's summary",
+        "test": "packages/daedalus/scripts/ship/first-pass-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/ship/first-pass-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [],
+    "agreed_by": "EE-505"
+  }
+}

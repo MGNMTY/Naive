@@ -723,6 +723,7 @@ export const steps: Step[] = [
   ["quick-check: a new checker, lint or gate runs every test that lists the checkers, and a new helper beside them does not", "node", ["packages/daedalus/scripts/quick-check-test.ts"]],
   ["pr-watchdog: a required check that never started, stopped or hangs, and a green pull request with auto-merge off, are found; drafts, hold and red checks are not", "node", ["packages/daedalus/scripts/ship/pr-watchdog-test.ts"]],
   ["the PR watchdog on slow rounds: a check whose workflow is queued or running is at work, not never started (EE-347)", "node", ["packages/daedalus/scripts/ship/pr-watchdog-running-test.ts"]],
+  ["how many merged pull requests needed no push after their first CI run, worked out from what GitHub kept (EE-505)", "node", ["packages/daedalus/scripts/ship/first-pass-test.ts"]],
   ["branch sweep: a branch whose pull request merged, or closed a week ago, is deleted; one with an open pull request, new commits or no pull request is kept or reported", "node", ["packages/daedalus/scripts/ship/branch-sweep-test.ts"]],
   ["md-reflow: one sentence per line over bullets, tables, headings and code, the guarded splits left alone, joining the lines back gives the input bytes, and --check and --same refuse what they should", "node", ["packages/daedalus/scripts/md-reflow-test.ts"]],
   ["to-ts: references to a converted module are rewritten, others left", "node", ["packages/daedalus/scripts/to-ts-test.ts"]],

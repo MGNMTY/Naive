@@ -1,0 +1,27 @@
+{
+  "id": "2026-12-31-first-pass-yield",
+  "date": "2026-12-31",
+  "about": "How many pull requests are right the first time is measured by a command (EE-505). Question: who knows it today? It was counted by hand each time somebody asked. Delete: nothing, because no reader existed. Simplify: it reads the history that a build's states already use. Accelerate: it reads four pull requests at a time. Automate: the health run prints it, and no workflow changes.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/scripts/ship/first-pass.ts",
+      "verdict": "add",
+      "why": "Works out the yield, the pushes per pull request and the time to merged."
+    },
+    {
+      "paths": "packages/daedalus/scripts/ship/first-pass-test.ts",
+      "verdict": "add",
+      "why": "Holds that work."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/cli.ts",
+      "verdict": "keep",
+      "why": "The health run prints one more thing."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Gains the new test's step."
+    }
+  ]
+}
