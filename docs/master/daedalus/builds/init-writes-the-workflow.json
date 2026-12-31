@@ -1,0 +1,79 @@
+{
+  "id": "init-writes-the-workflow",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-31-init-writes-the-workflow",
+  "decisions": [
+    "EE-790"
+  ],
+  "no_design": "The set-up command writes one more file when asked, and the preflight takes that file as part of a set-up. No node kind, statechart or record type is added.",
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "GitHub Actions",
+        "where": "GitHub",
+        "outcome": "Used. The repositories the kit is for are on GitHub, and its own checks run there."
+      },
+      {
+        "name": "pnpm/action-setup",
+        "where": "GitHub's marketplace",
+        "outcome": "Not used. npx starts the same pnpm from npm's registry, so the workflow trusts one party fewer."
+      }
+    ],
+    "decided": "both",
+    "decided_by": "EE-790"
+  },
+  "outside": [
+    {
+      "system": "GitHub",
+      "proved_by": "packages/daedalus/src/ports/init-workflow-test.ts",
+      "needs": "nothing while init runs: it writes a file that GitHub reads later"
+    }
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-790",
+        "case": "the workflow installs with the program whose lock file the repository holds, and with no lock file init says so and writes nothing",
+        "test": "packages/daedalus/src/ports/init-workflow-test.ts"
+      },
+      {
+        "source": "EE-790",
+        "case": "the command writes the workflow when it is given the flag, and only then",
+        "test": "packages/daedalus/src/ports/init-workflow-test.ts"
+      },
+      {
+        "source": "EE-790",
+        "case": "the manifest it writes allows the workflow's folder, and a workflow that is there is left as it is",
+        "test": "packages/daedalus/src/ports/init-workflow-test.ts"
+      },
+      {
+        "source": "EE-790",
+        "case": "a manifest that is there and does not allow the workflow's folder is named, and nothing is written",
+        "test": "packages/daedalus/src/ports/init-workflow-test.ts"
+      },
+      {
+        "source": "EE-790",
+        "case": "the workflow may only read, keeps no token in the clone, and puts nothing a person typed into a command",
+        "test": "packages/daedalus/src/ports/init-workflow-test.ts"
+      },
+      {
+        "source": "EE-790",
+        "case": "the change that sets a repository up may bring this workflow and no other",
+        "test": "packages/daedalus/src/ports/init-workflow-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/ports/init-workflow-test.ts"
+    ],
+    "skeleton": "ded9a45f85a1daeb7abf276d47b44269bb6c1813",
+    "frozen": [
+      "packages/daedalus/src/ports/init-workflow-test.ts"
+    ],
+    "agreed_by": "EE-790"
+  }
+}

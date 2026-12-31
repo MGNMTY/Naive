@@ -78,6 +78,19 @@ test("unexpected top-level folder outside allowedTopLevelFolders fails", async (
   assert.ok(findings.some((f) => f.rule === "top-level-folder-unexpected" && f.claim === "stray-folder/"));
 });
 
+test("a folder .gitignore names with a pattern is no stray folder, and the last line that matches a folder decides", async () => {
+  const files = {
+    ...baseFiles(),
+    "/r/.gitignore": "/.dist-tmp-*/\nscratch?\n!scratch2\n",
+    "/r/.dist-tmp-4711/a.mjs": "",
+    "/r/scratch1/a.txt": "",
+    "/r/scratch2/a.txt": "",
+    "/r/dist-tmp-1/a.txt": "",
+  };
+  const { findings } = await runCheck(files);
+  assert.deepEqual(findings.map((f) => f.claim), ["dist-tmp-1/", "scratch2/"]);
+});
+
 test("package.json name mismatch, bad repository URL, missing bin and missing files entry all fail", async () => {
   const files = baseFiles();
   files["/r/package.json"] = JSON.stringify({
