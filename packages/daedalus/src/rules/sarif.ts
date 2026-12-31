@@ -46,17 +46,31 @@ const refuse = (id: string, why: string): never => {
   throw new Refused({ rule: "daedalus:rule-registry", message: `rule ${id} ${why}, so the log cannot name it` });
 };
 
+/**
+ * A plain text message as the standard writes one: no indentation and no columns made of spaces (SARIF 3.11.3), each brace
+ * doubled so that none reads as a placeholder (3.11.5), and no link to a location by its number (3.11.6).
+ */
+const plain = (text: string): string =>
+  text.split("\n").map((line) => line.trim().replace(/[ \t]{2,}/g, " ")).join("\n").trim()
+    .replace(/[{}]/g, "$&$&").replace(/(?<!\\)\](?=\(\d+\))/g, "\\]");
+
+/** A message of the log as a person reads it: what `plain` doubled or escaped, once. */
+export const messageShown = (text: string): string => text.replace(/\{\{|\}\}/g, (two) => two[0]!).replace(/\\\](?=\(\d+\))/g, "]");
+
 /** A path inside the repository as a relative reference (SARIF 3.4.3, RFC 3986): each name percent-encoded, with no `.` or empty segment. */
 const addressOf = (file: string): string => file.split("/").filter((name) => name !== "" && name !== ".").map(encodeURIComponent).join("/");
 
 /** A finding whose file is a plain path inside the repository and whose line is a whole number from 1 up, or a refusal. */
 const placed = (id: string, found: Located): Located => {
-  const { file, line } = found;
+  const { file, line, context } = found;
   if (file !== undefined && (addressOf(file) === "" || file.startsWith("/") || file.includes("\\") || /^[A-Za-z][A-Za-z0-9+.-]*:/.test(file) || file.split("/").includes(".."))) {
     return refuse(id, `gave a finding in ${JSON.stringify(file)}, which is not a path inside the repository`);
   }
   if (line !== undefined && (file === undefined || !Number.isInteger(line) || line < 1)) {
     return refuse(id, file === undefined ? "gave a finding with a line and no file" : `gave a finding at line ${line}, which is not a whole number from 1 up`);
+  }
+  if (line !== undefined && context !== undefined && (context.startLine > line || context.endLine < line)) {
+    return refuse(id, `gave a finding at line ${line} with the lines ${context.startLine} to ${context.endLine} around it, which do not hold it`);
   }
   return found;
 };
@@ -82,7 +96,7 @@ export function sarifOf(reports: readonly RuleRunReport[], rules: readonly Rule[
   for (const report of reports) {
     const ruleIndex = indexFor(report.id);
     const add = (kind: Result.kind, level: Result.level, text: string, properties: Result["properties"], at?: Located): void => {
-      const built = new SarifResultBuilder().initSimple({ level, messageText: text, ruleId: report.id });
+      const built = new SarifResultBuilder().initSimple({ level, messageText: plain(text), ruleId: report.id });
       built.result.kind = kind;
       built.result.ruleIndex = ruleIndex;
       built.result.properties = properties;
@@ -90,7 +104,8 @@ export function sarifOf(reports: readonly RuleRunReport[], rules: readonly Rule[
         built.setLocationArtifactUri({ uri: addressOf(at.file), uriBaseId: SRCROOT });
         if (at.line !== undefined) {
           built.setLocationRegion({ startLine: at.line, ...(at.snippet === undefined ? {} : { snippet: { text: at.snippet } }) });
-          if (at.context !== undefined) {
+          // SARIF 3.29.5: a proper superset of the region, so the line alone is no context.
+          if (at.context !== undefined && at.context.endLine > at.context.startLine) {
             built.result.locations![0]!.physicalLocation!.contextRegion = { startLine: at.context.startLine, endLine: at.context.endLine, snippet: { text: at.context.snippet } };
           }
         }
@@ -115,7 +130,7 @@ export function sarifOf(reports: readonly RuleRunReport[], rules: readonly Rule[
   const couldNotRun = options.couldNotRun ?? [];
   const notifications: Notification[] = couldNotRun.map((c) => ({
     level: "error",
-    message: { text: c.message },
+    message: { text: plain(c.message) },
     associatedRule: { id: c.id, index: indexFor(c.id) },
   }));
   const invocation: Invocation = {
@@ -123,6 +138,8 @@ export function sarifOf(reports: readonly RuleRunReport[], rules: readonly Rule[
     ...(notifications.length === 0 ? {} : { toolExecutionNotifications: notifications }),
   };
   run.run.invocations = [invocation];
+  // SARIF 3.14.27: a string's length in JavaScript counts UTF-16 code units.
+  run.run.columnKind = "utf16CodeUnits";
 
   const log = new SarifBuilder();
   log.addRun(run);

@@ -23,6 +23,7 @@ import { runCliEffect } from "../../../effect-base/src/run.ts";
 import { rangeOf } from "../rules/dispatch.ts";
 import type { ModuleState } from "../kinds.ts";
 import { formatRulesHuman, formatRulesJson, RULES } from "../rules/registry.ts";
+import { messageShown } from "../rules/sarif.ts";
 import type { Lands, Severity, Subject } from "../rules/schema.ts";
 import { CAPABILITIES } from "./capabilities.ts";
 import { renderCliCommands, renderHttpRoutes, renderMcpTools, renderOpenApiDocument, validateTable } from "./contract.ts";
@@ -123,8 +124,8 @@ export const textOf = (log: Log): string => {
   const kind = (k: string) => results.filter((r) => r.kind === k);
   const where = (r: (typeof results)[number]): string => { const p = r.locations?.[0]?.physicalLocation; return p?.artifactLocation?.uri === undefined ? "" : ` ${p.artifactLocation.uri}${p.region?.startLine === undefined ? "" : `:${p.region.startLine}`}`; };
   return [
-    ...kind("fail").map((r) => `FAIL  ${r.ruleId}${where(r)}: ${r.message.text}`),
-    ...notes.map((n) => `COULD NOT RUN  ${n.associatedRule?.id}: ${n.message.text?.split("\n")[0]}`),
+    ...kind("fail").map((r) => `FAIL  ${r.ruleId}${where(r)}: ${messageShown(r.message.text ?? "")}`),
+    ...notes.map((n) => `COULD NOT RUN  ${n.associatedRule?.id}: ${messageShown(n.message.text ?? "").split("\n")[0]}`),
     `${kind("pass").length} passed, ${kind("fail").length} failed, ${notes.length} could not run, ${kind("notApplicable").length} do not apply to this repository`,
   ].join("\n");
 };
