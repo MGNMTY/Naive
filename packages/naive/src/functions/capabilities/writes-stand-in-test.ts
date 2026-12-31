@@ -1,10 +1,10 @@
 // Proves that ./writes-acceptance-test.ts can be passed, and that a wrong build fails it. For each specified activity a
 // program is made from its specification (./writes-stand-in-for-tests.ts) and really run: the right one passes every run,
 // but for the two things below, and each one with a fault put in is found.
-//   node packages/naive/src/functions/capabilities/writes-stand-in-test.ts [--all | <element id>...]
+//   node packages/naive/src/functions/capabilities/writes-stand-in-test.ts [--all | <element id>...] [--part <i>/<n>]
 //
 // Running all of them is slow, so with nothing named it takes the first activity of each process, and
-// says so. Name an activity when its specification changes.
+// says so. Name an activity when its specification changes. With --part it takes every nth of them, which is how CI splits them.
 //
 // Two things the stand-in does not do are counted here and never passed over: ask a person for a field that a new record
 // cannot be without, before there is such a record, and take back a new record that is live once a person says no to it.
@@ -38,9 +38,12 @@ const canShow = (s: Specification, f: Fault): boolean => {
   }
 };
 
-const named = process.argv.slice(2), all = Object.keys(writes);
+const args = process.argv.slice(2), partAt = args.indexOf("--part");
+const [part = 0, parts = 0] = partAt >= 0 ? (args[partAt + 1] ?? "").split("/").map(Number) : [1, 1];
+if (!(Number.isInteger(part) && Number.isInteger(parts) && part >= 1 && part <= parts)) { console.error("--part takes <i>/<n>, for example --part 2/3"); process.exit(2); }
+const named = partAt >= 0 ? args.toSpliced(partAt, 2) : args, all = Object.keys(writes);
 const processOf = (id: string): string => id.split(".").slice(0, 3).join(".");
-const only = named.includes("--all") ? all : named.length ? named : all.filter((id, at) => all.findIndex((o) => processOf(o) === processOf(id)) === at);
+const only = (named.includes("--all") ? all : named.length ? named : all.filter((id, at) => all.findIndex((o) => processOf(o) === processOf(id)) === at)).filter((_, at) => at % parts === part - 1);
 let pass = 0, fail = 0, waiting = 0;
 for (const [id, s] of Object.entries(writes)) {
   if (!only.includes(id)) continue;

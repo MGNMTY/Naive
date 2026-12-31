@@ -161,8 +161,8 @@ jobs:
           if [ -f "$RUNNER_TEMP/plan.json" ]; then
             jq -r '"shards=\([range(1; .shards + 1)] | tojson)", "shard_count=\(.shards)"' "$RUNNER_TEMP/plan.json" >> "$GITHUB_OUTPUT"
           else
-            echo "shards=[1,2,3,4,5,6,7,8]" >> "$GITHUB_OUTPUT"
-            echo "shard_count=8" >> "$GITHUB_OUTPUT"
+            echo "shards=[1,2,3,4,5,6,7,8,9,10]" >> "$GITHUB_OUTPUT"
+            echo "shard_count=10" >> "$GITHUB_OUTPUT"
           fi
       - if: github.event_name == 'pull_request' && github.event.pull_request.draft == false && steps.gate.outputs.docs_only != 'true'
         uses: actions/upload-artifact@v4
@@ -204,7 +204,7 @@ jobs:
     runs-on: ubuntu-latest
     # Longer than one step may take (STEP_LIMIT_MINUTES in test.ts), so a step that hangs is named in the log.
     timeout-minutes: 45
-    # The steps side by side (node test.ts --shard <i>/<n>): the whole suite on eight shards, a pull request's plan on as many
+    # The steps side by side (node test.ts --shard <i>/<n>): the whole suite on ten shards, a pull request's plan on as many
     # as it fills. The `test` job below reports them as one check.
     strategy:
       fail-fast: false
@@ -274,7 +274,7 @@ jobs:
           retention-days: 2
           if-no-files-found: ignore
 
-  # What each step of main's suite read, folded from the eight shards' traces and published as refs/daedalus/step-reads,
+  # What each step of main's suite read, folded from the ten shards' traces and published as refs/daedalus/step-reads,
   # a commit with no parent, which the quick check fetches (EE-504). A red shard still traced the steps it ran.
   step-reads:
     needs: shard

@@ -6,7 +6,7 @@
 //   node packages/daedalus/src/testing/step-reads.ts --fetch                          fetch the ref, print its step count
 //
 // A trace is the JSON lines read-trace.ts writes, one per Node process a step started ({step, files, dirs}); `node
-// test.ts --trace-reads <file>` writes one. CI traces the suite it runs on main, every four hours (EE-759), folds the eight shards' traces and
+// test.ts --trace-reads <file>` writes one. CI traces the suite it runs on main, every four hours (EE-759), folds the ten shards' traces and
 // publishes the map as `refs/daedalus/step-reads`, a commit with no parent holding step-reads.json, so the map is
 // never committed to a branch and no pull request conflicts on it. The quick check fetches that ref.
 //

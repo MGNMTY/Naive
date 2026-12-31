@@ -103,13 +103,13 @@ check("a small change is planned on one shard and leaves most of the suite to th
   assert.ok(plan.steps.length < steps.length / 10, `${plan.steps.length} steps`);
   for (const name of plan.steps) assert.ok([...cheap, ...steps].some(([n]) => n === name), `node test.ts has no step named ${name}`);
 });
-check("a change to what is installed plans every step on eight shards", () => {
+check("a change to what is installed plans every step on ten shards", () => {
   put("package-lock.json", "{}\n");
   const plan = ciPlan();
   // On a change to the kit, CI's own run of this test holds one step more, the branch's canary, which needs the released kit's checkout.
   const every = [...cheap, ...steps].map(([name]) => name).filter((name) => !name.startsWith("the branch's own canary"));
   assert.deepEqual(plan.steps, every);
-  assert.equal(plan.shards, 8);
+  assert.equal(plan.shards, 10);
 });
 check("a step new to test.ts is planned though no file it runs changed", () => {
   const text = readFileSync(join(dir, "test.ts"), "utf8");
@@ -123,15 +123,15 @@ check("node test.ts --plan runs the planned steps once across the shards, and no
   const ran = ["1/2", "2/2"].flatMap((shard) => spawnSync("node", [join(root, "test.ts"), "--shard", shard, "--plan", planFile, "--list"], { cwd: dir, encoding: "utf8" }).stdout.split("\n"));
   assert.deepEqual(ran.filter((l) => l.startsWith("  ")).map((l) => l.trim()).filter((n) => !n.startsWith("the compiled package")).sort(), [...chosen].sort());
 });
-check("no steps still fill one shard, and every step fills eight", () => {
+check("no steps still fill one shard, and every step fills ten", () => {
   assert.equal(shardsFor([]), 1);
-  assert.equal(shardsFor(steps), 8);
+  assert.equal(shardsFor(steps), 10);
 });
 check("a pull request runs the plan, and the merge queue and main run every step", () => {
   const workflow = readFileSync(join(root, ".github/workflows/test.yml"), "utf8");
   assert.match(workflow, /if: github\.event_name == 'pull_request'[^\n]*\n(?:.*\n){0,8}? +node packages\/daedalus\/scripts\/quick-check\.ts --base HEAD\^1 --reads --plan/);
   assert.match(workflow, /node test\.ts --shard \$\{\{ matrix\.shard \}\}\/\$\{\{ needs\.classify\.outputs\.shard_count \}\} \$\{\{ github\.event_name == 'pull_request' && format\('--plan /);
-  assert.match(workflow, /shards=\[1,2,3,4,5,6,7,8\]/);
+  assert.match(workflow, /shards=\[1,2,3,4,5,6,7,8,9,10\]/);
 });
 
 // The groundwork check (EE-557) reads every view and every design under packages/ and names none of them: on 2026-12-26

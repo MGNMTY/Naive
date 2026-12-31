@@ -1,7 +1,7 @@
 // Runs every test and check in the repository and reports each one (EE-017).
 //
 //   node test.ts
-//   node test.ts --shard 2/8    # one eighth of the steps, as CI runs them in the merge queue
+//   node test.ts --shard 2/10   # one tenth of the steps, as CI runs them in the merge queue
 //   node test.ts --shard 1/2 --plan <file>   # half of the steps a pull request touches, as CI runs them on a push (EE-515)
 //   node test.ts --shard 2/8 --list          # print the steps, and run nothing
 //
@@ -480,7 +480,8 @@ export const steps: Step[] = [
   ["What a harness can do with a business on Postgres (EE-546): it is offered only tools that work there, reads and writes records with their versions, never says yes for a person, and opens no business over HTTP", "node", ["packages/naive/src/interfaces/tests/tools-on-postgres-test.ts"]],
   ["The first message for a business on Postgres names only tools that the same caller is offered, over HTTP too (EE-546)", "node", ["packages/naive/src/interfaces/tests/tools-on-postgres-first-words-test.ts"]],
   ["A link nobody opens, on a business on Postgres (EE-554, H-17): the same two cases over a real local Postgres", "node", ["packages/naive/src/interfaces/tests/held-call-on-postgres-test.ts"]],
-  ["one record two processes lack is asked for once, the code either process shows answers it, both go on, and a second answer never writes over the first (EE-544)", "node", ["packages/naive/src/interfaces/tests/shared-question-test.ts"]],
+  ["one record two processes lack is asked for once, the code either process shows answers it, both go on, and a second answer never writes over the first (EE-544), the cases on whose code answers it", "node", ["--test-name-pattern=^the code ", "packages/naive/src/interfaces/tests/shared-question-test.ts"]],
+  ["one record two processes lack is asked for once, the code either process shows answers it, both go on, and a second answer never writes over the first (EE-544), every other case", "node", ["--test-skip-pattern=^the code ", "packages/naive/src/interfaces/tests/shared-question-test.ts"]],
   ["A record type's table, worked out from its schema (EE-546): every field becomes a column or waits in rest, and two rows for one record can never cover the same day", "node", ["packages/naive/src/store/postgres/shape/table-from-schema-test.ts"]],
   ["Naive's own search (EE-547): the real 1.1.1 searches on Exa or the service the founder chose, says why when it cannot, keeps only pages Naive opened as proof, and refuses the links a harness found by itself", "node", ["packages/naive/src/interfaces/tests/process-search-test.ts"]],
   ["one CLI: naive new, and every record command through naive", "node", ["packages/naive/src/interfaces/tests/naive-cli-test.ts"]],
@@ -493,10 +494,12 @@ export const steps: Step[] = [
   ["saved view drafting: the prompt holds the columns, the saved-view schema and the request and no record; POST /ventures/<venture>/views/draft answers with the prompt and no harness, with a stand-in harness's view and its problems (a field the record type lacks, a schema line), a 502 for no JSON, and writes nothing", "node", ["packages/naive/src/interfaces/tests/view-draft-test.ts"]],
   ["naive agent: list, brief and run an agent from the terminal", "node", ["packages/naive/src/interfaces/tests/naive-agent-test.ts"]],
   ["the setup page (people, sources of truth, the docket, a discovery goal)", "node", ["packages/naive/src/interfaces/dev/test.ts"]],
-  ["naive workspace init and rename, and the clock", "node", ["packages/naive/src/engine/workspace-init-test.ts"]],
+  ["naive workspace init and rename, and the clock, part 1 of 2: every case but the packed install", "node", ["packages/naive/src/engine/workspace-init-test.ts", "--part", "1/2"]],
+  ["naive workspace init and rename, and the clock, part 2 of 2: packed and installed as a founder gets it", "node", ["packages/naive/src/engine/workspace-init-test.ts", "--part", "2/2"]],
   ["the Claude Code plugin (manifest, skills, MCP server outside a venture, marketplaces)", "node", ["packages/naive/src/interfaces/plugin-test.ts"]],
   ["the compiled package's build: what is compiled, .ts paths renamed to .js, a relative import that names no file refused (EE-159)", "node", ["packages/daedalus/scripts/build-test.ts"]],
-  ["create-venture and the naive commands (Chapter 1: generator, dev, check, info, upgrade)", "node", ["packages/create-venture/test.ts"]],
+  ["create-venture and the naive commands (Chapter 1: generator, dev, check, info, upgrade), part 1 of 2: every case but the packed install", "node", ["packages/create-venture/test.ts", "--part", "1/2"]],
+  ["create-venture and the naive commands (Chapter 1: generator, dev, check, info, upgrade), part 2 of 2: packed and installed as a founder gets it", "node", ["packages/create-venture/test.ts", "--part", "2/2"]],
   ["venture mode: observed or run on venture.json, absence unknown (EE-193)", "node", ["packages/naive/src/engine/venture-mode-test.ts"]],
   ["the Effect pin a venture shares with Naive (EE-161)", "node", ["packages/naive/src/engine/effect-pin-test.ts"]],
   ["durable handoffs: a run killed inside a criterion resumes without rerunning the ones before (EE-161)", "node", ["packages/naive/src/interfaces/tests/durable-handoff-test.ts"]],
@@ -1089,10 +1092,13 @@ export const steps: Step[] = [
   ["the record types and fields the capabilities documents need: every content no record can hold is settled once, each type states a fact, and the check that says whether one is built passes a build made from the proposal and refuses every wrong one, down to a schema that names each field and lets it take anything", "node", ["packages/naive/src/functions/capabilities/new-types-test.ts"]],
   ["the record types and fields the capabilities documents need are there, with the whole schema as proposed, and settle their contents", "node", ["packages/naive/src/functions/capabilities/new-types-acceptance-test.ts"]],
   ["what each capabilities activity that wrote no record before EE-679 writes: every one is specified or named with the reason, each field exists and says where its value comes from, every content of its document is accounted for once, and the runs it must leave are complete enough that a build which copies the example or ignores an input cannot pass", "node", ["packages/naive/src/functions/capabilities/writes-test.ts"]],
-  ["the test of the capabilities activities refuses wrong builds: for one activity of each process, a build made from the specification passes on the real runner, router and files, but for two things the stand-in does not do, and each wrong one that can show there fails (writes nothing, copies the example, makes up a person's answer, writes what is not due, leaves to the model what code settles, writes one record more, goes on from anything, shows the model nothing)", "node", ["packages/naive/src/functions/capabilities/writes-stand-in-test.ts"]],
+  ["the test of the capabilities activities refuses wrong builds, part 1 of 3: for one activity of each process, a build made from the specification passes on the real runner, router and files, but for two things the stand-in does not do, and each wrong one that can show there fails (writes nothing, copies the example, makes up a person's answer, writes what is not due, leaves to the model what code settles, writes one record more, goes on from anything, shows the model nothing)", "node", ["packages/naive/src/functions/capabilities/writes-stand-in-test.ts", "--part", "1/3"]],
+  ["the test of the capabilities activities refuses wrong builds, part 2 of 3: for one activity of each process, a build made from the specification passes on the real runner, router and files, but for two things the stand-in does not do, and each wrong one that can show there fails (writes nothing, copies the example, makes up a person's answer, writes what is not due, leaves to the model what code settles, writes one record more, goes on from anything, shows the model nothing)", "node", ["packages/naive/src/functions/capabilities/writes-stand-in-test.ts", "--part", "2/3"]],
+  ["the test of the capabilities activities refuses wrong builds, part 3 of 3: for one activity of each process, a build made from the specification passes on the real runner, router and files, but for two things the stand-in does not do, and each wrong one that can show there fails (writes nothing, copies the example, makes up a person's answer, writes what is not due, leaves to the model what code settles, writes one record more, goes on from anything, shows the model nothing)", "node", ["packages/naive/src/functions/capabilities/writes-stand-in-test.ts", "--part", "3/3"]],
   ["capabilities activities open, ask and are met by the records they are about, and not by ones of other work", "node", ["packages/naive/src/functions/capabilities/entries-and-exits-test.ts"]],
   ["the capabilities activities that wrote no record before EE-679 write what their specification says, and open, wait and are met as it says", "node", ["packages/naive/src/functions/capabilities/writes-acceptance-test.ts"]],
-  ["the capabilities activities on processes, projects and quality write on a real Postgres what their specification says", "node", ["packages/naive/src/functions/capabilities/writes-on-postgres-test.ts", "13.1", "13.2", "13.3"]],
+  ["the capabilities activities on processes write on a real Postgres what their specification says", "node", ["packages/naive/src/functions/capabilities/writes-on-postgres-test.ts", "13.1"]],
+  ["the capabilities activities on projects and quality write on a real Postgres what their specification says", "node", ["packages/naive/src/functions/capabilities/writes-on-postgres-test.ts", "13.2", "13.3"]],
   ["the capabilities activities on change write on a real Postgres what their specification says", "node", ["packages/naive/src/functions/capabilities/writes-on-postgres-test.ts", "13.4"]],
   ["the capabilities activities on knowledge and benchmarks write on a real Postgres what their specification says", "node", ["packages/naive/src/functions/capabilities/writes-on-postgres-test.ts", "13.5", "13.7"]],
   ["the capabilities activities on content and health and safety write on a real Postgres what their specification says", "node", ["packages/naive/src/functions/capabilities/writes-on-postgres-test.ts", "13.6", "13.9"]],
@@ -1281,6 +1287,7 @@ export const steps: Step[] = [
   ["write scope: a write outside the venture in a broken copy fails the check", "node", ["packages/naive/src/platform/check-write-scope-test.ts"]],
   ["shard balance: the long steps land on different shards, and the slowest shard's planned minutes are under round-robin", "node", ["packages/daedalus/scripts/shard-balance-test.ts"]],
   ["shard plan: a canary gets a machine to itself, the plan counts four workers a runner, and no step is lost or run twice (EE-371)", "node", ["packages/daedalus/scripts/shard-wide-test.ts"]],
+  ["a test that runs as several steps still runs whole: every part of it is a step of the suite, once, and the suite fills ten machines at most (EE-793)", "node", ["--test", "packages/daedalus/scripts/steps-in-parts-test.ts"]],
   ["a step that dies or hangs says so: the signal or exit code first, stopped at its limit, and every job of the test workflow has one (EE-359, EE-515)", "node", ["packages/daedalus/scripts/step-ended-test.ts"]],
   ["speed tests: a step whose test holds real time to a limit runs alone", "node", ["packages/daedalus/scripts/speed-tests-alone-test.ts"]],
   ["step reads: a read file and a listed folder select a step, a new folder below a listed one selects it, and a traced run of the view sections test selects it for a new Daedalus view (EE-504)", "node", ["packages/daedalus/src/testing/step-reads-test.ts"]]
@@ -1408,10 +1415,13 @@ export function rounds(list: readonly Step[], workers: number): { readonly steps
   return [{ steps: list.filter(([name]) => !wide.has(name)), workers }, { steps: alone, workers: 1 }].filter((round) => round.steps.length > 0);
 }
 
-/** How many shards these steps fill, one to eight, at about five minutes of steps a shard. */
+/** The most machines one run of the suite is spread over. test.yml lists as many. */
+export const MOST_SHARDS = 10;
+
+/** How many shards these steps fill, one to MOST_SHARDS, at about five minutes of steps a shard. */
 export function shardsFor(list: readonly Step[]): number {
   const seconds = list.reduce((sum, step) => sum + stepSeconds(step) * (wide.has(step[0]) ? WORKERS_PER_SHARD : 1), 0);
-  return Math.min(8, Math.max(1, Math.ceil(seconds / (WORKERS_PER_SHARD * 300))));
+  return Math.min(MOST_SHARDS, Math.max(1, Math.ceil(seconds / (WORKERS_PER_SHARD * 300))));
 }
 
 // packages/daedalus/scripts/quick-check.ts imports the lists above and runs only the steps a change touches; the whole suite runs when this file is run.
