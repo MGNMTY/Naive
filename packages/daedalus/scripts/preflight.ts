@@ -25,7 +25,7 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
 import { isDocsPath } from "./ci-paths.ts";
-import { changedFunctions, changedLines, owes, ranBy, readRan, type Fn, type Ran } from "../src/testing/diff-coverage.ts";
+import { changedFunctions, changedLines, cutsIn, owes, ranBy, readRan, type Fn, type Ran } from "../src/testing/diff-coverage.ts";
 import { lostFound, lostLines, nothingLost } from "./preflight-lost.ts";
 import { BASELINES, isShrinkWork, sameBesides, SHRINK_ONLY } from "./preflight-baselines.ts";
 import { CannotRun, Refused } from "../../effect-base/src/errors.ts";
@@ -672,8 +672,8 @@ const confinedFixes = Effect.fn("preflight.confinedFixes")(function* (root: stri
 const owedFunctions = Effect.fn("preflight.owedFunctions")(function* (root: string, base: string, head: string, changed: readonly string[]) {
   const files = changed.filter(owes);
   if (files.length === 0) return [];
-  const lines = changedLines(yield* git(root, ["diff", "-U0", "--no-color", "--no-ext-diff", "--diff-filter=d", `${base}...${head}`, "--", ...files]));
-  return (yield* Effect.forEach([...lines], ([file, at]) => show(root, head, file).pipe(Effect.map((text) => changedFunctions(file, text, at))))).flat();
+  const diff = yield* git(root, ["diff", "-U0", "--no-color", "--no-ext-diff", "--diff-filter=d", `${base}...${head}`, "--", ...files]), cuts = cutsIn(diff);
+  return (yield* Effect.forEach([...changedLines(diff)], ([file, at]) => show(root, head, file).pipe(Effect.map((text) => changedFunctions(file, text, at, cuts.get(file)))))).flat();
 });
 
 /** Runs the other tests that hold a rule of these builds, one at a time, until each function has run. */

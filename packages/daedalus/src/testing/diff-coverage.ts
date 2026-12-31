@@ -6,6 +6,9 @@
 //
 // A changed line belongs to the innermost function around it. A line outside every function belongs to the function that
 // begins on it, or to none: a constant, a type and an import owe no test here.
+//
+// Code that is only taken out leaves no line behind. It leaves a cut, and the cut belongs to the innermost function that
+// begins before it and ends after it. A function taken out whole leaves a cut inside no function of its own.
 import { fileURLToPath } from "node:url";
 import { Effect, Schema } from "effect";
 import ts from "typescript";
@@ -39,6 +42,30 @@ export function changedLines(diff: string): Map<string, readonly number[]> {
   return out;
 }
 
+/** Where code went and none came: the last line before the place and the first line after it, as the file stands now. */
+export interface Cut { readonly before: number; readonly after: number }
+
+const NO_CODE = /^\s*(\/\/|\/?\*|$)/;
+
+/** The places of each file where code was taken out and nothing but comments put there, from `git diff -U0`. Pure. */
+export function cutsIn(diff: string): Map<string, readonly Cut[]> {
+  const out = new Map<string, Cut[]>();
+  for (const part of diff.split(/^diff --git /m).slice(1)) {
+    const [head = "", ...hunks] = part.split(/^(?=@@ -)/m);
+    const file = /^\+\+\+ b\/([^\t\n]+)/m.exec(head)?.[1];
+    if (file === undefined) continue;
+    out.set(file, hunks.flatMap((hunk) => {
+      const [at = "", ...said] = hunk.split("\n");
+      const place = /^@@ -\S+ \+(\d+)(?:,(\d+))? @@/.exec(at);
+      const code = (sign: string) => said.some((l) => l.startsWith(sign) && !NO_CODE.test(l.slice(1)));
+      if (place === null || !code("-") || code("+")) return [];
+      const from = Number(place[1]), count = Number(place[2] ?? 1);
+      return [count === 0 ? { before: from, after: from + 1 } : { before: from - 1, after: from + count }];
+    }));
+  }
+  return out;
+}
+
 const nameOf = (n: ts.SignatureDeclaration): string => {
   const named = n.name ?? (ts.isVariableDeclaration(n.parent) || ts.isPropertyAssignment(n.parent) ? n.parent.name : undefined);
   if (named !== undefined) return named.getText();
@@ -49,8 +76,8 @@ const nameOf = (n: ts.SignatureDeclaration): string => {
   return ts.isVariableDeclaration(up) ? up.name.getText() : "a function with no name";
 };
 
-/** The functions the changed lines of one file belong to, in the file's order. Pure. */
-export function changedFunctions(file: string, text: string, lines: readonly number[]): Fn[] {
+/** The functions the changed lines and the cuts of one file belong to, in the file's order. Pure. */
+export function changedFunctions(file: string, text: string, lines: readonly number[], cuts: readonly Cut[] = []): Fn[] {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
   const all: (Fn & { readonly top: boolean })[] = [];
   const visit = (n: ts.Node, top: boolean): void => {
@@ -63,14 +90,21 @@ export function changedFunctions(file: string, text: string, lines: readonly num
   };
   visit(source, true);
   const starts = source.getLineStarts(), owed = new Set<Fn>();
+  const innermost = (around: (f: Fn) => boolean) => all.filter(around).toSorted((a, b) => (a.to - a.from) - (b.to - b.from))[0];
   for (const line of lines) {
     const start = starts[line - 1], end = starts[line] ?? text.length;
     if (start === undefined) continue;
     const said = text.slice(start, end), at = start + said.search(/\S/);
-    if (/^\s*(\/\/|\/?\*|$)/.test(said)) continue;
-    const around = all.filter((f) => f.from <= at && at < f.to).toSorted((a, b) => (a.to - a.from) - (b.to - b.from))[0];
+    if (NO_CODE.test(said)) continue;
+    const around = innermost((f) => f.from <= at && at < f.to);
     if (around !== undefined) owed.add(around);
     else for (const f of all) if (f.top && f.from >= start && f.from < end) owed.add(f);
+  }
+  for (const { before, after } of cuts) {
+    // The end of the last line before it, and the start of the first line after it.
+    const left = starts[before] ?? text.length, right = starts[after - 1] ?? text.length;
+    const around = innermost((f) => f.from < left && right < f.to);
+    if (before > 0 && around !== undefined) owed.add(around);
   }
   return [...owed].toSorted((a, b) => a.from - b.from).map(({ file: f, name, line, from, body, to }) => ({ file: f, name, line, from, body, to }));
 }

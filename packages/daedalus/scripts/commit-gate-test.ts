@@ -8,7 +8,7 @@ import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync 
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { changedFunctions, changedLines, owes } from "../src/testing/diff-coverage.ts";
+import { changedFunctions, changedLines, cutsIn, owes } from "../src/testing/diff-coverage.ts";
 
 const ROOT = fileURLToPath(new URL("../../..", import.meta.url)), PREFLIGHT = join(ROOT, "packages/daedalus/scripts/preflight.ts"), HOOKS = "packages/daedalus/scripts/ship/hooks";
 const CODE = "packages/x/sum.mjs", TEST = "packages/x/sum-test.mjs", OLD = "packages/x/old-test.mjs", RECORD = "docs/master/daedalus/builds/b1.json", LINE = "docs/master/five-step/e1.json";
@@ -124,6 +124,11 @@ test("a test main already has counts once the record says which rule it holds, a
 test("a test that fails holds nothing", (t) => {
   assert.deepEqual(lands(t, { ...sum, [TEST]: loads, [OLD]: `${calls}process.exit(1);\n` }, { already_held: [{ source: "X-2", case: "sums are right", test: OLD }] }), stopped);
 });
+test("a function edited only by taking lines out owes a test like any other edit", (t) => {
+  const main = { [CODE]: "export const add = (a, b) => {\n  if (a < 0) throw new Error(\"negative\");\n  return a + b;\n};\n" }, less = { [CODE]: "export const add = (a, b) => {\n  return a + b;\n};\n" };
+  assert.deepEqual(lands(t, { ...less, [TEST]: loads }, {}, {}, main), stopped);
+  assert.deepEqual(lands(t, { ...less, [TEST]: calls }, {}, {}, main), landed);
+});
 
 test("a changed line belongs to the innermost function around it, or to the one that begins on it", () => {
   const text = [
@@ -144,6 +149,20 @@ test("the changed lines are read from git's own difference, a line that looks li
   const diff = ["diff --git a/packages/a.ts b/packages/a.ts", "--- a/packages/a.ts", "+++ b/packages/a.ts", "@@ -1 +1,2 @@", "-x", "+++ b/packages/no.ts", "+y", "@@ -9,2 +10,0 @@", "-gone", "-gone",
     "diff --git a/packages/b.ts b/packages/b.ts", "+++ b/packages/b.ts", "@@ -0,0 +4 @@", "+z"].join("\n");
   assert.deepEqual([...changedLines(diff)], [["packages/a.ts", [1, 2]], ["packages/b.ts", [4]]]);
+});
+test("code taken out belongs to the innermost function that begins before it and ends after it", () => {
+  const text = ["export function a() {", "  work();", "}", "export function b() {", "  each(() => {", "    work();", "  });", "}"].join("\n");
+  const names = (before: number, after = before + 1) => changedFunctions("a.ts", text, [], [{ before, after }]).map((f) => f.name);
+  assert.deepEqual([names(1), names(2), names(1, 3)], [["a"], ["a"], ["a"]]);
+  assert.deepEqual([names(4), names(7)], [["b"], ["b"]]);
+  assert.deepEqual([names(5), names(6)], [["a function with no name"], ["a function with no name"]]);
+  assert.deepEqual([names(0), names(3), names(8)], [[], [], []], "a function taken out whole leaves nothing to run");
+});
+test("a place where code went is read from git's own difference, and a comment that went is none", () => {
+  const file = (name: string, ...hunks: string[]) => [`diff --git a/${name} b/${name}`, `--- a/${name}`, `+++ b/${name}`, ...hunks];
+  const diff = [...file("packages/a.ts", "@@ -9,2 +8,0 @@ f", "-  guard();", "-", "@@ -20 +18 @@", "-  guard();", "+  // no guard", "@@ -30 +28 @@", "-  old();", "+  now();", "@@ -40 +38,0 @@", "-  // why"),
+    ...file("packages/b.ts", "@@ -4 +3,0 @@", "-diff --git a/no.ts b/no.ts"), "diff --git a/packages/c.ts b/packages/c.ts", "--- a/packages/c.ts", "+++ /dev/null", "@@ -1 +0,0 @@", "-x"].join("\n");
+  assert.deepEqual([...cutsIn(diff)], [["packages/a.ts", [{ before: 8, after: 9 }, { before: 17, after: 19 }]], ["packages/b.ts", [{ before: 3, after: 4 }]]]);
 });
 test("our own code owes a test, and a test, a use, a design and a document do not", () => {
   assert.deepEqual(["packages/a/b.ts", "scripts/c.mjs", "packages/a/b-test.ts", "packages/a/b.use.ts", "packages/a/b.design.ts", "packages/a/c-for-tests.ts", "docs/a.ts", "packages/a/README.md", "packages/a/t.d.ts"].filter(owes), ["packages/a/b.ts", "scripts/c.mjs"]);

@@ -12,7 +12,7 @@ Git asks [`hooks/pre-commit`](../../../packages/daedalus/scripts/ship/hooks/pre-
 
 ## 2. Before it lands
 
-Gate 6 already runs each acceptance test at the head. It now also reads, from Node's own coverage, which functions each test ran. A function the change adds or edits has to be run by a passing test that a build record of the change ties to a rule:
+Gate 6 already runs each acceptance test at the head. It now also reads, from Node's own coverage, which functions each test ran. A function the change adds or edits has to be run by a passing test that a build record of the change ties to a rule. A function that only lost lines is edited too; one taken out whole leaves nothing to run. The two forms of that tie:
 
 - `edge_cases` in the spec: the rule's source, the case and the test file.
 - `already_held` in the record: the same three, for a rule whose test main already has.
