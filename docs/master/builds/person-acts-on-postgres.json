@@ -44,7 +44,7 @@
     "acceptance": [
       "packages/naive/src/store/postgres/person-acts-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "69d463003f70cd3e00c023acfd6b849720687031",
     "frozen": [
       "packages/naive/src/store/postgres/person-acts-test.ts"
     ],
