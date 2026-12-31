@@ -1000,8 +1000,9 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     return { confidence: n, confidence_by: provenance.confidence_by ?? "agent", ...(typeof provenance.agent_confidence === "number" ? { agent_confidence: provenance.agent_confidence } : {}) };
   };
   // What waits to go live (liveWaitOfWrite in packages/naive/src/router/gate-hooks.ts, EE-700): a strategy document before the
-  // test plan is held for an agent and refused for a person who does not say why.
-  const waits = remote ? null : yield* liveWaitOfWrite({ dir, r, route, body: rec, actor, acting: !!actingAgent(provenance.agent?.id), projector, override: provenance.override });
+  // test plan is held for an agent and refused for a person who does not say why, also in another source where a write lands
+  // at once. A source that takes it as a pull request holds it itself.
+  const waits = remote && store.writes !== "direct" ? null : yield* liveWaitOfWrite({ dir, r, route, body: rec, actor, acting: !!actingAgent(provenance.agent?.id), projector, override: provenance.override });
   if (waits?.refusal) return { ...waits.refusal, ...deprecated };
   // The person's override of the prerequisite lock, when they passed one, is kept on every line this write writes.
   const log = (entity: string, activity: string, extra: Obj = {}) => recordProvenance(dir, { entity, route, activity, agent, derived_from: provenance.derived_from, decision: provenance.decision ?? gate?.class ?? undefined, note: provenance.note, override: locked?.override ?? waits?.override, ...confidenceFields(), ...extra });
