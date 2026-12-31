@@ -54,7 +54,7 @@ Each run ends by making the next run better. One change per run, measured, kept 
 
 - **Never trade quality for speed silently.** Removing a gate needs evidence that it caught nothing the remaining gates miss. Name the evidence in the ledger line.
 - **Never weaken safety:** permissions, security rules, the required checks or the independent verifier. To change those, propose to Torian with the numbers.
-- **Never edit what judges you.** A gate, a check, a verifier's rubric, a test registry or a metric you are measured on stays untouched, even when the lesson is about it: put the proposed diff in the PR body and say a person must apply it. The one exception is appending a single dated line to a Lessons or Ledger list.
+- **Never edit what judges you.** A gate, a check, a verifier's rubric, a test registry or a metric you are measured on stays untouched, even when the lesson is about it: put the proposed diff in the PR body and say a person must apply it. The one exception is appending a single dated line to the Ledger.
 - **One change per run,** so each effect can be measured on its own.
 - **Reversible changes go ahead.** Global rules (`~/.claude/CLAUDE.md`, `~/.claude/rules/`), hooks and settings are persistent configuration: propose them, and apply only after Torian says yes.
 - **Never edit under `~/.claude/plugins/cache/`.**
@@ -62,7 +62,7 @@ Each run ends by making the next run better. One change per run, measured, kept 
 ## Running constantly
 
 - **Each session:** the loop runs at the end of every run (above). Report the change in one line in the final message: "Improved: <change>, watching <metric>."
-- **On GitHub:** the ship steward's daily `learn` job runs this loop for shipping, and opens one PR.
+- **On GitHub:** the ship steward's daily `learn` job runs this loop for shipping, and opens one issue with its numbers and the line for the Ledger. Your next pull request puts that line in and closes the issue.
 - **Weekly:** read the whole ledger, find a pattern no single run shows, and propose one larger change to Torian.
 
 ## Ledger
@@ -73,4 +73,5 @@ Append-only. Newest last. One line each: `date | area | problem (number) | chang
 - 2026-11-30 | merging | squash-merging a stack's base with --delete-branch closed #282 | ship-loop rule, and the steward's retarget job moves children to main on merge | stacked PRs closed by accident | pending
 - 2026-12-17 | CI cost | 302 of 774 test runs cancelled (39%, was 27%), 42 of 151 in one half day were pushes to main cancelled by the next merge, so main rarely finishes a suite | proposed, not applied: a push to main gets its own concurrency group and is not cancelled (diff in the PR body, a person applies it, it edits .github/) | test runs cancelled per 7 days, and test runs that finish on main | 2026-12-21: not applied, so it moved nothing; 2026-12-30: superseded, EE-759 (#2009) made main skip what the queue passed and 96 of the last 100 main test runs succeeded
 - 2026-12-21 | CI cost | 0 of 1 proposed changes applied: `test.yml` still cancels a push to main when the next merge lands | re-proposed, not applied: in `test.yml`, `cancel-in-progress` holds for pull requests only | test runs cancelled per 7 days, test runs that finish on main | 2026-12-30: moot, main finishes its suite since #2009 (96 of 100 succeeded); the diff is not needed
-- 2026-12-30 | shipping | worse than 12-17: p90 open to merge 44.7h (was 1.3h), median 2.6h (was 0.3h), 7 PRs over 24h (was 4), test median 14m (was 9m), preflight failed or cancelled in 642 of 1231 runs (52%), token line in 414 of 954 | none made: the fix lives under .github/ or packages/daedalus/scripts/ship/, which this run may not edit, and the failure causes are not yet read | per-cause count of failed preflight runs (a person extends cycle-times.sh to print it), then p90 open to merge | pending
+- 2026-12-30 | shipping | worse than 12-17: p90 open to merge 44.7h (was 1.3h), median 2.6h (was 0.3h), 7 PRs over 24h (was 4), test median 14m (was 9m), preflight failed or cancelled in 642 of 1231 runs (52%), token line in 414 of 954 | none made: the fix lives under .github/ or packages/daedalus/scripts/ship/, which this run may not edit, and the failure causes are not yet read | per-cause count of failed preflight runs (a person extends cycle-times.sh to print it), then p90 open to merge | 2026-12-31: p90 19.6h and median 1.8h, preflight share unchanged (591 of 1127, 52%); causes of 32 failed runs read by hand (#2112): 17 an unanswered catch-up line, 15 a build record
+- 2026-12-31 | shipping | the unanswered catch-up line failed 17 of 32 preflight runs read by hand (53%, #2112) | none needed: preflight has not asked for that line since #2062 (EE-777) | preflight failed or cancelled share per 7 days | pending

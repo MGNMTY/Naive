@@ -1,7 +1,7 @@
 # The preflight (EE-339, docs/master/D11-build-readiness): the state of a pull request's build, derived at the commit
 # being merged. It passes only when the build is ready: every view it realizes is verified, a five-step line covers every
 # code path it changes, and every decision it cites is in force, each on main or in the change itself (EE-777). Docs-only
-# and dependency-pin changes pass at once.
+# and dependency-pin changes need no build record. When a docs-only change starts no test, its keys are looked for here.
 #
 # pull_request shows the author the state early. merge_group is the run that counts once main has a merge queue:
 # GitHub builds main plus the queued pull requests and runs this on that commit. Run it locally with

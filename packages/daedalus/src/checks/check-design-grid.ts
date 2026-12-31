@@ -31,7 +31,7 @@ import { Effect } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { Files } from "../../../effect-base/src/fs.ts";
 import { describe, handOver, runMain } from "../../../effect-base/src/run.ts";
-import { definitionsOf, testsIn } from "../standard/plumbing.ts";
+import { definitionsOf, testsIn, type Tests } from "../standard/plumbing.ts";
 import { importsOf, standInsReached } from "../standard/stand-ins.ts";
 import { cellName, cellsOwed, isOutside, layersOf, readDesign, readReceipt, type Design, type Layer, type Need, type Place, type Proof, type Receipt, type Requirement } from "../standard/shape.ts";
 import { FINDINGS_FLAG } from "../../../effect-base/src/findings.ts";
@@ -61,7 +61,7 @@ export function filesAsked(design: Design): readonly string[] {
 }
 
 /** Why a command proves nothing, or null when all it names is there. Pure. */
-function missingFrom(command: readonly string[], files: ReadonlyMap<string, string>): string | null {
+function missingFrom(command: readonly string[], files: ReadonlyMap<string, string>, read: Map<string, Tests>): string | null {
   const [program, ...words] = command;
   if (program === "npm") {
     const name = words[0] === "run" ? words[1] : words[0];
@@ -73,7 +73,7 @@ function missingFrom(command: readonly string[], files: ReadonlyMap<string, stri
   if (paths.length === 0) return "it names no file to run";
   const gone = paths.find((p) => !files.has(p));
   if (gone !== undefined) return `there is no file ${gone}`;
-  const tests = paths.filter((p) => /\.[mc]?[jt]s$/.test(p)).flatMap((p) => testsIn(p, files.get(p)!));
+  const tests = paths.filter((p) => /\.[mc]?[jt]s$/.test(p)).flatMap((p) => testsIn(p, files.get(p)!, files, read));
   // A test file that runs cases of its own takes the words of one of them as its argument.
   const picked = tests.length > 0 ? undefined : rest.find((w) => /\s/.test(w));
   if (picked !== undefined && !paths.some((p) => files.get(p)!.includes(picked))) return `no case in ${paths[0]} is called ${JSON.stringify(picked)}`;
@@ -87,9 +87,9 @@ function missingFrom(command: readonly string[], files: ReadonlyMap<string, stri
 }
 
 /** What is wrong with one proof. `outside` is whether it is about something somebody else runs. Pure. */
-function proofFindings(proof: Proof, outside: boolean, design: Design, files: ReadonlyMap<string, string>, receipts: ReadonlyMap<string, Receipt | string>, standIns: (command: readonly string[]) => readonly string[]): readonly string[] {
+function proofFindings(proof: Proof, outside: boolean, design: Design, files: ReadonlyMap<string, string>, receipts: ReadonlyMap<string, Receipt | string>, standIns: (command: readonly string[]) => readonly string[], read: Map<string, Tests>): readonly string[] {
   if (!("run" in proof)) return [];
-  const out: string[] = [], gone = missingFrom(proof.run, files);
+  const out: string[] = [], gone = missingFrom(proof.run, files, read);
   if (gone !== null) out.push(gone);
   const service = "standsInFor" in proof ? proof.standsInFor : "reaches" in proof ? proof.reaches : "waitsFor" in proof ? proof.waitsFor : null;
   if (service !== null && !design.outside.some((n) => n.service === service)) out.push(`nothing in outside says what ${service} needs and who gives it`);
@@ -120,7 +120,7 @@ export function gridFindings(design: Design, files: ReadonlyMap<string, string>,
   const out: GridFinding[] = [];
   const say = (rule: Rule, message: string) => { out.push({ rule, message }); };
   const { requirements, notApplicable, plumbing } = design;
-  const asked = new Map<string, readonly string[]>();
+  const asked = new Map<string, readonly string[]>(), read = new Map<string, Tests>();
   /** The stand-ins a command reaches, looked for once for the files it names. */
   const standIns = (command: readonly string[]): readonly string[] => {
     const from = filesOf(command), key = from.join("\n"), found = asked.get(key) ?? standInsReached(from, files);
@@ -170,11 +170,11 @@ export function gridFindings(design: Design, files: ReadonlyMap<string, string>,
       return [];
     });
     if (parts.length > 0 && !parts.some((p) => layersOf(r.place).includes(p.layer))) say("plumbing", `requirement ${r.id} is about ${r.place}, and none of its plumbing is there`);
-    for (const why of proofFindings(r.proof, isOutside(r.place), design, files, receipts, standIns)) say("proof", `requirement ${r.id}: ${why}`);
+    for (const why of proofFindings(r.proof, isOutside(r.place), design, files, receipts, standIns, read)) say("proof", `requirement ${r.id}: ${why}`);
   }
   for (const [aspect, proof] of Object.entries(design.aspectTests)) {
     const outside = aspect === "effects" && [...layers].some(isOutside);
-    for (const why of proofFindings(proof, outside, design, files, receipts, standIns)) say("proof", `the test of ${aspect}: ${why}`);
+    for (const why of proofFindings(proof, outside, design, files, receipts, standIns, read)) say("proof", `the test of ${aspect}: ${why}`);
   }
   return out;
 }

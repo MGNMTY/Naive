@@ -9,6 +9,7 @@
 //          word; message: a quoted word.
 //   .json  type and column: a path of keys, such as `properties.consent_at`.
 // An error or a message may say which function holds it, as `function.code`. Nothing is found in any other file.
+import { posix } from "node:path";
 import ts from "typescript";
 import type { Part } from "./shape.ts";
 
@@ -143,10 +144,19 @@ export function definitionsOf(part: Pick<Part, "kind" | "file" | "name">, text: 
   return names.includes(part.name) ? [part.name] : names;
 }
 
-/** The names of the tests a test file runs, with `…` where a name is worked out as it runs. Skipped ones are left out. Pure. */
-export function testsIn(file: string, text: string): readonly string[] {
+/** What one file says about tests: the calls that make them, and its helpers that others can import. */
+export interface Tests { readonly named: readonly ts.Node[]; readonly helpers: ReadonlyMap<string, number> }
+
+/**
+ * Reads one file for its tests and for the helpers it exports, by exported name, with which argument the test's name is.
+ * It follows `import { a }`, `export { a } from` and `export * from` into the files in `files`, and no other way in.
+ */
+function readTests(file: string, text: string, files: ReadonlyMap<string, string>, read: Map<string, Tests>): Tests {
+  const known = read.get(file);
+  if (known !== undefined) return known;
+  // Two files that load each other: the second finds nothing in the first, which is still being read.
+  read.set(file, { named: [], helpers: new Map() });
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
-  const out: string[] = [];
   // Each function that names a test, and which of its arguments the name is: `test` itself, and a helper that hands it on.
   const names = new Map([["test", 0], ["it", 0]]);
   const calls: { readonly by: string; readonly args: readonly ts.Node[]; readonly within: ts.Node }[] = [];
@@ -155,14 +165,34 @@ export function testsIn(file: string, text: string): readonly string[] {
     ts.forEachChild(node, visit);
   };
   visit(source);
-  /** The helper whose own argument `word` is, seen from `from`: its name, and which argument. */
-  const helperOf = (from: ts.Node, word: string): readonly [string, number] | null => {
+  const helpersIn = (from: ts.Expression | undefined): ReadonlyMap<string, number> => {
+    if (from === undefined || !ts.isStringLiteral(from) || !from.text.startsWith(".")) return new Map();
+    const path = posix.join(posix.dirname(file), from.text), held = files.get(path);
+    return held === undefined ? new Map() : readTests(path, held, files, read).helpers;
+  };
+  // What another file can take from this one: a helper at the top of the file, or one brought in from a third.
+  const outer = new Map<string, number>();
+  for (const s of source.statements) {
+    const bound = ts.isImportDeclaration(s) && s.importClause?.isTypeOnly !== true ? s.importClause?.namedBindings : undefined;
+    if (!ts.isImportDeclaration(s) || bound === undefined || !ts.isNamedImports(bound)) continue;
+    const helpers = helpersIn(s.moduleSpecifier);
+    for (const one of bound.elements) {
+      const which = one.isTypeOnly ? undefined : helpers.get((one.propertyName ?? one.name).text);
+      if (which === undefined) continue;
+      names.set(one.name.text, which);
+      outer.set(one.name.text, which);
+    }
+  }
+  /** The helper whose own argument `word` is, seen from `from`: its name, which argument, and whether it is at the top of the file. */
+  const helperOf = (from: ts.Node, word: string): { readonly name: string; readonly which: number; readonly top: boolean } | null => {
     for (let at: ts.Node | undefined = from.parent; at !== undefined; at = at.parent) {
       if (!ts.isFunctionLike(at)) continue;
       const which = at.parameters.findIndex((p) => ts.isIdentifier(p.name) && p.name.text === word);
       if (which < 0) continue;
-      const named = ts.isFunctionDeclaration(at) ? at.name : ts.isVariableDeclaration(at.parent) ? at.parent.name : undefined;
-      return named !== undefined && ts.isIdentifier(named) ? [named.text, which] : null;
+      const declared = ts.isFunctionDeclaration(at) ? at : ts.isVariableDeclaration(at.parent) ? at.parent : undefined;
+      if (declared?.name === undefined || !ts.isIdentifier(declared.name)) return null;
+      const statement = ts.isFunctionDeclaration(declared) ? declared : declared.parent.parent;
+      return { name: declared.name.text, which, top: statement.parent === source };
     }
     return null;
   };
@@ -174,15 +204,37 @@ export function testsIn(file: string, text: string): readonly string[] {
       const helper = name !== undefined && ts.isIdentifier(name) ? helperOf(c.within, name.text) : null;
       if (helper === null || handedOn.has(c.within)) continue;
       handedOn.add(c.within);
-      names.set(...helper);
+      names.set(helper.name, helper.which);
+      if (helper.top) outer.set(helper.name, helper.which);
       more = true;
     }
   }
-  for (const c of calls) {
-    const name = names.has(c.by) && !handedOn.has(c.within) ? c.args[names.get(c.by)!] : undefined;
-    if (name === undefined) continue;
-    if (ts.isStringLiteralLike(name)) out.push(name.text);
-    else out.push(ts.isTemplateExpression(name) ? name.head.text + name.templateSpans.map((s) => `…${s.literal.text}`).join("") : "…");
+  const helpers = new Map<string, number>();
+  const offer = (as: string, which: number | undefined): void => { if (which !== undefined) helpers.set(as, which); };
+  for (const s of source.statements) {
+    if (ts.isExportDeclaration(s) && !s.isTypeOnly) {
+      const from = s.moduleSpecifier === undefined ? outer : helpersIn(s.moduleSpecifier);
+      if (s.exportClause === undefined) for (const [name, which] of from) offer(name, which);
+      else if (ts.isNamedExports(s.exportClause)) for (const one of s.exportClause.elements) if (!one.isTypeOnly) offer(one.name.text, from.get((one.propertyName ?? one.name).text));
+    }
+    if (!ts.canHaveModifiers(s) || ts.getModifiers(s)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword) !== true) continue;
+    const declared = ts.isVariableStatement(s) ? s.declarationList.declarations.map((d) => d.name) : ts.isFunctionDeclaration(s) ? [s.name] : [];
+    for (const name of declared) if (name !== undefined && ts.isIdentifier(name)) offer(name.text, outer.get(name.text));
   }
+  const named = calls.flatMap((c) => (names.has(c.by) && !handedOn.has(c.within) ? c.args[names.get(c.by)!] ?? [] : []));
+  const out: Tests = { named, helpers };
+  read.set(file, out);
   return out;
+}
+
+/**
+ * The names of the tests a test file runs, with `…` where a name is worked out as it runs. Skipped ones are left out.
+ * A test counts only where the file itself calls something that makes one: `test`, a helper of its own, or a helper it
+ * imports by name from a file in `files`. `read` keeps what was read, for a caller that asks about many files. Pure.
+ */
+export function testsIn(file: string, text: string, files: ReadonlyMap<string, string> = new Map(), read = new Map<string, Tests>()): readonly string[] {
+  return readTests(file, text, files, read).named.map((name) => {
+    if (ts.isStringLiteralLike(name)) return name.text;
+    return ts.isTemplateExpression(name) ? name.head.text + name.templateSpans.map((s) => `…${s.literal.text}`).join("") : "…";
+  });
 }
