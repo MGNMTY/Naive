@@ -1,0 +1,70 @@
+{
+  "id": "sarif-direct-producer",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-31-sarif-direct-producer",
+  "decisions": [
+    "EE-730",
+    "EE-734",
+    "EE-735"
+  ],
+  "no_design": "The one mapping that writes the SARIF log keeps five requirements of the standard it did not keep. No node kind, statechart or record type is added.",
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "node-sarif-builder",
+        "where": "in package.json, EE-735",
+        "outcome": "Used already. It builds the log's objects and leaves the column unit and the words of a message to its caller."
+      },
+      {
+        "name": "Microsoft's SARIF validator",
+        "where": "@microsoft/sarif-multitool, EE-735",
+        "outcome": "Runs already as a second reader. It passed a log that named no column unit, so our own test holds what it leaves out."
+      }
+    ],
+    "decided": "build",
+    "decided_by": "EE-734"
+  },
+  "outside": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-734",
+        "case": "a run that read text files says in which unit it counts columns (SARIF 3.14.27)",
+        "test": "packages/daedalus/src/rules/sarif-producer-test.ts"
+      },
+      {
+        "source": "EE-734",
+        "case": "a brace in a message is doubled, so nobody reads {0} as a placeholder with no argument (3.11.5), and no message holds a link to a location the result has not (3.11.6)",
+        "test": "packages/daedalus/src/rules/sarif-producer-test.ts"
+      },
+      {
+        "source": "EE-734",
+        "case": "a message has no indentation and no spaces that make columns (3.11.3), while the text of a file is copied as it is (3.3.2)",
+        "test": "packages/daedalus/src/rules/sarif-producer-test.ts"
+      },
+      {
+        "source": "EE-734",
+        "case": "a context region holds more than its region, one that would be the same lines is left out, and one that does not hold its line is refused by the rule's name (3.29.5)",
+        "test": "packages/daedalus/src/rules/sarif-producer-test.ts"
+      },
+      {
+        "source": "EE-730",
+        "case": "a person reads the message with each brace once and no bracket escaped",
+        "test": "packages/daedalus/src/rules/sarif-producer-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/rules/sarif-producer-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/src/rules/sarif-producer-test.ts"
+    ],
+    "agreed_by": "EE-734"
+  }
+}

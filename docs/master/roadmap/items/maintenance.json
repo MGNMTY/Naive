@@ -263,6 +263,7 @@
     "every-rule-refuses",
     "baselines-read-at-once",
     "effect-reads-daedalus",
+    "sarif-direct-producer",
     "records-and-documents",
     "sarif-rule-runs",
     "sarif-validator-check",
