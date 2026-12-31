@@ -72,9 +72,10 @@ const publishing = (b: { dir: string }, call: string): string[] => ["-e", `
 import { Effect, Layer } from "effect";
 import { NodeFs } from ${JSON.stringify(join(src, "core/effect/fs.ts"))};
 import { Deployer } from ${JSON.stringify(join(src, "engine/deploy.ts"))};
-import { build, publish, rollback, stale, PublishLock } from ${JSON.stringify(FILES)};
+import { build as buildEffect, publish, rollback, stale, PublishLock } from ${JSON.stringify(FILES)};
 const dir = ${JSON.stringify(b.dir)}, by = { by: "Torian" };
 const run = (e) => Effect.runPromise(e.pipe(Effect.provide(Layer.provideMerge(Layer.merge(Deployer.layer, Layer.succeed(PublishLock, () => null)), NodeFs))));
+const build = (...a) => run(buildEffect(...a));
 try { await (${call}); console.log("done"); } catch (e) { console.log(e.message); process.exitCode = 1; }`];
 
 /** A business with two channels, each with a page built and ready to go out. */

@@ -31,9 +31,8 @@
 import { createHash } from "node:crypto";
 import { basename, join } from "node:path";
 import { Effect } from "effect";
-import { ParseError, Refused, type NaiveError } from "../core/effect/errors.ts";
+import { Refused, type NaiveError } from "../core/effect/errors.ts";
 import { readJson, VentureFs } from "../core/effect/fs.ts";
-import { recordProvenance } from "../core/effect/provenance.ts";
 import { runMain } from "../core/effect/run.ts";
 import { ventureFile } from "../core/venture-paths.ts";
 import { AUDIENCES, CATALOG, artifactPath, audienceClearances, catalog, climbTo, firstRung, kind, outputPath, prerequisites, rung, format as formatOf, renderMarkdown, type Requires, type Under } from "./documents.ts";
@@ -41,8 +40,8 @@ import { confidentialIn, fieldVisibility, personIn, type Level, type SidecarFiel
 import { boundTo, keeps, outsideOf, recordModel, refusalOf, relatedAsks, selectionOf, subjectOf, whoseOf, type DocumentRecord, type EveryParty, type Model, type Reach, type Subject } from "./document-selection.ts";
 import { passagePath, readsOf, recordPaths, recordTypesOf, type Section } from "./document-sources.ts";
 import { decisionFiles } from "./decisions.ts";
-import { draftBase, draftFile, settle, writeHeld } from "./gate-drafts.ts";
 import { claimedStatus } from "./kinds/document.ts";
+import { artifactRoute, dropWaiting, holdNewVersion, parsed, storedText } from "./new-version.ts";
 import { gatherFacts, judge, requirementsIn } from "./prerequisites.ts";
 import { globRegExp, readDataModel, venturePaths } from "../records/index.ts";
 import type { Artifact, AudienceCatalog, DocumentCatalog } from "../records/types/records.d.ts";
@@ -407,7 +406,7 @@ export const render = Effect.fn("render")(function* (venture: string, kindId: st
     });
 
     if (stands !== null && APPROVED.has(claimedStatus(stands))) {
-      const approver = stands.approved_by ?? "a person", route = `interface/artifact/${stands.id}`;
+      const approver = stands.approved_by ?? "a person", route = artifactRoute(stands.id);
       const again = yield* readingCopy(venture, c, k, stands.built_at, prior?.names, whose, model, audience);
       if (sha(again.md) === stands.output?.sha256) {
         yield* dropWaiting(venture, file, null);
@@ -415,12 +414,9 @@ export const render = Effect.fn("render")(function* (venture: string, kindId: st
           `${stands.output.path}, which ${approver} approved, says the same as the records it is made of, so nothing was drawn and it stays in force.`,
         ] } satisfies Rendered;
       }
-      const out = outputPath(k.id, r.id, `${sha(md).slice(0, 12)}.md`, audience?.id), draft = draftFile(file);
-      const record = JSON.stringify(recordOf(out), null, 2) + "\n";
+      const out = outputPath(k.id, r.id, `${sha(md).slice(0, 12)}.md`, audience?.id);
       yield* writeRecordEffect(venture, out, md, { agent, note: `naive render ${k.id}: a new version of the ${r.id}, which waits` });
-      yield* dropWaiting(venture, file, out);
-      yield* Effect.sync(() => writeHeld(venture, { draft, file, text: record, route, agent, verdict: { then: "draft", rule: "approved-document", source: file } }));
-      yield* recordProvenance(venture, { entity: draft, route, activity: "draft", agent, derived_from: [...cited.keys(), draftBase(file, live)], note: `naive render ${k.id}: a new version of what ${approver} approved` });
+      const draft = yield* holdNewVersion(venture, { file, live, record: recordOf(out), from: [...cited.keys()], agent, note: `naive render ${k.id}: a new version of what ${approver} approved` });
       return { kind: k.id, rung: r.id, format: want, output: out, record: draft, instructions: [
         `${stands.output?.path ?? file}, which ${approver} approved, stays in force. The new version waits at ${out}, because the records it is made of changed.`,
         `Read it end to end. To put it in force as a person: naive accept ${route} --venture ${basename(venture)} --by <your name>.`,
@@ -439,27 +435,6 @@ export const render = Effect.fn("render")(function* (venture: string, kindId: st
 
 /** The states of a document that say a person approved it. */
 const APPROVED: ReadonlySet<string> = new Set(["approved", "published"]);
-
-/** A file's text in the business folder, or null when there is none. */
-const storedText = Effect.fnUntraced(function* (venture: string, rel: string) {
-  const fs = yield* VentureFs, at = ventureFile(venture, rel);
-  return (yield* fs.exists(at)) ? yield* fs.readText(at) : null;
-});
-const parsed = (path: string, text: string) => Effect.try({ try: () => JSON.parse(text) as Artifact, catch: (cause) => new ParseError({ path, cause }) });
-
-/**
- * Takes away the version of `file` that waits, when `next` takes its place or the records say again what was approved:
- * its draft, and the copy only that draft named. Nobody approved either.
- */
-const dropWaiting = Effect.fnUntraced(function* (venture: string, file: string, next: string | null) {
-  const draft = draftFile(file), text = yield* storedText(venture, draft);
-  if (text === null) return;
-  const live = yield* storedText(venture, file);
-  const copy = (yield* parsed(draft, text)).output?.path, inForce = live === null ? undefined : (yield* parsed(file, live)).output?.path;
-  const fs = yield* VentureFs;
-  if (copy !== undefined && copy !== next && copy !== inForce) yield* fs.remove(ventureFile(venture, copy));
-  yield* Effect.sync(() => settle(venture, draft));
-});
 
 /** The catalog as a person reads it: every kind, what it is for, its formats and the rung it climbs to. */
 export const list = (): string[] => {

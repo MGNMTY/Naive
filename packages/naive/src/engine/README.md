@@ -968,6 +968,8 @@ Each audience in [`../functions/audiences.json`](../functions/audiences.json) ha
 
 A document a person approved stays in force when it is drawn again (EE-543). `naive render` first draws it as of the day the approved one was built: the same words mean nothing it is made of changed, so nothing is written. Otherwise the new copy goes to a name of its own, `artifacts/<kind>-<rung>.<sha256, 12 hex>.md`, and its record is held as the draft of the artifact record ([`gate-drafts.ts`](./gate-drafts.ts)). `naive accept interface/artifact/<id> --by <name>` moves the record, and with it which copy is in force, in one write, and the record then names the person who took it. A later drawing takes the place of the one that waits. The approved copies stay on disk. A document nobody approved is drawn again in place.
 
+`naive publish build` waits the same way (EE-597). When the artifact's record names the person who approved it and the new build says something else, the build goes to a name of its own under `.release/publish/<channel>/`, its record is held as a draft without that name, and `naive publish` refuses until a person takes it. Both commands hold the draft through [`new-version.ts`](./new-version.ts).
+
 ```mermaid
 flowchart LR
   side["record.visibility.json<br/>field level, record access"] --> lookup["levelOf(path, field)<br/>render-document.ts"]
