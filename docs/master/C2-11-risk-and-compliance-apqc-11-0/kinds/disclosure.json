@@ -68,6 +68,11 @@
           "recovery": "fail"
         },
         {
+          "failure": "it is marked for a reader inside the business",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
           "failure": "the party is not written",
           "error": "Refused",
           "recovery": "request"
@@ -103,6 +108,11 @@
           "recovery": "fail"
         },
         {
+          "failure": "it is marked for a reader inside the business",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
           "failure": "the disclosure is not drafted",
           "error": "Refused",
           "recovery": "fail"
@@ -133,6 +143,11 @@
           "recovery": "fail"
         },
         {
+          "failure": "it is marked for a reader inside the business",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
           "failure": "the records it reads moved after approval",
           "error": "Refused",
           "recovery": "fail"
@@ -148,7 +163,7 @@
           "recovery": "retry"
         }
       ],
-      "idempotency_key": "the disclosure id: a logged one is only delivered, and a delivered one is refused",
+      "idempotency_key": "the disclosure id: a logged one is only delivered, one marked for a reader inside the business is refused, and so is a delivered one",
       "span": "sent",
       "attributes": [
         "venture",

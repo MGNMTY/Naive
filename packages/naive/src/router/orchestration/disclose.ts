@@ -69,13 +69,14 @@ const partyOf = Effect.fnUntraced(function* (dir: string, id: string): Effect.fn
   return got as Party;
 });
 
-/** Refuses a disclosure marked for the founder: a party is outside the business, and a copy for the founder shows internal fields. */
-const notForFounder = Effect.fnUntraced(function* (documentKind: string, audience: string | undefined): Effect.fn.Return<void, NaiveError, VentureServices> {
-  if (audience !== "founder") return;
+/** Refuses a disclosure marked for a reader inside the business: a party is outside it, and a copy for one cleared for internal fields shows them. */
+const notForInside = Effect.fnUntraced(function* (documentKind: string, audience: string | undefined): Effect.fn.Return<void, NaiveError, VentureServices> {
+  const { audiences } = yield* readAudiences();
+  if (audiences.find((a) => a.id === audience)?.clearance !== "internal") return;
   const k = kindOf(catalog(), documentKind);
   const title = k?.title ?? documentKind;
-  const outside = (yield* readAudiences()).audiences.filter((a) => a.clearance !== "internal" && k?.audience.includes(a.id)).map((a) => a.id);
-  return yield* refuse("disclosure-audience", `${title} for a party cannot be marked for the founder: a party is outside the business, and the founder's copy shows internal fields.`,
+  const outside = audiences.filter((a) => a.clearance !== "internal" && k?.audience.includes(a.id)).map((a) => a.id);
+  return yield* refuse("disclosure-audience", `${title} for a party cannot be marked for the ${audience}: a party is outside the business, and the ${audience}'s copy shows internal fields.`,
     outside.length ? `Draft it with --audience and who the party is: ${outside.join(", ")}.` : `${title} is not written for anyone outside the business.`);
 });
 
@@ -99,15 +100,6 @@ const bytesNow = Effect.fnUntraced(function* (dir: string, d: Pick<Disclosure, "
   return (yield* compose(dir, d.document_kind, { at: d.rendered_at, readers: [party.name], audience: d.audience, sent: { path: `${route(d.id)}.json`, readers: [`parties/${d.party}.json`] } })).md;
 });
 
-/** Who the party is to the business: the audience named, else the kind's first, which may not be one cleared for internal fields. */
-const audienceFor = Effect.fnUntraced(function* (k: NonNullable<ReturnType<typeof kindOf>>, named: string | undefined): Effect.fn.Return<Disclosure["audience"], NaiveError, VentureServices> {
-  if (named !== undefined) return named as Disclosure["audience"];
-  const first = k.audience[0]!;
-  if ((yield* readAudiences()).audiences.find((a) => a.id === first)?.clearance === "internal")
-    return yield* refuse("disclosure-audience", `${k.title} is written for ${first} first, who reads internal fields an outside party does not: say who the party is`, `pass --audience with one of ${k.audience.join(", ")}`);
-  return first;
-});
-
 const write = (dir: string, rec: Disclosure, by: string | null, note: string) =>
   ask(dir, { route: route(rec.id), action: "write", input: rec, ...(by ? { actor: "person", provenance: { note, agent: { id: by } } } : { provenance: { note, agent: { id: "naive-disclose" } } }) });
 
@@ -115,9 +107,10 @@ const write = (dir: string, rec: Disclosure, by: string | null, note: string) =>
 export const draft = Effect.fn("draft")(function* (dir: string, partyId: string, documentKind: string, o: { audience?: string; channel?: string; by?: string } = {}): Effect.fn.Return<Disclosure, NaiveError, VentureServices> {
   const k = kindOf(catalog(), documentKind);
   if (!k) return yield* refuse("unknown-document-kind", `no document kind ${documentKind}`, "naive render lists the catalog");
-  yield* notForFounder(k.id, o.audience ?? k.audience[0]);
+  // Who the party is to the business: the audience named, else the first the kind is written for.
+  const audience = (o.audience ?? k.audience[0]!) as Disclosure["audience"];
+  yield* notForInside(k.id, audience);
   yield* partyOf(dir, partyId);
-  const audience = yield* audienceFor(k, o.audience);
   const at = nowIso();
   const taken = new Set((yield* disclosures(dir)).map((d) => d.id));
   let n = 1;
@@ -138,7 +131,7 @@ export const approve = Effect.fn("approve")(function* (dir: string, id: string, 
   const who = yield* personActing(dir, by, "approves what is sent to an outside party");
   const d = yield* disclosureOf(dir, id);
   if (d.status !== "drafted") return yield* refuse("no-row", `${id} is ${d.status}, and only a drafted disclosure is approved`);
-  yield* notForFounder(d.document_kind, d.audience);
+  yield* notForInside(d.document_kind, d.audience);
   if (!(yield* hasBlobEffect(dir, d.sha256))) return yield* refuse("disclosure-bytes-missing", `the bytes ${id} names (${d.sha256}) are not in the blob store, so there is nothing to approve`, "draft it again with naive disclose draft");
   const next: Disclosure = { ...d, status: "approved", approved_by: who, approved_at: nowIso() };
   yield* write(dir, next, who, `naive disclose approve: ${who} approved the bytes ${d.sha256} for ${d.party}`);
@@ -147,8 +140,8 @@ export const approve = Effect.fn("approve")(function* (dir: string, id: string, 
 
 /**
  * Logs a disclosure, then marks it delivered, in that order. The log is refused unless the kind rendered again with
- * the same date and reader hashes to the approved sha256. A disclosure already logged is only delivered, so a run
- * that stopped between the two writes finishes; one already delivered is refused, because it is sent once.
+ * the same date and reader hashes to the approved sha256. One already logged is only delivered, so a run that stopped
+ * between the two writes finishes. One marked for a reader inside the business, or delivered already, is refused.
  */
 export const sent = Effect.fn("sent")(function* (dir: string, id: string, by?: string): Effect.fn.Return<Disclosure, NaiveError, VentureServices> {
   const who = yield* personActing(dir, by, "says a disclosure was sent");
@@ -156,8 +149,8 @@ export const sent = Effect.fn("sent")(function* (dir: string, id: string, by?: s
   if (d.status === "delivered") return yield* refuse("disclosure-delivered", `${id} was delivered at ${d.delivered_at} by ${d.delivered_by}, and a disclosure is delivered once`, "draft a new one to send it again");
   if (d.status === "drafted") return yield* refuse("disclosure-unapproved", `${id} is drafted: a person approves its bytes before it is sent`, `naive disclose approve ${id} --by <person>`);
   if (d.status === "withdrawn") return yield* refuse("disclosure-withdrawn", `${id} was withdrawn`);
+  yield* notForInside(d.document_kind, d.audience);
   if (d.status === "approved") {
-    yield* notForFounder(d.document_kind, d.audience);
     const now = blobHash(yield* bytesNow(dir, d));
     if (now !== d.sha256) return yield* refuse("disclosure-bytes-changed", `${id} renders to ${now} now, not the ${d.sha256} ${d.approved_by} approved: the records it reads moved after approval, so it is not logged and not sent`,
       `naive disclose changed ${id} shows what moved; withdraw it (naive disclose withdraw ${id} --by <person>), draft it again and have a person approve the new bytes`);

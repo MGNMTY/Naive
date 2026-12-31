@@ -346,7 +346,7 @@
 //                                                   a snapshot of a document for an outside party: its reading copy
 //                                                   written for the party, the bytes kept in the blob store and their
 //                                                   sha256 recorded at governance/disclosures/<id>.json (EE-334)
-//                                                   and never marked for the founder, who reads internal fields
+//                                                   and never marked for a reader inside the business, who reads internal fields
 //   naive disclose approve <id> --by <person>       a person approves those exact bytes; an agent is refused
 //   naive disclose sent <id> --by <person>          logs it only when the kind renders again to the approved bytes,
 //                                                   then marks it delivered, once

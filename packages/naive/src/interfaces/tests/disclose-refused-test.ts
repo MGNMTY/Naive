@@ -1,7 +1,8 @@
 // What `naive disclose` does with a document whose section reads every party's records (EE-334, build section-filter),
 // on a business folder of Magnanimity with two test partners, each with a referred sale on record. The relationships
-// register names every party, so its draft for Test Partner A is refused by name and leaves nothing behind: no
-// disclosure, no bytes. The partner program ties its referrals to the reader, so it is drafted, and each partner is
+// register names every party and is written for the founder and the board alone, so its draft for Test Partner A is
+// refused (EE-775) and leaves nothing behind: no disclosure, no bytes. Composed for that partner, past the draft, it is
+// refused by name for the section that reads every party. The partner program ties its referrals to the reader, so it is drafted, and each partner is
 // sent their own sale alone. A document that reads nothing about a party is drafted for the same reader.
 //
 // Every party here is a test party and says so in its name.
@@ -12,7 +13,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { Effect } from "effect";
 import { runVenture } from "../../core/effect/run.ts";
-import { draft } from "../../router/orchestration/disclose.ts";
+import { compose } from "../../engine/render-document.ts";
+import { draft, sent as deliver } from "../../router/orchestration/disclose.ts";
 
 let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 900)}`}`); if (!ok) failed++; };
@@ -37,12 +39,16 @@ try {
   const before = holding("Test Partner B");
   const register = (audience: string) => runVenture(dir, draft(dir, "test-partner-a", "relationships-register", { by: PERSON, audience }).pipe(
     Effect.map((d) => ({ rule: null as string | null, message: d.id })), Effect.catchTag("Refused", (r) => Effect.succeed({ rule: r.rule as string | null, message: r.message }))));
-  // The register is written for the founder and the board, so a draft that names neither stops at the audience.
+  // The register is written for the founder and the board, so a draft for a party stops at the audience it names.
   const unwritten = await register("partner");
   expect("the relationships register is refused for an audience it is not written for", unwritten?.rule === "audience-not-for-kind", unwritten);
-  const tried = await register("board");
+  const marked = await register("board");
+  expect("the relationships register marked for the board is refused for Test Partner A", marked?.rule === "disclosure-audience" && !/Test Partner|Test Client/.test(marked.message), marked);
+  const tried = await runVenture(dir, compose(dir, "relationships-register", { at: "2026-12-26T10:00:00.000Z", readers: ["Test Partner A (a test party)"], audience: "board",
+    sent: { path: "governance/disclosures/test-partner-a-relationships-register-1.json", readers: ["parties/test-partner-a.json"] } }).pipe(
+    Effect.map(({ md }) => ({ rule: null as string | null, message: md })), Effect.catchTag("Refused", (r) => Effect.succeed({ rule: r.rule as string | null, message: r.message }))));
   console.log(`refused (${tried?.rule}): ${tried?.message}`);
-  expect("the relationships register is refused for Test Partner A, by the rule that no section may show another party's records", tried?.rule === "unbound-outside-section", tried);
+  expect("the relationships register composed for Test Partner A is refused, by the rule that no section may show another party's records", tried?.rule === "unbound-outside-section", tried);
   expect("the refusal names the section and no party", !!tried?.message.includes("section parties") && !/Test Partner|Test Client/.test(tried.message), tried);
   expect("a refused draft keeps no bytes that name Test Partner B", JSON.stringify(holding("Test Partner B")) === JSON.stringify(before), holding("Test Partner B"));
   expect("a refused draft writes no disclosure", holding("relationships-register").length === 0, holding("relationships-register"));
@@ -59,6 +65,14 @@ try {
     Effect.map((d) => ({ rule: null as string | null, message: d.id })), Effect.catchTag("Refused", (r) => Effect.succeed({ rule: r.rule as string | null, message: r.message }))));
   expect("a draft sent to Test Partner A that claims the founder audience is refused", claimed?.rule === "disclosure-audience", claimed);
   expect("and it writes nothing that names the sale Test Partner B referred", JSON.stringify(holding("Test Client B")) === JSON.stringify(beforeClaim), holding("Test Client B"));
+  // A run can stop after a disclosure is logged and before it is delivered. One marked for the board by then is not delivered (EE-775).
+  const kept = "governance/disclosures/test-partner-a-partner-program-1.json";
+  const logged = { ...JSON.parse(readFileSync(join(dir, kept), "utf8")) as Record<string, unknown>, audience: "board", status: "logged", approved_by: PERSON, approved_at: "2026-12-26T10:00:00.000Z", logged_at: "2026-12-26T10:01:00.000Z" };
+  write(kept, logged);
+  const late = await runVenture(dir, deliver(dir, "test-partner-a-partner-program-1", PERSON).pipe(
+    Effect.map((d) => ({ rule: null as string | null, message: d.status as string })), Effect.catchTag("Refused", (r) => Effect.succeed({ rule: r.rule as string | null, message: r.message }))));
+  expect("a disclosure logged for the board before the rule is not delivered to Test Partner A", late?.rule === "disclosure-audience", late);
+  expect("and its record stays as it was", readFileSync(join(dir, kept), "utf8") === JSON.stringify(logged), readFileSync(join(dir, kept), "utf8"));
   const memo = await runVenture(dir, draft(dir, "test-partner-a", "one-pager", { by: PERSON, audience: "partner" }));
   expect("a document that reads nothing about a party is drafted for the same reader", memo?.party === "test-partner-a", memo);
 } finally {
