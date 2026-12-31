@@ -328,7 +328,7 @@ export const steps: Step[] = [
   ["the build kit's release pin names a released version, no newer than the package (EE-359)", "node", ["packages/daedalus/src/testing/release-pin-test.ts"]],
   ["the build kit's testing phase: a case is judged by its verdict and the finding it must print, TLC's output reads as the rule it broke, the corpus covers every check and model or lists it in a shrink-only baseline, a health run is due nightly or on the 20th merge, and one issue per check that did not fire (EE-359, HealthRun.tla)", "node", ["packages/daedalus/src/testing/testing-test.ts"]],
   ["the model checker's words for a broken action property are read as that property, broken (EE-359)", "node", ["packages/daedalus/src/testing/action-property-test.ts"]],
-  ["the build kit's canary: every case of packages/daedalus/corpus reaches its verdict on this checkout, known-good past pull requests pass, known-bad ones and the models' bug configs fail with the finding they name (EE-359)", "node", daedalus.canary.argv],
+  ["the build kit's canary: every case of packages/daedalus/corpus but those kept for the run over every model reaches its verdict on this checkout, known-good past pull requests pass, known-bad ones and the models' bug configs fail with the finding they name (EE-359)", "node", daedalus.canary.argv],
   ["an open build's failing acceptance tests in the green list (owed-by-build.ts): the step holds only while every failing test failed by the skeleton's thrown not-built error, a failed assertion, any other throw and a crash are red on node's own output, and the real step of each open build it lists, none today, holds as it stands and goes red on a wrong body (D11)", "node", ["packages/daedalus/src/testing/owed-by-build-test.ts"]],
   ["the build kit's pin: which Daedalus check a pull request runs from the released kit and which from the branch under test, with no checkout, no release pinned, a pin older than the check and a pin that holds it (EE-371, Inherit.tla)", "node", ["packages/daedalus/src/testing/kit-test.ts"]],
   ["the build kit's runner worktree isolation: node_modules symlinking, verification, dangling-link rejection and cleanup (EE-371, daedalus-ci-pin)", "node", ["packages/daedalus/src/testing/runner-worktree-test.ts"]],
@@ -1340,7 +1340,7 @@ export const WORKERS_PER_SHARD = 4;
 
 /** Steps that fill a whole runner: each starts four checks at once itself. Beside other steps it slows them and itself (EE-371). */
 export const wide: ReadonlySet<string> = new Set([
-  "the build kit's canary: every case of packages/daedalus/corpus reaches its verdict on this checkout, known-good past pull requests pass, known-bad ones and the models' bug configs fail with the finding they name (EE-359)",
+  "the build kit's canary: every case of packages/daedalus/corpus but those kept for the run over every model reaches its verdict on this checkout, known-good past pull requests pass, known-bad ones and the models' bug configs fail with the finding they name (EE-359)",
   "the branch's own canary: the kit under test runs its own corpus on this checkout, because this change touches packages/daedalus (EE-371)"
 ]);
 

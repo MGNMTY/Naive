@@ -31,7 +31,7 @@ Daedalus driving and driven ports ([EE-392](../../../../docs/decisions/EE-392.js
 
 `node packages/daedalus/src/ports/cli.ts check all [--root <dir>]` runs every rule in force, one after another in the registry's order, and prints the SARIF 2.1.0 log of the run and nothing else (EE-730).
 A rule that cannot run, or that has no check of its own yet, is written into the log as a rule that could not run, and the rules after it still run.
-The run checks every design draft, which is each page of `docs/master/` that this branch writes, and every model (EE-762).
+The run checks every page of `docs/master/` that this branch writes, which is what counts here as a design draft, and every model (EE-762).
 `--base <commit> --head <commit>` hands the two commits to the rules that compare two commits; `check <rule-id>`, the MCP tools and the HTTP port (`base` and `head`) take them the same way (EE-758).
 Without them such a rule is not started and is written as a rule that could not run; one commit without the other, an empty one, or one that begins with `-` is refused before anything starts.
 `check-range-test.ts` holds this, and `empty-commit-test.ts` holds the refusal of an empty commit, or of a flag with nothing after it, at the command line, the MCP server and the HTTP port.
