@@ -14,6 +14,11 @@
   "no_design": "One rule joins the registry the build method already has, a command that starts a program and reads its log, as the two scans before it. It adds no node kind, statechart, record type or layer of a business.",
   "already_held": [
     {
+      "source": "B4",
+      "case": "a saved view's rows come back with the view's filter and sort, each row keeping the id, the view's fields and its group_by field",
+      "test": "packages/naive/src/interfaces/tests/views-rows-test.ts"
+    },
+    {
       "source": "EE-409",
       "case": "the list of made-up keys only shrinks, read and lowered by the code both scans now share",
       "test": "packages/daedalus/src/scan/scan-test.ts"
