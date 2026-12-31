@@ -262,6 +262,7 @@
     "slow-steps-ask-once",
     "lesson-as-issue",
     "scan-secrets-and-packages",
+    "keys-in-documents",
     "baselines-read-at-once",
     "effect-reads-daedalus",
     "init-writes-the-workflow",

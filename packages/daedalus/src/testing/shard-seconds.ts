@@ -525,6 +525,8 @@ export const SHARD_SECONDS = {
     "record schema catalog: a branch main has moved past is not blamed for the schemas main changed since, and is for its own (B1 R5)": 1.7,
     "the scan of the code we build: what a scanner reports becomes a finding with its file and line and never the key, a scan that did not finish is no pass, and only a scanner with the pinned checksum starts (EE-729, EE-794)": 4,
     "no password or key stands in our own files beyond the listed made-up ones, a list that only shrinks (EE-729, EE-794)": 30,
+    "the preflight looks for keys in a change to documents alone, which starts no test, and leaves every other change to the scan among the tests (EE-729, EE-794)": 12,
+    "the preflight leaves the keys of a change to documents to the tests when the label run-ci starts those (EE-729)": 6,
     "the finished rule (EE-589): a roadmap item is not done while the recorded use of a merged build it lists fails, the use-ignored bug path of docs/master/daedalus/models/roadmap-plan": 3.1,
     "shrink-only baselines: a branch that is only behind main has grown nothing, and one that adds an entry fails, behind or in the merge queue (EE-409)": 13.3,
     "every rule whose check is written has a check entry in the corpus, so the canary shows its check refuses a fault; a new rule without one is a gap (EE-359)": 4,
