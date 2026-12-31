@@ -1,0 +1,52 @@
+{
+  "id": "2026-12-31-lesson-as-issue",
+  "date": "2026-12-31",
+  "about": "The daily shipping lesson becomes an issue (EE-802). Question: does a lesson have to be a pull request? No, the one that applies it is. Delete: the job's right to write to the code, and the second list of lessons. Simplify: one issue, edited while it is open. Accelerate: no red pull request waits for somebody to replace it. Automate: the job keeps running each day, and a test holds its rights.",
+  "lines": [
+    {
+      "paths": ".github/workflows/ship-steward.yml",
+      "verdict": "keep",
+      "why": "The learn job writes an issue, with a token that may do no more."
+    },
+    {
+      "paths": ".claude/skills/ship-loop/SKILL.md",
+      "verdict": "keep",
+      "why": "Says what the job does and sends the lesson to the ledger."
+    },
+    {
+      "paths": ".claude/skills/self-improve/SKILL.md",
+      "verdict": "keep",
+      "why": "Holds the ledger, and says who puts the line in."
+    },
+    {
+      "paths": "packages/daedalus/scripts/ship/lesson-as-issue-test.ts",
+      "verdict": "add",
+      "why": "Holds the job's rights and instructions."
+    },
+    {
+      "paths": "packages/daedalus/scripts/ship/README.md",
+      "verdict": "keep",
+      "why": "Names the new test."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/shard-seconds.ts",
+      "verdict": "keep",
+      "why": "Plans the new test's time."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the new test."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/lesson-as-issue.json",
+      "verdict": "add",
+      "why": "The build record."
+    },
+    {
+      "paths": "docs/master/roadmap/**",
+      "verdict": "keep",
+      "why": "Every build record is listed by a roadmap item."
+    }
+  ]
+}

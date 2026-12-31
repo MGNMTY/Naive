@@ -74,10 +74,10 @@ The ruleset on main is `main: tests and docs before merge`. It requires `test`, 
 - **merge** (script, no model): when the test workflow finishes green, or the owner comments PASS, it squash-merges a PR with every check green and an owner PASS naming that exact head commit (format in step 5 above). The author's session ends at auto-merge, the verifier's at the PASS comment; the workflow posts the status, and neither waits on CI. The merge passes `sha`, so a push landing between the guards and the merge fails the merge instead of landing unverified code.
 - **Dispatch before merge.** A push to a pull request or to main runs `test.yml`. When every other guard passes and the head commit has no green `test` check, the merge job starts `test.yml` on the head branch (`actions: write`, `createWorkflowDispatch`), comments why, and stops. That run's completion fires the steward's `workflow_run` trigger, and the merge job rereads the head's checks and merges. A PASS on a pushed commit is enough. Two things follow. A dispatched run carries no `workflow_run.pull_requests`, so the merge job finds the PR by the run's head branch. The dispatch uses the branch's own `test.yml`, so a branch predating `workflow_dispatch` in that file is refused, and the steward reports it as the blocker: merge main into the branch and PASS again.
 - **retarget** (script): when a PR merges, its children move to main, so a stack never closes. Events raised by GITHUB_TOKEN start no workflow, so the `pull_request: closed` job only sees a merge a person made. The merge job retargets its own merges in the same job, right after merging.
-- **learn** (Claude, daily): runs this skill's "Learn one lesson per run" against `packages/daedalus/scripts/ship/cycle-times.sh` and opens one PR. It never merges its own PR: the PR's owner carries it to merge, and the independent verifier judges it like any other.
+- **learn** (Claude, daily): runs this skill's "Learn one lesson per run" against `packages/daedalus/scripts/ship/cycle-times.sh` and opens one issue with the numbers, the proposed change and the line for self-improve's Ledger. It pushes nothing: the next pull request on shipping puts the line in and closes the issue.
 - **A red run is still a person's job.** The steward does not repair failing CI. It reports the red check as the blocker, and the thread owning the PR fixes it. No job checks out or runs a PR's own code, so no PR's code runs with the steward's token.
 
-**What the gate is.** Every pull request, including one that changes `.github/`, `.claude/`, `packages/daedalus/scripts/ship/` or a check, lands on the three required checks and the independent verifier's verdict. When the learn job's lesson changes a gate, a check, the verifier's rubric or a metric, the verifier judges that diff like any other.
+**What the gate is.** Every pull request, including one that changes `.github/`, `.claude/`, `packages/daedalus/scripts/ship/` or a check, lands on the three required checks and the independent verifier's verdict.
 
 It never merges a PR carrying the `hold` label. A merge made with GITHUB_TOKEN starts no workflow on main. To keep a PR out of its hands, label it `hold`.
 
@@ -96,12 +96,6 @@ It reports median and p90 hours from open to merge, the open PRs oldest first, a
 1. From the measurement, name the single slowest stage, with its number. For example: "the test job's median is 32m, max 101m, and it runs serially."
 2. Name the one change that removes that stage. Prefer a structural fix (shard a job, add a check, script a step) over more prose here.
 3. Make the change if it is in scope and reversible; if not, propose it to Torian with the number.
-4. Add one line to Lessons below with the date, the number before, and the change. Next run, check whether the number moved. If it didn't, the lesson was wrong: replace it.
-5. Drop lessons that a script or check now enforces.
+4. Add one line to the Ledger in [self-improve](../self-improve/SKILL.md) with the date, the number before, and the change. Next run, check whether the number moved. If it didn't, the lesson was wrong: replace it.
 
 For a deeper pass over a whole transcript, Torian can run pstack's `/reflect`. This skill does the per-run step itself.
-
-## Lessons
-
-- 2026-11-30. Baseline: 48 PRs merged since 11-29, median 1.6h and p90 20.8h open to merge. `test` job median 32m, max 101m, 29 of 108 runs cancelled by later pushes; about 41 PRs open, 16 over a day old. Causes: full suite run locally and in CI, workers sleep-polled CI, merges one at a time, a deleted stack base closed its children, old PRs never triaged. Changes: the one-path flow above, CI decluttered in its own thread, backlog triaged. Next: shard `node test.ts` across a CI matrix so the test job finishes in about 10 minutes.
-- 2026-12-30. The 12-17 and 12-21 lessons are dropped: main skips what the queue passed (EE-759), so their change is not needed; both stay in self-improve's Ledger. `cycle-times.sh` over 7 days: p90 open to merge 44.7h (was 1.3h), `test` median 14m (was 9m). Slowest stage: preflight, 642 of 1231 runs failed or cancelled (52%). Change: none yet, because the script does not print why a run failed. Watch: failed preflight runs per week.

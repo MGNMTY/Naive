@@ -1,0 +1,58 @@
+{
+  "id": "lesson-as-issue",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-31-lesson-as-issue",
+  "decisions": [
+    "EE-802"
+  ],
+  "no_design": "It changes what one job of a GitHub workflow is told and allowed to do, and two skills that describe it. No record, state or event of a business changes.",
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "GitHub issues",
+        "where": "GitHub itself, and the gh command the job already has",
+        "outcome": "Used. The lesson is one issue, and nothing of our own is built to keep it."
+      }
+    ],
+    "decided": "adopt",
+    "decided_by": "cmsg_01TRojivaFzywKqAKrsycdv8F8WrkMU7dSyvUYz1tG4yBQ"
+  },
+  "outside": [
+    {
+      "system": "GitHub",
+      "proved_by": "packages/daedalus/scripts/ship/lesson-as-issue-test.ts"
+    }
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-802",
+        "case": "the job may write an issue and only read the code and the pull requests, and the model works with the job's own token",
+        "test": "packages/daedalus/scripts/ship/lesson-as-issue-test.ts"
+      },
+      {
+        "source": "EE-802",
+        "case": "the job is told to keep one issue open, and to push no branch and open no pull request",
+        "test": "packages/daedalus/scripts/ship/lesson-as-issue-test.ts"
+      },
+      {
+        "source": "EE-802",
+        "case": "the ship-loop skill keeps no list of lessons beside the ledger",
+        "test": "packages/daedalus/scripts/ship/lesson-as-issue-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/ship/lesson-as-issue-test.ts"
+    ],
+    "skeleton": "4759d2b649d04af2e44d656457c634df8d2612d9",
+    "frozen": [
+      "packages/daedalus/scripts/ship/lesson-as-issue-test.ts"
+    ],
+    "agreed_by": "EE-802"
+  }
+}

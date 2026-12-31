@@ -11,8 +11,8 @@
 #             sees the steward's own merges. Plain script, with no model.
 #   retarget  When a person merges a PR, open PRs whose base was that PR's branch move their base to main, so a stack
 #             never closes when a base branch is deleted. Plain script.
-#   learn     Once a day, Claude measures cycle time and CI minutes with packages/daedalus/scripts/ship/cycle-times.sh and opens one PR
-#             that removes the slowest stage, following the skill's "Learn one lesson per run".
+#   learn     Once a day, Claude measures cycle time and CI minutes with packages/daedalus/scripts/ship/cycle-times.sh and opens one
+#             issue that names the slowest stage, the change that removes it and the line for self-improve's Ledger. It pushes nothing.
 # A red test run is nobody's job here. The steward reports it as the blocker and a person or the thread that owns
 # the PR fixes it.
 # Limits: it acts only on PRs from this repository, and it never merges a PR labelled hold.
@@ -201,11 +201,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      contents: write
-      pull-requests: write
+      contents: read
+      issues: write
+      pull-requests: read
       actions: read
       checks: read
-      id-token: write
     steps:
       - uses: actions/checkout@v6
         with:
@@ -214,16 +214,17 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Without this the action takes the Claude app's own token, which may write to the repository whatever `permissions` says.
+          github_token: ${{ github.token }}
           plugin_marketplaces: "https://github.com/cursor/plugins.git"
           plugins: "pstack@cursor-plugins"
           claude_args: "--max-turns 60"
           prompt: |
             You are the ship steward. Read .claude/skills/self-improve/SKILL.md and .claude/skills/ship-loop/SKILL.md first. Run the self-improve loop for shipping and CI cost, following ship-loop's "Learn one lesson per run" section.
             1. Run `bash packages/daedalus/scripts/ship/cycle-times.sh ${{ github.repository }} $(date -u -d '7 days ago' +%Y-%m-%d)`.
-            2. Compare it with the newest line under Lessons in the skill. Say whether the last lesson moved its number.
+            2. Compare it with the newest shipping or CI cost line in self-improve's Ledger. Say whether the last lesson moved its number.
             3. Name the single slowest stage, with its number, and the one change that removes it. Prefer a structural change over more prose.
-            4. Make that change on a new branch `ship-loop/lesson-$(date -u +%Y%m%d)`. Add one dated line to ship-loop's Lessons and to self-improve's Ledger, with the number before, the change and the metric to watch. Fill in the result on earlier ledger lines whose metric you can now read. Open a PR ready for review whose body leads with the numbers.
-            You may not change what judges you. Leave alone every gate and check (packages/daedalus/scripts/quick-check.ts, check-docs-claims, docs-required, the test registries and the test workflows), the verifier's rubric, the metrics and packages/daedalus/scripts/ship/, every workflow under .github/, and the skill files under .claude/. The one exception is appending a single dated line to ship-loop's Lessons or self-improve's Ledger, which step 4 asks for. If the change you named lives in any of those, do not edit the file: put the exact proposed diff in the PR body and say a person must apply it.
-            Your PR always needs a person to merge, and the steward refuses it by path and by author, so never ask for it to be merged and never merge it.
-            If nothing is slower than last time and no stage stands out, open no PR, and print the measurement.
+            4. Open one issue with `gh issue create`, titled `Shipping lesson <date>`, and label it `ship-loop` (first run `gh label create ship-loop --force`). It leads with the numbers. Then it gives the change as an exact diff, the one dated line to append to self-improve's Ledger (the number before, the change, the metric to watch), and the result for each earlier ledger line whose metric you can now read. If an open issue with that label is there, edit it instead of opening another.
+            You change no file, push no branch and open no PR: a thread puts the lines in the ledger, and makes the change, in a pull request of its own that is judged like any other. When the change touches what judges you (a gate, a check, a workflow, the verifier's rubric, a metric or packages/daedalus/scripts/ship/), say so in the issue.
+            If nothing is slower than last time and no stage stands out, open no issue, and print the measurement.
             Never merge.

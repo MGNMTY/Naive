@@ -1,0 +1,29 @@
+{
+  "id": "EE-802",
+  "date": "2026-12-31",
+  "decision": "The daily job that measures how fast our pull requests ship writes its lesson as a GitHub issue. It no longer opens a pull request.\n\nTorian agreed to that. What the agents added: (1) The job's own token may write issues and only read the code and the pull requests, and the model works with that token. (2) One issue stays open at a time: the job edits it until somebody closes it. (3) A later pull request puts the lesson's line into the ledger of the self-improve skill, and is judged like any other. The ship-loop skill keeps no second list of lessons.",
+  "why": "The job's pull request could not land by itself: its checks failed, and the reviewer gives no verdict on a push by that bot. It stayed open until a thread replaced it by hand.\n\nOn 2026-12-31 at 05:16Z the coordinator asked Torian: \"May the daily shipping lesson open a GitHub issue? Today it opens a pull request that gets stuck.\" (cmsg_01TRojivaFzywKqAKrsycdv8EQpBABABuhAcKgaGHEFncY). At 19:23Z it asked again: \"ten test machines instead of eight, and the daily shipping lesson as a GitHub issue? I recommend yes to both.\" (cmsg_01TRojivaFzywKqAKrsycdv8BSqVh1mAwXMewbjL3oVqb8). At 20:33Z Torian answered that message: \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv8F8WrkMU7dSyvUYz1tG4yBQ).",
+  "status": "in-force",
+  "related": [
+    "EE-347",
+    "EE-777"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": ".github/workflows/ship-steward.yml",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/ship/lesson-as-issue-test.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/daedalus/scripts/ship/lesson-as-issue-test.ts"
+  }
+}

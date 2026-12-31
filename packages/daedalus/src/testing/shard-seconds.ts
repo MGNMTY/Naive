@@ -6,6 +6,7 @@ export const SHARD_SECONDS = {
   "defaultSeconds": 15,
   "cheapSeconds": 105,
   "steps": {
+    "shipping lesson: the daily job writes an issue, with a token that may do no more, and the ledger is the one list of lessons (EE-802)": 1,
     "the capabilities activities on processes, projects and quality write on a real Postgres what their specification says": 308,
     "the capabilities activities on change write on a real Postgres what their specification says": 296,
     "the capabilities activities on knowledge and benchmarks write on a real Postgres what their specification says": 251,
