@@ -6,7 +6,7 @@
     {
       "paths": "packages/daedalus/scripts/preflight-baselines.ts",
       "verdict": "keep",
-      "why": "Reads its files through one git process for each commit it reads."
+      "why": "Reads the lists through one git process for each commit it reads."
     },
     {
       "paths": "packages/daedalus/scripts/preflight-baselines-at-once-test.ts",
