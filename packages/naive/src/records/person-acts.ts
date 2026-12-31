@@ -96,3 +96,11 @@ export function personActFields(schema: unknown): readonly { readonly path: stri
   walk(schema, "");
   return [...out].map(([path, marked]) => ({ path, marked }));
 }
+
+/** Where a marked field stands in a record, as the keys that lead to it, `[]` for each entry of a list, and the words that say Naive set it. */
+export type PersonActMark = { readonly at: readonly string[]; readonly unless?: readonly string[] };
+
+/** Every marked field of a schema, references followed, as data the tables on Postgres can walk (store/postgres/person-moves.json). */
+export function personActMarks(_schema: unknown): readonly PersonActMark[] {
+  return [];
+}

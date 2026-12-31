@@ -1,0 +1,54 @@
+{
+  "id": "person-acts-on-postgres",
+  "realizes": [
+    "D13",
+    "B12"
+  ],
+  "five_step": "2026-12-25-runs-on-postgres",
+  "decisions": [
+    "EE-683",
+    "EE-546"
+  ],
+  "no_design": "A fault in what is built. EE-683 asks for one check that stops any agent's change from being recorded as a person's. A business folder has it, and the tables a business on Postgres is written through never read the marks. This gives them the same marks and the same answer. No record, state or event changes. That it goes first among three open gaps is the coordinator's choice, not Torian's yes. This branch starts from the failing test, and its code is written after it.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-683",
+        "case": "an assistant with its own key, or a program that speaks for the founder, fills or changes a field that says who did something",
+        "test": "packages/naive/src/store/postgres/person-acts-test.ts"
+      },
+      {
+        "source": "EE-683",
+        "case": "the field sits in a list, or in a list inside a list: the claim belongs to the outermost entry, so copying it to another entry or rewording the entry under it is a new claim",
+        "test": "packages/naive/src/store/postgres/person-acts-test.ts"
+      },
+      {
+        "source": "EE-683",
+        "case": "a write that names nobody, empties the name, takes it away or changes a field beside it is live at once",
+        "test": "packages/naive/src/store/postgres/person-acts-test.ts"
+      },
+      {
+        "source": "EE-683",
+        "case": "a word that says Naive set the field is no claim about a person",
+        "test": "packages/naive/src/store/postgres/person-acts-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "every marked field of every record type gets the same answer on Postgres and in a business folder",
+        "test": "packages/naive/src/store/postgres/person-acts-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/store/postgres/person-acts-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/store/postgres/person-acts-test.ts"
+    ],
+    "agreed_by": "EE-683",
+    "bug": "On Postgres an agent's write that says a person did something is live at once for every record type whose changes do not wait for another reason."
+  }
+}
