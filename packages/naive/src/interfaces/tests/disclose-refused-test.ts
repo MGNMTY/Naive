@@ -14,7 +14,7 @@ import { dirname, join } from "node:path";
 import { Effect } from "effect";
 import { runVenture } from "../../core/effect/run.ts";
 import { compose } from "../../engine/render-document.ts";
-import { draft } from "../../router/orchestration/disclose.ts";
+import { draft, sent as deliver } from "../../router/orchestration/disclose.ts";
 
 let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 900)}`}`); if (!ok) failed++; };
@@ -65,6 +65,14 @@ try {
     Effect.map((d) => ({ rule: null as string | null, message: d.id })), Effect.catchTag("Refused", (r) => Effect.succeed({ rule: r.rule as string | null, message: r.message }))));
   expect("a draft sent to Test Partner A that claims the founder audience is refused", claimed?.rule === "disclosure-audience", claimed);
   expect("and it writes nothing that names the sale Test Partner B referred", JSON.stringify(holding("Test Client B")) === JSON.stringify(beforeClaim), holding("Test Client B"));
+  // A run can stop after a disclosure is logged and before it is delivered. One marked for the board by then is not delivered (EE-775).
+  const kept = "governance/disclosures/test-partner-a-partner-program-1.json";
+  const logged = { ...JSON.parse(readFileSync(join(dir, kept), "utf8")) as Record<string, unknown>, audience: "board", status: "logged", approved_by: PERSON, approved_at: "2026-12-26T10:00:00.000Z", logged_at: "2026-12-26T10:01:00.000Z" };
+  write(kept, logged);
+  const late = await runVenture(dir, deliver(dir, "test-partner-a-partner-program-1", PERSON).pipe(
+    Effect.map((d) => ({ rule: null as string | null, message: d.status as string })), Effect.catchTag("Refused", (r) => Effect.succeed({ rule: r.rule as string | null, message: r.message }))));
+  expect("a disclosure logged for the board before the rule is not delivered to Test Partner A", late?.rule === "disclosure-audience", late);
+  expect("and its record stays as it was", readFileSync(join(dir, kept), "utf8") === JSON.stringify(logged), readFileSync(join(dir, kept), "utf8"));
   const memo = await runVenture(dir, draft(dir, "test-partner-a", "one-pager", { by: PERSON, audience: "partner" }));
   expect("a document that reads nothing about a party is drafted for the same reader", memo?.party === "test-partner-a", memo);
 } finally {

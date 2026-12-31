@@ -149,8 +149,8 @@ export const sent = Effect.fn("sent")(function* (dir: string, id: string, by?: s
   if (d.status === "delivered") return yield* refuse("disclosure-delivered", `${id} was delivered at ${d.delivered_at} by ${d.delivered_by}, and a disclosure is delivered once`, "draft a new one to send it again");
   if (d.status === "drafted") return yield* refuse("disclosure-unapproved", `${id} is drafted: a person approves its bytes before it is sent`, `naive disclose approve ${id} --by <person>`);
   if (d.status === "withdrawn") return yield* refuse("disclosure-withdrawn", `${id} was withdrawn`);
+  yield* notForInside(d.document_kind, d.audience);
   if (d.status === "approved") {
-    yield* notForInside(d.document_kind, d.audience);
     const now = blobHash(yield* bytesNow(dir, d));
     if (now !== d.sha256) return yield* refuse("disclosure-bytes-changed", `${id} renders to ${now} now, not the ${d.sha256} ${d.approved_by} approved: the records it reads moved after approval, so it is not logged and not sent`,
       `naive disclose changed ${id} shows what moved; withdraw it (naive disclose withdraw ${id} --by <person>), draft it again and have a person approve the new bytes`);
