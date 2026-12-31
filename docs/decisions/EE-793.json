@@ -1,0 +1,31 @@
+{
+  "id": "EE-793",
+  "date": "2026-12-31",
+  "decision": "The whole test suite runs on ten machines at once, and no longer on eight. The longest test steps are split.\n\nTorian agreed to both, and was told that the limit of 12 minutes stays, that three locked tests which name the number eight would change, and that ten only just fits.\n\nHow the agents carry it out: (1) This changes one number in parts 2 and 3 of EE-515: a pull request's plan fills one to ten machines, and the merge queue runs every step on ten. The rest of EE-515 stands. (2) The limits on the plan stay as they are: 12 minutes a machine when the build kit changes, 18 minutes otherwise, and 12 minutes for a single step. (3) `shard-wide-test.ts`, `shard-balance-test.ts` and `quick-check-test.ts` name ten instead of eight. Nothing else in them changes. The same limit is easier to keep over ten machines, so EE-689 is not the ground for this. (4) Three more locked tests may take a flag that runs one part of their cases, so that a long step can run as two or more: `packages/create-venture/test.ts`, `workspace-init-test.ts` and `writes-stand-in-test.ts`. Without the flag each runs all of its cases as before, and a test fails when a part is missing from the suite. No case, step or check is left out. Torian was told of the split, and not that these three files change for it.\n\nSplitting makes no room under the limit, because the plan already fills the machines evenly. It helps on a slow machine, where one long step ends late.",
+  "why": "The planned times of the test steps are too low. With the times measured on GitHub written in, eight machines go over the limit of 12 minutes, and ten keep it. The other ways were to raise the limit, or to leave the wrong times, which spreads the work unevenly and makes every round of the merge queue wait for its slowest machine. The cost: each machine has to be set up before it can test, and a round takes two more of the places GitHub gives us for jobs that run at the same time.\n\nOn 2026-12-31 at 05:16Z the coordinator asked Torian: \"May the tests run on ten machines instead of eight? It's free, and the slowest should drop from about 25 minutes to 15. The 12-minute limit stays, but three locked tests that name the number eight would change.\" (cmsg_01TRojivaFzywKqAKrsycdv8EQpBABABuhAcKgaGHEFncY). At 07:23Z the locked tests were named again: \"Run the tests on ten machines instead of eight, which changes three locked tests?\" (cmsg_01TRojivaFzywKqAKrsycdv8Pa68BdayWJKnu3AzxXarKT). At 19:23Z the question came once more, without them: \"ten test machines instead of eight, and the daily shipping lesson as a GitHub issue? I recommend yes to both. Ten only just fits the 12-minute limit, so the longest test steps would be split too.\" (cmsg_01TRojivaFzywKqAKrsycdv8BSqVh1mAwXMewbjL3oVqb8). At 20:33Z Torian answered that message: \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv8F8WrkMU7dSyvUYz1tG4yBQ).",
+  "status": "in-force",
+  "related": [
+    "EE-371",
+    "EE-515",
+    "EE-689"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "test.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/shard-wide-test.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "The number of machines changes again without a decision, a limit on the plan is raised under this decision, or a part of a split test is left out of the suite.",
+    "owner": "F-master"
+  }
+}
