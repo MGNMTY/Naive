@@ -959,6 +959,7 @@ export const steps: Step[] = [
   ["the merge queue in the waiting line (EE-744): a pull request the queue is testing says so", "node", ["packages/daedalus/src/essence/line-queued-test.ts"]],
   ["the watcher (EE-727): each change of a build's state is recorded once, a move back like a move on", "node", ["packages/daedalus/src/essence/watch-test.ts"]],
   ["when a build reached each state (EE-796): worked out from the pushes, checks, verdicts and merge GitHub kept, the same however often it is asked", "node", ["packages/daedalus/src/essence/history-test.ts"]],
+  ["the history of a build is read from every page GitHub gives (EE-796), so the first push of a long pull request is not lost", "node", ["packages/daedalus/src/essence/history-pages-test.ts"]],
   ["where a build stands is told without anybody asking (EE-796, StateTold.tla): by the preflight and after a landing, and telling it stops nothing", "node", ["packages/daedalus/scripts/essence-told-test.ts"]],
   ["two faults the Lean model found: a parallel finishes with its last region, and a kind starts in a top-level state (EE-499)", "node", ["packages/statechart/src/done-order-test.ts"]],
   ["every statechart feature the machine view lists runs on the conformance kind with nested states, its case fails on the kind without it, and a Lean case takes each row (EE-499)", "node", ["packages/statechart/src/conformance-features-test.ts"]],

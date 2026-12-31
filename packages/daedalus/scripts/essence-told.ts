@@ -44,15 +44,15 @@ export const tell = Effect.fn("essence.tell")(function* (root: string, change: T
   }), { concurrency: 4 })).flat();
 });
 
-const Landed = Schema.Array(Schema.Struct({ number: Schema.Number, updated_at: Schema.String, merged_at: Schema.NullOr(Schema.String), merge_commit_sha: Schema.NullOr(Schema.String), head: Schema.Struct({ sha: Schema.String }) }));
+const Landed = Schema.Array(Schema.Struct({ number: Schema.Number, updated_at: Schema.optional(Schema.String), merged_at: Schema.NullOr(Schema.String), merge_commit_sha: Schema.NullOr(Schema.String), head: Schema.Struct({ sha: Schema.String }) }));
 /** How long after it landed a pull request is still told. The health run comes every night, so each one is told at least once, also after a night it missed. */
 export const LATELY = { days: 2 } as const;
 
 /** Where the builds of each pull request that landed lately stand. One that can't be read is named with the reason, and the others are still told. */
 export const tellLanded = Effect.fn("essence.tellLanded")(function* (root: string, repo: string) {
   const since = DateTime.formatIso(DateTime.subtract(yield* DateTime.now, LATELY));
-  // They come by when they last changed, so once a page ends before the two days nothing that landed in them is left. One that changes meanwhile can come twice.
-  const closed = yield* every((page) => out(root, "gh", ["api", `repos/${repo}/pulls?state=closed&sort=updated&direction=desc&${page}`]).pipe(Effect.flatMap((text) => read(Landed, "closed pull requests", text))), (p) => p.updated_at < since);
+  // They come by when they last changed, so once a page ends before the two days nothing that landed in them is left. A pull request without that date ends nothing, and the next page is read. One that changes meanwhile can come twice.
+  const closed = yield* every((page) => out(root, "gh", ["api", `repos/${repo}/pulls?state=closed&sort=updated&direction=desc&${page}`]).pipe(Effect.flatMap((text) => read(Landed, "closed pull requests", text))), (p) => p.updated_at !== undefined && p.updated_at < since);
   const landed = [...new Map(closed.map((p) => [p.number, p])).values()].filter((p) => p.merged_at !== null && p.merged_at >= since && p.merge_commit_sha !== null).sort((a, b) => a.number - b.number);
   if (landed.length === 0) return [];
   yield* out(root, "git", ["fetch", "-q", "--no-tags", "origin", ...landed.map((p) => `refs/pull/${p.number}/head`)]);

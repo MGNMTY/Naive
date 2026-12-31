@@ -14,6 +14,11 @@
       "why": "Holds that work."
     },
     {
+      "paths": "packages/daedalus/src/essence/history-pages-test.ts",
+      "verdict": "add",
+      "why": "Holds that a list longer than one page is read to its end. The two agreed tests stay as they were."
+    },
+    {
       "paths": "packages/daedalus/scripts/essence-told.ts",
       "verdict": "add",
       "why": "Tells where builds stand, for the preflight and the health run."

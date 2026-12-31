@@ -8,7 +8,7 @@ import { Effect, Schema } from "effect";
 import { ProcessFake, type ProcessRun, type Scripted } from "../../../effect-base/src/process.ts";
 import { BuildRecord } from "../../scripts/preflight.ts";
 import type { Seen } from "./facts.ts";
-import { every, historyLines, historyOf, keptOnGitHub, momentsOf, type Kept } from "./history.ts";
+import { historyLines, historyOf, keptOnGitHub, momentsOf, type Kept } from "./history.ts";
 
 const one = (sha: string, at: string, ...ended: [("preflight" | "test" | "verifier"), boolean, string][]) => ({ sha, at, ended: ended.map(([what, passed, at]) => ({ what, passed, at })) });
 const short = (kept: Kept) => momentsOf(kept, true).map((m) => [m.at, m.head, ...(["preflight", "testsPass", "merged"] as const).filter((k) => m.github[k]), ...(m.github.verifier === null ? [] : [m.github.verifier])].join(" "));
@@ -67,21 +67,6 @@ test("the heads are those pushed while the pull request was open, each from its 
 test("a run that a newer one cancelled, or that a draft skipped, judged nothing", async () => {
   const ended = (await kept(github)).heads.flatMap((h) => h.ended);
   assert.deepEqual(ended.filter((e) => e.at === "55" || e.at === "56"), []);
-});
-
-test("a list longer than one page is read to its end, so the first push of a long pull request is not lost", async () => {
-  const later = Array.from({ length: 100 }, () => ({ head_sha: "b", created_at: "50" }));
-  const long = (spec: ProcessRun): Scripted => {
-    const asked = (spec.args ?? []).join(" ");
-    return asked.includes("/actions/runs") ? ok({ workflow_runs: asked.endsWith("page=1") ? later : [{ head_sha: "a", created_at: "11" }] }) : github(spec);
-  };
-  assert.deepEqual((await kept(long)).heads.map((h) => h.sha), ["a", "b"]);
-});
-
-test("a list by date is read only until a page ends before the days asked about", async () => {
-  const asked: string[] = [];
-  const all = await Effect.runPromise(every((page) => Effect.sync(() => { asked.push(page); return Array.from({ length: 100 }, (_, n) => 1000 - asked.length * 100 - n); }), (last) => last < 750));
-  assert.deepEqual([all.length, asked], [200, ["per_page=100&page=1", "per_page=100&page=2"]]);
 });
 
 test("when GitHub cannot be read there is no history, and never an empty one", async () => {
