@@ -61,7 +61,7 @@
     "acceptance": [
       "packages/daedalus/src/rules/sarif-producer-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "e0354d265b571d059ee7c48ef4a85cdcc8526edb",
     "frozen": [
       "packages/daedalus/src/rules/sarif-producer-test.ts"
     ],
