@@ -9,6 +9,9 @@ import { fileURLToPath } from "node:url";
 /** The folder a repository that installs the kit keeps its lists and settings in. */
 export const OWN = ".daedalus";
 
+/** Where GitHub reads the workflow that `daedalus init --workflow` writes. The preflight takes this one path as part of setting a repository up. */
+export const WORKFLOW = ".github/workflows/daedalus.yml";
+
 const HERE = fileURLToPath(new URL("../../..", import.meta.url));
 
 /** Whether a kit at this address was installed as a package. */

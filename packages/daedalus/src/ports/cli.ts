@@ -5,7 +5,7 @@
 //   node packages/daedalus/src/ports/cli.ts rules list [--subject <subject>] [--lands <lands>] [--severity <severity>] [--json]
 //   node packages/daedalus/src/ports/cli.ts check <rule-id> [--root <dir>] [--base <commit> --head <commit>] [--json]
 //   node packages/daedalus/src/ports/cli.ts check all [--root <dir>] [--base <commit> --head <commit>] [--text]
-//   node packages/daedalus/src/ports/cli.ts init [--root <dir>]
+//   node packages/daedalus/src/ports/cli.ts init [--workflow] [--root <dir>]
 //   node packages/daedalus/src/ports/cli.ts preflight | claims | state | draft <its own arguments>
 //   node packages/daedalus/src/ports/cli.ts inspect [--root <dir>] [--at <ref>] [--json]
 //   node packages/daedalus/src/ports/cli.ts query <kind> [arg] [--root <dir>] [--at <ref>] [--json]
@@ -169,7 +169,7 @@ export const runCli = Effect.fnUntraced(function* (argv: readonly string[]) {
   }
 
   if (cmd === "init") {
-    const made = yield* init(root);
+    const made = yield* init(root, argv.includes("--workflow"));
     console.log(made.length === 0 ? "nothing to do: this repository is set up" : made.map((m) => `made  ${m}`).join("\n"));
     return 0;
   }

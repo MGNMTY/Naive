@@ -43,7 +43,7 @@ import { ASKED_FROM } from "../src/essence/facts.ts";
 import { PARTITIONS } from "../src/manifest.ts";
 import { rootAdded, ROOT_LIST, RootList } from "../src/root.ts";
 import { mainRef } from "../../effect-base/src/main-ref.ts";
-import { OWN, repository } from "../src/where.ts";
+import { OWN, repository, WORKFLOW } from "../src/where.ts";
 
 /** Where five-step entries live. */
 export const FIVE_STEP = "docs/master/five-step";
@@ -170,7 +170,7 @@ const pin = (f: string): boolean => LOCKS.includes(f) || f === "package.json" ||
  *  `daedalus init` and the installer write. A later change to the same files is a build like any other. Pure. */
 export const isSetUp = (files: readonly string[], manifestAtBase: boolean): boolean =>
   !manifestAtBase && files.includes("daedalus.manifest.json")
-  && files.every((f) => f === "daedalus.manifest.json" || f.startsWith(`${OWN}/`) || f.endsWith("/.gitkeep") || isDocsPath(f) || pin(f));
+  && files.every((f) => f === "daedalus.manifest.json" || f === WORKFLOW || f.startsWith(`${OWN}/`) || f.endsWith("/.gitkeep") || isDocsPath(f) || pin(f));
 
 /** Which kind of change these files are. An empty change is a build, so it is never waved through. */
 export function kindOf(files: readonly string[]): Kind {

@@ -70,7 +70,7 @@
     "acceptance": [
       "packages/daedalus/src/ports/init-workflow-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "ded9a45f85a1daeb7abf276d47b44269bb6c1813",
     "frozen": [
       "packages/daedalus/src/ports/init-workflow-test.ts"
     ],
