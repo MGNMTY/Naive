@@ -1,0 +1,54 @@
+{
+  "id": "baselines-read-at-once",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-31-baselines-read-at-once",
+  "decisions": [
+    "EE-409",
+    "EE-371"
+  ],
+  "no_design": "The check of the lists that may only shrink reads the same files and gives the same findings. Only the number of processes it starts changes.",
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "git cat-file --batch",
+        "where": "git itself",
+        "outcome": "Used. One process answers for every file it is asked for, and the check of the record schemas already reads that way."
+      }
+    ],
+    "decided": "adopt",
+    "decided_by": "EE-371"
+  },
+  "outside": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-409",
+        "case": "forty more files start no more git processes",
+        "test": "packages/daedalus/scripts/preflight-baselines-at-once-test.ts"
+      },
+      {
+        "source": "EE-409",
+        "case": "a file with letters of several bytes does not shift what is read after it",
+        "test": "packages/daedalus/scripts/preflight-baselines-at-once-test.ts"
+      },
+      {
+        "source": "EE-409",
+        "case": "a list that main does not hold yet and nobody registered is named, with files main lacks before and after it",
+        "test": "packages/daedalus/scripts/preflight-baselines-at-once-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/preflight-baselines-at-once-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/scripts/preflight-baselines-at-once-test.ts"
+    ],
+    "agreed_by": "EE-371"
+  }
+}

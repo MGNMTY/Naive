@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-31-baselines-read-at-once",
+  "date": "2026-12-31",
+  "about": "The check of the lists that may only shrink starts one git process for each JSON file it reads (EE-409). Question: must it? No, git answers for many files in one process. Delete: the process for each file. Simplify: the files to read are chosen first, then read together at the head and on the base. Accelerate: the check no longer waits for thousands of processes. Automate: a test counts the processes.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/scripts/preflight-baselines.ts",
+      "verdict": "keep",
+      "why": "Reads its files through one git process for each commit it reads."
+    },
+    {
+      "paths": "packages/daedalus/scripts/preflight-baselines-at-once-test.ts",
+      "verdict": "add",
+      "why": "Counts the processes and holds the findings."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/shard-seconds.ts",
+      "verdict": "keep",
+      "why": "Plans the new test's time."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the new test."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/baselines-read-at-once.json",
+      "verdict": "add",
+      "why": "The build record."
+    },
+    {
+      "paths": "docs/master/roadmap/**",
+      "verdict": "keep",
+      "why": "Every build record is listed by a roadmap item."
+    }
+  ]
+}
