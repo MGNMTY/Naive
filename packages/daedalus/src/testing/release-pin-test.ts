@@ -61,6 +61,12 @@ test("the pin is 0.3.10 or later, the first kit whose requirement cycle case hol
   assert.ok(version !== null && notNewer("0.3.10", version), `the pin is ${version ?? "none"}`);
 });
 
+test("the pin is 0.3.11 or later, the first kit that judges a change to the kit, and the list of rules changed on purpose is for that release (EE-797)", () => {
+  const { version } = resolvePinFromObjects(read(MANIFEST_PIN), read(PIN));
+  assert.ok(version !== null && notNewer("0.3.11", version), `the pin is ${version ?? "none"}`);
+  assert.equal((read("packages/daedalus/src/testing/last-release.json") as { release: unknown }).release, version);
+});
+
 test("resolvePinFromObjects prefers daedalusVersion in daedalus.manifest.json over company/daedalus.json (EE-478)", () => {
   const resolved = resolvePinFromObjects({ daedalusVersion: "0.3.0" }, { version: "0.2.0" });
   assert.deepEqual(resolved, { source: MANIFEST_PIN, version: "0.3.0", tag: "daedalus-v0.3.0" });

@@ -1,0 +1,32 @@
+{
+  "id": "2027-01-01-daedalus-pin-0-3-11",
+  "date": "2027-01-01",
+  "about": "The release 0.3.11 is tagged, and our checks still run 0.3.10, so no release judges a change to the kit yet (EE-797). Question: must the pin move? Yes, that rule starts only with it. Delete: nothing. Simplify: one build, not one for each of the two files that name the pin. Accelerate and automate: nothing here.",
+  "lines": [
+    {
+      "paths": "daedalus.manifest.json",
+      "verdict": "keep",
+      "why": "The pin moves to 0.3.11."
+    },
+    {
+      "paths": "company/daedalus.json",
+      "verdict": "keep",
+      "why": "Its legacy alias moves with it."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/last-release.json",
+      "verdict": "keep",
+      "why": "The list is for the release that is pinned, and is empty."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/release-pin-test.ts",
+      "verdict": "keep",
+      "why": "Holds the pin to 0.3.11 or later."
+    },
+    {
+      "paths": "docs/master/**",
+      "verdict": "keep",
+      "why": "Three pages say what runs now, and the build is recorded."
+    }
+  ]
+}

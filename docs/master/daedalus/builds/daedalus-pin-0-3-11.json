@@ -1,0 +1,50 @@
+{
+  "id": "daedalus-pin-0-3-11",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2027-01-01-daedalus-pin-0-3-11",
+  "decisions": [
+    "EE-371",
+    "EE-478",
+    "EE-797"
+  ],
+  "no_design": "It moves one version number to a tagged release and designs nothing.",
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "Daedalus 0.3.11",
+        "where": "the tag daedalus-v0.3.11 of this repository",
+        "outcome": "Adopted. It is the release our own workflow tagged, and the first that can judge a change to the kit."
+      }
+    ],
+    "decided": "adopt",
+    "decided_by": "EE-797"
+  },
+  "outside": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-797",
+        "case": "the pin is 0.3.11 or later, the first kit that judges a change to the kit, and the list of rules changed on purpose is for that release",
+        "test": "packages/daedalus/src/testing/release-pin-test.ts"
+      },
+      {
+        "source": "EE-478",
+        "case": "the manifest's pin and its legacy alias name one version",
+        "test": "packages/daedalus/src/testing/release-pin-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/testing/release-pin-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/src/testing/release-pin-test.ts"
+    ],
+    "agreed_by": "EE-797"
+  }
+}
