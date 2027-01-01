@@ -3,6 +3,7 @@
 //   node packages/daedalus/src/testing/cli.ts canary [--root <dir>]
 //   node packages/daedalus/src/testing/cli.ts health [--root <dir>] [--repo <owner/name> --run <url>]
 //   node packages/daedalus/src/testing/cli.ts told [--root <dir>] --repo <owner/name>
+//   node packages/daedalus/src/testing/cli.ts verdict [--root <dir>]
 //   node packages/daedalus/src/testing/cli.ts due --event <schedule|workflow_dispatch|push> [--before <n> --after <n>]
 //
 // canary runs every case of this kit's corpus against the checkout at --root (default: the working folder), but those
@@ -11,7 +12,8 @@
 // and, given --repo, opens, comments on or closes one issue per check (label daedalus-health) and then does what told does.
 // told says where each build that landed in the last two days stands and when it got there (EE-796), and
 // how many of the last 50 merged pull requests were right the first time (EE-505). It reports, and its
-// answer changes no verdict. due prints due=true or due=false for the workflow. The corpus read is the one beside this
+// answer changes no verdict. verdict runs this kit's rules about a repository on the checkout at --root and exits 1 when
+// one refuses it (last-release.ts, EE-797). due prints due=true or due=false for the workflow. The corpus read is the one beside this
 // file, so a released kit runs its own corpus against another checkout.
 import { Effect } from "effect";
 import { resolve } from "node:path";
@@ -23,6 +25,7 @@ import { lineOf } from "./case.ts";
 import { coverage } from "./coverage.ts";
 import { carryOut, openIssues } from "./github.ts";
 import { due, issuePlan, type CheckResult, type Trigger } from "./health.ts";
+import { lastReleaseSays } from "./last-release.ts";
 import { modelConfigs, unspoken } from "./every-model.ts";
 import { coverageCorpus, forTheCanary, loadCorpus, readTree, runCorpus } from "./runner.ts";
 
@@ -90,12 +93,19 @@ const main = Effect.gen(function* () {
     }
   }
   if (command === "health" || command === "told") return;
+  if (command === "verdict") {
+    const { ran, release, findings } = yield* lastReleaseSays(root);
+    for (const f of findings) console.log(`FAIL  ${f}`);
+    console.log(`${findings.length === 0 ? "pass" : "FAIL"}  the kit at ${release} ran ${ran} rules on ${root}, ${findings.length} finding(s)`);
+    if (findings.length > 0) process.exitCode = 1;
+    return;
+  }
   if (command === "due") {
     const t = trigger();
     if (t === undefined) return yield* new CannotRun({ message: "due needs --event schedule, workflow_dispatch, or push with --before and --after" });
     return console.log(`due=${due(t)}`);
   }
-  return yield* new CannotRun({ message: "usage: cli.ts canary|health|told|due (see the header of packages/daedalus/src/testing/cli.ts)" });
+  return yield* new CannotRun({ message: "usage: cli.ts canary|health|told|verdict|due (see the header of packages/daedalus/src/testing/cli.ts)" });
 });
 
 if (import.meta.url === startedAs()) await runMain(main);

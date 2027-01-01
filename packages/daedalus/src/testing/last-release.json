@@ -1,0 +1,5 @@
+{
+  "about": "The rules whose refusal by the pinned release does not count, because a decision in force changed the rule since (EE-797). A line holds for that release alone: it goes when the pin moves, and when the release no longer refuses.",
+  "release": "0.3.10",
+  "rules": []
+}

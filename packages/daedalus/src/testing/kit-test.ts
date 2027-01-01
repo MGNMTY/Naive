@@ -4,10 +4,10 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { atLeast, branchCanaryRuns, CHECKS, kitRun, type KitCheck } from "./kit.ts";
+import { atLeast, branchCanaryRuns, CHECKS, kitRun, kitTold, type KitCheck, verdictRuns } from "./kit.ts";
 
 const ROOT = new URL("../../../../", import.meta.url).pathname;
-const IDS: KitCheck[] = ["placement", "deletions", "canary"];
+const IDS: KitCheck[] = ["placement", "deletions", "canary", "verdict"];
 
 test("every check in the table names a script this checkout holds", () => {
   for (const id of IDS) {
@@ -75,4 +75,21 @@ test("the branch's own canary runs beside the release's, and only then", () => {
   assert.equal(branchCanaryRuns(release, true), true);
   assert.equal(branchCanaryRuns(release, false), false);
   assert.equal(branchCanaryRuns(branch, true), false);
+});
+
+test("the last release judges a change to the kit, and nothing stands in for it", () => {
+  assert.equal(verdictRuns(kitRun("verdict", "/kit", "0.3.11", "/repo"), true), true);
+  assert.equal(verdictRuns(kitRun("verdict", "/kit", "0.3.11", "/repo"), false), false, "a change elsewhere is judged by the checks main holds");
+  assert.equal(verdictRuns(kitRun("verdict", "/kit", "0.3.10", "/repo"), true), false, "an older release can't judge another checkout, and the branch would judge itself");
+  assert.equal(verdictRuns(kitRun("verdict", null, "0.3.11", "/repo"), true), false);
+});
+
+test("a run says which release or branch each check comes from, and that the verdict is left out when no release can give it", () => {
+  const told = (check: KitCheck, kit: string | null, pin: string | null) => kitTold(kitRun(check, kit, pin, "/repo"), kit);
+  assert.equal(told("verdict", "/kit", "0.3.11"), "daedalus verdict: from the release kit at /kit");
+  assert.match(told("verdict", "/kit", "0.3.10"), /^daedalus verdict: left out \(the pin is 0\.3\.10 and verdict needs 0\.3\.11/);
+  for (const [kit, pin] of [[null, "0.3.11"], ["/kit", null]] as const) {
+    assert.match(told("verdict", kit, pin), /^daedalus verdict: left out \(.*no release judges this change\)$/);
+    assert.match(told("canary", kit, pin), /^daedalus canary: from the branch \(.*canary runs from the branch under test\)$/);
+  }
 });

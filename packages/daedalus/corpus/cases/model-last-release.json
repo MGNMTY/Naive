@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-last-release-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "last-release",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/last-release",
+      "design.cfg"
+    ],
+    "about": "last-release/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-last-release-itself",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "last-release",
+      "cfg": "itself.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/last-release",
+      "itself.cfg"
+    ],
+    "about": "last-release/itself.cfg is a bug config: TLC must find NoSilentLoosening broken.",
+    "expect": "fail",
+    "says": "breaks NoSilentLoosening"
+  },
+  {
+    "id": "model-last-release-nolist",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "last-release",
+      "cfg": "nolist.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/last-release",
+      "nolist.cfg"
+    ],
+    "about": "last-release/nolist.cfg is a bug config: TLC must find AnAgreedChangeLands broken.",
+    "expect": "fail",
+    "says": "breaks AnAgreedChangeLands"
+  },
+  {
+    "id": "model-last-release-kept",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "last-release",
+      "cfg": "kept.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/last-release",
+      "kept.cfg"
+    ],
+    "about": "last-release/kept.cfg is a bug config: TLC must find NamedOnlyWhileRefused broken.",
+    "expect": "fail",
+    "says": "breaks NamedOnlyWhileRefused"
+  }
+]

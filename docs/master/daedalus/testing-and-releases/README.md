@@ -63,7 +63,8 @@ Ensure every Daedalus check is continuously proved to fire on bad inputs and pas
 | Run the canary corpus | repository tree and `packages/daedalus/corpus/` cases | pass or failing case report | every known-good case must pass, every known-bad case must exit non-zero and print its expected finding, and every model bug config must break its invariant; a case marked `kept_for` is left to the run over every model |
 | Run the scheduled health run | `main` at pinned release tag, nightly or every 20 merges | GitHub issue plan (open, comment or close) | a check counts as sound only when it passes on `main` and fails on its seeded bad input printing its finding; crashes without the finding count as unhealthy |
 | Cut a Daedalus release | push to `main` carrying a new semver in `packages/daedalus/package.json` | immutable git tag `daedalus-v<version>` | cut once per version when no tag exists yet ([SemVer](ref:semver)) |
-| Select kit provenance per check | pinned release version, check id | `release` or `branch` with reason | runs from the pinned tag worktree when the pin is at or above the check's `since` version; otherwise runs from the branch and logs why |
+| Select kit provenance per check | pinned release version, check id | `release` or `branch` with reason | runs from the pinned tag worktree when the pin is at or above the check's `since` version; otherwise runs from the branch and logs why, except the release's verdict on a change to the kit, which is left out |
+| Judge a change to the kit | a change that touches `packages/daedalus`, the pinned release | pass, or each rule of the release that refuses it | the release runs its own rules about a repository on the checkout, with the checkout's lists; a rule changed on purpose is named in `last-release.json` with its decision, for that release alone ([EE-797](../../../decisions/EE-797.json)) |
 | Enforce inheritance on upgrades | PR diff, pin change, shrink-only lists | pass or refusal | only a PR that bumps the Daedalus pin (`daedalusVersion`, or `company/daedalus.json` while Naive's legacy alias stands) may add entries to a shrink-only list; every other PR may only shrink it ([EE-371](../../../decisions/EE-371.json)) |
 | Publish package and release codemods | release tag, migration scripts | published package and codemod runner | not built (roadmap item `daedalus-release-migrations` and EE-368 point 3) |
 | Pack the kit | the source tree | one compiled tarball | it holds what its commands and rules reach and no more; a code file of Naive that is not on the list in `packages/daedalus/scripts/pack.ts` stops the pack ([EE-790](../../../decisions/EE-790.json)) |
@@ -143,7 +144,8 @@ The two TLA+ models pin the exact code functions that implement each action: `du
 | Canary corpus and runner | `packages/daedalus/corpus/checks.json`, `packages/daedalus/src/testing/runner.ts`, `case.ts`, `coverage.ts` | built |
 | Scheduled health run | `.github/workflows/daedalus-health.yml`, `packages/daedalus/src/testing/health.ts`, `github.ts` | built |
 | Release tagger | `.github/workflows/daedalus-release.yml`, `packages/daedalus/src/testing/release.ts` | built |
-| Consumer pin and per-PR runner | `company/daedalus.json`, `.github/workflows/test.yml`, `packages/daedalus/src/testing/kit.ts` | built (pin at 0.1.0; next pin upgrade moves checks from branch to release) |
+| Consumer pin and per-PR runner | `company/daedalus.json`, `.github/workflows/test.yml`, `packages/daedalus/src/testing/kit.ts` | built: the placement, deletions and canary checks run from the pinned release |
+| The last release on a change to the kit | `packages/daedalus/src/testing/last-release.ts`, `last-release.json` | built; it runs from the first pin at 0.3.11 or later, and until then each run says why it is left out |
 | Published npm/registry package | none yet | not built (EE-368, point 3) |
 | Release codemods and migrations | none yet | not built (roadmap item `daedalus-release-migrations`) |
 
@@ -219,6 +221,7 @@ The V-Model pairs each design level with the check that proves it: component des
   1. `inherit/latest.cfg` breaks `CIGreen` in 1 step: CI checks against the newest Daedalus instead of the pin, so a new rule turns `main` red with no Naive change.
   2. `inherit/nogate.cfg` breaks `MainGreenAtPin` in 2 steps: the upgrade PR is checked at the old pin, merges, and leaves `main` red at its new pin.
   3. `inherit/grow.cfg` breaks `OnlyUpgradeGrowsList` in 1 step: an ordinary Naive PR breaks a rule and adds it to the shrink-only list instead of fixing it.
+- **Last-release model ([models/last-release](../models/last-release/README.md)):** `last-release/itself.cfg` breaks `NoSilentLoosening`: the changed rule judges its own change. `last-release/nolist.cfg` breaks `AnAgreedChangeLands`: nothing can name a rule changed on purpose. `last-release/kept.cfg` breaks `NamedOnlyWhileRefused`: a rule stays named after it needs to be.
 - **Health-run model ([models/health-run](../models/health-run/README.md)):**
   4. `health-run/nobaseline.cfg` breaks `NoFalseHealth` in 4 steps: without checking `main` first, a broken check that fails on everything counts as firing.
   5. `health-run/crashcounts.cfg` breaks `NoFalseHealth` in 4 steps: a check that crashes on its known-bad input counts as firing because it exited non-zero without printing its finding.
@@ -230,6 +233,7 @@ The V-Model pairs each design level with the check that proves it: component des
 |---|---|---|
 | [models/health-run](../models/health-run/README.md) | `design.cfg`, `nobaseline.cfg`, `crashcounts.cfg`, `nodedupe.cfg` | `design.cfg` holds (`TypeOK`, `NoFalseHealth`, `OneIssue`) in 230 distinct states; each bug config breaks its invariant |
 | [models/inherit](../models/inherit/README.md) | `design.cfg`, `latest.cfg`, `nogate.cfg`, `grow.cfg` | `design.cfg` holds (`PinIsReleased`, `MainGreenAtPin`, `CIGreen`, `OnlyUpgradeGrowsList`) in 95 distinct states; each bug config breaks its invariant |
+| [models/last-release](../models/last-release/README.md) | `design.cfg`, `itself.cfg`, `nolist.cfg`, `kept.cfg` | `design.cfg` holds (`NoSilentLoosening`, `AnAgreedChangeLands`, `NamedOnlyWhileRefused`) in 65 distinct states; each bug config breaks its invariant |
 
 ## Quality
 
@@ -259,6 +263,7 @@ Read against [ISO/IEC 25010](ref:iso-iec-25010).
 | [EE-359](../../../decisions/EE-359.json) | Daedalus is tested as a phase of its own via the canary corpus and the scheduled health run (nightly or every 20 merges), and CI runs the pinned release | `packages/daedalus/src/testing/runner.ts`, `daedalus-health.yml` |
 | [EE-368](../../../decisions/EE-368.json) | Daedalus is consumed only as releases through `company/daedalus.json`, with a published package planned for external repositories | `packages/daedalus/src/testing/release.ts`, `daedalus-release.yml` |
 | [EE-371](../../../decisions/EE-371.json) | Three inheritance rules: CI runs at the pin, the upgrade PR lists existing violations of new rules, and only an upgrade PR may grow a shrink-only list | `packages/daedalus/scripts/preflight.ts`, `packages/daedalus/src/testing/kit.ts` |
+| [EE-797](../../../decisions/EE-797.json) | The last release runs its rules about a repository on a change to the kit, and a rule changed on purpose is named with its decision for that release alone | `packages/daedalus/src/testing/last-release-test.ts` |
 | [EE-392](../../../decisions/EE-392.json) | Daedalus is one package (`packages/daedalus`) | `packages/daedalus/src/placement.ts` |
 
 | [EE-449](../../../decisions/EE-449.json) | `packages/daedalus` is published as `@mgnmty/daedalus` on GitHub Packages first, from `daedalus-release.yml` on the `daedalus-v<version>` tag with npm provenance, and mirrored to public npm only when an outside business asks to pin it; publishing needs a `--dry-run` tarball check and a canary corpus pass on the exact release commit, and runs only from a signed release tag on `main` | `needs-judgment` until the published package workflow and its safeguards are built |
@@ -295,7 +300,6 @@ Torian agreed to the next decision on 2026-12-30.
 
 ## Open work
 
-1. **Upgrade `company/daedalus.json` past `0.1.0`.** Blocked on a `0.3.0` release after the kit pin fix so per-PR checks run from the released tag rather than falling back to the branch.
 2. **Published package for external repositories.** Publish `packages/daedalus` to a package registry with immutable semver versions and provenance so outside repositories can pin it. Not built (EE-368, point 3).
 3. **Release codemods and migrations (`daedalus-release-migrations`).** Ship optional codemods alongside a Daedalus release so an upgrade PR can fix new-rule violations automatically instead of only adding them to shrink-only lists. Not built (roadmap item `daedalus-release-migrations`).
 4. **Whole-system verification.** Build the static cross-view contract check (WSV-3), the gate reader (WSV-4), and the walking skeleton smoke case against a real temporary git repository (WSV-5); add `whole-system-verification` to the record folders that `check-view-sections.ts` skips. None of these is built.
