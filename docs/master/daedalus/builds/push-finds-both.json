@@ -75,7 +75,7 @@
       "packages/daedalus/scripts/quick-check-picks-test.ts",
       "packages/daedalus/scripts/lean-proofs-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "c3d7ebd5486bad7c83ef689d7dc381aa9c17b43d",
     "frozen": [
       "packages/daedalus/scripts/quick-check-picks-test.ts",
       "packages/daedalus/scripts/lean-proofs-test.ts"
