@@ -93,12 +93,14 @@ export function buildCaseOf(seen: BuildSeen): AssuranceCase {
   itemsWithFacts(facts).forEach((i, n) => {
     const judgement = (JUDGED as readonly string[]).includes(i.item) ? facts.told.judged[i.item as JudgedItem] : undefined, at = seen.judgedAt[i.item as JudgedItem];
     const sources: Source[] = [...new Set(i.from.length === 0 ? ["method" as const] : i.from.map((k) => SOURCE_OF[k]))];
-    const saidNo = judgement !== undefined && judgement.void === null && !judgement.holds && i.from.includes("told");
-    const contrary = saidNo || sources.some((s) => evidence[s]?.failed === true || (s === "git" && evidence.git !== undefined));
+    /** Only what the part that says no was read from can count against the item. */
+    const against = [...new Set(i.against.map((k) => SOURCE_OF[k]))].filter((s) => evidence[s]?.failed === true || s === "git");
+    const saidNo = judgement !== undefined && judgement.void === null && !judgement.holds && i.against.includes("told");
+    const contrary = saidNo || against.some((s) => evidence[s] !== undefined);
     const state = itemDeclared(i.stands, i.says, contrary);
-    const from = state === "defeated" ? sources.filter((s) => evidence[s]?.failed === true || s === "git") : state === "asserted" ? sources : [];
+    const from = state === "defeated" ? against : state === "asserted" ? sources : [];
     const refs = from.flatMap((s) => { const m = evidence[s]; return m === undefined ? [] : [cite(s, m)]; });
-    if (judgement !== undefined && judgement.void === null && i.from.includes("told") && evidence.record !== undefined && (state === "asserted" || state === "defeated"))
+    if (judgement !== undefined && judgement.void === null && (state === "defeated" ? i.against : i.from).includes("told") && evidence.record !== undefined && (state === "asserted" || state === "defeated"))
       refs.push(cite(`judged:${i.item}`, { name: `what ${judgement.by} judged`, version: evidence.record.version, date: at ?? evidence.record.date, location: evidence.record.location, by: [judgement.by] }));
     const place = `${i.thing}::${i.state}`;
     itemClaims.set(place, [...(itemClaims.get(place) ?? []), claim(`claim:item:${n + 1}`, place, i.item, state, [i.says], refs)]);

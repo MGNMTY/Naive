@@ -124,18 +124,21 @@ export interface BuildFacts {
  * What answers one item of the standard: a fact that decides it, or that nothing answers it yet. `says` is what a person
  * reads of the fact, whether it holds or not. `notAsked` holds for a build planned before the item could be answered.
  */
-type Fact<F> = { readonly holds: (f: F) => boolean; readonly says: (f: F) => string; readonly notAsked: (f: F) => boolean };
+type Fact<F> = { readonly holds: (f: F) => boolean; readonly says: (f: F) => string; readonly notAsked: (f: F) => boolean;
+  /** The single fact that says no when the item does not hold. */ readonly saysNo: (f: F) => Fact<F> };
 type Answer<F> = Fact<F> | { readonly unanswered: string };
 type Answers<T extends Thing, F> = { readonly [K in Item<T>]: Answer<F> };
 
 type Says<F> = string | ((f: F) => string);
 const say = <F>(what: Says<F>, f: F): string => (typeof what === "string" ? what : what(f));
 /** An item a fact decides: when it holds `yes` is said, and otherwise `no`. */
-const by = <F>(holds: (f: F) => boolean, no: Says<F>, yes: Says<F>, notAsked: (f: F) => boolean = () => false): Fact<F> =>
-  ({ holds, says: (f) => say(holds(f) ? yes : no, f), notAsked });
+const by = <F>(holds: (f: F) => boolean, no: Says<F>, yes: Says<F>, notAsked: (f: F) => boolean = () => false): Fact<F> => {
+  const fact: Fact<F> = { holds, says: (f) => say(holds(f) ? yes : no, f), notAsked, saysNo: () => fact };
+  return fact;
+};
 /** An item two facts decide together: the first that does not hold is the one named. */
 const both = <F>(a: Fact<F>, b: Fact<F>): Fact<F> => ({
-  holds: (f) => a.holds(f) && b.holds(f), notAsked: (f) => (a.holds(f) ? b.notAsked(f) : a.notAsked(f)),
+  holds: (f) => a.holds(f) && b.holds(f), notAsked: (f) => (a.holds(f) ? b.notAsked(f) : a.notAsked(f)), saysNo: (f) => (a.holds(f) ? b : a).saysNo(f),
   says: (f) => (!a.holds(f) ? a.says(f) : !b.holds(f) ? b.says(f) : `${a.says(f)}; ${b.says(f)}`),
 });
 const failsOf = <F>(a: Fact<F>) => (f: F): string | null => (a.holds(f) || a.notAsked(f) ? null : a.says(f));
@@ -306,13 +309,20 @@ const answered = <F>(f: F) => (a: Answer<F>): { readonly stands: Stands; readonl
 /** Every item of a build's three things, in the standard's order, with its answer. */
 export const itemsOf = (f: BuildFacts): readonly Answered[] =>
   [...placed("Requirement Item", REQUIREMENT_ANSWERS, answered(f)), ...placed("Software System Element", ELEMENT_ANSWERS, answered(f)), ...placed("Task", TASK_ANSWERS, answered(f))];
-/** `itemsOf`, each with the facts its answer was read from, so the evidence for an item is what decided it and not a list somebody keeps. */
-export const itemsWithFacts = (f: BuildFacts): readonly (Answered & { readonly from: readonly (keyof BuildFacts)[] })[] => {
-  const read = <T extends Thing>(thing: T, answers: Answers<T, BuildFacts>) => placed(thing, answers, (a) => {
-    const from = new Set<keyof BuildFacts>();
-    const watched = new Proxy(f, { get: (facts, key) => { from.add(key as keyof BuildFacts); return Reflect.get(facts, key) as unknown; } });
-    return { ...answered(watched)(a), from: [...from] };
-  });
+/**
+ * `itemsOf`, each with the facts its answer was read from, so the evidence for an item is what decided it and not a list
+ * somebody keeps. `against` holds the facts of the one part that says no, and nothing when the item holds.
+ */
+export const itemsWithFacts = (f: BuildFacts): readonly (Answered & { readonly from: readonly (keyof BuildFacts)[]; readonly against: readonly (keyof BuildFacts)[] })[] => {
+  const watch = (read: (facts: BuildFacts) => void): readonly (keyof BuildFacts)[] => {
+    const seen = new Set<keyof BuildFacts>();
+    read(new Proxy(f, { get: (facts, key) => { seen.add(key as keyof BuildFacts); return Reflect.get(facts, key) as unknown; } }));
+    return [...seen];
+  };
+  const read = <T extends Thing>(thing: T, answers: Answers<T, BuildFacts>) => placed(thing, answers, (a) => ({
+    ...answered(f)(a), from: watch((facts) => { answered(facts)(a); }),
+    against: "unanswered" in a || a.holds(f) ? [] : watch((facts) => { a.saysNo(f).holds(facts); }),
+  }));
   return [...read("Requirement Item", REQUIREMENT_ANSWERS), ...read("Software System Element", ELEMENT_ANSWERS), ...read("Task", TASK_ANSWERS)];
 };
 /** Every item of a bug, in the standard's order, with its answer. */

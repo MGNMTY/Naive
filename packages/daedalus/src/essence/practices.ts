@@ -31,7 +31,8 @@ export interface Method { readonly name: string; readonly purpose: string; reado
 const R = "Requirement Item", S = "Software System Element", T = "Task", B = "Bug";
 const AS_WRITTEN = "None: it is followed as pstack writes it.";
 const LANDS = "A pull request lands through the merge queue with auto-merge, after GitHub's required checks and the independent verifier. Nobody merges by hand while the queue takes it.";
-const NO_REBASE = "Commits are put in order before the first push. After it, main comes in with a merge and nothing is rebased.";
+const NO_REBASE = "Commits are put in order, and main is brought in by a rebase, before the first push. After it nothing is rebased, and only a build's skeleton branch takes main in with a merge.";
+const KEEPS_SKELETON = "A build's branch is never rebased, onto its parent or onto main, because its skeleton commit has to stay in its history. It takes them in with a merge.";
 const NO_INTERROGATE = "The adversarial review, interrogate, is never used here.";
 const playbook = (file: string): string => `skills/poteto-mode/playbooks/${file}.md`;
 
@@ -67,9 +68,9 @@ export const PRACTICES: readonly Practice[] = [
   { name: "Autonomous run", objective: "Drive to a stated end without stopping.", entry: ["The end is a condition that can be checked."],
     result: ["the exit condition, iterations run, what landed, what was discarded, final predicate state."], measures: ["whether the condition holds"], consistencyRules: AS_WRITTEN, reaches: [], resource: playbook("autonomous-run") },
   { name: "Autopilot-full", objective: "Carry many pull requests to main, each with one owner and a check by somebody else.", entry: ["A person gave the go for the queue."],
-    result: ["catch the operator up per the **ketchup** skill, covering each PR's state and verdict, what merged, countersigns and why, open operator gates, and parked follow-ups, with links to each PR and the trails."], measures: [], consistencyRules: LANDS, reaches: [state(R, "Verified"), state(S, "Ready"), state(T, "Done")], resource: playbook("autopilot-full") },
+    result: ["catch the operator up per the **ketchup** skill, covering each PR's state and verdict, what merged, countersigns and why, open operator gates, and parked follow-ups, with links to each PR and the trails."], measures: [], consistencyRules: `${LANDS} ${KEEPS_SKELETON}`, reaches: [state(R, "Verified"), state(S, "Ready"), state(T, "Done")], resource: playbook("autopilot-full") },
   { name: "Autopilot-stack", objective: "Carry many pull requests to verified and stop there.", entry: ["A person gave the go, and merges them alone."],
-    result: ["list each PR with its verdict, in place of what merged."], measures: [], consistencyRules: AS_WRITTEN, reaches: [state(S, "Developed")], resource: playbook("autopilot-stack") },
+    result: ["list each PR with its verdict, in place of what merged."], measures: [], consistencyRules: KEEPS_SKELETON, reaches: [state(S, "Developed")], resource: playbook("autopilot-stack") },
   { name: "Session pickup", objective: "Go on where another agent stopped, without doing its work again.", entry: ["The trail of earlier work is there."],
     result: ["where the prior agent stopped, what you inherited vs redid (ideally nothing redone), the resume point, and the outcome."], measures: [], consistencyRules: "A builder starts from the comment headed Where I stopped on the pull request.", reaches: [state(T, "In Progress")], resource: playbook("session-pickup") },
   { name: "Pause safely", objective: "Stop where somebody else can go on.", entry: ["A person asks for a pause."],

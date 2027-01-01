@@ -1,5 +1,6 @@
 // A rule can stand in the registry before its check is written (EE-431's candidate rules). Such a rule is never started
-// and never passes: a run of something else is not a run of its check, so its claim needs support (EE-757).
+// and never passes: a run of something else is not a run of its check, so its claim needs support (EE-757). It is the same in
+// the case of a build: a run that failed counts only against the item it answers (EE-801).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Effect, Layer } from "effect";
@@ -7,7 +8,9 @@ import { MemoryFs } from "../../../effect-base/src/fs.ts";
 import { fakeProcess, Process } from "../../../effect-base/src/process.ts";
 import { MemoryGitRepoPort } from "../ports/driven.ts";
 import { DaedalusKit, DaedalusKitLive } from "../ports/kit.ts";
+import { JUDGED, type BuildFacts } from "../essence/build-things.ts";
 import { assuranceCaseOf } from "./assurance.ts";
+import { buildCaseOf, type Made } from "./build-case.ts";
 import { dispatchRule } from "./dispatch.ts";
 import { RULES } from "./registry.ts";
 
@@ -39,4 +42,19 @@ test("in the log of a whole run it has no result, and its claim needs support", 
     const claim = made.argumentPackage.argumentationElement.find((e) => e.gid === `claim:${id}`);
     assert.equal(claim?.type === "Claim" ? claim.assertionDeclaration : undefined, "needsSupport", id);
   }
+});
+
+test("a run that failed is not what says no of a build's item that only waits for something else, so that item needs support (EE-801)", () => {
+  const facts: BuildFacts = {
+    record: true, decisions: ["EE-1"], planLine: true, realizes: ["D11"], acceptance: 1, readiness: "encoded", recordedBeforeTheRule: false, recordedBeforeTheItems: false,
+    buildOrBuy: { explored: "a library", decided: "build" }, rank: 3, outside: [], claimed: false, testsPass: true, verifier: "fail", merged: false, about: "a sum", specified: true,
+    shown: { changes: ["packages/x/a.ts"], unnamed: [], undescribed: [], neededBy: [], reaches: [], untested: [], stubs: [], records: 1 },
+    told: { constraints: [], outcomes: [], task: null, judged: {} }, report: "https://example.test/report", joins: true, checksWaited: [], testedJoined: false, tokensSpent: 8,
+  };
+  const failed = (name: string): Made => ({ name, version: "a".repeat(40), date: "2026-12-31T10:00:00Z", location: `at/${name}`, by: ["TEST runner"], failed: true });
+  const made = buildCaseOf({ id: "b1", facts, rules: [], evidence: { preflight: failed("preflight"), verifier: failed("verifier") }, judgedAt: {} }).argumentPackage.argumentationElement;
+  const declared = (item: string) => { const e = made.find((c) => c.type === "Claim" && c.description === item); return e?.type === "Claim" ? [e.assertionDeclaration, made.some((l) => l.type === "AssertedEvidence" && l.target === e.gid)] : undefined; };
+  for (const item of JUDGED) assert.deepEqual(declared(item), ["needsSupport", false], `nobody judged it: ${item}`);
+  assert.deepEqual(declared("Verification report is stored and available for future reference."), ["needsSupport", false], "the report is there, and it is not on main");
+  assert.deepEqual(declared("The development and developer testing of the code that implements the Requirement Item is complete."), ["defeated", true], "the preflight that failed answers this one");
 });

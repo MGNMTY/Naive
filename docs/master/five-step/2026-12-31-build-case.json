@@ -82,6 +82,11 @@
       "paths": "packages/daedalus/src/rules/README.md",
       "verdict": "keep",
       "why": "Names the files of the case."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/no-check-yet-test.ts",
+      "verdict": "keep",
+      "why": "Holds that a run that failed counts only against the item it answers."
     }
   ]
 }
