@@ -1,7 +1,7 @@
 // The SARIF 2.1.0 log of Daedalus's rule runs (EE-730, EE-734, EE-735).
 // One pure mapping: the registry's rules become the log's rules, and each rule run becomes one result.
 // Built with node-sarif-builder and typed by @types/sarif. Nothing here reads a file, a clock or the environment.
-import type { Invocation, Log, Notification, ReportingConfiguration, Result } from "sarif";
+import type { Invocation, Log, Notification, ReportingConfiguration, Result, VersionControlDetails } from "sarif";
 import { SarifBuilder, SarifResultBuilder, SarifRuleBuilder, SarifRunBuilder } from "node-sarif-builder";
 import { Refused } from "../../../effect-base/src/errors.ts";
 import { FINDINGS_FLAG } from "../../../effect-base/src/findings.ts";
@@ -37,6 +37,8 @@ export interface SarifOptions {
   /** Daedalus's own version, written as the tool's version. */
   readonly version: string;
   readonly couldNotRun?: readonly CouldNotRun[];
+  /** The commit that was scanned (SARIF 3.14.13), where one says what was there (./revision.ts). */
+  readonly revision?: VersionControlDetails | null;
 }
 
 /** SARIF 3.27.10 and 3.50: an error rule fails at "error", an advisory rule at "warning". */
@@ -140,6 +142,7 @@ export function sarifOf(reports: readonly RuleRunReport[], rules: readonly Rule[
   run.run.invocations = [invocation];
   // SARIF 3.14.27: a string's length in JavaScript counts UTF-16 code units.
   run.run.columnKind = "utf16CodeUnits";
+  if (options.revision) run.run.versionControlProvenance = [{ ...options.revision, mappedTo: { uriBaseId: SRCROOT } }];
 
   const log = new SarifBuilder();
   log.addRun(run);

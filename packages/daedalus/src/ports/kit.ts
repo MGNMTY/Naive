@@ -148,6 +148,8 @@ export const DaedalusKitLive: Layer.Layer<
       // Refused here, once, or every rule would be written as one that could not run.
       const problem = range === undefined ? undefined : rangeProblem(range);
       if (problem !== undefined) return yield* new Refused({ rule: "daedalus:rule-registry", message: `the commits to compare are refused: ${problem}` });
+      // Read before a rule runs, because a rule may write in the working tree. Where git can't run, the log names no commit.
+      const revision = yield* git.revision(root).pipe(Effect.orElseSucceed(() => null));
       const reports: RuleRunReport[] = [];
       const couldNotRun: CouldNotRun[] = [];
       // One after another: the rules read and write the same working tree.
@@ -160,7 +162,7 @@ export const DaedalusKitLive: Layer.Layer<
         );
       }
       // The mapping refuses a finding that points outside the repository.
-      return yield* Effect.try({ try: () => sarifOf(reports, RULES, { version: pkg.version, couldNotRun }), catch: (e) => e as Refused });
+      return yield* Effect.try({ try: () => sarifOf(reports, RULES, { version: pkg.version, couldNotRun, revision }), catch: (e) => e as Refused });
     });
 
     const inspectDir = Effect.fnUntraced(function* (dir: string) {

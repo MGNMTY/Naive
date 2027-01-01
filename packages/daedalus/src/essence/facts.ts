@@ -95,10 +95,10 @@ export const linesOf = (id: string, things: ReturnType<typeof thingsOf>, askedGi
 ];
 
 /** What a person reads when they ask for every item: each in the standard's words, how it stands, and what says so. */
-export const itemLinesOf = (facts: BuildFacts): string[] => {
-  const items: readonly Answered[] = itemsOf(facts);
-  return items.flatMap((i, n) => [
+export const itemLinesOf = (facts: BuildFacts): string[] => answeredLines(itemsOf(facts));
+/** The same for the items of any thing (EE-804). */
+export const answeredLines = (items: readonly Answered[]): string[] =>
+  items.flatMap((i, n) => [
     ...(items[n - 1]?.thing === i.thing && items[n - 1]?.state === i.state ? [] : [`${i.thing}::${i.state}`]),
     `  ${i.stands}: ${i.item}`, `      ${i.says}`,
   ]);
-};

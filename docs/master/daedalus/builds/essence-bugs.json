@@ -118,7 +118,7 @@
     "acceptance": [
       "packages/daedalus/src/rules/bugs-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "45b4c80b9238c1c167b11c80994ffb3f47caafcd",
     "frozen": [
       "packages/daedalus/src/rules/bugs-test.ts"
     ],

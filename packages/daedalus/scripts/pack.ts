@@ -30,7 +30,7 @@ export const FROM_NAIVE: readonly string[] = [
 ];
 
 /** The programs a person starts. */
-const PROGRAMS: readonly string[] = [`${KIT}/src/ports/bin.ts`, "packages/daedalus/scripts/preflight.ts", "packages/daedalus/scripts/claims.ts", `${KIT}/scripts/essence-state.ts`, `${KIT}/scripts/essence-seven.ts`, `${KIT}/scripts/essence-practices.ts`];
+const PROGRAMS: readonly string[] = [`${KIT}/src/ports/bin.ts`, "packages/daedalus/scripts/preflight.ts", "packages/daedalus/scripts/claims.ts", `${KIT}/scripts/essence-state.ts`, `${KIT}/scripts/essence-bugs.ts`, `${KIT}/scripts/essence-seven.ts`, `${KIT}/scripts/essence-practices.ts`];
 
 /** Every file one file reaches through its relative imports, itself included. */
 export const reach = Effect.fnUntraced(function* (root: string, start: string) {

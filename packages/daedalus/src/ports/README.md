@@ -64,6 +64,7 @@ flowchart LR
 | `daedalus check all --text --base <commit> --head <commit>` | Runs every rule that applies, and prints what failed and the counts |
 | `daedalus preflight` | Refuses a change to code that has no plan, or that changes a locked test |
 | `daedalus state` | Says where a build stands |
+| `daedalus bugs <log> [<later log>]` | Says where each thing the checks found wrong stands, from two logs of `check all` (EE-804) |
 | `daedalus draft <page>` | Reads one design page |
 | `daedalus system` | Says where the whole system stands in Essence's seven main things, from `seven.json` (EE-798) |
 | `daedalus practices` | Says where the playbooks we work by differ from the practices written down (EE-800) |

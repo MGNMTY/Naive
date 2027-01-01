@@ -142,6 +142,8 @@ export const BuildRecord = Schema.Struct({
   task: Schema.optional(Schema.Struct({ done_by: Schema.Literals(["a full team", "a group", "one individual"]), tokens: Schema.Number.check(Schema.isGreaterThan(0)), finish_by: Schema.String.check(Schema.isPattern(/^\d{4}-\d{2}-\d{2}$/)), agreed_by: Said })),
   /** What a reviewer or a named person judged of an item code cannot decide: `by` is an agent session or a person's message, `of` the digest of what was judged. scripts/judge.ts writes one (EE-789). */
   judged: Schema.optional(Schema.Array(Schema.Struct({ item: Schema.Literals(JUDGED), by: Said, at: Said, of: Said, holds: Schema.Boolean, because: Said }))),
+  /** Each finding of a check it repairs, by the id `essence-bugs.ts` prints: who judged what it harms, and the tokens its repair is thought to take. Or that it is no fault, which the builder can't say (EE-804). */
+  repairs: Schema.optional(Schema.Array(Schema.Struct({ finding: Said, judged_by: Said, because: Said, tokens: Schema.optional(Schema.Number.check(Schema.isGreaterThan(0))), no_fault: Schema.optional(Schema.Literal(true)) }))),
   spec: Schema.optional(BuildSpec),
   /** Rules this change's code already keeps, each with the test on main that holds it. Its runs count as the build's own (EE-787). */
   already_held: Schema.optional(Schema.Array(Schema.Struct({ source: Schema.String, case: Schema.String, test: Schema.String }))),
