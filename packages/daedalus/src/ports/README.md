@@ -19,7 +19,7 @@ Daedalus driving and driven ports ([EE-392](../../../../docs/decisions/EE-392.js
 | `kit.ts` | `DaedalusKit` service opening one Effect span per capability call |
 | `mcp.ts` | Read-only MCP stdio driving port over newline-delimited JSON-RPC 2.0 |
 | `http.ts` | Read-only local HTTP driving port on `127.0.0.1` following SysML v2 API precedent |
-| `cli.ts` | Full `daedalus` CLI (`plan`, `pin`, `rules list`, `check`, `inspect`, `query`, `contract`, `mcp`, `serve`, `init`, and the programs `preflight`, `claims`, `state`, `draft`, `system` and `practices`) |
+| `cli.ts` | Full `daedalus` CLI (`plan`, `pin`, `rules list`, `check`, `inspect`, `query`, `contract`, `mcp`, `serve`, `init`, and the programs `preflight`, `claims`, `state`, `bugs`, `draft`, `system` and `practices`) |
 | `bin.ts` | What `daedalus` starts once the package is installed |
 | `init.ts` | Sets a repository up: its manifest, the folders a build is recorded in and its own empty lists. It never changes a file that is there |
 | `package-test.ts` | Packs the kit, installs it in a small repository made for the test, in a folder with a space and an accent in its path, and starts every command and both servers from there |
