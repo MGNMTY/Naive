@@ -1,0 +1,72 @@
+{
+  "id": "2027-01-01-push-finds-both",
+  "date": "2027-01-01",
+  "about": "The command that runs before a push passed two kinds of change that GitHub then refused: a new folder with a README and no place in the registry, and generated Lean cases that no longer build. Question: why did it not see them? No step names a new folder, and the quick check built the proofs only where lake was installed. Delete: the quick check's own lake build and its note that lake is missing. Simplify: the placement step runs for any change, as the scan for keys does. Accelerate: what Lean built is kept between runs. Automate: the Lean proofs are a gate of the push command, and two tests hold both.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/scripts/lean-proofs.ts",
+      "verdict": "add",
+      "why": "Builds the proofs as the workflow does, before the push."
+    },
+    {
+      "paths": "packages/daedalus/scripts/lean-proofs-test.ts",
+      "verdict": "add",
+      "why": "Holds when it builds, on what, and how it fails."
+    },
+    {
+      "paths": "packages/daedalus/scripts/quick-check.ts",
+      "verdict": "keep",
+      "why": "Runs the placement step for any change and leaves the proofs to the push command."
+    },
+    {
+      "paths": "packages/daedalus/scripts/quick-check-picks-test.ts",
+      "verdict": "add",
+      "why": "Holds both picks of the quick check."
+    },
+    {
+      "paths": "packages/daedalus/scripts/ship/before-push.ts",
+      "verdict": "keep",
+      "why": "Has one more gate, the Lean proofs."
+    },
+    {
+      "paths": "packages/daedalus/scripts/ship/README.md",
+      "verdict": "keep",
+      "why": "Names the gate."
+    },
+    {
+      "paths": "packages/daedalus/README.md",
+      "verdict": "keep",
+      "why": "Lists the script."
+    },
+    {
+      "paths": "packages/naive/lean/README.md",
+      "verdict": "keep",
+      "why": "Says which command builds the proofs."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/shard-seconds.ts",
+      "verdict": "keep",
+      "why": "The two new steps' times."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the two new tests."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/effect-foundation.json",
+      "verdict": "keep",
+      "why": "The quick check starts one process less outside Effect."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/push-finds-both.json",
+      "verdict": "add",
+      "why": "The build record."
+    },
+    {
+      "paths": "docs/master/roadmap/**",
+      "verdict": "keep",
+      "why": "Every build record is listed by a roadmap item."
+    }
+  ]
+}

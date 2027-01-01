@@ -1,0 +1,85 @@
+{
+  "id": "push-finds-both",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2027-01-01-push-finds-both",
+  "decisions": [
+    "EE-763"
+  ],
+  "no_design": "Two more checks in the command that runs before a push. No node kind, statechart or record type is added, and the push command's model stays as it is.",
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "elan and lake",
+        "where": "the installer that .github/workflows/lean.yml pins",
+        "outcome": "Used. The same commands as the workflow's build the proofs on the machine that pushes."
+      },
+      {
+        "name": "Mathlib's build cache (lake exe cache get)",
+        "where": "the workflow's own step",
+        "outcome": "Used, as the workflow does, so that Mathlib is downloaded built."
+      },
+      {
+        "name": "lake build in the checkout",
+        "where": "what quick-check.ts ran before",
+        "outcome": "Left out. It leaves Mathlib's build in the working folder, which every walk over the tree and every copy of it then reads."
+      }
+    ],
+    "decided": "both",
+    "decided_by": "EE-763"
+  },
+  "outside": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-763",
+        "case": "a new folder holds only a README: the placement step runs",
+        "test": "packages/daedalus/scripts/quick-check-picks-test.ts"
+      },
+      {
+        "source": "EE-763",
+        "case": "a Lean proof changed: the quick check names the command that builds the proofs",
+        "test": "packages/daedalus/scripts/quick-check-picks-test.ts"
+      },
+      {
+        "source": "EE-763",
+        "case": "no file Lean's build reads changed: it passes without lake",
+        "test": "packages/daedalus/scripts/lean-proofs-test.ts"
+      },
+      {
+        "source": "EE-763",
+        "case": "a proof changed and lake is missing: it fails and prints the line that installs it",
+        "test": "packages/daedalus/scripts/lean-proofs-test.ts"
+      },
+      {
+        "source": "EE-763",
+        "case": "a proof does not build: it fails with what Lean said",
+        "test": "packages/daedalus/scripts/lean-proofs-test.ts"
+      },
+      {
+        "source": "EE-763",
+        "case": "a proof only moved out of the folder: it counts as a change",
+        "test": "packages/daedalus/scripts/lean-proofs-test.ts"
+      },
+      {
+        "source": "EE-763",
+        "case": "a second run keeps what Lean built, and a proof that was removed is gone from it",
+        "test": "packages/daedalus/scripts/lean-proofs-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/quick-check-picks-test.ts",
+      "packages/daedalus/scripts/lean-proofs-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/daedalus/scripts/quick-check-picks-test.ts",
+      "packages/daedalus/scripts/lean-proofs-test.ts"
+    ],
+    "agreed_by": "EE-763"
+  }
+}

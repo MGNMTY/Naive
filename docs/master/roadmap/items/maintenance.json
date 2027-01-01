@@ -263,6 +263,7 @@
     "slow-steps-ask-once",
     "ten-machines",
     "canary-keeps-worktrees",
+    "push-finds-both",
     "lesson-as-issue",
     "scan-secrets-and-packages",
     "keys-in-documents",
