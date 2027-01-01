@@ -53,7 +53,8 @@ Evidence
   [4] its commits, 1533d4f9469, 2026-12-31T23:24:08+00:00
       by claude-code:session_01LJHEfvVBfBRVyxymhnSwi8 with git
       c41d1b0af1e..1533d4f9469
-  [5] the views and what each uses, 1533d4f9469, 2027-01-01T00:35:09.127Z
+  [5] the views and what each uses, 1533d4f9469, 2026-12-31T23:24:08+00:00
+      by claude-code:session_01LJHEfvVBfBRVyxymhnSwi8
       docs/master
   [6] the tests' run on its pushed head, 1533d4f9469, 2027-01-01T00:10:00Z
       by GitHub Actions
@@ -69,6 +70,7 @@ Evidence
       by GitHub Actions
       from the check test, 2027-01-01T00:34:20Z to 2027-01-01T00:34:23Z
       https://github.com/MGNMTY/Naive/actions/runs/53062906980/job/164312192232
-  [10] the activities of a build, 1533d4f9469, 2027-01-01T00:35:09.127Z
+  [10] the activities of a build, 1533d4f9469, 2026-12-31T00:24:06+00:00
+      by tchjhnsn
       packages/daedalus/src/essence/activities.ts
 ```

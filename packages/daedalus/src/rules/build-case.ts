@@ -1,7 +1,7 @@
 // The assurance case of one build (EE-801): one main claim, a claim for each state and checklist item of its three things
 // and for each rule of its specification, and the evidence each rests on, with who made it, when, and where it is. The
 // words and shapes are those of OMG's Structured Assurance Case Metamodel 2.3 (../rules/assurance.ts names the clauses),
-// and the items are Essence's (./the-standard.ts). No conformance to SACM is claimed: that needs its exchange files.
+// and the items are Essence's (../essence/the-standard.ts). No conformance to SACM is claimed: that needs its exchange files.
 //
 // The case is worked out on every read and never stored. SACM leaves judging an argument to its user (7.3), so which
 // declaration a claim gets is our rule, in `itemDeclared` and `ruleDeclared`. Pure: ./build-case-read.ts does the reading.

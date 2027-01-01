@@ -50,16 +50,17 @@ const onGitHub = Effect.fn("essence.madeOnGitHub")(function* (root: string, repo
 export const madeOf = Effect.fn("essence.madeOf")(function* (root: string, change: { readonly base: string; readonly head: string }, asked: Asked, pull: { readonly repo: string; readonly pr: number } | null) {
   const now = DateTime.formatIso(yield* DateTime.now), git = (...args: readonly string[]) => out(root, "git", args).pipe(Effect.map((t) => t.trim()));
   const head = yield* git("rev-parse", change.head), base = yield* git("merge-base", change.base, change.head);
+  /** A file or folder with who last changed it and when, as its commit says: the agents its Claim lines name, or its author. One from outside this repository is named as the installed Daedalus's. */
   const held = Effect.fnUntraced(function* (name: string, path: string) {
-    const when = yield* git("log", "-1", "--format=%cI", head, "--", path);
-    return { name, version: head, date: when === "" ? now : when, location: path, by: asked.builders } satisfies Made;
+    const [when = "", author = "", ...claims] = path.startsWith("..") ? [] : (yield* git("log", "-1", "--format=%cI%n%an%n%(trailers:key=Claim,valueonly)", head, "--", path)).split("\n");
+    const agents = [...new Set(claims.flatMap((c) => { const agent = c.trim().split(" ").slice(1).join(" "); return agent === "" ? [] : [agent]; }))];
+    return { name: author === "" ? `${name}, as the installed Daedalus gives it` : name, version: head, date: when === "" ? now : when, location: path, by: agents.length > 0 ? agents : author === "" ? [] : [author] } satisfies Made;
   });
   const record = yield* held("its build record", asked.path), plan = yield* held("its plan line", `docs/master/five-step/${asked.record.five_step}.json`);
   return {
     record, "plan line": plan,
     git: { name: "its commits", version: head, date: yield* git("show", "-s", "--format=%cI", head), location: `${base.slice(0, 11)}..${head.slice(0, 11)}`, by: asked.builders, technique: "git" },
-    views: { name: "the views and what each uses", version: head, date: now, location: "docs/master", by: [] },
-    method: { name: "the activities of a build", version: head, date: now, location: ours(root, "../essence/activities"), by: [] },
+    views: yield* held("the views and what each uses", "docs/master"), method: yield* held("the activities of a build", ours(root, "../essence/activities")),
     preflight: { name: "the preflight, run for this case", version: head, date: now, location: ours(root, "../../scripts/preflight"), by: ["whoever asked for the case"], failed: asked.readiness !== "ready" },
     ...(asked.claimed ? { claim: { name: "its claim", version: head, date: now, location: `refs/claims/${asked.record.id}`, by: asked.builders } } : {}),
     ...(pull === null ? {} : yield* onGitHub(root, pull.repo, pull.pr, asked.report)),

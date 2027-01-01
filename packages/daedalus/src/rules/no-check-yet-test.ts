@@ -11,6 +11,7 @@ import { DaedalusKit, DaedalusKitLive } from "../ports/kit.ts";
 import { JUDGED, type BuildFacts } from "../essence/build-things.ts";
 import { assuranceCaseOf } from "./assurance.ts";
 import { buildCaseOf, type Made } from "./build-case.ts";
+import { madeOf } from "./build-case-read.ts";
 import { dispatchRule } from "./dispatch.ts";
 import { RULES } from "./registry.ts";
 
@@ -57,4 +58,20 @@ test("a run that failed is not what says no of a build's item that only waits fo
   for (const item of JUDGED) assert.deepEqual(declared(item), ["needsSupport", false], `nobody judged it: ${item}`);
   assert.deepEqual(declared("Verification report is stored and available for future reference."), ["needsSupport", false], "the report is there, and it is not on main");
   assert.deepEqual(declared("The development and developer testing of the code that implements the Requirement Item is complete."), ["defeated", true], "the preflight that failed answers this one");
+});
+
+test("each piece of evidence of a build names who last changed it, and not whoever built this change (EE-801)", async () => {
+  const log: Readonly<Record<string, string>> = {
+    "docs/master/five-step/e1.json": "2026-12-01T10:00:00Z\nTEST author\nb0 TEST:planner\n", "docs/master": "2026-12-02T10:00:00Z\nTEST author\n\n",
+    "docs/master/daedalus/builds/b1.json": "2026-12-03T10:00:00Z\nTEST author\nb1 TEST:builder\nb1 TEST:builder\n",
+  };
+  const proc = fakeProcess(({ args }) => ({ status: 0, stdout: args?.[0] === "log" ? log[args.at(-1)!] ?? "" : "a".repeat(40), stderr: "" }));
+  const record = { id: "b1", realizes: ["D11"], five_step: "e1", decisions: ["EE-1"] };
+  const made = await Effect.runPromise(madeOf("/nowhere/repo", { base: "main", head: "HEAD" }, { path: "docs/master/daedalus/builds/b1.json", record, builders: ["TEST:builder"], readiness: "ready", claimed: false, report: null }, null).pipe(Effect.provide(Layer.succeed(Process, proc))));
+  const said = (source: "record" | "plan line" | "views") => [made[source]?.by, made[source]?.date];
+  assert.deepEqual(said("plan line"), [["TEST:planner"], "2026-12-01T10:00:00Z"]);
+  assert.deepEqual(said("views"), [["TEST author"], "2026-12-02T10:00:00Z"]);
+  assert.deepEqual(said("record"), [["TEST:builder"], "2026-12-03T10:00:00Z"]);
+  assert.match(made.method!.name, /as the installed Daedalus gives it$/, "a file of a Daedalus that stands outside this repository");
+  for (const [source, one] of Object.entries(made)) assert.ok(one.by.length > 0 || source === "method", source);
 });
