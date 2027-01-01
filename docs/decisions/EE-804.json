@@ -1,0 +1,32 @@
+{
+  "id": "EE-804",
+  "date": "2027-01-01",
+  "decision": "What our checks find wrong is read as the Bug of OMG Essence 1.2, whose states and checklist items are on main since EE-731 and EE-789, and a command prints where each one stands.\n\nAll of this is the agents' choice, under Torian's standing word to go with the recommendations: (1) A bug's state is worked out from two SARIF logs of our checks, the one it was found in and a later one. Nothing of it is stored. (2) The log of a run names the commit it was made on (SARIF 2.1.0, 3.14.13), where every change is committed. Two logs that name no commit, or commits that don't follow each other, are not compared. (3) Whether two findings are the same one is said by Microsoft's SARIF tool, which EE-735 chose, and by nothing of ours. (4) A bug's id is its rule, the commit it was found on and its place, so the same log always gives the same id. (5) A finding is gone when the same rule ran again and no longer gave it. A rule that could not run shows nothing. (6) What it harms and the tokens its repair is thought to take stand on the build record of the repair, in `repairs`, with who judged it. (7) That a finding is no fault counts only when somebody other than the builder of that record says so, and the finding is gone from the log or dismissed in it. (8) A repair is confirmed by the independent verifier's verdict on the pull request its commit came with. (9) The command reports and refuses nothing.\n\nWhat it can't tell: whether the last commit to a file is the one that repaired it, whether the judgement of what a bug harms is right, and what a rule that judges a change and not the system would find again, so those rules are left out. Nobody is asked to fill in `repairs`, and no log is kept for anyone: whoever asks brings both.",
+  "why": "On 2026-12-30 at 07:31Z Torian answered the proposed order, which put Essence first: \"And yes, generally I agree with that order.\" (cmsg_01TRojivaFzywKqAKrsycdv84ufDJZwocUNvE84y57cyth). On 2026-12-31 at 04:58Z: \"Please do not stop. Just go with your recommendations and let me know what you chose.\" (cmsg_01TRojivaFzywKqAKrsycdv8BUeydWkFB4KPRdarNQvaBV). The Bug was the one thing of a build with states and items that no command read.",
+  "status": "in-force",
+  "related": [
+    "EE-727",
+    "EE-730",
+    "EE-731",
+    "EE-735",
+    "EE-789"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/rules/bugs.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/essence-bugs.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/daedalus/src/rules/bugs-test.ts"
+  }
+}
