@@ -1,0 +1,31 @@
+{
+  "id": "EE-800",
+  "date": "2026-12-31",
+  "decision": "pstack's playbooks are written down as practices of OMG Essence, and together they are one method on the standard's kernel.\n\nWhat Torian agreed: the playbooks as practices come after Essence's seven main things and before SACM, and a standard's own words are kept.\n\nWhat the agents add, and Torian has not answered by itself: (1) Each playbook is one practice with the attributes the standard gives a practice: objective, entry, result, measures and consistency rules. They are described at the standard's first level, Narrative. (2) The result is pstack's own sentence, word for word, with pstack's licence beside it. The other fields are ours, read from the playbook. (3) The playbook is pointed to and not copied. (4) Where this repository does something else than a playbook, the practice's consistency rules say so. (5) A practice names the states of a build it helps to reach, and one that builds nothing names none. (6) A command prints them and says where the pstack installed on the machine differs: a playbook that is new or gone, or a result that reads otherwise. It is a report and refuses nothing.\n\nWhat it can't tell: whether an agent followed a practice, and whether a playbook changed in a part other than its result.",
+  "why": "On 2026-12-30 at 07:31Z Torian answered the proposed order, which put pstack's playbooks as practices after the seven main things: \"And yes, generally I agree with that order.\" (cmsg_01TRojivaFzywKqAKrsycdv84ufDJZwocUNvE84y57cyth). At 08:12Z the same day, on the wording of the checklists: \"Keep their words.\" (cmsg_01TRojivaFzywKqAKrsycdv8H5PhRaseJ2MSfGsadvT61N). On 2026-12-31 at 04:58Z: \"Please do not stop. Just go with your recommendations and let me know what you chose.\" (cmsg_01TRojivaFzywKqAKrsycdv8BUeydWkFB4KPRdarNQvaBV). Until now the activities named two playbooks in free text, and what this repository does otherwise stood in several files.",
+  "status": "in-force",
+  "related": [
+    "EE-727",
+    "EE-788",
+    "EE-791",
+    "EE-798"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/essence/practices.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/essence-practices.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/daedalus/src/essence/practices-test.ts"
+  }
+}
