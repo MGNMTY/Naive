@@ -1,0 +1,60 @@
+{
+  "id": "canary-keeps-worktrees",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2027-01-01-canary-keeps-worktrees",
+  "decisions": [
+    "EE-359",
+    "EE-371"
+  ],
+  "no_design": "A repair of how the kit's runner takes a git worktree. No node kind, statechart or record type is added.",
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "git worktree add --force",
+        "where": "git's own manual page for git-worktree",
+        "outcome": "Used. It adds a worktree whose folder is gone and is still in git's list, which is what the clearing was for."
+      },
+      {
+        "name": "git worktree lock",
+        "where": "git's own manual page for git-worktree",
+        "outcome": "Left out. It protects a worktree only once it has been added, and the fault falls before that."
+      }
+    ],
+    "decided": "adopt",
+    "decided_by": "EE-359"
+  },
+  "outside": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "bug": "A runner inside one of the canary's cases ran git worktree prune on the list it shares with the canary, and that removed a worktree the canary was halfway through adding.",
+    "edge_cases": [
+      {
+        "source": "EE-359",
+        "case": "a case runs while another runner's worktree is half made: that worktree stays",
+        "test": "packages/daedalus/src/testing/worktree-list-test.ts"
+      },
+      {
+        "source": "EE-359",
+        "case": "a case whose own worktree lost its folder in an earlier run is added again",
+        "test": "packages/daedalus/src/testing/worktree-list-test.ts"
+      },
+      {
+        "source": "EE-359",
+        "case": "a look into a commit takes its own worktree away and leaves one that is half made",
+        "test": "packages/daedalus/src/testing/worktree-list-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/testing/worktree-list-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/daedalus/src/testing/worktree-list-test.ts"
+    ],
+    "agreed_by": "EE-359"
+  }
+}

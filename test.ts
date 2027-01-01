@@ -342,6 +342,7 @@ export const steps: Step[] = [
   ["a check has one entry in the corpus: a second one with the same id is a gap (EE-359)", "node", ["packages/daedalus/src/testing/entry-once-test.ts"]],
   ["the canary leaves out a case kept for the run over every model, and still shows that each check holds and fires (EE-762)", "node", ["packages/daedalus/src/testing/kept-for-the-full-run-test.ts"]],
   ["the build kit's canary starts none of git's own housekeeping: a case's commit leaves a worktree another case is halfway through adding (EE-359)", "node", ["packages/daedalus/src/testing/git-housekeeping-test.ts"]],
+  ["the build kit clears nobody else's worktree: a case, and a look into a commit, leave a worktree that another runner is halfway through adding (EE-359)", "node", ["packages/daedalus/src/testing/worktree-list-test.ts"]],
   ["git's own housekeeping: whether this machine's git removes a half-made worktree when a commit starts it, and that maintenance.auto=false keeps the worktree (EE-359)", "node", ["packages/daedalus/src/testing/git-half-made-worktree-test.ts"]],
   ["the build kit's canary says why: a case that cannot run names the signal or exit code that ended it and the machine's memory, still fails, and is run once (EE-359)", "node", ["packages/daedalus/src/testing/canary-says-why-test.ts"]],
   ["the build kit's cases follow a file that moved: a case edits it at its new place once nothing is at the old one, and says both places when it is at neither (EE-359)", "node", ["packages/daedalus/src/testing/moved-files-test.ts"]],
