@@ -34,6 +34,11 @@
       "why": "Runs the new test."
     },
     {
+      "paths": "docs/master/daedalus/models/health-run/README.md",
+      "verdict": "keep",
+      "why": "Its pin on the function of the runner moves with it."
+    },
+    {
       "paths": "docs/master/daedalus/builds/canary-keeps-worktrees.json",
       "verdict": "add",
       "why": "The build record."
