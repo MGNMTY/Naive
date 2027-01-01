@@ -48,6 +48,7 @@ export const SOURCES: readonly Match[] = [
 export const WORTH_READING = new RegExp([
   `\\b(req|request)\\b\\s*[?!]?\\.\\s*(${PARTS}|on)\\b`, "\\}\\s*=\\s*(await\\s+)?(req|request)\\b", "\\b(IncomingMessage|NextRequest|Request)\\b",
   "\\b(noent|replaceEntities|resolveExternalEntities|dtdload|password|createHmac|createCipheriv)\\b", "\\.sign\\(",
+  "\\bnew Buffer\\b", "url\\.parse\\(", "\\bcreateDecipher\\b", "\\bcreateCipher\\b", "\\bpunycode\\b", "[\"']request[\"']",
 ].join("|"));
 
 const FILE_CALLS = "(\\w+\\.)*(readFile|readFileSync|writeFile|writeFileSync|appendFile|appendFileSync|open|openSync|createReadStream|createWriteStream|rm|rmSync|unlink|unlinkSync|rmdir|rmdirSync|mkdir|mkdirSync|readdir|readdirSync|copyFile|copyFileSync|rename|renameSync|readText|writeText|readBytes|sendFile)";
@@ -136,6 +137,15 @@ export const CODE_RULES: readonly CodeRule[] = [
     id: "password-in-the-code", holds: [43],
     says: "a password or key is written in the code that connects with it. Read it from the environment by its name",
     written: ["$C({..., password: \"=~/.+/\", ...})", "new $C({..., password: \"=~/.+/\", ...})", "createHmac($A, \"=~/.+/\")", "$M.createHmac($A, \"=~/.+/\")", "createCipheriv($A, \"=~/.+/\", ...)", "$M.createCipheriv($A, \"=~/.+/\", ...)", "$J.sign($A, \"=~/.+/\", ...)"],
+  },
+  {
+    id: "library-out-of-use", holds: [93],
+    says: "a library Node took out of use still runs here. Use the one that replaces it",
+    written: [
+      "new Buffer(...)", "url.parse(...)", "createDecipher(...)", "$C.createDecipher(...)", "createCipher(...)", "$C.createCipher(...)",
+      "import $X from \"punycode\"", "import * as $X from \"punycode\"", "import $X from \"node:punycode\"",
+      "require(\"punycode\")", "require(\"node:punycode\")", "import $X from \"request\"", "require(\"request\")",
+    ],
   },
 ];
 
