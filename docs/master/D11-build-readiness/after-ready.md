@@ -38,6 +38,8 @@ A build whose five-step entry is dated before 2026-12-31 is not asked the last t
 
 Daedalus as a whole stands in the seven main things of the same standard. Its answers are in [`seven.json`](../daedalus/seven.json), and `node packages/daedalus/scripts/essence-seven.ts` prints the state of each and what is in the way of its next one (EE-798).
 
+How the work is done is written down as practices of the same standard, one for each playbook of pstack. `node packages/daedalus/scripts/essence-practices.ts` prints them, with what each helps a build reach under `--all`, and says where the installed pstack differs (EE-800).
+
 A build that is only a plan has nothing to test, so its Task needs no acceptance test and is done when it is merged (EE-742).
 
 What to do next follows from the states. [`activities.ts`](../../../packages/daedalus/src/essence/activities.ts) writes each activity of a build in the shape the standard gives one: it may start when some states are reached, and it is complete when others are. No order is written down. `essence-state.ts --to-do` prints what may start now, who does it, and what each of the others waits for.
