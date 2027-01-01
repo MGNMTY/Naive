@@ -169,7 +169,7 @@ Filesystem reads for `company/daedalus.json`, extension bundle checks and placem
 1. A builder opens a pull request modifying a Daedalus check inside `packages/daedalus`.
 2. CI reads `company/daedalus.json` and resolves the pinned prior release tag `daedalus-vX.Y.Z`.
 3. CI checks out `daedalus-vX.Y.Z` into a temporary worktree and runs the prior release's checks against the pull request's tree.
-4. A rule that the release refuses fails the pull request, unless `last-release.json` names it with the decision that changed it. A check newer than the pin runs from the branch and prints the reason.
+4. A rule that the release refuses fails the pull request, unless `last-release.json` names it with the decision that changed it. A check newer than the pin runs from the branch, and the verdict itself is left out while the pin is older than 0.3.11; the run prints the reason.
 5. After the change merges and a new release tag `daedalus-vX.Y.(Z+1)` is cut, a separate upgrade pull request bumps `company/daedalus.json` so future changes are checked by the new release.
 
 ### A Naive business enables the Daedalus extension on one box

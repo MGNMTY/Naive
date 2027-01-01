@@ -25,7 +25,7 @@ export { SHARD_SECONDS };
 import { availableParallelism } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { branchCanaryRuns, kitRun, type KitRun, VERDICT_STEP, verdictRuns } from "./packages/daedalus/src/testing/kit.ts";
+import { branchCanaryRuns, kitRun, kitTold, type KitRun, VERDICT_STEP, verdictRuns } from "./packages/daedalus/src/testing/kit.ts";
 
 const root = new URL(".", import.meta.url).pathname;
 
@@ -1537,7 +1537,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const mine = open.filter((_, i) => assigned[i] === shard - 1);
   console.log(`${workers} workers${shards > 1 ? `, shard ${shard} of ${shards}, ${mine.length} steps` : ""}`);
   for (const r of [daedalus.placement, daedalus.deletions, daedalus.canary, daedalus.verdict]) {
-    console.log(`daedalus ${r.check}: from the ${r.from}${r.why === "" ? ` kit at ${kit}` : ` (${r.why})`}`);
+    console.log(kitTold(r, kit));
   }
   const first = shard === 1 ? cheap.filter((step) => inPlan(step) || build.includes(step)) : build;
   const last = shard === shards ? steps.filter((step) => exclusive.has(step[0]) && inPlan(step)) : [];

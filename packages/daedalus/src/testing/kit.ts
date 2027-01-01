@@ -82,14 +82,20 @@ export function atLeast(version: string, floor: string): boolean {
 
 /** One check's run: from the kit checkout at `kit` when the pin names a release that may judge this repository, from the branch otherwise. Pure. */
 export function kitRun(check: KitCheck, kit: string | null, version: string | null, root: string): KitRun {
-  const rule = CHECKS[check];
+  const rule = CHECKS[check], instead = check === "verdict" ? "no release judges this change" : `${check} runs from the branch under test`;
   const why =
-    kit === null ? `no kit checkout: DAEDALUS_KIT names none, so ${check} runs from the branch under test`
-    : version === null ? `company/daedalus.json pins no release yet, so ${check} runs from the branch under test`
+    kit === null ? `no kit checkout: DAEDALUS_KIT names none, so ${instead}`
+    : version === null ? `company/daedalus.json pins no release yet, so ${instead}`
     : !atLeast(version, rule.since) ? `the pin is ${version} and ${check} needs ${rule.since}: ${rule.why}`
     : "";
   const base = why === "" ? `${kit!.replace(/\/+$/, "")}/` : "";
   return { check, from: why === "" ? "release" : "branch", why, argv: [`${base}${rule.script}`, ...rule.argv, "--root", root] };
+}
+
+/** What a run says of one check: where it runs from and why. The verdict has no stand-in on the branch, so without a release that can judge it is left out. Pure. */
+export function kitTold(r: KitRun, kit: string | null): string {
+  if (r.from === "release") return `daedalus ${r.check}: from the release kit at ${kit}`;
+  return `daedalus ${r.check}: ${r.check === "verdict" ? "left out" : "from the branch"} (${r.why})`;
 }
 
 /** True when the branch's own canary runs beside the release's: the change touches the kit and the release judges the tree. Pure. */
