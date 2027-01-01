@@ -1,0 +1,79 @@
+{
+  "id": "eslint-findings",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2027-01-01-eslint-findings",
+  "decisions": [
+    "EE-730",
+    "EE-735"
+  ],
+  "no_design": "One rule joins the registry the build method already has, a command that starts a program and reads its log, as the three scans before it. It adds no node kind, statechart, record type or layer of a business.",
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "@microsoft/eslint-formatter-sarif",
+        "where": "https://www.npmjs.com/package/@microsoft/eslint-formatter-sarif",
+        "outcome": "Adopted, 3.1.0, MIT licence, free. It asks for ESLint 8, so package.json holds it to the ESLint we use."
+      },
+      {
+        "name": "ESLint's own JSON report",
+        "where": "https://eslint.org/docs/latest/use/formatters/",
+        "outcome": "Not used: it is a format of ESLint's own, and EE-730 makes SARIF the format of every finding."
+      }
+    ],
+    "decided": "adopt",
+    "decided_by": "EE-735"
+  },
+  "outside": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-735",
+        "case": "an error is a finding with its file, its line and its rule, and a warning is none",
+        "test": "packages/daedalus/src/scan/lint-test.ts"
+      },
+      {
+        "source": "EE-735",
+        "case": "a file ESLint can't read is a finding, though the formatter puts it among the notices of the run",
+        "test": "packages/daedalus/src/scan/lint-test.ts"
+      },
+      {
+        "source": "EE-735",
+        "case": "a line the code excuses in place is no finding",
+        "test": "packages/daedalus/src/scan/lint-test.ts"
+      },
+      {
+        "source": "EE-735",
+        "case": "an ESLint that can't run is never a clean answer",
+        "test": "packages/daedalus/src/scan/lint-test.ts"
+      },
+      {
+        "source": "EE-730",
+        "case": "a log of another shape is no log, and an error without a place keeps its words",
+        "test": "packages/daedalus/src/scan/lint-test.ts"
+      },
+      {
+        "source": "EE-730",
+        "case": "the command ends with its verdict, in words and as data",
+        "test": "packages/daedalus/src/scan/lint-test.ts"
+      },
+      {
+        "source": "EE-730",
+        "case": "the command reads a folder named from where it stands like the same folder named in full",
+        "test": "packages/daedalus/src/scan/lint-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/scan/lint-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/src/scan/lint-test.ts"
+    ],
+    "agreed_by": "EE-735"
+  }
+}
