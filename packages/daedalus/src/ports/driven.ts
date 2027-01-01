@@ -90,7 +90,6 @@ export const RealGitRepoPort: Layer.Layer<"daedalus/GitRepoPort", never, "kernel
           const wtDir = join(baseTmp, "checkout");
           const cleanup = Effect.gen(function* () {
             yield* Effect.ignore(git(repoRoot, ["worktree", "remove", "--force", wtDir], "git worktree remove"));
-            yield* Effect.ignore(git(repoRoot, ["worktree", "prune"], "git worktree prune"));
             yield* Effect.ignore(fs.remove(baseTmp));
           });
           return yield* Effect.ensuring(

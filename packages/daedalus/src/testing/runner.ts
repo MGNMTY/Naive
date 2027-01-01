@@ -261,8 +261,9 @@ export const runCase = Effect.fn("daedalus.runCase")(function* (root: string, en
           yield* unlinkWorktreeNodeModules(dir);
           yield* git(root, ["worktree", "remove", "--force", dir]);
         }
-        yield* git(root, ["worktree", "prune"]);
-        yield* git(root, ["worktree", "add", "--quiet", "--detach", dir, "HEAD"]);
+        // --force takes the place of an entry of its own whose folder is gone. Clearing the whole list here would remove
+        // what a runner outside these turns is halfway through adding: a case can start the runner again inside itself.
+        yield* git(root, ["worktree", "add", "--quiet", "--force", "--detach", dir, "HEAD"]);
       }));
       return yield* Effect.gen(function* () {
         const base = yield* commitAll(dir, c.base ?? [], `canary ${c.id}: base`);

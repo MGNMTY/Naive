@@ -515,6 +515,18 @@
     }
   },
   {
+    "id": "daedalus:eslint",
+    "file": "packages/daedalus/src/scan/lint.ts",
+    "about": "The code breaks none of the rules the repository sets for ESLint (EE-735).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/scan/lint.ts"
+      ]
+    }
+  },
+  {
     "id": "daedalus:extensions",
     "file": "packages/daedalus/scripts/check-extensions.ts",
     "about": "The bundled extensions keep the install rules.",
