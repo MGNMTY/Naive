@@ -1,0 +1,82 @@
+{
+  "id": "2026-12-31-last-release-judges",
+  "date": "2026-12-31",
+  "about": "The last released Daedalus judges a change to Daedalus (EE-797). Question: who catches a rule that was loosened by mistake? Nobody, because the change is judged by the rule it changed. Delete: nothing. Simplify: it uses the rules, the dispatcher and the released worktree that are there. Accelerate: it runs only on a change to the kit. Automate: the shards run it, and no workflow changes.",
+  "lines": [
+    {
+      "paths": "docs/master/daedalus/models/last-release/**",
+      "verdict": "add",
+      "why": "The order of events: a rule loosened by mistake, one changed on purpose, a release and a new pin."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/last-release.ts",
+      "verdict": "add",
+      "why": "Runs the release's rules on a checkout and says which refuse it."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/last-release-test.ts",
+      "verdict": "add",
+      "why": "Holds that work."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/last-release.json",
+      "verdict": "add",
+      "why": "The rules changed on purpose since the release, each with its decision. It is empty today."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/cli.ts",
+      "verdict": "keep",
+      "why": "Gains the command."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/kit.ts",
+      "verdict": "keep",
+      "why": "Says which release can do it, and that the branch never stands in."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/kit-test.ts",
+      "verdict": "keep",
+      "why": "Tests that."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/dispatch.ts",
+      "verdict": "keep",
+      "why": "Can start the kit's own files on another checkout."
+    },
+    {
+      "paths": "packages/daedalus/src/where.ts",
+      "verdict": "keep",
+      "why": "Says which checkout is judged when that is not the one the kit stands in."
+    },
+    {
+      "paths": "packages/daedalus/corpus/cases/model-last-release.json",
+      "verdict": "add",
+      "why": "The model's four cases."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/models-placed-test.ts",
+      "verdict": "keep",
+      "why": "Places the model."
+    },
+    {
+      "paths": "packages/daedalus/package.json",
+      "verdict": "keep",
+      "why": "The version that holds this, 0.3.11."
+    },
+    {
+      "paths": "packages/daedalus/.claude-plugin/plugin.json",
+      "verdict": "keep",
+      "why": "The same version."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Gains the test's step, and the release's step on a change to the kit."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Says that the list of rules changed on purpose is no business record."
+    }
+  ]
+}

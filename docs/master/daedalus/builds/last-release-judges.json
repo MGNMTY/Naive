@@ -1,0 +1,77 @@
+{
+  "id": "last-release-judges",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-31-last-release-judges",
+  "decisions": [
+    "EE-371",
+    "EE-797"
+  ],
+  "no_design": "The testing and releases view and the LastRelease model say what the release judges and when. This build adds the one command that does it, on the kit's own dispatcher.",
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "The kit's released worktree in CI",
+        "where": ".github/workflows/test.yml",
+        "outcome": "Used. Every shard already holds the pinned release, so no workflow changes."
+      },
+      {
+        "name": "The branch's own canary",
+        "where": "packages/daedalus/src/testing/kit.ts",
+        "outcome": "Kept. It runs the changed rules on known cases, and it cannot see a rule and its case loosened together."
+      }
+    ],
+    "decided": "build",
+    "decided_by": "cmsg_01TRojivaFzywKqAKrsycdv8BUeydWkFB4KPRdarNQvaBV"
+  },
+  "outside": [],
+  "constraints": [
+    "No workflow file changes.",
+    "The released kit reads the lists of the checkout under test, never its own."
+  ],
+  "outcomes": [
+    "Once the pin names a release that holds this, a change to packages/daedalus is refused when a rule of the last release refuses it and no decision in force names that rule."
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts",
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-797",
+        "case": "a rule that was loosened by mistake is refused by the release that holds it as it was",
+        "test": "packages/daedalus/src/testing/last-release-test.ts"
+      },
+      {
+        "source": "EE-797",
+        "case": "a rule changed on purpose passes when the list names it with a decision in force",
+        "test": "packages/daedalus/src/testing/last-release-test.ts"
+      },
+      {
+        "source": "EE-797",
+        "case": "a line is refused when the release no longer refuses the rule, when the pin moved, and when its decision is not in force",
+        "test": "packages/daedalus/src/testing/last-release-test.ts"
+      },
+      {
+        "source": "EE-797",
+        "case": "the command prints how many rules ran and fails when one refuses",
+        "test": "packages/daedalus/src/testing/last-release-test.ts"
+      },
+      {
+        "source": "EE-797",
+        "case": "without a release that can judge another checkout the step is left out, and the branch never stands in for it",
+        "test": "packages/daedalus/src/testing/kit-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/testing/last-release-test.ts"
+    ],
+    "skeleton": "cada00db0c10ca1a09adb9c66f1aa281fa5e436c",
+    "frozen": [],
+    "agreed_by": "EE-797"
+  }
+}

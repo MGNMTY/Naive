@@ -71,6 +71,7 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["inherit", "daedalus"],
   ["keys", "B12-authority-and-threat-model"],
   ["last-look", "B15-programs"],
+  ["last-release", "daedalus"],
   ["state-told", "daedalus"],
   ["two-askers", "B15-programs"],
   ["change-after", "B15-programs"],
