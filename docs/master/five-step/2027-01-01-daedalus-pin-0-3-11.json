@@ -24,6 +24,11 @@
       "why": "Holds the pin to 0.3.11 or later."
     },
     {
+      "paths": "packages/daedalus/scripts/quick-check-test.ts",
+      "verdict": "keep",
+      "why": "The new pin adds the last release's step to GitHub's own run, and two cases counted the steps without it."
+    },
+    {
       "paths": "docs/master/**",
       "verdict": "keep",
       "why": "Two pages say what runs now, and the build is recorded."
