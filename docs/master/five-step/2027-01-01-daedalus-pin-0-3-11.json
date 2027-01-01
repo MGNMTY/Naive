@@ -26,7 +26,7 @@
     {
       "paths": "docs/master/**",
       "verdict": "keep",
-      "why": "Three pages say what runs now, and the build is recorded."
+      "why": "Two pages say what runs now, and the build is recorded."
     }
   ]
 }
