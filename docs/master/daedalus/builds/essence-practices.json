@@ -1,0 +1,96 @@
+{
+  "id": "essence-practices",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-31-essence-practices",
+  "decisions": [
+    "EE-727",
+    "EE-788",
+    "EE-791",
+    "EE-800"
+  ],
+  "no_design": "The shape is the standard's: Practice (9.3.2.15), Method (9.3.2.12) and Resource (9.3.2.17). The criteria are the ones activities.ts holds already. New are the 22 descriptions and the reader that compares them with an installed pstack.",
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "The standard's own shape",
+        "where": "OMG Essence 1.2, formal/18-10-02, 9.3.2.12, 9.3.2.15 and 9.3.2.17",
+        "outcome": "Used. The attributes of a practice and of a method are the standard's."
+      },
+      {
+        "name": "pstack",
+        "where": "its 0.15.51 release, MIT licence",
+        "outcome": "Used. The playbooks stay in pstack and are pointed to, and one sentence of each stands here word for word."
+      },
+      {
+        "name": "SematAcc",
+        "where": "its repository on GitHub, read 2026-12-28",
+        "outcome": "Not used. It holds alphas and their states only, and no practices."
+      }
+    ],
+    "decided": "both",
+    "decided_by": "EE-800"
+  },
+  "outside": [],
+  "constraints": [
+    "A practice refuses nothing.",
+    "No playbook is copied."
+  ],
+  "outcomes": [
+    "One command prints how Daedalus is built, practice by practice.",
+    "It says where the installed pstack no longer matches."
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-800",
+        "case": "each practice has a name and a playbook of its own, says what it is for, when it starts and what keeps it consistent",
+        "test": "packages/daedalus/src/essence/practices-test.ts"
+      },
+      {
+        "source": "EE-800",
+        "case": "a way of doing an activity that names a playbook of pstack names one of the practices",
+        "test": "packages/daedalus/src/essence/practices-test.ts"
+      },
+      {
+        "source": "EE-800",
+        "case": "a pstack that says the same differs in nothing, however its lines are broken",
+        "test": "packages/daedalus/src/essence/practices-test.ts"
+      },
+      {
+        "source": "EE-800",
+        "case": "a playbook that is new, gone, says something else, or now says what it hands back is named",
+        "test": "packages/daedalus/src/essence/practices-test.ts"
+      },
+      {
+        "source": "EE-800",
+        "case": "a folder that holds no pstack is said to hold none, not one that lost every playbook",
+        "test": "packages/daedalus/src/essence/practices-test.ts"
+      },
+      {
+        "source": "EE-800",
+        "case": "the newest installed pstack is taken by its number, and a machine without one has none",
+        "test": "packages/daedalus/src/essence/practices-test.ts"
+      },
+      {
+        "source": "EE-800",
+        "case": "the command prints every practice with its fields, and says so when there is no pstack to compare",
+        "test": "packages/daedalus/src/essence/practices-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/essence/practices-test.ts"
+    ],
+    "skeleton": "68464b32471dcff59d1093ed5bf82b9f81b90c0e",
+    "frozen": [
+      "packages/daedalus/src/essence/practices-test.ts"
+    ],
+    "agreed_by": "EE-800"
+  }
+}

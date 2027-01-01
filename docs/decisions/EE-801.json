@@ -1,0 +1,31 @@
+{
+  "id": "EE-801",
+  "date": "2026-12-31",
+  "decision": "Each build of Daedalus has an assurance case a person can read, in the words and shapes of OMG's assurance case standard, SACM 2.3.\n\nWhat Torian agreed: the assurance standard comes after Essence's things and practices, in the same way, and Daedalus's checks are written as claims with their evidence.\n\nWhat the agents add, and Torian has not answered by itself: (1) A build has one main claim. It rests on a claim for each state and checklist item of the build's three things, and for each rule of its specification. (2) The evidence for an item is what its answer was read from. Nobody keeps a list of which evidence belongs to which item. (3) Each piece of evidence says who made it, when, and where it can be opened. (4) An item that holds is asserted. One nothing shows needs support. One the build was planned too early to be asked is assumed, and what rests on it is never asserted. One is defeated when a run that failed, a reviewer, or what git shows says the contrary. (5) A test run that failed does not say which test did, so the rules it covers need support and are not defeated. (6) The case is worked out on every read and never stored. A command prints it. It is a report and refuses nothing. (7) No conformance to the standard is claimed. Its compliance points ask for import and export of its exchange files, and nobody reads those from us.\n\nWhat it can't tell: whether a test proves the rule it is given for, and whether a run used a stand-in. The reviewer of the change reads the first, and the record's list of outside systems, each with the run that proves it, is all there is for the second.",
+  "why": "On 2026-12-30 at 07:31Z Torian answered the proposed order, which put the assurance standard after Essence: \"And yes, generally I agree with that order.\" (cmsg_01TRojivaFzywKqAKrsycdv84ufDJZwocUNvE84y57cyth). On 2026-12-28 at 06:05Z: \"Yes, let's adopt these.\" (cmsg_01TRojivaFzywKqAKrsycdv8VUVaPkWCzhyopcfPtpX3h9). On 2026-12-31 at 04:58Z: \"Please do not stop. Just go with your recommendations and let me know what you chose.\" (cmsg_01TRojivaFzywKqAKrsycdv8BUeydWkFB4KPRdarNQvaBV). Until now a case could be worked out only for the rules, from their log, and no command printed it.",
+  "status": "in-force",
+  "related": [
+    "EE-727",
+    "EE-728",
+    "EE-757",
+    "EE-789"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/rules/build-case.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/rules/assurance.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/daedalus/src/rules/build-case-test.ts"
+  }
+}

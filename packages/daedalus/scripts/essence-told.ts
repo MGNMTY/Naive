@@ -2,17 +2,20 @@
 // run of every one that landed lately. It reports and never refuses: a state that can't be worked out is said to be
 // unknown with the reason, and the verdict of the run that asked stays what it was.
 //
-//   node packages/daedalus/scripts/essence-told.ts --repo <owner/name> [--root <dir>]     what landed in the last two days
+//   node packages/daedalus/scripts/essence-told.ts --repo <owner/name> [--root <dir>]     what landed in the last two days, and where the whole system stands (EE-798)
 import { DateTime, Effect, Schema } from "effect";
 import { Files } from "../../effect-base/src/fs.ts";
 import { runMain } from "../../effect-base/src/run.ts";
 import { startedAs } from "../../effect-base/src/started.ts";
 import { checkViewInterfaces } from "../src/checks/check-view-interfaces.ts";
 import { buildIdOf, BUILD_DIRS } from "../src/builds.ts";
+import { buildCaseOf } from "../src/rules/build-case.ts";
+import { judgedAt, madeOf } from "../src/rules/build-case-read.ts";
 import { thingsOf, type BuildState } from "../src/essence/build-things.ts";
 import { factsOf, itemLinesOf, linesOf } from "../src/essence/facts.ts";
 import { every, historyLines, historyOf, keptOnGitHub, momentsOf } from "../src/essence/history.ts";
 import { rankOf } from "../src/essence/rank.ts";
+import { sevenTold } from "../src/essence/seven-read.ts";
 import { alsoOnGitHub, onGitHub, out, read } from "../src/essence/state.ts";
 import { standingOf, toDoLines } from "../src/essence/to-do.ts";
 import { repository } from "../src/where.ts";
@@ -26,20 +29,34 @@ export interface Told { readonly base: string; readonly head: string; readonly b
 
 const spentOf = (body: string): number | null => { const t = parseTokens(body); return t === null ? null : t.in + t.out; };
 
+/** One build of a change with everything read of it: what git shows, its rank and, when a pull request is given, what GitHub says. */
+const seenOf = Effect.fn("essence.seenOf")(function* (root: string, change: Told, id: string, edges: Parameters<typeof buildOf>[3], viewRank: ReturnType<typeof rankViews>, alsoGitHub: Effect.Success<ReturnType<typeof alsoOnGitHub>> | null) {
+  const seen = yield* buildOf(root, change, id, edges), github = change.pull === null ? null : yield* onGitHub(root, change.pull.repo, change.pull.pr, id);
+  return { ...seen, readiness: change.readiness, rank: rankOf(seen.record.realizes, viewRank), github, alsoGitHub, tokensSpent: spentOf(alsoGitHub?.body ?? "") };
+});
+
+/** The assurance case of each build of a change (EE-801). */
+export const casesOf = Effect.fn("essence.casesOf")(function* (root: string, change: Told) {
+  const { edges } = yield* checkViewInterfaces(), viewRank = rankViews(edges), also = change.pull === null ? null : yield* alsoOnGitHub(root, change.pull.repo, change.pull.pr);
+  return yield* Effect.forEach(change.builds, Effect.fnUntraced(function* (id: string) {
+    const seen = yield* seenOf(root, change, id, edges, viewRank, also), { record } = seen, facts = factsOf(seen);
+    const evidence = yield* madeOf(root, change, { path: seen.path, record, builders: seen.evidence.builders, readiness: facts.readiness, claimed: facts.claimed, report: facts.report }, change.pull);
+    return buildCaseOf({ id, facts, rules: record.spec?.edge_cases ?? [], evidence, judgedAt: judgedAt(record) });
+  }), { concurrency: 4 });
+});
+
 /** The lines that say where each build of a change stands, when it got there when GitHub was asked, and what its items and activities say when asked for. */
 export const tell = Effect.fn("essence.tell")(function* (root: string, change: Told, more: { readonly items?: boolean; readonly toDo?: boolean } = {}) {
   const { edges } = yield* checkViewInterfaces(), viewRank = rankViews(edges), { pull } = change;
   const kept = pull === null ? null : yield* keptOnGitHub(root, pull.repo, pull.pr);
   const alsoGitHub = pull === null ? null : yield* alsoOnGitHub(root, pull.repo, pull.pr);
   return (yield* Effect.forEach(change.builds, Effect.fnUntraced(function* (id: string) {
-    const seen = yield* buildOf(root, change, id, edges), { record } = seen, rank = rankOf(record.realizes, viewRank);
-    const github = pull === null ? null : yield* onGitHub(root, pull.repo, pull.pr, id);
-    const all = { ...seen, readiness: change.readiness, rank, github, alsoGitHub, tokensSpent: spentOf(alsoGitHub?.body ?? "") }, facts = factsOf(all);
+    const all = yield* seenOf(root, change, id, edges, viewRank, alsoGitHub), { record, rank, github } = all, facts = factsOf(all);
     return [
       `${id}: rank ${rank}, the most views that depend on a view it realizes (${record.realizes.join(", ")})`,
       ...linesOf(id, thingsOf(facts), github !== null),
       ...(more.items === true ? itemLinesOf(facts) : []), ...(more.toDo === true ? toDoLines(standingOf(facts)) : []),
-      ...(kept === null ? [] : historyLines(historyOf(id, all, momentsOf(kept, github?.claimed === true || (kept.mergedAt !== null && seen.evidence.builders.length > 0))))),
+      ...(kept === null ? [] : historyLines(historyOf(id, all, momentsOf(kept, github?.claimed === true || (kept.mergedAt !== null && all.evidence.builders.length > 0))))),
     ];
   }), { concurrency: 4 })).flat();
 });
@@ -75,5 +92,6 @@ export const alsoTold = Effect.fn("essence.alsoTold")(function* <E extends { rea
 if (import.meta.url === startedAs()) {
   const arg = (name: string): string | undefined => { const i = process.argv.indexOf(name); return i >= 0 ? process.argv[i + 1] : undefined; };
   const root = arg("--root") ?? repository();
-  await runMain(alsoTold("Where the builds that landed lately stand", repoAt(root, arg("--repo")).pipe(Effect.flatMap((repo) => tellLanded(root, repo))), process.env.GITHUB_STEP_SUMMARY));
+  const landed = alsoTold("Where the builds that landed lately stand", repoAt(root, arg("--repo")).pipe(Effect.flatMap((repo) => tellLanded(root, repo))), process.env.GITHUB_STEP_SUMMARY);
+  await runMain(landed.pipe(Effect.andThen(alsoTold("Where the whole system stands", sevenTold(root), process.env.GITHUB_STEP_SUMMARY))));
 }

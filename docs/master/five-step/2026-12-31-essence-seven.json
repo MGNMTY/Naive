@@ -1,0 +1,102 @@
+{
+  "id": "2026-12-31-essence-seven",
+  "date": "2026-12-31",
+  "about": "Where Daedalus as a whole stands in Essence's seven main things (EE-798). Question: does it need states of its own? Yes, a build's four things say nothing of who it is for, who pays for it or how the team works. Delete: a state somebody types, and a second engine. Simplify: one file of answers, each resting on a sentence or a message. Accelerate: one command names what is in the way. Automate: the health run prints it.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/essence/the-kernel.ts",
+      "verdict": "add",
+      "why": "The standard's words for the seven main things."
+    },
+    {
+      "paths": "packages/daedalus/src/essence/the-kernel-test.ts",
+      "verdict": "add",
+      "why": "Holds the words by their digest."
+    },
+    {
+      "paths": "packages/daedalus/src/essence/seven.ts",
+      "verdict": "add",
+      "why": "Works out each thing's state from the answers."
+    },
+    {
+      "paths": "packages/daedalus/src/essence/seven-read.ts",
+      "verdict": "add",
+      "why": "Reads the answers and the pages they rest on."
+    },
+    {
+      "paths": "docs/master/daedalus/seven.json",
+      "verdict": "add",
+      "why": "Daedalus's own answers."
+    },
+    {
+      "paths": "packages/daedalus/src/essence/seven-test.ts",
+      "verdict": "add",
+      "why": "Holds the rules of EE-798."
+    },
+    {
+      "paths": "packages/daedalus/scripts/essence-seven.ts",
+      "verdict": "add",
+      "why": "The command."
+    },
+    {
+      "paths": "packages/daedalus/scripts/essence-told.ts",
+      "verdict": "keep",
+      "why": "The health run's telling says it too."
+    },
+    {
+      "paths": "packages/daedalus/scripts/pack.ts",
+      "verdict": "keep",
+      "why": "Carries the command in the package."
+    },
+    {
+      "paths": "packages/daedalus/src/ports/cli.ts",
+      "verdict": "keep",
+      "why": "Starts it as `daedalus system`."
+    },
+    {
+      "paths": "packages/daedalus/src/essence/README.md",
+      "verdict": "keep",
+      "why": "Says what it is and how to run it."
+    },
+    {
+      "paths": "packages/daedalus/src/essence/NOTICE.md",
+      "verdict": "keep",
+      "why": "Names the second file that holds the standard's words."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/shard-seconds.ts",
+      "verdict": "keep",
+      "why": "Plans the new tests' time."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the new tests."
+    },
+    {
+      "paths": "docs/decisions/EE-798.json",
+      "verdict": "add",
+      "why": "The decision."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/essence-seven.json",
+      "verdict": "add",
+      "why": "The build record."
+    },
+    {
+      "paths": "docs/master/roadmap/**",
+      "verdict": "keep",
+      "why": "Every build record is listed by a roadmap item."
+    },
+    {
+      "paths": "docs/master/D11-build-readiness/after-ready.md",
+      "verdict": "keep",
+      "why": "Points from a build's things to the seven."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Says that the answers about Daedalus are no business record."
+    }
+  ]
+}

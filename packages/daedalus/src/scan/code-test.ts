@@ -77,6 +77,10 @@ const EXAMPLES: Readonly<Record<string, { readonly refused: readonly string[]; r
     refused: ["export const a = (req: X) => { for (let i = 0; i < req.query.times; i++) work(); };", "export const a = (req: X) => { let i = 0; while (i < req.query.times) i++; };"],
     allowed: ["export const a = (req: X) => { const n = Math.min(100, req.query.times); for (let i = 0; i < n; i++) work(); };"],
   },
+  "size-from-outside": {
+    refused: ["export const a = (req: X) => Buffer.alloc(Number(req.body.size));", "export const a = (req: X) => new Array(req.query.n);", "export const a = (req: X) => req.body.pad.repeat(req.query.times);"],
+    allowed: ["export const a = (req: X) => Buffer.alloc(Math.min(1024, req.body.size));", "export const a = (req: X) => [new Array(3), req.url];", "export const a = (req: X) => req.body.pad.repeat(10);"],
+  },
   "xml-reads-others": {
     refused: ["export const a = (text: string) => libxml.parseXml(text, { noent: true });"],
     allowed: ["export const a = (text: string) => libxml.parseXml(text, { noent: false });"],
