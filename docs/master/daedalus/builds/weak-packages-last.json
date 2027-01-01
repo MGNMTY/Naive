@@ -1,0 +1,50 @@
+{
+  "id": "weak-packages-last",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2027-01-01-weak-packages",
+  "no_design": "It moves versions of outside packages and designs nothing.",
+  "decisions": [
+    "EE-794",
+    "EE-729"
+  ],
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "waiting for the packages that ask for them",
+        "where": "npm registry: nextra 4.6.1, mermaid, rehype-katex, micromark-extension-math, @ts-morph/common 0.28.1",
+        "outcome": "Their releases in use ask for versions that are still weak, so the site would stay weak."
+      }
+    ],
+    "decided": "adopt",
+    "decided_by": "EE-794"
+  },
+  "outside": [],
+  "constraints": [
+    "No code of ours changes."
+  ],
+  "outcomes": [
+    "The scan finds no known weakness in either lock file."
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-729",
+        "case": "a weak package is a finding in the scanner's words with its lock file, and the vendored lock files are not read",
+        "test": "packages/daedalus/src/scan/scan-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/scan/scan-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/src/scan/scan-test.ts"
+    ],
+    "agreed_by": "EE-794"
+  }
+}
