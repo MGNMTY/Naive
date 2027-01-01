@@ -107,7 +107,7 @@ check("a small change is planned on one shard and leaves most of the suite to th
 check("a change to what is installed plans every step on ten shards", () => {
   put("package-lock.json", "{}\n");
   const plan = ciPlan();
-  // On a change to the kit, CI's own run of this test holds two steps more, the branch's canary and the last release's rules, which need the released kit's checkout.
+  // On a change to the kit, CI's own run of this test holds the branch's canary too, and on a pull request the last release's rules. Both need the released kit's checkout.
   const every = [...cheap, ...steps].map(([name]) => name).filter((name) => !name.startsWith("the branch's own canary") && name !== VERDICT_STEP);
   assert.deepEqual(plan.steps, every);
   assert.equal(plan.shards, 10);
@@ -120,7 +120,7 @@ check("a step new to test.ts is planned though no file it runs changed", () => {
 });
 check("node test.ts --plan runs the planned steps once across the shards, and nothing else", () => {
   const chosen = [steps[0], steps[1], steps[2], steps.find(([name]) => exclusive.has(name))].flatMap((s) => s ? [s[0]] : []);
-  // The last release's rules run whatever the plan holds, on a change to the kit with the released kit at hand.
+  // The last release's rules run whatever the plan holds, on a pull request that changes the kit, with the released kit at hand.
   const always = steps.map(([name]) => name).filter((name) => name === VERDICT_STEP);
   writeFileSync(planFile, JSON.stringify({ shards: 2, steps: chosen }));
   const ran = ["1/2", "2/2"].flatMap((shard) => spawnSync("node", [join(root, "test.ts"), "--shard", shard, "--plan", planFile, "--list"], { cwd: dir, encoding: "utf8" }).stdout.split("\n"));
