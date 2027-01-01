@@ -9,7 +9,7 @@
     "EE-478",
     "EE-797"
   ],
-  "no_design": "It moves one version number to a tagged release and designs nothing.",
+  "no_design": "It moves one version number to a tagged release, and leaves the release's verdict out of the merge queue, where the verdict can't be given. It adds no kind, state or flow.",
   "buy_or_build": {
     "explored": [
       {

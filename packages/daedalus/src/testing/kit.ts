@@ -81,13 +81,17 @@ export function atLeast(version: string, floor: string): boolean {
   return true;
 }
 
-/** One check's run: from the kit checkout at `kit` when the pin names a release that may judge this repository, from the branch otherwise. `verdictRuns` leaves the verdict out then. Pure. */
-export function kitRun(check: KitCheck, kit: string | null, version: string | null, root: string): KitRun {
+/**
+ * One check's run: from the kit checkout at `kit` when the pin names a release that may judge this repository, from the branch otherwise. `verdictRuns` leaves the verdict out then.
+ * The merge queue (`event`) gets no verdict: it squashes a pull request, so the skeleton commits that the release's preflight looks for are gone there. The release judged the same change on its pull request. Pure.
+ */
+export function kitRun(check: KitCheck, kit: string | null, version: string | null, root: string, event?: string): KitRun {
   const rule = CHECKS[check], instead = check === "verdict" ? "no release judges this change" : `${check} runs from the branch under test`;
   const why =
     kit === null ? `no kit checkout: DAEDALUS_KIT names none, so ${instead}`
     : version === null ? `company/daedalus.json pins no release yet, so ${instead}`
     : !atLeast(version, rule.since) ? `the pin is ${version} and ${check} needs ${rule.since}: ${rule.why}`
+    : check === "verdict" && event === "merge_group" ? "the merge queue squashes a pull request, and the release judged it before"
     : "";
   const base = why === "" ? `${kit!.replace(/\/+$/, "")}/` : "";
   return { check, from: why === "" ? "release" : "branch", why, argv: [`${base}${rule.script}`, ...rule.argv, "--root", root] };
@@ -107,11 +111,7 @@ export function branchCanaryRuns(canary: KitRun, changesKit: boolean): boolean {
 /** The step in which the last release judges a change to the kit with its own rules (EE-797). */
 export const VERDICT_STEP = "the last released build kit runs its rules about a repository on this change to the kit, so none of them that a change loosened judges that change alone (EE-797, LastRelease.tla)";
 
-/**
- * True when the last release judges the change: it touches the kit, and the pinned release can. Run from the branch it would be the change judging itself, so it is left out then.
- * It is left out of the merge queue (`event`) too. The queue squashes a pull request, so the skeleton commits that the release's preflight looks for are gone there,
- * and the release judged the same change on its pull request. Pure.
- */
-export function verdictRuns(verdict: KitRun, changesKit: boolean, event: string | undefined): boolean {
-  return changesKit && verdict.from === "release" && event !== "merge_group";
+/** True when the last release judges the change: it touches the kit, and the pinned release can. Run from the branch it would be the change judging itself, so it is left out then. Pure. */
+export function verdictRuns(verdict: KitRun, changesKit: boolean): boolean {
+  return changesKit && verdict.from === "release";
 }
