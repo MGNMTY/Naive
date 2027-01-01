@@ -1,0 +1,77 @@
+{
+  "id": "2026-12-31-essence-practices",
+  "date": "2026-12-31",
+  "about": "pstack's playbooks as practices of Essence (EE-800). Question: must they be written down here when pstack has them? Only what a reader can't get there: when each starts, what it helps a build reach, and where we do something else. Delete: a copy of the playbooks. Simplify: one list in the standard's shape. Accelerate: one command prints it. Automate: the same command names what differs in the installed pstack.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/essence/practices.ts",
+      "verdict": "add",
+      "why": "The practices and the method."
+    },
+    {
+      "paths": "packages/daedalus/src/essence/practices-read.ts",
+      "verdict": "add",
+      "why": "Compares them with an installed pstack."
+    },
+    {
+      "paths": "packages/daedalus/src/essence/practices-test.ts",
+      "verdict": "add",
+      "why": "Holds the rules of EE-800."
+    },
+    {
+      "paths": "packages/daedalus/scripts/essence-practices.ts",
+      "verdict": "add",
+      "why": "The command."
+    },
+    {
+      "paths": "packages/daedalus/scripts/pack.ts",
+      "verdict": "keep",
+      "why": "Carries the command in the package."
+    },
+    {
+      "paths": "packages/daedalus/src/ports/cli.ts",
+      "verdict": "keep",
+      "why": "Starts it as `daedalus practices`."
+    },
+    {
+      "paths": "packages/daedalus/src/essence/README.md",
+      "verdict": "keep",
+      "why": "Says what it is and how to run it."
+    },
+    {
+      "paths": "packages/daedalus/src/essence/NOTICE.md",
+      "verdict": "keep",
+      "why": "Holds pstack's licence."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/shard-seconds.ts",
+      "verdict": "keep",
+      "why": "Plans the new test's time."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the new test."
+    },
+    {
+      "paths": "docs/decisions/EE-800.json",
+      "verdict": "add",
+      "why": "The decision."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/essence-practices.json",
+      "verdict": "add",
+      "why": "The build record."
+    },
+    {
+      "paths": "docs/master/roadmap/**",
+      "verdict": "keep",
+      "why": "Every build record is listed by a roadmap item."
+    },
+    {
+      "paths": "docs/master/D11-build-readiness/after-ready.md",
+      "verdict": "keep",
+      "why": "Points from a build's activities to the practices."
+    }
+  ]
+}

@@ -71,6 +71,12 @@ export const CODE_RULES: readonly CodeRule[] = [
     into: [at(["document.evaluate($X, ...)", "$P.evaluate($X, ...)", "xpath.select($X, ...)", "xpath.select1($X, ...)", "xpath.parse($X)"])], safe: NUMBERS,
   },
   {
+    id: "directory-from-outside", holds: [89],
+    says: "a directory (LDAP) search or bind is given a name built from what someone outside sent. Escape the name, or choose it from a list",
+    into: [{ patterns: [any("$D.search($X, ...)", "$D.bind($X, ...)"), { "metavariable-regex": { metavariable: "$D", regex: "^(client|ldap|directory|dir|ad|conn|connection)$" } }, { "focus-metavariable": "$X" }] }],
+    safe: [...NUMBERS, "encodeURIComponent(...)", "escapeDN(...)", "escapeFilter(...)", "ldapEscape(...)"],
+  },
+  {
     id: "page-from-outside", holds: [91],
     says: "what someone outside sent is written into a page as it came. Escape it, or let React write it as text",
     into: [at(["$E.innerHTML = $X", "$E.outerHTML = $X", "$E.insertAdjacentHTML($P, $X)", "document.write($X)", "({__html: $X})", "$RES.end($X, ...)", "$RES.send($X)", "new Response($X, ...)"])],
@@ -105,6 +111,16 @@ export const CODE_RULES: readonly CodeRule[] = [
     id: "loop-from-outside", holds: [97],
     says: "what someone outside sent decides how often a loop runs. Set a largest number first",
     into: [at(["for (...; $B; ...) $S", "while ($B) $S", "do { ... } while ($B);"].flatMap((loop) => ["$N < $X", "$N <= $X", "$X > $N", "$X >= $N", "$N !== $X", "$X"].map((until) => loop.replace("$B", () => until))))], safe: ["Math.min(...)"],
+  },
+  {
+    id: "size-from-outside", holds: [95],
+    says: "how much memory to make is what someone outside sent, so one request can make it big. Cap it with Math.min",
+    into: [
+      at(["$F($X, ...)"], "(\\w+\\.)*(alloc|allocUnsafe|allocUnsafeSlow)"),
+      { patterns: [any("new Array($X)"), { "focus-metavariable": "$X" }] },
+      { patterns: [any("$S.repeat($X)"), { "focus-metavariable": "$X" }] },
+    ],
+    safe: ["Math.min(...)"],
   },
   {
     id: "xml-reads-others", holds: [83],

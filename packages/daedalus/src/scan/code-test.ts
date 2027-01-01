@@ -45,6 +45,10 @@ const EXAMPLES: Readonly<Record<string, { readonly refused: readonly string[]; r
     refused: ["export const a = (req: X) => xpath.select(`//user[name='${req.query.name}']`, doc);"],
     allowed: ["export const a = (req: X) => xpath.select(\"//user\", req.body);"],
   },
+  "directory-from-outside": {
+    refused: ["export const a = (req: X) => client.search(req.query.base);", "export const a = (req: X) => client.bind(req.body.dn, process.env.LDAP_PW);", "export const a = (req: X) => ldap.search(req.body.base);"],
+    allowed: ["export const a = (req: X) => [client.search(\"dc=naive,dc=org\"), req.body];", "export const a = (req: X) => client.bind(encodeURIComponent(req.body.dn), process.env.LDAP_PW);", "export const a = (req: X) => route.search(req.body.base);"],
+  },
   "page-from-outside": {
     refused: ["export const a = (req: X, res: Y) => res.end(`<p>${req.query.name}</p>`);", "export const a = (request: Request) => new Response(\"<p>\" + request.url);", "export const a = (req: X) => { box.innerHTML = req.body.text; };", "export const a = (req: X) => ({ __html: req.body.text });"],
     allowed: ["export const a = (req: X, res: Y) => res.end(JSON.stringify(req.body));", "export const a = (req: X, res: Y) => res.end(`<p>${escapeHtml(req.query.name)}</p>`);"],
@@ -72,6 +76,10 @@ const EXAMPLES: Readonly<Record<string, { readonly refused: readonly string[]; r
   "loop-from-outside": {
     refused: ["export const a = (req: X) => { for (let i = 0; i < req.query.times; i++) work(); };", "export const a = (req: X) => { let i = 0; while (i < req.query.times) i++; };"],
     allowed: ["export const a = (req: X) => { const n = Math.min(100, req.query.times); for (let i = 0; i < n; i++) work(); };"],
+  },
+  "size-from-outside": {
+    refused: ["export const a = (req: X) => Buffer.alloc(Number(req.body.size));", "export const a = (req: X) => new Array(req.query.n);", "export const a = (req: X) => req.body.pad.repeat(req.query.times);"],
+    allowed: ["export const a = (req: X) => Buffer.alloc(Math.min(1024, req.body.size));", "export const a = (req: X) => [new Array(3), req.url];", "export const a = (req: X) => req.body.pad.repeat(10);"],
   },
   "xml-reads-others": {
     refused: ["export const a = (text: string) => libxml.parseXml(text, { noent: true });"],

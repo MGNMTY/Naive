@@ -1,0 +1,17 @@
+{
+  "id": "EE-799",
+  "date": "2026-12-31",
+  "decision": "One page says what Daedalus as a whole solves, runs on, is made of and who works on it.\n\nThe first four points are the agents' choice, and Torian has not answered them by themselves. (1) The problems Daedalus solves stand on one page with their root causes, each taken from the decision that answered it. (2) It is tested on GitHub's hosted Linux machines, and nothing is claimed for another operating system. (3) Nothing it runs on is bought. What is reused and what is built is named for the whole. (4) The team is Torian and the agents that hold a claim, in three harnesses. The competencies it needs are the six of Essence 1.2, each at the third level or above, because the standard says that from there on a member can be trusted to deliver what the team needs.\n\nWhat Torian answered, by taking the agents' recommendation: (5) Torian speaks for all four groups Daedalus serves for now, and says what each needs and whether the result is good enough. (6) The way of working is agreed as a whole. (7) The tools in use and the three free scanners are enough, and anything that costs money goes to Torian first.",
+  "why": "Essence's seven main things were read against Daedalus on 2026-12-30 and 31. Four of the seven had no state, and most of what held them back was a sentence nobody had written down. On 2026-12-31 at 04:58Z Torian said: \"Please do not stop. Just go with your recommendations and let me know what you chose.\" (cmsg_01TRojivaFzywKqAKrsycdv8BUeydWkFB4KPRdarNQvaBV). The last three points were put to Torian at 10:13Z that day (cmsg_01TRojivaFzywKqAKrsycdv8HJnWAAkeevQnzu7qUFPLrY) and again at 19:23Z with a recommendation of yes to all three (cmsg_01TRojivaFzywKqAKrsycdv8BSqVh1mAwXMewbjL3oVqb8). At 20:33Z Torian answered that post: \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv8F8WrkMU7dSyvUYz1tG4yBQ).",
+  "status": "in-force",
+  "related": ["EE-339", "EE-359", "EE-505", "EE-527", "EE-742", "EE-790", "EE-798"],
+  "affects": [
+    { "kind": "path", "target": "docs/master/daedalus/purpose-and-context/the-whole-system.md", "root": "repo", "expect": "exists" },
+    { "kind": "path", "target": "docs/master/daedalus/seven.json", "root": "repo", "expect": "exists" }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A state of one of the seven main things that rests on a sentence nobody could check, or a duty written down for a person who did not say it.",
+    "owner": "F-master"
+  }
+}

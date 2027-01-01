@@ -1,0 +1,44 @@
+{
+  "id": "EE-798",
+  "date": "2026-12-31",
+  "decision": "Daedalus as a whole stands in the states of the seven main things of Essence's kernel, and each state is worked out from answers that point to what shows them.\n\nWhat Torian agreed: the seven main things come after Essence's activities and to-do list, before pstack's playbooks and SACM, and the standard's own words are kept.\n\nWhat the agents add, and Torian has not answered by itself: (1) There is one set of seven for Daedalus as a whole and not one for each build. A build keeps its four things. (2) Every checklist item of the seven is held word for word, 207 in all. (3) A repository answers them in one file beside its design, so changing an answer is a change to the docs and needs no build. An answer names sentences that stand on pages of the repository, or the message in which a person said it. When a sentence is gone the answer stops counting, and the thing goes back. (4) An item about what a stakeholder agrees to, accepts, wants or is satisfied with needs the person's message, and a page is not enough. (5) An item nobody answered counts as not there, and an answer may say what is still missing. (6) A command prints where each thing stands and what is in the way, and the health run prints the same. It is a report: nothing is refused for a state. (7) An answer whose message is about a person's own affairs names the message and leaves the words out.\n\nWhat it can't tell: whether a sentence proves the item it is given for, and whether a message says what the answer says it does. The reviewer of a change to the answers reads the first, and only who can open the chat reads the second.",
+  "why": "On 2026-12-30 at 07:31Z Torian answered the proposed order, which put the seven main things after the activities: \"And yes, generally I agree with that order.\" (cmsg_01TRojivaFzywKqAKrsycdv84ufDJZwocUNvE84y57cyth). At 08:12Z the same day, on the wording of the checklists: \"Keep their words.\" (cmsg_01TRojivaFzywKqAKrsycdv8H5PhRaseJ2MSfGsadvT61N). On 2026-12-31 at 04:58Z: \"Please do not stop. Just go with your recommendations and let me know what you chose.\" (cmsg_01TRojivaFzywKqAKrsycdv8BUeydWkFB4KPRdarNQvaBV). Read against the checklists by hand first, four of the seven things had no state, and what held most of them back was a sentence nobody had written down.",
+  "status": "in-force",
+  "related": [
+    "EE-727",
+    "EE-731",
+    "EE-788",
+    "EE-789",
+    "EE-796"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/essence/the-kernel.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/essence/seven.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/seven.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/essence-seven.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/daedalus/src/essence/seven-test.ts"
+  }
+}

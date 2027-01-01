@@ -59,6 +59,8 @@ flowchart LR
 - **The monorepo** has no code name yet ([EE-361](../../../decisions/EE-361.json)).
 - **Not information engineering.** Daedalus is never called "[information engineering](ref:martin-1989-information-engineering)", because that term already names James Martin's database method ([EE-392](../../../decisions/EE-392.json)).
 
+[Daedalus as a whole](./the-whole-system.md) names the problems it solves, the machines it runs on, what is bought, built and reused, and its team ([EE-799](../../../decisions/EE-799.json)).
+
 ## Black box
 
 ### Purpose
