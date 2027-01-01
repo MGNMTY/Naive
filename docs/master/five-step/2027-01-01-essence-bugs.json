@@ -107,6 +107,11 @@
       "paths": "packages/daedalus/src/rules/sarif-validator-notes.json",
       "verdict": "keep",
       "why": "Its reason for a log without a commit was no longer true."
+    },
+    {
+      "paths": "packages/daedalus/scripts/stack-register.json",
+      "verdict": "keep",
+      "why": "Said that only tests run Microsoft's SARIF tool."
     }
   ]
 }
