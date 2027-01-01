@@ -85,6 +85,10 @@ const EXAMPLES: Readonly<Record<string, { readonly refused: readonly string[]; r
     refused: ["export const a = (text: string) => libxml.parseXml(text, { noent: true });"],
     allowed: ["export const a = (text: string) => libxml.parseXml(text, { noent: false });"],
   },
+  "xml-loads-its-own": {
+    refused: ["export const a = (text: string) => libxml.parseXml(text, { dtdload: true });"],
+    allowed: ["export const a = (text: string) => libxml.parseXml(text, { dtdload: false });"],
+  },
   "password-in-the-code": {
     refused: ["export const a = new Pool({ host: \"db\", password: \"made-up\" });", "export const a = (text: string) => createHmac(\"sha256\", \"made-up\").update(text);"],
     allowed: ["export const a = new Pool({ host: \"db\", password: process.env.DB_PASSWORD });", "export const a = { password: \"\" };"],

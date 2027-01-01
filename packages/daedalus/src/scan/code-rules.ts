@@ -47,7 +47,7 @@ export const SOURCES: readonly Match[] = [
 /** What a file has to hold for any rule to match in it, so that no other file is read. It is wider than the rules. */
 export const WORTH_READING = new RegExp([
   `\\b(req|request)\\b\\s*[?!]?\\.\\s*(${PARTS}|on)\\b`, "\\}\\s*=\\s*(await\\s+)?(req|request)\\b", "\\b(IncomingMessage|NextRequest|Request)\\b",
-  "\\b(noent|replaceEntities|resolveExternalEntities|password|createHmac|createCipheriv)\\b", "\\.sign\\(",
+  "\\b(noent|replaceEntities|resolveExternalEntities|dtdload|password|createHmac|createCipheriv)\\b", "\\.sign\\(",
 ].join("|"));
 
 const FILE_CALLS = "(\\w+\\.)*(readFile|readFileSync|writeFile|writeFileSync|appendFile|appendFileSync|open|openSync|createReadStream|createWriteStream|rm|rmSync|unlink|unlinkSync|rmdir|rmdirSync|mkdir|mkdirSync|readdir|readdirSync|copyFile|copyFileSync|rename|renameSync|readText|writeText|readBytes|sendFile)";
@@ -126,6 +126,11 @@ export const CODE_RULES: readonly CodeRule[] = [
     id: "xml-reads-others", holds: [83],
     says: "an XML reader is told to fetch what the document points at, so a document can read our files. Leave that off",
     written: ["$L.parseXml($A, {..., noent: true, ...})", "$L.parseXmlString($A, {..., noent: true, ...})", "$L.parseXml($A, {..., replaceEntities: true, ...})", "$L.parseXmlAsync($A, {..., noent: true, ...})", "new $P({..., noent: true, ...})", "new $P({..., resolveExternalEntities: true, ...})"],
+  },
+  {
+    id: "xml-loads-its-own", holds: [84],
+    says: "an XML reader is told to load the document's own type definition, so the document writes what its names mean. Leave that off",
+    written: ["$L.parseXml($A, {..., dtdload: true, ...})", "$L.parseXmlString($A, {..., dtdload: true, ...})", "$L.parseXmlAsync($A, {..., dtdload: true, ...})", "new $P({..., dtdload: true, ...})"],
   },
   {
     id: "password-in-the-code", holds: [43],
