@@ -22,6 +22,13 @@
     "decided_by": "EE-797"
   },
   "outside": [],
+  "already_held": [
+    {
+      "source": "EE-797",
+      "case": "the last release judges a change to the kit, and nothing stands in for it",
+      "test": "packages/daedalus/src/testing/kit-test.ts"
+    }
+  ],
   "spec": {
     "version": 1,
     "kinds": [],

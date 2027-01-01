@@ -78,10 +78,12 @@ test("the branch's own canary runs beside the release's, and only then", () => {
 });
 
 test("the last release judges a change to the kit, and nothing stands in for it", () => {
-  assert.equal(verdictRuns(kitRun("verdict", "/kit", "0.3.11", "/repo"), true), true);
-  assert.equal(verdictRuns(kitRun("verdict", "/kit", "0.3.11", "/repo"), false), false, "a change elsewhere is judged by the checks main holds");
-  assert.equal(verdictRuns(kitRun("verdict", "/kit", "0.3.10", "/repo"), true), false, "an older release can't judge another checkout, and the branch would judge itself");
-  assert.equal(verdictRuns(kitRun("verdict", null, "0.3.11", "/repo"), true), false);
+  assert.equal(verdictRuns(kitRun("verdict", "/kit", "0.3.11", "/repo"), true, "pull_request"), true);
+  assert.equal(verdictRuns(kitRun("verdict", "/kit", "0.3.11", "/repo"), true, undefined), true, "a run on no event of GitHub's");
+  assert.equal(verdictRuns(kitRun("verdict", "/kit", "0.3.11", "/repo"), false, "pull_request"), false, "a change elsewhere is judged by the checks main holds");
+  assert.equal(verdictRuns(kitRun("verdict", "/kit", "0.3.10", "/repo"), true, "pull_request"), false, "an older release can't judge another checkout, and the branch would judge itself");
+  assert.equal(verdictRuns(kitRun("verdict", null, "0.3.11", "/repo"), true, "pull_request"), false);
+  assert.equal(verdictRuns(kitRun("verdict", "/kit", "0.3.11", "/repo"), true, "merge_group"), false, "the queue squashes the change, and the release's preflight finds no skeleton commit there");
 });
 
 test("a run says which release or branch each check comes from, and that the verdict is left out when no release can give it", () => {

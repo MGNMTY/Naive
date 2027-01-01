@@ -145,7 +145,7 @@ The two TLA+ models pin the exact code functions that implement each action: `du
 | Scheduled health run | `.github/workflows/daedalus-health.yml`, `packages/daedalus/src/testing/health.ts`, `github.ts` | built |
 | Release tagger | `.github/workflows/daedalus-release.yml`, `packages/daedalus/src/testing/release.ts` | built |
 | Consumer pin and per-PR runner | `company/daedalus.json`, `.github/workflows/test.yml`, `packages/daedalus/src/testing/kit.ts` | built: the placement, deletions and canary checks run from the pinned release |
-| The last release on a change to the kit | `packages/daedalus/src/testing/last-release.ts`, `last-release.json` | built; it runs from the pinned release on every change to the kit |
+| The last release on a change to the kit | `packages/daedalus/src/testing/last-release.ts`, `last-release.json` | built; it runs from the pinned release on every pull request that changes the kit, and not in the merge queue |
 | Published npm/registry package | none yet | not built (EE-368, point 3) |
 | Release codemods and migrations | none yet | not built (roadmap item `daedalus-release-migrations`) |
 

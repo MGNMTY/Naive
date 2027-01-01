@@ -1311,8 +1311,8 @@ if (branchCanaryRuns(daedalus.canary, process.env["DAEDALUS_BRANCH_CANARY"] === 
 
 // The last release's rules about a repository, on a change to the kit (EE-797). The changed rules have their own steps above, so one that was loosened
 // by mistake is refused here. It is one step because some of its rules write in the working tree, and it runs whatever a plan holds:
-// the plan is made where no released kit is at hand.
-if (verdictRuns(daedalus.verdict, process.env["DAEDALUS_BRANCH_CANARY"] === "true")) steps.push([VERDICT_STEP, "node", daedalus.verdict.argv]);
+// the plan is made where no released kit is at hand. The merge queue leaves it out (kit.ts says why).
+if (verdictRuns(daedalus.verdict, process.env["DAEDALUS_BRANCH_CANARY"] === "true", process.env["GITHUB_EVENT_NAME"])) steps.push([VERDICT_STEP, "node", daedalus.verdict.argv]);
 
 // Generated files: the committed copy must equal a fresh render.
 const rendered = (path: string, marker: string) => (md: string) => {

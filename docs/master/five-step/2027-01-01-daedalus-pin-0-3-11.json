@@ -29,6 +29,26 @@
       "why": "The new pin adds the last release's step to GitHub's own run, and two cases counted the steps without it."
     },
     {
+      "paths": "packages/daedalus/src/testing/kit.ts",
+      "verdict": "keep",
+      "why": "Leaves the release's verdict out of the merge queue, where a squashed change has lost its skeleton commit."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/kit-test.ts",
+      "verdict": "keep",
+      "why": "Holds that, and that a pull request is still judged."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/README.md",
+      "verdict": "keep",
+      "why": "Says where the release judges and what that leaves unseen."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Tells the kit which event it runs on."
+    },
+    {
       "paths": "docs/master/**",
       "verdict": "keep",
       "why": "Two pages say what runs now, and the build is recorded."
