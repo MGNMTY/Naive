@@ -93,6 +93,10 @@ const EXAMPLES: Readonly<Record<string, { readonly refused: readonly string[]; r
     refused: ["export const a = (text: string) => new Buffer(text);", "export const a = () => require(\"punycode\");"],
     allowed: ["export const a = (text: string) => Buffer.from(text);"],
   },
+  "wide-file-mode": {
+    refused: ["export const a = (text: string) => writeFileSync(join(tmp, \"state.json\"), text, { mode: 0o666 });", "export const a = (p: string) => openSync(p, \"w\", 0o777);"],
+    allowed: ["export const a = (text: string) => writeFileSync(tmp, text, { mode: 0o600 });"],
+  },
   "password-in-the-code": {
     refused: ["export const a = new Pool({ host: \"db\", password: \"made-up\" });", "export const a = (text: string) => createHmac(\"sha256\", \"made-up\").update(text);"],
     allowed: ["export const a = new Pool({ host: \"db\", password: process.env.DB_PASSWORD });", "export const a = { password: \"\" };"],

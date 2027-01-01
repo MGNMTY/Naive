@@ -25,7 +25,7 @@ flowchart LR
 | [`packages.ts`](./packages.ts) | The rule `daedalus:scan-packages`: OSV-Scanner compares the packages in the lock files of npm, pnpm, yarn and bun with the public list at osv.dev. It reports and stops nothing, because a weakness made public today would otherwise stop every change |
 | [`code.ts`](./code.ts) | The rule `daedalus:scan-code` (EE-795): Opengrep reads our own code by our own rules, and a weakness stops the change. It follows a value inside one file, not into another |
 | [`lint.ts`](./lint.ts) | The rule `daedalus:eslint` (EE-735): the repository's own ESLint reads its code by its own rules and writes SARIF through Microsoft's formatter. An error is a finding with its file, line and rule. So is a file ESLint can't read, which the formatter puts among the notices of the run. Warnings, and lines the code excuses in place, are left out |
-| [`code-rules.ts`](./code-rules.ts) | The sixteen rules. Most follow what a web request sends in to a place where it can do harm: a file, a query, a page, a command |
+| [`code-rules.ts`](./code-rules.ts) | The seventeen rules. Most follow what a web request sends in to a place where it can do harm: a file, a query, a page, a command |
 | [`code-patterns.ts`](./code-patterns.ts), [`patterns-owed.json`](./patterns-owed.json) | The 135 detection patterns of the quality measures (EE-732), each with the weaknesses it shows. A rule holds it, or it can't occur for a fixed reason, or it is owed. What is owed may only shrink |
 | [`known-weaknesses.json`](./known-weaknesses.json) | The places a rule marks though a check of ours makes them safe, each with that check. It may only shrink |
 | [`known.ts`](./known.ts) | The list a scan starts with, read and lowered the same way for both |
