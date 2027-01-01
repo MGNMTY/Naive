@@ -98,7 +98,7 @@
       "packages/daedalus/src/essence/the-kernel-test.ts",
       "packages/daedalus/src/essence/seven-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "16c40684b2080928bb52dea08ae6bc7ec8785071",
     "frozen": [
       "packages/daedalus/src/essence/the-kernel-test.ts",
       "packages/daedalus/src/essence/seven-test.ts"

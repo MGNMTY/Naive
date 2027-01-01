@@ -33,6 +33,8 @@ export const SHARD_SECONDS = {
     "The Finance activities on project accounting, bills to pay and the treasury (9.4, 9.6, 9.7) do the same where a business really keeps its records, on a real Postgres with its tables, its rights and its door": 304,
     "The Finance activities on controls, taxes, currencies and trade (9.8 to 9.11) do the same where a business really keeps its records, on a real Postgres with its tables, its rights and its door": 285,
     "the build kit's canary: every case of packages/daedalus/corpus but those kept for the run over every model reaches its verdict on this checkout, known-good past pull requests pass, known-bad ones and the models' bug configs fail with the finding they name (EE-359)": 389,
+    "the words of Essence's seven main things are the standard's (EE-788)": 1,
+    "where a whole system stands in Essence's seven main things (EE-798): an answer counts while the sentence it rests on stands, and what a person agrees to needs their message": 8,
     "the branch's own canary: the kit under test runs its own corpus on this checkout, because this change touches packages/daedalus (EE-371)": 510,
     "eslint (npm run lint)": 69.7,
     "types (tsc checkJs, every file)": 105.1,

@@ -36,6 +36,8 @@ The table names the main facts. Every item of the standard's checklists has its 
 
 A build whose five-step entry is dated before 2026-12-31 is not asked the last two, and the command says how many items that leaves out of its state. The preflight refuses no build for them.
 
+Daedalus as a whole stands in the seven main things of the same standard. Its answers are in [`seven.json`](../daedalus/seven.json), and `node packages/daedalus/scripts/essence-seven.ts` prints the state of each and what is in the way of its next one (EE-798).
+
 A build that is only a plan has nothing to test, so its Task needs no acceptance test and is done when it is merged (EE-742).
 
 What to do next follows from the states. [`activities.ts`](../../../packages/daedalus/src/essence/activities.ts) writes each activity of a build in the shape the standard gives one: it may start when some states are reached, and it is complete when others are. No order is written down. `essence-state.ts --to-do` prints what may start now, who does it, and what each of the others waits for.

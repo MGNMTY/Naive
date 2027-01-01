@@ -1,0 +1,641 @@
+{
+  "about": "Where Daedalus stands on the seven main things of OMG Essence 1.2 (EE-798), read by essence-seven.ts. An answer holds while every sentence under `shown` stands on its page. `said` names the message in which a person said it, and leaves the words out where they are the person's own affair. `lacks` says what is still missing. An item with no answer counts as not there.",
+  "system": "Daedalus",
+  "work": "adopting the standards in Daedalus, agreed on 2026-12-30",
+  "answers": [
+    {
+      "thing": "Stakeholders",
+      "state": "Recognized",
+      "item": "All the different groups of stakeholders that are, or will be, affected by the development and operation of the software system are identified.",
+      "because": "The Purpose and context view names four groups.",
+      "shown": [
+        {
+          "in": "docs/master/daedalus/purpose-and-context/README.md",
+          "says": "- **Torian (founder and owner).**"
+        },
+        {
+          "in": "docs/master/daedalus/purpose-and-context/README.md",
+          "says": "- **Our own repositories.**"
+        },
+        {
+          "in": "docs/master/daedalus/purpose-and-context/README.md",
+          "says": "- **Software-building businesses on the Naive platform.**"
+        },
+        {
+          "in": "docs/master/daedalus/purpose-and-context/README.md",
+          "says": "- **Agents that build and write specs.**"
+        }
+      ]
+    },
+    {
+      "thing": "Stakeholders",
+      "state": "Recognized",
+      "item": "There is agreement on the stakeholder groups to be represented. At a minimum, the stakeholders groups that fund, use, support, and maintain the system have been considered.",
+      "because": "The view names who uses it. Torian said who pays for it, and agreed that its owner answers for it when it is broken and that agents repair it.",
+      "shown": [
+        {
+          "in": "docs/master/daedalus/purpose-and-context/README.md",
+          "says": "- **Our own repositories.**"
+        },
+        {
+          "in": "docs/master/daedalus/purpose-and-context/README.md",
+          "says": "- **Software-building businesses on the Naive platform.**"
+        },
+        {
+          "in": "docs/master/daedalus/purpose-and-context/README.md",
+          "says": "- **Agents that build and write specs.**"
+        }
+      ],
+      "said": [
+        {
+          "by": "Torian",
+          "message": "cmsg_01TRojivaFzywKqAKrsycdv8VpSrg3TnPm7jNTbD8MGcEV"
+        },
+        {
+          "by": "Torian",
+          "message": "cmsg_01TRojivaFzywKqAKrsycdv83weYSHiDPrE8ieXyKebEtC",
+          "words": "Agreed."
+        }
+      ]
+    },
+    {
+      "thing": "Stakeholders",
+      "state": "Recognized",
+      "item": "The responsibilities of the stakeholder representatives have been defined.",
+      "because": "The view says what Torian alone decides.",
+      "shown": [
+        {
+          "in": "docs/master/daedalus/purpose-and-context/README.md",
+          "says": "| Change Daedalus's name, scope or non-goals | Torian (person only) |"
+        }
+      ],
+      "lacks": "no page says what the representatives of the other three groups are responsible for"
+    },
+    {
+      "thing": "Opportunity",
+      "state": "Identified",
+      "item": "An idea for a way of improving current ways of working, increasing market share, or applying a new or innovative software system has been identified.",
+      "because": "One build kit for everything that is built.",
+      "shown": [
+        {
+          "in": "docs/master/daedalus/purpose-and-context/README.md",
+          "says": "Give every consumer (our repositories, software-building Naive businesses and agents) one clearly bounded architecture framework and build kit"
+        }
+      ]
+    },
+    {
+      "thing": "Opportunity",
+      "state": "Identified",
+      "item": "At least one of the stakeholders wishes to make an investment in better understanding the opportunity and the value associated with addressing it.",
+      "because": "Torian puts the work first.",
+      "said": [
+        {
+          "by": "Torian",
+          "message": "cmsg_01TRojivaFzywKqAKrsycdv83hpHdPoa22jS3tT8ZC14Dg",
+          "words": "I want to focus on Daedalus and those standards."
+        }
+      ]
+    },
+    {
+      "thing": "Opportunity",
+      "state": "Identified",
+      "item": "The other stakeholders who share the opportunity have been identified.",
+      "because": "The same view names them.",
+      "shown": [
+        {
+          "in": "docs/master/daedalus/purpose-and-context/README.md",
+          "says": "- **Our own repositories.**"
+        },
+        {
+          "in": "docs/master/daedalus/purpose-and-context/README.md",
+          "says": "- **Software-building businesses on the Naive platform.**"
+        },
+        {
+          "in": "docs/master/daedalus/purpose-and-context/README.md",
+          "says": "- **Agents that build and write specs.**"
+        }
+      ]
+    },
+    {
+      "thing": "Opportunity",
+      "state": "Solution Needed",
+      "item": "The stakeholders in the opportunity and the proposed solution have been identified.",
+      "because": "The Purpose and context view names them.",
+      "shown": [
+        {
+          "in": "docs/master/daedalus/purpose-and-context/README.md",
+          "says": "- **Torian (founder and owner).**"
+        },
+        {
+          "in": "docs/master/daedalus/purpose-and-context/README.md",
+          "says": "- **Our own repositories.**"
+        },
+        {
+          "in": "docs/master/daedalus/purpose-and-context/README.md",
+          "says": "- **Software-building businesses on the Naive platform.**"
+        },
+        {
+          "in": "docs/master/daedalus/purpose-and-context/README.md",
+          "says": "- **Agents that build and write specs.**"
+        }
+      ]
+    },
+    {
+      "thing": "Opportunity",
+      "state": "Solution Needed",
+      "item": "The stakeholders' needs that generate the opportunity have been established.",
+      "because": "Each group's concern stands beside it.",
+      "shown": [
+        {
+          "in": "docs/master/daedalus/purpose-and-context/README.md",
+          "says": "Each repository needs one pinned Daedalus release"
+        },
+        {
+          "in": "docs/master/daedalus/purpose-and-context/README.md",
+          "says": "A business box must be able to switch the Daedalus build-method extension on or off per box"
+        },
+        {
+          "in": "docs/master/daedalus/purpose-and-context/README.md",
+          "says": "Agents need unambiguous boundaries on what Daedalus checks"
+        }
+      ]
+    },
+    {
+      "thing": "Opportunity",
+      "state": "Solution Needed",
+      "item": "Any underlying problems and their root causes have been identified.",
+      "because": "The reasons are spread over the decisions.",
+      "shown": [
+        {
+          "in": "docs/decisions/EE-359.json",
+          "says": "a broken build tool silently defects everything built with it"
+        }
+      ],
+      "lacks": "no page brings the problems and their root causes together"
+    },
+    {
+      "thing": "Opportunity",
+      "state": "Solution Needed",
+      "item": "It has been confirmed that a software-based solution is needed.",
+      "because": "It was decided to be a package of checks and programs.",
+      "shown": [
+        {
+          "in": "docs/decisions/EE-359.json",
+          "says": "It holds the rules, checks, kinds and programs we build with"
+        }
+      ]
+    },
+    {
+      "thing": "Opportunity",
+      "state": "Solution Needed",
+      "item": "At least one software-based solution has been proposed.",
+      "because": "The build kit itself.",
+      "shown": [
+        {
+          "in": "docs/master/daedalus/README.md",
+          "says": "Daedalus is the build kit, one package"
+        }
+      ]
+    },
+    {
+      "thing": "Requirements",
+      "state": "Conceived",
+      "item": "The initial set of stakeholders agrees that a system is to be produced.",
+      "because": "The decision that made it holds Torian's answer.",
+      "shown": [
+        {
+          "in": "docs/decisions/EE-359.json",
+          "says": "one package for everything we build with, used by all repos"
+        }
+      ],
+      "said": [
+        {
+          "by": "Torian",
+          "message": "cmsg_01TRojivaFzywKqAKrsycdv8T6TL7D2QNwZainsfaHGZq6"
+        }
+      ]
+    },
+    {
+      "thing": "Requirements",
+      "state": "Conceived",
+      "item": "The stakeholders that will use the new system are identified.",
+      "because": "The Purpose and context view names them.",
+      "shown": [
+        {
+          "in": "docs/master/daedalus/purpose-and-context/README.md",
+          "says": "- **Our own repositories.**"
+        },
+        {
+          "in": "docs/master/daedalus/purpose-and-context/README.md",
+          "says": "- **Software-building businesses on the Naive platform.**"
+        },
+        {
+          "in": "docs/master/daedalus/purpose-and-context/README.md",
+          "says": "- **Agents that build and write specs.**"
+        }
+      ]
+    },
+    {
+      "thing": "Requirements",
+      "state": "Conceived",
+      "item": "The stakeholders that will fund the initial work on the new system are identified.",
+      "because": "Torian said who.",
+      "said": [
+        {
+          "by": "Torian",
+          "message": "cmsg_01TRojivaFzywKqAKrsycdv8VpSrg3TnPm7jNTbD8MGcEV"
+        }
+      ]
+    },
+    {
+      "thing": "Requirements",
+      "state": "Conceived",
+      "item": "There is a clear opportunity for the new system to address.",
+      "because": "The view's purpose says what it is for.",
+      "shown": [
+        {
+          "in": "docs/master/daedalus/purpose-and-context/README.md",
+          "says": "Give every consumer (our repositories, software-building Naive businesses and agents) one clearly bounded architecture framework and build kit"
+        }
+      ]
+    },
+    {
+      "thing": "Software System",
+      "state": "Architecture Selected",
+      "item": "The criteria to be used when selecting the architecture have been agreed on.",
+      "because": "The architecture drivers, which Torian checked. They stand for Naive and Daedalus together.",
+      "shown": [
+        {
+          "in": "docs/master/A0-architecture-drivers/README.md",
+          "says": "This view says what the foundation must guarantee."
+        },
+        {
+          "in": "docs/master/A0-architecture-drivers/README.md",
+          "says": "verified by Torian 05:05Z"
+        }
+      ]
+    },
+    {
+      "thing": "Software System",
+      "state": "Architecture Selected",
+      "item": "Hardware platforms have been identified.",
+      "lacks": "the pages name the runtime it needs and no machine or operating system"
+    },
+    {
+      "thing": "Software System",
+      "state": "Architecture Selected",
+      "item": "Programming languages and technologies to be used have been selected.",
+      "because": "Effect and TypeScript come first.",
+      "shown": [
+        {
+          "in": "docs/master/daedalus/README.md",
+          "says": "Effect and TypeScript are the first binding."
+        }
+      ]
+    },
+    {
+      "thing": "Software System",
+      "state": "Architecture Selected",
+      "item": "System boundary is known.",
+      "because": "The Purpose and context view draws it and says what Daedalus is not.",
+      "shown": [
+        {
+          "in": "docs/master/daedalus/purpose-and-context/README.md",
+          "says": "This view establishes the outer system boundary for Daedalus"
+        }
+      ]
+    },
+    {
+      "thing": "Software System",
+      "state": "Architecture Selected",
+      "item": "Significant decisions about the organization of the system have been made.",
+      "because": "It is one package, in packages/, with everything it runs on inside.",
+      "shown": [
+        {
+          "in": "docs/decisions/EE-790.json",
+          "says": "It is one package with everything it runs on inside, not three."
+        }
+      ]
+    },
+    {
+      "thing": "Software System",
+      "state": "Architecture Selected",
+      "item": "Buy, build, and reuse decisions have been made.",
+      "because": "Each new build says what was looked at before writing our own.",
+      "shown": [
+        {
+          "in": "docs/decisions/EE-742.json",
+          "says": "what was looked at before writing our own"
+        }
+      ],
+      "lacks": "no page says it for Daedalus as a whole"
+    },
+    {
+      "thing": "Software System",
+      "state": "Architecture Selected",
+      "item": "Key technical risks agreed to.",
+      "because": "Torian agreed to five.",
+      "said": [
+        {
+          "by": "Torian",
+          "message": "cmsg_01TRojivaFzywKqAKrsycdv89mK6gRJ2NfNnPPQ5LEsWWS",
+          "words": "I suppose. make sure to fix them."
+        }
+      ]
+    },
+    {
+      "thing": "Work",
+      "state": "Initiated",
+      "item": "The result required of the work being initiated is clear.",
+      "because": "The standards are adopted whole, in an agreed order.",
+      "shown": [
+        {
+          "in": "docs/decisions/EE-727.json",
+          "says": "the standard is adopted whole"
+        }
+      ],
+      "said": [
+        {
+          "by": "Torian",
+          "message": "cmsg_01TRojivaFzywKqAKrsycdv84ufDJZwocUNvE84y57cyth",
+          "words": "And yes, generally I agree with that order."
+        }
+      ]
+    },
+    {
+      "thing": "Work",
+      "state": "Initiated",
+      "item": "Any constraints on the work’s performance are clearly identified.",
+      "because": "No paid standard is bought yet, and a pull request holds one item.",
+      "shown": [
+        {
+          "in": "docs/master/daedalus/standards-coverage/README.md",
+          "says": "No money is spent on paid standards texts until the company has capital."
+        },
+        {
+          "in": "AGENTS.md",
+          "says": "One item per pull request"
+        }
+      ]
+    },
+    {
+      "thing": "Work",
+      "state": "Initiated",
+      "item": "The stakeholders that will fund the work are known.",
+      "because": "Torian said who.",
+      "said": [
+        {
+          "by": "Torian",
+          "message": "cmsg_01TRojivaFzywKqAKrsycdv8VpSrg3TnPm7jNTbD8MGcEV"
+        }
+      ]
+    },
+    {
+      "thing": "Work",
+      "state": "Initiated",
+      "item": "The initiator of the work is clearly identified.",
+      "because": "Torian asked for it.",
+      "said": [
+        {
+          "by": "Torian",
+          "message": "cmsg_01TRojivaFzywKqAKrsycdv83hpHdPoa22jS3tT8ZC14Dg",
+          "words": "I want to focus on Daedalus and those standards."
+        }
+      ]
+    },
+    {
+      "thing": "Work",
+      "state": "Initiated",
+      "item": "The stakeholders that will accept the results are known.",
+      "because": "Torian approves upgrades and decisions.",
+      "shown": [
+        {
+          "in": "docs/master/daedalus/purpose-and-context/README.md",
+          "says": "person -- \"approves upgrades and decisions\" --> daedalus"
+        }
+      ]
+    },
+    {
+      "thing": "Work",
+      "state": "Initiated",
+      "item": "The source of funding is clear.",
+      "because": "Torian said from what.",
+      "said": [
+        {
+          "by": "Torian",
+          "message": "cmsg_01TRojivaFzywKqAKrsycdv8VpSrg3TnPm7jNTbD8MGcEV"
+        }
+      ]
+    },
+    {
+      "thing": "Work",
+      "state": "Initiated",
+      "item": "The priority of the work is clear.",
+      "because": "It comes before the other work.",
+      "said": [
+        {
+          "by": "Torian",
+          "message": "cmsg_01TRojivaFzywKqAKrsycdv83hpHdPoa22jS3tT8ZC14Dg",
+          "words": "I want to focus on Daedalus and those standards."
+        }
+      ]
+    },
+    {
+      "thing": "Team",
+      "state": "Seeded",
+      "item": "The team mission has been defined in terms of the opportunities and outcomes.",
+      "because": "The purpose of the Purpose and context view.",
+      "shown": [
+        {
+          "in": "docs/master/daedalus/purpose-and-context/README.md",
+          "says": "Give every consumer (our repositories, software-building Naive businesses and agents) one clearly bounded architecture framework and build kit"
+        }
+      ]
+    },
+    {
+      "thing": "Team",
+      "state": "Seeded",
+      "item": "Constraints on the team's operation are known.",
+      "because": "The rules every agent works by.",
+      "shown": [
+        {
+          "in": "AGENTS.md",
+          "says": "Never push to main."
+        }
+      ]
+    },
+    {
+      "thing": "Team",
+      "state": "Seeded",
+      "item": "Mechanisms to grow the team are in place.",
+      "because": "Any agent may take an open build.",
+      "shown": [
+        {
+          "in": "AGENTS.md",
+          "says": "Nobody assigns them: an agent takes one and claims it in its own name."
+        }
+      ]
+    },
+    {
+      "thing": "Team",
+      "state": "Seeded",
+      "item": "The composition of the team is defined.",
+      "because": "Two outside builders are named.",
+      "shown": [
+        {
+          "in": "packages/daedalus/BUILDERS.md",
+          "says": "Two outside builders share the work"
+        }
+      ],
+      "lacks": "the page does not name the Claude threads that do most of the work now"
+    },
+    {
+      "thing": "Team",
+      "state": "Seeded",
+      "item": "Any constraints on where and how the work is carried out are defined.",
+      "because": "Each build has its own branch and claim.",
+      "shown": [
+        {
+          "in": "AGENTS.md",
+          "says": "Claim a build before you write its code"
+        }
+      ]
+    },
+    {
+      "thing": "Team",
+      "state": "Seeded",
+      "item": "The team's responsibilities are outlined.",
+      "because": "The builder, the verifier and the person each have a part.",
+      "shown": [
+        {
+          "in": "AGENTS.md",
+          "says": "fills only skeleton bodies, and never edits frozen tests"
+        },
+        {
+          "in": "AGENTS.md",
+          "says": "the verifier never pushes or merges"
+        }
+      ]
+    },
+    {
+      "thing": "Team",
+      "state": "Seeded",
+      "item": "The level of team commitment is clear.",
+      "because": "A builder pushes at least once a day.",
+      "shown": [
+        {
+          "in": "AGENTS.md",
+          "says": "Push at least once a day or the claim expires"
+        }
+      ]
+    },
+    {
+      "thing": "Team",
+      "state": "Seeded",
+      "item": "Required competencies are identified.",
+      "lacks": "no page names the competencies the work needs"
+    },
+    {
+      "thing": "Team",
+      "state": "Seeded",
+      "item": "The team size is determined.",
+      "lacks": "no page gives a number for the whole team"
+    },
+    {
+      "thing": "Team",
+      "state": "Seeded",
+      "item": "Governance rules are defined.",
+      "because": "The rules of the repository and its decision log.",
+      "shown": [
+        {
+          "in": "AGENTS.md",
+          "says": "Decisions are logged one file per decision"
+        }
+      ]
+    },
+    {
+      "thing": "Team",
+      "state": "Seeded",
+      "item": "Leadership model is determined.",
+      "because": "A person decides names, scope and decisions, and the checks and the verifier decide what merges.",
+      "shown": [
+        {
+          "in": "docs/master/daedalus/purpose-and-context/README.md",
+          "says": "| Change Daedalus's name, scope or non-goals | Torian (person only) |"
+        },
+        {
+          "in": "AGENTS.md",
+          "says": "No path and no author needs a person to merge"
+        }
+      ]
+    },
+    {
+      "thing": "Way-of-Working",
+      "state": "Principles Established",
+      "item": "Principles and constraints are committed to by the team.",
+      "because": "Every agent works by pstack and Daedalus.",
+      "shown": [
+        {
+          "in": "AGENTS.md",
+          "says": "Every agent here follows both, whatever harness runs it"
+        }
+      ]
+    },
+    {
+      "thing": "Way-of-Working",
+      "state": "Principles Established",
+      "item": "Principles and constraints are agreed to by the stakeholders.",
+      "lacks": "no message is named in which Torian agreed to them as a whole"
+    },
+    {
+      "thing": "Way-of-Working",
+      "state": "Principles Established",
+      "item": "The tool needs of the work and its stakeholders are agreed.",
+      "lacks": "the tools in use are listed, and what is still needed is not"
+    },
+    {
+      "thing": "Way-of-Working",
+      "state": "Principles Established",
+      "item": "A recommendation for the approach to be taken is available.",
+      "because": "pstack says how to work.",
+      "shown": [
+        {
+          "in": "AGENTS.md",
+          "says": "pstack says how to work, and Daedalus says what a finished design must contain"
+        }
+      ]
+    },
+    {
+      "thing": "Way-of-Working",
+      "state": "Principles Established",
+      "item": "The context within which the team will operate is understood.",
+      "because": "The Purpose and context view and the map of the repository.",
+      "shown": [
+        {
+          "in": "docs/master/daedalus/purpose-and-context/README.md",
+          "says": "It separates three consumer classes from three non-goals"
+        },
+        {
+          "in": "AGENTS.md",
+          "says": "The map of this repository, loaded by every agent."
+        }
+      ]
+    },
+    {
+      "thing": "Way-of-Working",
+      "state": "Principles Established",
+      "item": "The constraints that apply to the selection, acquisition, and use of practices and tools are known.",
+      "because": "What exists is looked at first, and a paid standard waits.",
+      "shown": [
+        {
+          "in": "docs/decisions/EE-742.json",
+          "says": "what was looked at before writing our own"
+        },
+        {
+          "in": "docs/master/daedalus/standards-coverage/README.md",
+          "says": "No money is spent on paid standards texts until the company has capital."
+        }
+      ]
+    }
+  ]
+}

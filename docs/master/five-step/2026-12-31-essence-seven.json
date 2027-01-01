@@ -92,6 +92,11 @@
       "paths": "docs/master/D11-build-readiness/after-ready.md",
       "verdict": "keep",
       "why": "Points from a build's things to the seven."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Says that the answers about Daedalus are no business record."
     }
   ]
 }

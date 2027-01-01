@@ -1,6 +1,6 @@
 # Notice for the words of OMG Essence
 
-[`the-standard.ts`](./the-standard.ts) holds state descriptions and checklist items from Annex A of "Essence – Kernel and Language for Software Engineering Methods", version 1.2, OMG document formal/18-10-02, https://www.omg.org/spec/Essence/. Daedalus is based upon that specification and claims no conformance to it. The document itself is not in this repository.
+[`the-standard.ts`](./the-standard.ts) holds state descriptions and checklist items from Annex A, and [`the-kernel.ts`](./the-kernel.ts) those of clause 8, of "Essence – Kernel and Language for Software Engineering Methods", version 1.2, OMG document formal/18-10-02, https://www.omg.org/spec/Essence/. Daedalus is based upon that specification and claims no conformance to it. The document itself is not in this repository.
 
 The specification's copyright notice:
 

@@ -2,7 +2,7 @@
 // run of every one that landed lately. It reports and never refuses: a state that can't be worked out is said to be
 // unknown with the reason, and the verdict of the run that asked stays what it was.
 //
-//   node packages/daedalus/scripts/essence-told.ts --repo <owner/name> [--root <dir>]     what landed in the last two days
+//   node packages/daedalus/scripts/essence-told.ts --repo <owner/name> [--root <dir>]     what landed in the last two days, and where the whole system stands (EE-798)
 import { DateTime, Effect, Schema } from "effect";
 import { Files } from "../../effect-base/src/fs.ts";
 import { runMain } from "../../effect-base/src/run.ts";
@@ -13,6 +13,7 @@ import { thingsOf, type BuildState } from "../src/essence/build-things.ts";
 import { factsOf, itemLinesOf, linesOf } from "../src/essence/facts.ts";
 import { every, historyLines, historyOf, keptOnGitHub, momentsOf } from "../src/essence/history.ts";
 import { rankOf } from "../src/essence/rank.ts";
+import { sevenTold } from "../src/essence/seven-read.ts";
 import { alsoOnGitHub, onGitHub, out, read } from "../src/essence/state.ts";
 import { standingOf, toDoLines } from "../src/essence/to-do.ts";
 import { repository } from "../src/where.ts";
@@ -75,5 +76,6 @@ export const alsoTold = Effect.fn("essence.alsoTold")(function* <E extends { rea
 if (import.meta.url === startedAs()) {
   const arg = (name: string): string | undefined => { const i = process.argv.indexOf(name); return i >= 0 ? process.argv[i + 1] : undefined; };
   const root = arg("--root") ?? repository();
-  await runMain(alsoTold("Where the builds that landed lately stand", repoAt(root, arg("--repo")).pipe(Effect.flatMap((repo) => tellLanded(root, repo))), process.env.GITHUB_STEP_SUMMARY));
+  const landed = alsoTold("Where the builds that landed lately stand", repoAt(root, arg("--repo")).pipe(Effect.flatMap((repo) => tellLanded(root, repo))), process.env.GITHUB_STEP_SUMMARY);
+  await runMain(landed.pipe(Effect.andThen(alsoTold("Where the whole system stands", sevenTold(root), process.env.GITHUB_STEP_SUMMARY))));
 }
