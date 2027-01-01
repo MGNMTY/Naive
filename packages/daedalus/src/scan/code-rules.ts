@@ -113,6 +113,16 @@ export const CODE_RULES: readonly CodeRule[] = [
     into: [at(["for (...; $B; ...) $S", "while ($B) $S", "do { ... } while ($B);"].flatMap((loop) => ["$N < $X", "$N <= $X", "$X > $N", "$X >= $N", "$N !== $X", "$X"].map((until) => loop.replace("$B", () => until))))], safe: ["Math.min(...)"],
   },
   {
+    id: "size-from-outside", holds: [95],
+    says: "how much memory to make is what someone outside sent, so one request can make it big. Cap it with Math.min",
+    into: [
+      at(["$F($X, ...)"], "(\\w+\\.)*(alloc|allocUnsafe|allocUnsafeSlow)"),
+      { patterns: [any("new Array($X)"), { "focus-metavariable": "$X" }] },
+      { patterns: [any("$S.repeat($X)"), { "focus-metavariable": "$X" }] },
+    ],
+    safe: ["Math.min(...)"],
+  },
+  {
     id: "xml-reads-others", holds: [83],
     says: "an XML reader is told to fetch what the document points at, so a document can read our files. Leave that off",
     written: ["$L.parseXml($A, {..., noent: true, ...})", "$L.parseXmlString($A, {..., noent: true, ...})", "$L.parseXml($A, {..., replaceEntities: true, ...})", "$L.parseXmlAsync($A, {..., noent: true, ...})", "new $P({..., noent: true, ...})", "new $P({..., resolveExternalEntities: true, ...})"],
