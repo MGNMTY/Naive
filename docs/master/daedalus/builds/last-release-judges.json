@@ -23,7 +23,7 @@
       }
     ],
     "decided": "build",
-    "decided_by": "EE-797"
+    "decided_by": "cmsg_01TRojivaFzywKqAKrsycdv8BUeydWkFB4KPRdarNQvaBV"
   },
   "outside": [],
   "constraints": [
@@ -70,7 +70,7 @@
     "acceptance": [
       "packages/daedalus/src/testing/last-release-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "cada00db0c10ca1a09adb9c66f1aa281fa5e436c",
     "frozen": [],
     "agreed_by": "EE-797"
   }

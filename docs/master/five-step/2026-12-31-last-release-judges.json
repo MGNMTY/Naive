@@ -72,6 +72,11 @@
       "paths": "test.ts",
       "verdict": "keep",
       "why": "Gains the test's step, and the release's step on a change to the kit."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Says that the list of rules changed on purpose is no business record."
     }
   ]
 }

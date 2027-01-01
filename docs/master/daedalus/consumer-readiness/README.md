@@ -76,7 +76,7 @@ flowchart TB
 
 ### The pin, and why the readiness rule waits
 
-A real use must come from the release a consumer's pin names, so the rule can say nothing while our own checks run from the branch under test. `company/daedalus.json` pins 0.1.0, and `kitRun` answers `from: "branch"` for the placement, deletions and canary checks, each of which needs 0.2.0 or later. The tag `daedalus-v0.2.0` exists and **the pin cannot move to it today**: the released 0.2.0 canary loads `scripts/tla.ts` and `scripts/preflight.ts` from the tree under test, and both moved to `packages/daedalus/scripts/` <!-- claim-ok: historical paths in released daedalus-v0.2.0 -->; it reads its own corpus baseline instead of the tree's; and its placement check reads `tools/repos/effect` as orphans. A kit fix and a 0.3.0 release come first, so the readiness rule comes after the pin ([EE-444](../../../decisions/EE-444.json)). Until then the ladder's honest answer is that nothing is proven, the clearest argument for finishing the pin work.
+A real use must come from the release a consumer's pin names, so the rule can say nothing about a check that runs from the branch under test. `daedalus.manifest.json` pins 0.3.10, and `kitRun` answers `from: "release"` for the placement, deletions and canary checks ([EE-444](../../../decisions/EE-444.json)). The kit fix and the release the rule waited for are there. What it still waits for is the use record, so the ladder's honest answer stays that nothing is proven.
 
 ## Black box: the provided and required face of each aspect
 
@@ -193,7 +193,7 @@ The register under `--json` names, for every capability, which fact was missing,
 |---|---|---|---|
 | a consumer: an idea, a view, a roadmap item or another repository | `uses`, pinned | a capability member | the one declaration of a need, owned by the consumer. The edge kind is not built |
 | this view | realizes | roadmap item `daedalus-rule-registry` | the item that owns both rules and is their first consumer ([EE-444](../../../decisions/EE-444.json)) |
-| the readiness rule | requires | `daedalus-ci-pin` and the pin upgrade past 0.1.0 | fact 1 reads false for every run until our own checks run from a release |
+| the readiness rule | requires | `daedalus-ci-pin` | fact 1 is true only of a run from a release, and our own checks run from one |
 | a phase's exit row of the master roadmap | reads | a capability's rung | the mapping above. Reading an exit row off the register is not built |
 
 - **verify (whole-system):** checked by WSV-1 (cold-start trace) and WSV-3 (static cross-view contract check) in [whole-system verification](../whole-system-verification/record.md).
@@ -302,10 +302,8 @@ The 12 questions of [EE-341](../../../decisions/EE-341.json), HAZOP guide words 
 
 ## Open work
 
-Five builds, each a skeleton with frozen tests a check can decide. None is built, and each line is owned by `F-master` in [the not-built ledger](../../../debt/not-built/) until its build is planned.
+The first two of five builds, the kit fix and the pin upgrade, are done. Three are left, each a skeleton with frozen tests a check can decide. None is built, and each line is owned by `F-master` in [the not-built ledger](../../../debt/not-built/) until its build is planned.
 
-1. **The kit fix and the 0.3.0 release.** The 0.2.0 canary loads two moved scripts from the tree under test, reads its own corpus baseline, and reads `tools/repos/effect` as orphans, so the pin cannot move to it. Acceptance: a canary run from the tag judges this tree with this tree's lists. Not built, roadmap item `daedalus-release-migrations`.
-2. **The pin upgrade past 0.1.0.** Its own pull request, moving `company/daedalus.json` to the fixed release and admitting each new failure to the shrink-only lists in the same change. Acceptance: `kitRun` answers `from: "release"` for the placement, deletions and canary checks. Not built, roadmap item `daedalus-ci-pin`.
 3. **The capability kind and the two pure rules.** `rung`, `counts` and `unused` over `CapabilityFacts`. Acceptance: a test that breaks each rule on a copy and replays every bug path of both models. Not built, roadmap item `daedalus-rule-registry`.
 4. **The consumer rule over the resolved `uses` edges.** It inverts what the view interface check reads, flags a capability with no consumer after N releases, and opens one health-run issue per finding. Acceptance: a corpus case per finding and a seeded tree holding one unused capability. Not built, roadmap item `daedalus-rule-registry`.
 5. **The use record and the readiness rule.** The record written through the router by whichever pipeline ran the capability, with `from` from `kitRun`, and the rung in the register. It comes after build 2, because until the pin moves every run reads as a branch run. Not built, roadmap item `daedalus-rule-registry`.

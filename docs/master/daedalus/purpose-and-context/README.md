@@ -85,7 +85,7 @@ Give every consumer (our repositories, software-building Naive businesses and ag
 
 ### Behavior
 
-- **Bootstrapping invariant.** Every check run against Daedalus's own repository executes the previous released tag named in `company/daedalus.json`, never the branch's own modified check code. Today only the scheduled health run enforces this fully; per-PR checks still fall back to the branch while the pin sits at `0.1.0`.
+- **Bootstrapping invariant.** A change to Daedalus is judged by the previous released tag named in `company/daedalus.json`, and not only by the check code it modifies. The placement, deletions and canary checks and the scheduled health run execute the release. On a change that touches the kit the release also runs its other rules, once the pin names a release that can ([EE-797](../../../decisions/EE-797.json)).
 - **One-way dependency between the Naive platform core and the kit.** The Naive platform core never imports Daedalus. Daedalus imports the core's extension SDK and registers itself at the composition root ([EE-420](../../../decisions/EE-420.json)).
 - **Box isolation.** Turning the Daedalus extension off on one Naive box rejects Daedalus events on that box immediately without affecting other boxes ([Extension.tla](../models/extension/Extension.tla)).
 - **Pull-only scope expansion.** A new Daedalus capability is added only when a named consumer requests it, preventing Daedalus from drifting into a compiler, cache or speculative toolset ([Consumer.tla](../models/consumer/Consumer.tla)).
@@ -169,7 +169,7 @@ Filesystem reads for `company/daedalus.json`, extension bundle checks and placem
 1. A builder opens a pull request modifying a Daedalus check inside `packages/daedalus`.
 2. CI reads `company/daedalus.json` and resolves the pinned prior release tag `daedalus-vX.Y.Z`.
 3. CI checks out `daedalus-vX.Y.Z` into a temporary worktree and runs the prior release's checks against the pull request's tree.
-4. Once `company/daedalus.json` is pinned at `>=0.3.0`, no branch-modified check can approve its own change; until then, checks newer than `0.1.0` print a `branch` fallback reason.
+4. A rule that the release refuses fails the pull request, unless `last-release.json` names it with the decision that changed it. A check newer than the pin runs from the branch and prints the reason.
 5. After the change merges and a new release tag `daedalus-vX.Y.(Z+1)` is cut, a separate upgrade pull request bumps `company/daedalus.json` so future changes are checked by the new release.
 
 ### A Naive business enables the Daedalus extension on one box
@@ -250,7 +250,6 @@ Torian agreed to the next decision on 2026-12-30.
 
 ## Open work
 
-1. **Complete per-PR bootstrapping past `0.1.0`.** Upgrade `company/daedalus.json` once a `>=0.3.0` tag carries the kit pin fix so per-PR checks on Daedalus's own repository run from the prior release rather than falling back to the branch. Not built (tracked under [testing and releases](../testing-and-releases/README.md)).
 2. **Published package for external repositories.** Package and publish `packages/daedalus` with immutable versions so repositories outside this monorepo can pin it without git tag worktrees. Not built (EE-368).
 3. **Monorepo code name.** Choose a name for the monorepo separate from Daedalus if and when a person decides one is needed (EE-361).
 

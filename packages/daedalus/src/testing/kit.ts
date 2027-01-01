@@ -15,7 +15,7 @@
 // and deletions.json are lists about this tree, so the released kit judges this tree against this tree's lists.
 
 /** A Daedalus check that judges the repository under test. */
-export type KitCheck = "placement" | "deletions" | "canary";
+export type KitCheck = "placement" | "deletions" | "canary" | "verdict";
 
 /** One check: where its script sits in a kit checkout, and the oldest release that may judge a repository with it. */
 export interface KitRule {
@@ -29,7 +29,7 @@ export interface KitRule {
   readonly why: string;
 }
 
-/** The three checks of a pull request, by id. */
+/** The checks of a pull request, by id. */
 export const CHECKS: Readonly<Record<KitCheck, KitRule>> = {
   placement: {
     script: "packages/daedalus/src/placement.ts",
@@ -48,6 +48,12 @@ export const CHECKS: Readonly<Record<KitCheck, KitRule>> = {
     argv: ["canary"],
     since: "0.3.8",
     why: "a kit before 0.3.8 holds cases for the eleven models that left with the kernel (EE-539), so it reports each one as missed (allowed once, EE-565)",
+  },
+  verdict: {
+    script: "packages/daedalus/src/testing/cli.ts",
+    argv: ["verdict"],
+    since: "0.3.11",
+    why: "a kit before 0.3.11 can't be sent to judge another checkout (EE-797)",
   },
 };
 
@@ -89,4 +95,12 @@ export function kitRun(check: KitCheck, kit: string | null, version: string | nu
 /** True when the branch's own canary runs beside the release's: the change touches the kit and the release judges the tree. Pure. */
 export function branchCanaryRuns(canary: KitRun, changesKit: boolean): boolean {
   return changesKit && canary.from === "release";
+}
+
+/** The step in which the last release judges a change to the kit with its own rules (EE-797). */
+export const VERDICT_STEP = "the last released build kit runs its rules on this change to the kit, so no check a change loosened judges that change alone (EE-797, LastRelease.tla)";
+
+/** True when the last release judges the change: it touches the kit, and the pinned release can. Run from the branch it would be the change judging itself, so it is left out then. Pure. */
+export function verdictRuns(verdict: KitRun, changesKit: boolean): boolean {
+  return changesKit && verdict.from === "release";
 }

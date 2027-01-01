@@ -20,11 +20,18 @@ export const isInstalled = (home: string): boolean => home.split("/").includes("
 /** The kit runs from an install, and not from its own repository. */
 export const INSTALLED: boolean = isInstalled(HERE);
 
+/** The variable that sends a kit's checkout to judge another one: a released kit is handed the checkout under test in it (EE-797). */
+export const JUDGES = "DAEDALUS_JUDGES";
+
+// Read once and taken out, so a program this one starts, a test say, judges its own repository unless it is sent on purpose.
+const SENT: string | undefined = process.env[JUDGES];
+delete process.env[JUDGES];
+
 /** The repository a kit at `home` judges when no --root is given, with a slash at the end. */
 export const repositoryOf = (home: string, startedIn: string): string => (isInstalled(home) ? startedIn : home).replace(/\/*$/, "/");
 
 /** The repository this run judges when no --root is given, with a slash at the end. */
-export const repository = (): string => repositoryOf(HERE, process.cwd());
+export const repository = (): string => (SENT === undefined ? repositoryOf(HERE, process.cwd()) : SENT.replace(/\/*$/, "/"));
 
 /** Where a list of the kit's own repository sits for a repository that installed the kit: `packages/daedalus/src/checks/x.json` is `.daedalus/checks/x.json`. */
 export const ownPath = (path: string, installed: boolean): string => (installed ? path.replace(/^packages\/daedalus\/(?:src\/|scripts\/)?/, `${OWN}/`) : path);

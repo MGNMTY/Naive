@@ -4,10 +4,10 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { atLeast, branchCanaryRuns, CHECKS, kitRun, type KitCheck } from "./kit.ts";
+import { atLeast, branchCanaryRuns, CHECKS, kitRun, type KitCheck, verdictRuns } from "./kit.ts";
 
 const ROOT = new URL("../../../../", import.meta.url).pathname;
-const IDS: KitCheck[] = ["placement", "deletions", "canary"];
+const IDS: KitCheck[] = ["placement", "deletions", "canary", "verdict"];
 
 test("every check in the table names a script this checkout holds", () => {
   for (const id of IDS) {
@@ -75,4 +75,11 @@ test("the branch's own canary runs beside the release's, and only then", () => {
   assert.equal(branchCanaryRuns(release, true), true);
   assert.equal(branchCanaryRuns(release, false), false);
   assert.equal(branchCanaryRuns(branch, true), false);
+});
+
+test("the last release judges a change to the kit, and nothing stands in for it", () => {
+  assert.equal(verdictRuns(kitRun("verdict", "/kit", "0.3.11", "/repo"), true), true);
+  assert.equal(verdictRuns(kitRun("verdict", "/kit", "0.3.11", "/repo"), false), false, "a change elsewhere is judged by the checks main holds");
+  assert.equal(verdictRuns(kitRun("verdict", "/kit", "0.3.10", "/repo"), true), false, "an older release can't judge another checkout, and the branch would judge itself");
+  assert.equal(verdictRuns(kitRun("verdict", null, "0.3.11", "/repo"), true), false);
 });

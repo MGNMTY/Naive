@@ -6,7 +6,7 @@ import { FINDINGS_FLAG, readFindings } from "../../../effect-base/src/findings.t
 import { runProcess } from "../../../effect-base/src/process.ts";
 import { findRule, RULES } from "./registry.ts";
 import type { Lands, Rule, Severity } from "./schema.ts";
-import { INSTALLED, kitFile } from "../where.ts";
+import { INSTALLED, JUDGES, kitFile } from "../where.ts";
 
 /** One thing a rule found, said where it is: a message, the file it is in as a path inside the repository, and its line. */
 export interface Located {
@@ -76,6 +76,8 @@ export interface DispatchOptions {
   readonly rules?: readonly Rule[];
   readonly inProcess?: Readonly<Record<string, InProcessRuleRunner>>;
   readonly args?: readonly string[];
+  /** Judge `root` with this kit's own files, and not with the ones `root` holds: how a released kit judges a checkout of the kit (EE-797). */
+  readonly own?: boolean;
   /** Why the rule does not apply to this repository. Given, the rule is not started. */
   readonly notApplicable?: string;
 }
@@ -154,13 +156,14 @@ export const dispatchRule = Effect.fn("daedalus.rules.dispatch")(function* (
     );
   }
   // An installed kit starts its own file, and the check still reads the repository it is started in.
-  const started = INSTALLED ? baseArgs.map((a) => (a.startsWith("packages/") ? kitFile(a) : a)) : baseArgs;
+  const started = INSTALLED || options.own === true ? baseArgs.map((a) => (a.startsWith("packages/") ? kitFile(a) : a)) : baseArgs;
   const args = [...started.map((a) => range[named(a) ?? ""] ?? a), ...(options.args ?? [])];
   const proc = yield* runProcess({
     feature: "daedalus.rules.dispatch",
     command,
     args,
     cwd: options.root,
+    ...(options.own === true ? { env: { [JUDGES]: options.root } } : {}),
   });
 
   // A check asked for its findings hands them over as data. One that printed something else, a crash say, keeps its one result for the whole run.

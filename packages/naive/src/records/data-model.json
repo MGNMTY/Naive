@@ -13822,6 +13822,10 @@
       "reason": "A five-step entry of this repository (EE-339, D11). packages/daedalus/scripts/preflight.ts decodes it with its Effect Schema; it is a file of Naive's own repository, not a venture's record"
     },
     {
+      "path": "packages/daedalus/src/testing/last-release.json",
+      "reason": "The rules changed on purpose since the last release of the build kit, each with its decision (EE-797), read by packages/daedalus/src/testing/last-release.ts; repository tooling, not a record"
+    },
+    {
       "path": "docs/master/no-spec-builds.json",
       "reason": "The builds of this repository that predate build specs (D11 gates 4 to 6), a list packages/daedalus/scripts/preflight.ts reads from main that may only shrink. A file of this repository, not a venture's record"
     },
