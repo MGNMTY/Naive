@@ -1,7 +1,7 @@
 {
   "id": "2027-01-01-canary-keeps-worktrees",
   "date": "2027-01-01",
-  "about": "A case of the build kit's canary can't run now and then, because something removes its half-made worktree. Question: who removes it? Two cases start the runner again inside themselves, and that inner runner clears git's whole list of worktrees, outside the turns of the outer one. Delete: the clearing of the whole list, in the runner and in the look into a commit. Simplify: adding a worktree with --force replaces the case's own old entry. Accelerate: one git command less for each case. Automate: one test keeps another runner's half-made worktree in place.",
+  "about": "A case of the build kit's canary can't run now and then, because something removes its half-made worktree. Question: who removes it? Three cases start the runner again inside themselves, and that inner runner clears git's whole list of worktrees, outside the turns of the outer one. Delete: the clearing of the whole list, in the runner and in the look into a commit. Simplify: adding a worktree with --force replaces the case's own old entry. Accelerate: one git command less for each case. Automate: one test keeps another runner's half-made worktree in place.",
   "lines": [
     {
       "paths": "packages/daedalus/src/testing/runner.ts",
@@ -36,7 +36,7 @@
     {
       "paths": "docs/master/daedalus/models/health-run/README.md",
       "verdict": "keep",
-      "why": "Its pin on the function of the runner moves with it."
+      "why": "Its pins on the runner and on the judge name today's lines."
     },
     {
       "paths": "docs/master/daedalus/builds/canary-keeps-worktrees.json",
