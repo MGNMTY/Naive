@@ -974,6 +974,8 @@ export const steps: Step[] = [
   ["when a build reached each state (EE-796): worked out from the pushes, checks, verdicts and merge GitHub kept, the same however often it is asked", "node", ["packages/daedalus/src/essence/history-test.ts"]],
   ["the history of a build is read from every page GitHub gives (EE-796), so the first push of a long pull request is not lost", "node", ["packages/daedalus/src/essence/history-pages-test.ts"]],
   ["where a build stands is told without anybody asking (EE-796, StateTold.tla): by the preflight and after a landing, and telling it stops nothing", "node", ["packages/daedalus/scripts/essence-told-test.ts"]],
+  ["the words of Essence's seven main things are the standard's (EE-788)", "node", ["packages/daedalus/src/essence/the-kernel-test.ts"]],
+  ["where a whole system stands in Essence's seven main things (EE-798): an answer counts while the sentence it rests on stands, and what a person agrees to needs their message", "node", ["packages/daedalus/src/essence/seven-test.ts"]],
   ["two faults the Lean model found: a parallel finishes with its last region, and a kind starts in a top-level state (EE-499)", "node", ["packages/statechart/src/done-order-test.ts"]],
   ["every statechart feature the machine view lists runs on the conformance kind with nested states, its case fails on the kind without it, and a Lean case takes each row (EE-499)", "node", ["packages/statechart/src/conformance-features-test.ts"]],
   ["every flat kind follows its table on the statechart machine, in every state, on every event and under every answer of its guards (EE-499)", "node", ["packages/naive/src/engine/kinds/flat-on-macrostep-test.ts"]],

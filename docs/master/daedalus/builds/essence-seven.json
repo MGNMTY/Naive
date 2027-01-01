@@ -1,0 +1,108 @@
+{
+  "id": "essence-seven",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-31-essence-seven",
+  "decisions": [
+    "EE-727",
+    "EE-788",
+    "EE-798"
+  ],
+  "no_design": "The shape is the one EE-727 settled and a build's things already have: a thing with states, a checklist for each, and the state worked out on every read by packages/statechart/src/alpha.ts. New are the standard's words for seven more things and the file that answers them.",
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "The standard's own words",
+        "where": "OMG Essence 1.2, formal/18-10-02, clause 8, Tables 8.2 to 8.8",
+        "outcome": "Used. The state descriptions and checklist items stand word for word."
+      },
+      {
+        "name": "SematAcc",
+        "where": "its repository on GitHub, read 2026-12-28",
+        "outcome": "Not used. It is a Meteor application from 2013 that holds alphas and their states only."
+      },
+      {
+        "name": "The alpha engine of this repository",
+        "where": "packages/statechart/src/alpha.ts",
+        "outcome": "Used as it is."
+      }
+    ],
+    "decided": "both",
+    "decided_by": "EE-798"
+  },
+  "outside": [],
+  "constraints": [
+    "Telling where the system stands refuses nothing.",
+    "No state is stored."
+  ],
+  "outcomes": [
+    "One command prints the state of each of the seven things for Daedalus and what is in the way of its next one.",
+    "The health run prints the same."
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts",
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-788",
+        "case": "every state description and checklist item of the seven main things is the standard's, word for word",
+        "test": "packages/daedalus/src/essence/the-kernel-test.ts"
+      },
+      {
+        "source": "EE-798",
+        "case": "a thing is in the last state whose every item is answered, and goes back when a sentence an answer rests on is gone",
+        "test": "packages/daedalus/src/essence/seven-test.ts"
+      },
+      {
+        "source": "EE-798",
+        "case": "an item with no answer, with one that shows nothing, or with one that says what is missing counts as not there",
+        "test": "packages/daedalus/src/essence/seven-test.ts"
+      },
+      {
+        "source": "EE-798",
+        "case": "what a stakeholder agrees to needs the message in which they said it, and a page is not enough",
+        "test": "packages/daedalus/src/essence/seven-test.ts"
+      },
+      {
+        "source": "EE-798",
+        "case": "every item only a person can say is one of the standard's own",
+        "test": "packages/daedalus/src/essence/seven-test.ts"
+      },
+      {
+        "source": "EE-798",
+        "case": "an answer to an item the standard does not have, or a second answer to one, is refused",
+        "test": "packages/daedalus/src/essence/seven-test.ts"
+      },
+      {
+        "source": "EE-798",
+        "case": "a repository that has not answered is told nothing",
+        "test": "packages/daedalus/src/essence/seven-test.ts"
+      },
+      {
+        "source": "EE-798",
+        "case": "Daedalus's own answers can be read, and what stands in the way of a state is named",
+        "test": "packages/daedalus/src/essence/seven-test.ts"
+      },
+      {
+        "source": "EE-798",
+        "case": "the health run's telling says where the whole system stands, also when GitHub does not answer, and the command prints every item",
+        "test": "packages/daedalus/src/essence/seven-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/essence/the-kernel-test.ts",
+      "packages/daedalus/src/essence/seven-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/src/essence/the-kernel-test.ts",
+      "packages/daedalus/src/essence/seven-test.ts"
+    ],
+    "agreed_by": "EE-798"
+  }
+}
