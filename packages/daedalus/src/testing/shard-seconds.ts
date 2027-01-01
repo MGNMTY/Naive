@@ -539,6 +539,7 @@ export const SHARD_SECONDS = {
     "a name someone outside sends finds a business inside the workspace only, and a word every object carries is no verb of the API (EE-732, EE-795)": 3,
     "the scan of our own code: each of its rules marks every fault made for it with the real Opengrep and leaves sound code alone, and each of the standard's 135 patterns is held, can't occur or is owed (EE-732, EE-795)": 12,
     "the code holds none of the weaknesses our own rules look for beyond the listed places a check makes safe, a list that only shrinks (EE-795)": 40,
+    "ESLint's errors are findings of Daedalus, each with its file, line and rule: a file ESLint can't read is one too, a warning and an excused line are none, and an ESLint that can't run is no pass (EE-730, EE-735)": 12,
     "the scan of the code we build: what a scanner reports becomes a finding with its file and line and never the key, a scan that did not finish is no pass, and only a scanner with the pinned checksum starts (EE-729, EE-794)": 12,
     "no password or key stands in our own files beyond the listed made-up ones, a list that only shrinks (EE-729, EE-794)": 10,
     "the preflight looks for keys in a change to documents alone, which starts no test, and leaves every other change to the scan among the tests (EE-729, EE-794)": 12,

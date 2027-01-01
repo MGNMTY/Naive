@@ -277,6 +277,7 @@
     "sarif-located-findings",
     "sarif-direct-producer",
     "sarif-schema-check",
+    "eslint-findings",
     "scan-our-own-code",
     "assurance-claims",
     "check-all",

@@ -1,0 +1,82 @@
+{
+  "id": "2027-01-01-eslint-findings",
+  "date": "2027-01-01",
+  "about": "ESLint stops a change, and its errors reach nobody but the person who reads the run: they are no findings of Daedalus and stand in no SARIF log, though EE-730 makes SARIF the format of every finding. Question: must they? Yes, Torian chose Microsoft's formatter for it on 2026-12-28 (EE-735). Delete: no list of our own, because ESLint already has a way to excuse a line in place. Simplify: a rule like the three scans, with the same command. Accelerate: errors only, as the lint that runs today. Automate: the rule runs with every other one.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/scan/lint.ts",
+      "verdict": "add",
+      "why": "Runs the repository's ESLint and reads its log."
+    },
+    {
+      "paths": "packages/daedalus/src/scan/lint-test.ts",
+      "verdict": "add",
+      "why": "Tests it with the real ESLint and formatter."
+    },
+    {
+      "paths": "packages/daedalus/src/scan/answer.ts",
+      "verdict": "keep",
+      "why": "A folder named from where the command stands is read as a whole path."
+    },
+    {
+      "paths": "packages/daedalus/src/scan/README.md",
+      "verdict": "keep",
+      "why": "Names the rule."
+    },
+    {
+      "paths": "packages/daedalus/README.md",
+      "verdict": "keep",
+      "why": "Names it too."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/registry.ts",
+      "verdict": "keep",
+      "why": "The rule daedalus:eslint joins."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/applies.ts",
+      "verdict": "keep",
+      "why": "A repository without ESLint and the formatter is not asked."
+    },
+    {
+      "paths": "packages/daedalus/corpus/**",
+      "verdict": "keep",
+      "why": "One clean case and two planted faults."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/shard-seconds.ts",
+      "verdict": "keep",
+      "why": "Plans the new test's time."
+    },
+    {
+      "paths": "packages/daedalus/scripts/stack-register.json",
+      "verdict": "keep",
+      "why": "One library joins."
+    },
+    {
+      "paths": "package.json",
+      "verdict": "keep",
+      "why": "The formatter at one version, held to the ESLint we use, because it asks for ESLint 8."
+    },
+    {
+      "paths": "package-lock.json",
+      "verdict": "keep",
+      "why": "The same."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the test."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/eslint-findings.json",
+      "verdict": "add",
+      "why": "The build record."
+    },
+    {
+      "paths": "docs/master/roadmap/**",
+      "verdict": "keep",
+      "why": "Every build record is listed by a roadmap item."
+    }
+  ]
+}
