@@ -1,0 +1,87 @@
+{
+  "id": "2026-12-31-build-case",
+  "date": "2026-12-31",
+  "about": "A readable assurance case for one build (EE-801). Question: what does it add to the list of items? It says what each answer rests on, who made that, when and where, and it tells what was contradicted from what was only never shown. Delete: a list of which evidence belongs to which item, because the answer shows what it read. Simplify: the shapes the rules' case has already. Accelerate: what is in the way comes first. Automate: one command works it out.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/rules/build-case.ts",
+      "verdict": "add",
+      "why": "The case of one build."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/build-case-read.ts",
+      "verdict": "add",
+      "why": "Reads who made each piece of evidence."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/build-case-test.ts",
+      "verdict": "add",
+      "why": "Holds the rules of EE-801."
+    },
+    {
+      "paths": "packages/daedalus/src/essence/build-things.ts",
+      "verdict": "keep",
+      "why": "Says from which facts each item was answered."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/assurance.ts",
+      "verdict": "keep",
+      "why": "Gains the standard's elements it lacked."
+    },
+    {
+      "paths": "packages/daedalus/scripts/essence-told.ts",
+      "verdict": "keep",
+      "why": "Reads the builds of a change for the case."
+    },
+    {
+      "paths": "packages/daedalus/scripts/essence-state.ts",
+      "verdict": "keep",
+      "why": "Prints it."
+    },
+    {
+      "paths": "packages/daedalus/src/essence/README.md",
+      "verdict": "keep",
+      "why": "Says what it is and how to run it."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/shard-seconds.ts",
+      "verdict": "keep",
+      "why": "Plans the new test's time."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the new test."
+    },
+    {
+      "paths": "docs/decisions/EE-801.json",
+      "verdict": "add",
+      "why": "The decision."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/build-case.json",
+      "verdict": "add",
+      "why": "The build record."
+    },
+    {
+      "paths": "docs/master/roadmap/**",
+      "verdict": "keep",
+      "why": "Every build record is listed by a roadmap item."
+    },
+    {
+      "paths": "docs/master/D11-build-readiness/after-ready.md",
+      "verdict": "keep",
+      "why": "Points from a build's states to its case."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/build-case.recording.md",
+      "verdict": "add",
+      "why": "The run against GitHub itself."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/README.md",
+      "verdict": "keep",
+      "why": "Names the files of the case."
+    }
+  ]
+}

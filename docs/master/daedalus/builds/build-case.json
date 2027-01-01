@@ -1,0 +1,134 @@
+{
+  "id": "build-case",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-31-build-case",
+  "decisions": [
+    "EE-728",
+    "EE-757",
+    "EE-789",
+    "EE-801"
+  ],
+  "no_design": "The shapes are the ones EE-728 and EE-757 settled in packages/daedalus/src/rules/assurance.ts, and the items are the ones EE-789 settled. New are the mapping from one to the other and the reader of who made each piece of evidence. It has no lifecycle: the case is worked out on every read.",
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "The shapes of the standard",
+        "where": "OMG SACM 2.3, formal/23-05-08, clauses 2, 7 to 9, 11 and 12",
+        "outcome": "Used. Claims, inferences with their reasoning, evidence, artifacts, resources, activities, techniques and participants are the standard's."
+      },
+      {
+        "name": "Eclipse OpenCert",
+        "where": "its project page, read 2026-12-28",
+        "outcome": "Not used. Its last release is from 2019, and the page does not name SACM."
+      },
+      {
+        "name": "The assurance case of the rules",
+        "where": "packages/daedalus/src/rules/assurance.ts",
+        "outcome": "Used and widened with the elements it lacked."
+      }
+    ],
+    "decided": "both",
+    "decided_by": "EE-801"
+  },
+  "outside": [
+    {
+      "system": "GitHub",
+      "proved_by": "packages/daedalus/src/rules/build-case.recording.md",
+      "needs": "a pull request's checks, verdicts and merge"
+    }
+  ],
+  "constraints": [
+    "The case refuses nothing.",
+    "No case is stored."
+  ],
+  "outcomes": [
+    "The state command prints a build's assurance case, as text or as the standard's elements."
+  ],
+  "already_held": [
+    {
+      "source": "EE-796",
+      "case": "the preflight says where each build of the change stands and what is in the way, after its own verdict",
+      "test": "packages/daedalus/scripts/essence-told-test.ts"
+    }
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts",
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-801",
+        "case": "a build with every fact has its main claim asserted, and one claim for each checklist item and each rule",
+        "test": "packages/daedalus/src/rules/build-case-test.ts"
+      },
+      {
+        "source": "EE-801",
+        "case": "the evidence for an item is what its answer was read from, and nothing else",
+        "test": "packages/daedalus/src/rules/build-case-test.ts"
+      },
+      {
+        "source": "EE-801",
+        "case": "an item nothing shows needs support and cites nothing, and the claims above it need support too",
+        "test": "packages/daedalus/src/rules/build-case-test.ts"
+      },
+      {
+        "source": "EE-801",
+        "case": "a run that failed, a fault git shows and a reviewer who said no each defeat their item, and the main claim with it",
+        "test": "packages/daedalus/src/rules/build-case-test.ts"
+      },
+      {
+        "source": "EE-801",
+        "case": "a check that has not run defeats nothing, and a gate after the first that fails is not judged",
+        "test": "packages/daedalus/src/rules/build-case-test.ts"
+      },
+      {
+        "source": "EE-801",
+        "case": "an item the build was planned too early to be asked is assumed, and what rests on it needs support and is never asserted",
+        "test": "packages/daedalus/src/rules/build-case-test.ts"
+      },
+      {
+        "source": "EE-801",
+        "case": "a rule whose test is not there needs support, whatever the tests say",
+        "test": "packages/daedalus/src/rules/build-case-test.ts"
+      },
+      {
+        "source": "EE-801",
+        "case": "each identifier is there once, every link points at something the case holds, and an inference says why (SACM 8.2, 11.12, 11.13)",
+        "test": "packages/daedalus/src/rules/build-case-test.ts"
+      },
+      {
+        "source": "EE-801",
+        "case": "a person reads what is in the way first, the evidence with its maker, and every claim when they ask for all",
+        "test": "packages/daedalus/src/rules/build-case-test.ts"
+      },
+      {
+        "source": "EE-801",
+        "case": "without a pull request the command says what git shows, and no claim rests on a run nobody read",
+        "test": "packages/daedalus/src/rules/build-case-test.ts"
+      },
+      {
+        "source": "EE-801",
+        "case": "with one it says who ran each check, when, and where it is read, and the last run of a check is the one that counts",
+        "test": "packages/daedalus/src/rules/build-case-test.ts"
+      },
+      {
+        "source": "EE-801",
+        "case": "the case itself is printed on request, as the standard's elements",
+        "test": "packages/daedalus/src/rules/build-case-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/rules/build-case-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/src/rules/build-case-test.ts"
+    ],
+    "agreed_by": "EE-801"
+  }
+}
