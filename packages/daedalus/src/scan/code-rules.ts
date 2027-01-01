@@ -24,8 +24,8 @@ interface Said {
 }
 /** A value from outside that arrives at `into`, unless it went through one of `safe`. */
 interface Followed extends Said { readonly into: readonly Match[]; readonly safe?: readonly string[] }
-/** Code that is a finding wherever it stands. */
-interface Seen extends Said { readonly written: readonly string[] }
+/** Code that is a finding wherever it stands. A shape beside a plain pattern is one that names a metavariable of the match. */
+interface Seen extends Said { readonly written: readonly (string | Match)[] }
 export type CodeRule = Followed | Seen;
 
 const any = (...patterns: readonly string[]): Match => ({ "pattern-either": patterns.map((pattern) => ({ pattern })) });
@@ -49,6 +49,7 @@ export const WORTH_READING = new RegExp([
   `\\b(req|request)\\b\\s*[?!]?\\.\\s*(${PARTS}|on)\\b`, "\\}\\s*=\\s*(await\\s+)?(req|request)\\b", "\\b(IncomingMessage|NextRequest|Request)\\b",
   "\\b(noent|replaceEntities|resolveExternalEntities|dtdload|password|createHmac|createCipheriv)\\b", "\\.sign\\(",
   "\\bnew Buffer\\b", "url\\.parse\\(", "\\bcreateDecipher\\b", "\\bcreateCipher\\b", "\\bpunycode\\b", "[\"']request[\"']",
+  "\\bmode\\s*:", "\\bopenSync\\(",
 ].join("|"));
 
 const FILE_CALLS = "(\\w+\\.)*(readFile|readFileSync|writeFile|writeFileSync|appendFile|appendFileSync|open|openSync|createReadStream|createWriteStream|rm|rmSync|unlink|unlinkSync|rmdir|rmdirSync|mkdir|mkdirSync|readdir|readdirSync|copyFile|copyFileSync|rename|renameSync|readText|writeText|readBytes|sendFile)";
@@ -147,6 +148,19 @@ export const CODE_RULES: readonly CodeRule[] = [
       "require(\"punycode\")", "require(\"node:punycode\")", "import $X from \"request\"", "require(\"request\")",
     ],
   },
+  {
+    id: "wide-file-mode", holds: [100],
+    says: "a file is made with permissions that let another account write it. Make secrets 0o600",
+    written: [
+      { patterns: [
+        { "pattern-either": ["$FS.writeFile($P, $D, { ..., mode: $M, ... })", "writeFile($P, $D, { ..., mode: $M, ... })",
+          "$FS.writeFileSync($P, $D, { ..., mode: $M, ... })", "writeFileSync($P, $D, { ..., mode: $M, ... })",
+          "$FS.openSync($P, $FL, $M)", "openSync($P, $FL, $M)", "$FS.open($P, $FL, $M, ...)", "open($P, $FL, $M, ...)"].map((pattern) => ({ pattern })) },
+        { "metavariable-regex": { metavariable: "$M", regex: "^(0o?[0-7][2367][0-7]|0o?[0-7][0-7][2367]|438|511)$" } },
+        { "focus-metavariable": "$M" },
+      ] },
+    ],
+  },
 ];
 
 /** The rules as Opengrep reads them. Pure. */
@@ -155,6 +169,6 @@ export const config = (rules: readonly CodeRule[] = CODE_RULES): string => JSON.
     id: r.id, languages: ["typescript", "javascript"], severity: "ERROR", message: r.says,
     ...("into" in r
       ? { mode: "taint", options: { taint_intrafile: true }, "pattern-sources": SOURCES, "pattern-sinks": r.into, ...(r.safe === undefined ? {} : { "pattern-sanitizers": r.safe.map((pattern) => ({ pattern })) }) }
-      : { "pattern-either": r.written.map((pattern) => ({ pattern })) }),
+      : { "pattern-either": r.written.map((written) => (typeof written === "string" ? { pattern: written } : written)) }),
   })),
 });
