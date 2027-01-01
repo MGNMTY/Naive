@@ -45,6 +45,10 @@ const EXAMPLES: Readonly<Record<string, { readonly refused: readonly string[]; r
     refused: ["export const a = (req: X) => xpath.select(`//user[name='${req.query.name}']`, doc);"],
     allowed: ["export const a = (req: X) => xpath.select(\"//user\", req.body);"],
   },
+  "directory-from-outside": {
+    refused: ["export const a = (req: X) => client.search(req.query.base);", "export const a = (req: X) => client.bind(req.body.dn, process.env.LDAP_PW);", "export const a = (req: X) => ldap.search(req.body.base);"],
+    allowed: ["export const a = (req: X) => [client.search(\"dc=naive,dc=org\"), req.body];", "export const a = (req: X) => client.bind(encodeURIComponent(req.body.dn), process.env.LDAP_PW);", "export const a = (req: X) => route.search(req.body.base);"],
+  },
   "page-from-outside": {
     refused: ["export const a = (req: X, res: Y) => res.end(`<p>${req.query.name}</p>`);", "export const a = (request: Request) => new Response(\"<p>\" + request.url);", "export const a = (req: X) => { box.innerHTML = req.body.text; };", "export const a = (req: X) => ({ __html: req.body.text });"],
     allowed: ["export const a = (req: X, res: Y) => res.end(JSON.stringify(req.body));", "export const a = (req: X, res: Y) => res.end(`<p>${escapeHtml(req.query.name)}</p>`);"],
