@@ -422,6 +422,16 @@
       "decision": "EE-735"
     },
     {
+      "name": "@microsoft/eslint-formatter-sarif",
+      "kind": "library",
+      "version": "3.1.0",
+      "purpose": "Microsoft's formatter, through which ESLint writes its findings as SARIF 2.1.0. packages/daedalus/src/scan/lint.ts runs it, and packages/daedalus/src/rules/applies.ts asks whether it is installed. MIT licence. It asks for ESLint 8, so package.json holds it to the ESLint we use.",
+      "view": "none",
+      "standard": null,
+      "status": "adopted",
+      "decision": "EE-735"
+    },
+    {
       "name": "@microsoft/sarif-multitool",
       "kind": "tool",
       "version": "5.10.0",

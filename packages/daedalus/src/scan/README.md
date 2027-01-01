@@ -4,7 +4,7 @@ Up: [daedalus](../../README.md)
 
 ## What this is
 
-The scans that look for security weaknesses in the code Daedalus builds (EE-729), with the free scanners Torian chose (EE-794). Each scan is a rule of [the registry](../rules/README.md), so it runs in any repository that installs Daedalus, and each place it finds is a result of its own in the SARIF log (EE-730).
+The scans that look for security weaknesses in the code Daedalus builds (EE-729), with the free scanners Torian chose (EE-794), and one that asks the repository's own ESLint (EE-735). Each scan is a rule of [the registry](../rules/README.md), so it runs in any repository that installs Daedalus, and each place it finds is a result of its own in the SARIF log (EE-730).
 
 ```mermaid
 flowchart LR
@@ -24,6 +24,7 @@ flowchart LR
 | [`known-secrets.json`](./known-secrets.json) | The made-up keys of tests and examples, each with why it is no key. It may only shrink (EE-409) |
 | [`packages.ts`](./packages.ts) | The rule `daedalus:scan-packages`: OSV-Scanner compares the packages in the lock files of npm, pnpm, yarn and bun with the public list at osv.dev. It reports and stops nothing, because a weakness made public today would otherwise stop every change |
 | [`code.ts`](./code.ts) | The rule `daedalus:scan-code` (EE-795): Opengrep reads our own code by our own rules, and a weakness stops the change. It follows a value inside one file, not into another |
+| [`lint.ts`](./lint.ts) | The rule `daedalus:eslint` (EE-735): the repository's own ESLint reads its code by its own rules and writes SARIF through Microsoft's formatter. An error is a finding with its file, line and rule. So is a file ESLint can't read, which the formatter puts among the notices of the run. Warnings, and lines the code excuses in place, are left out |
 | [`code-rules.ts`](./code-rules.ts) | The fifteen rules. Most follow what a web request sends in to a place where it can do harm: a file, a query, a page, a command |
 | [`code-patterns.ts`](./code-patterns.ts), [`patterns-owed.json`](./patterns-owed.json) | The 135 detection patterns of the quality measures (EE-732), each with the weaknesses it shows. A rule holds it, or it can't occur for a fixed reason, or it is owed. What is owed may only shrink |
 | [`known-weaknesses.json`](./known-weaknesses.json) | The places a rule marks though a check of ours makes them safe, each with that check. It may only shrink |
@@ -37,6 +38,8 @@ flowchart LR
 - `node packages/daedalus/src/scan/secrets.ts [--root <folder>] [--fix] [--findings]`: prints each place by file, line and kind, and never the key. `--fix` lowers the list and never adds to it. `node test.ts` runs it on this repository.
 - `node packages/daedalus/src/scan/code.ts [--root <folder>] [--fix] [--findings]`: prints each weakness by file and line, with what to do. `node test.ts` runs it on this repository.
 - `node packages/daedalus/src/scan/packages.ts [--root <folder>] [--findings]`: prints each known weakness with its lock file. The names and versions of the packages go to osv.dev, and nothing else does.
+- `node packages/daedalus/src/scan/lint.ts [--root <folder>] [--findings]`: prints each error ESLint finds by the repository's own rules, with its file, line and rule. A repository that did not install ESLint and `@microsoft/eslint-formatter-sarif` is not asked.
+- `node packages/daedalus/src/scan/lint-test.ts` tests that with the real ESLint and formatter; `node test.ts` runs it.
 - `node packages/daedalus/src/scan/scan-test.ts` tests the scans for keys and packages with stand-in scanners; `node test.ts` runs it. The cases `seed-scan-code.json`, `seed-scan-secrets.json` and `seed-scan-packages.json` in [`corpus/cases/`](../../corpus/cases/) run the real scanners on a clean repository and on a planted fault.
 - `node packages/daedalus/src/scan/code-test.ts` tries every rule with the real Opengrep, on code it must refuse and code it must leave alone.
 - To add a rule: write it in `code-rules.ts` with the numbers of the patterns it holds, take those numbers off `patterns-owed.json`, and add its examples to `code-test.ts`.
@@ -45,4 +48,4 @@ flowchart LR
 ## How it connects
 
 - Called by: [the rule registry](../rules/README.md), [the canary](../testing/README.md) and the root test runner.
-- Calls: Gitleaks, OSV-Scanner and Opengrep, each downloaded on first use to `~/.cache/naive`.
+- Calls: Gitleaks, OSV-Scanner and Opengrep, each downloaded on first use to `~/.cache/naive`, and the ESLint the repository installed.

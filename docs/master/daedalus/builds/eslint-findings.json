@@ -70,7 +70,7 @@
     "acceptance": [
       "packages/daedalus/src/scan/lint-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "b0826530cfafdc0a9c15bdcb378ec833aab5e408",
     "frozen": [
       "packages/daedalus/src/scan/lint-test.ts"
     ],

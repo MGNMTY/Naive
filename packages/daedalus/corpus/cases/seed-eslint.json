@@ -1,0 +1,61 @@
+[
+  {
+    "id": "eslint-hold",
+    "check": "daedalus:eslint",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "The repository sets one rule, and its one file keeps it.",
+    "edits": [
+      {
+        "write": "eslint.config.mjs",
+        "text": "export default [{ ignores: [\"**/*\", \"!canary.js\"] }, { rules: { \"no-debugger\": \"error\" } }];\n"
+      },
+      {
+        "write": "canary.js",
+        "text": "export const a = 1;\n"
+      }
+    ],
+    "expect": "pass"
+  },
+  {
+    "id": "eslint-an-error",
+    "check": "daedalus:eslint",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "The one file breaks the rule.",
+    "edits": [
+      {
+        "write": "eslint.config.mjs",
+        "text": "export default [{ ignores: [\"**/*\", \"!canary.js\"] }, { rules: { \"no-debugger\": \"error\" } }];\n"
+      },
+      {
+        "write": "canary.js",
+        "text": "debugger;\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "canary.js:1: Unexpected 'debugger' statement. (no-debugger)"
+  },
+  {
+    "id": "eslint-a-file-it-cannot-read",
+    "check": "daedalus:eslint",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "The one file is no JavaScript, which the formatter puts among the notices of the run.",
+    "edits": [
+      {
+        "write": "eslint.config.mjs",
+        "text": "export default [{ ignores: [\"**/*\", \"!canary.js\"] }, { rules: { \"no-debugger\": \"error\" } }];\n"
+      },
+      {
+        "write": "canary.js",
+        "text": "const a = ;\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "canary.js:1: Parsing error: Unexpected token ;"
+  }
+]

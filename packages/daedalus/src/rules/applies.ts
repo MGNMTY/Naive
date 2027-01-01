@@ -24,6 +24,7 @@ export const NEEDS: Readonly<Record<string, readonly string[]>> = {
   "daedalus:design-grid": [],
   "daedalus:docs-claims": ["doc-claims.lock.json"],
   "daedalus:done": [own("src/done/open.json")],
+  "daedalus:eslint": ["node_modules/eslint", "node_modules/@microsoft/eslint-formatter-sarif"],
   "daedalus:gap-table": [VIEWS],
   "daedalus:generated-blocks": ["daedalus.manifest.json"],
   "daedalus:groundwork": [],
