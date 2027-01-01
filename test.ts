@@ -52,7 +52,7 @@ export const daedalus: Readonly<Record<"placement" | "deletions" | "canary" | "v
   placement: kitRun("placement", kit, pin, root),
   deletions: kitRun("deletions", kit, pin, root),
   canary: kitRun("canary", kit, pin, root),
-  verdict: kitRun("verdict", kit, pin, root),
+  verdict: kitRun("verdict", kit, pin, root, process.env["GITHUB_EVENT_NAME"]),
 };
 
 /** A step: its name, the command and its arguments, and, for a generated file, whether the output matches the committed copy. */
@@ -1314,7 +1314,7 @@ if (branchCanaryRuns(daedalus.canary, process.env["DAEDALUS_BRANCH_CANARY"] === 
 
 // The last release's rules about a repository, on a change to the kit (EE-797). The changed rules have their own steps above, so one that was loosened
 // by mistake is refused here. It is one step because some of its rules write in the working tree, and it runs whatever a plan holds:
-// the plan is made where no released kit is at hand.
+// the plan is made where no released kit is at hand. The merge queue leaves it out (kit.ts says why).
 if (verdictRuns(daedalus.verdict, process.env["DAEDALUS_BRANCH_CANARY"] === "true")) steps.push([VERDICT_STEP, "node", daedalus.verdict.argv]);
 
 // Generated files: the committed copy must equal a fresh render.

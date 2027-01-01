@@ -76,7 +76,7 @@ flowchart TB
 
 ### The pin, and why the readiness rule waits
 
-A real use must come from the release a consumer's pin names, so the rule can say nothing about a check that runs from the branch under test. `daedalus.manifest.json` pins 0.3.10, and `kitRun` answers `from: "release"` for the placement, deletions and canary checks ([EE-444](../../../decisions/EE-444.json)). The kit fix and the release the rule waited for are there. What it still waits for is the use record, so the ladder's honest answer stays that nothing is proven.
+A real use must come from the release a consumer's pin names, so the rule can say nothing about a check that runs from the branch under test. `daedalus.manifest.json` pins 0.3.11, and `kitRun` answers `from: "release"` for the placement, deletions and canary checks ([EE-444](../../../decisions/EE-444.json)). The kit fix and the release the rule waited for are there. What it still waits for is the use record, so the ladder's honest answer stays that nothing is proven.
 
 ## Black box: the provided and required face of each aspect
 

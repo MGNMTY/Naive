@@ -81,13 +81,17 @@ export function atLeast(version: string, floor: string): boolean {
   return true;
 }
 
-/** One check's run: from the kit checkout at `kit` when the pin names a release that may judge this repository, from the branch otherwise. `verdictRuns` leaves the verdict out then. Pure. */
-export function kitRun(check: KitCheck, kit: string | null, version: string | null, root: string): KitRun {
+/**
+ * One check's run: from the kit checkout at `kit` when the pin names a release that may judge this repository, from the branch otherwise. `verdictRuns` leaves the verdict out then.
+ * The merge queue (`event`) gets no verdict: it squashes a pull request, so the skeleton commits that the release's preflight looks for are gone there. The release judged the same change on its pull request. Pure.
+ */
+export function kitRun(check: KitCheck, kit: string | null, version: string | null, root: string, event?: string): KitRun {
   const rule = CHECKS[check], instead = check === "verdict" ? "no release judges this change" : `${check} runs from the branch under test`;
   const why =
     kit === null ? `no kit checkout: DAEDALUS_KIT names none, so ${instead}`
     : version === null ? `company/daedalus.json pins no release yet, so ${instead}`
     : !atLeast(version, rule.since) ? `the pin is ${version} and ${check} needs ${rule.since}: ${rule.why}`
+    : check === "verdict" && event === "merge_group" ? "the merge queue squashes a pull request, and the release judged it before"
     : "";
   const base = why === "" ? `${kit!.replace(/\/+$/, "")}/` : "";
   return { check, from: why === "" ? "release" : "branch", why, argv: [`${base}${rule.script}`, ...rule.argv, "--root", root] };
