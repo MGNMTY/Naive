@@ -560,6 +560,8 @@ export const SHARD_SECONDS = {
     "the reviewer stops a change only for a fault it can name that no other check covers (EE-777)": 1,
     "the preflight on a merge group: a squash is the pull request whole when main gained something beside its change, and no proof when it is not exactly what git makes of the two (EE-339)": 2,
     "the preflight's install: no package runs a script of its own, and the SARIF validator can still be started (EE-735, EE-339)": 1,
+    "the quick check runs the placement step for a new folder that holds only a README, and names the command that builds the Lean proofs (EE-763)": 2,
+    "the Lean proofs before a push: built from the checkout's files when one changed, and a missing lake or a proof that does not build stops the push (EE-763)": 4,
     "the build kit clears nobody else's worktree: a case, and a look into a commit, leave a worktree that another runner is halfway through adding (EE-359)": 2,
     "the build kit's canary starts none of git's own housekeeping: a case's commit leaves a worktree another case is halfway through adding (EE-359)": 2,
     "git's own housekeeping: whether this machine's git removes a half-made worktree when a commit starts it, and that maintenance.auto=false keeps the worktree (EE-359)": 1,

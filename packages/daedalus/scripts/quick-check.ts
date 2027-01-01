@@ -23,7 +23,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { FILE, readsOf, REF, selects, type ReadsMap } from "../src/testing/step-reads-map.ts";
-import { cheap, exclusive, run, shardsFor, steps, type Step } from "../../../test.ts";
+import { cheap, daedalus, exclusive, run, shardsFor, steps, type Step } from "../../../test.ts";
 import { failedLines } from "./failed-lines.ts";
 
 const root = join(dirname(new URL(import.meta.url).pathname), "../../..");
@@ -164,6 +164,9 @@ for (const f of changed) if (code(f) && under(f, ...effectScope)) {
 // The scan for keys names no path either: any file may hold a key (EE-729).
 if (changed.length > 0) for (const step of steps) if (step[2][0] === "packages/daedalus/src/scan/secrets.ts") add(step);
 
+// Nor does the placement check: a new folder with a README owes a place in its registry, whatever it is called.
+if (changed.length > 0) for (const step of steps) if (step[2] === daedalus.placement.argv) add(step);
+
 // A test that lists every checker in its folder fails when one is added, renamed or removed, yet names no new file:
 // the EE-095 bypass guard's registry, naive check's list and the rule map (CI caught this on 2026-12-15). Such a step's
 // script lists a folder and picks the files whose names start with check-, and the bypass guard also lists gates.
@@ -266,9 +269,8 @@ if (siteChanged.length) {
   if (siteChanged.some((f) => !tests.has(f) && !under(f, "company/site/pr-review", "company/site/verification") && !/\.md$/.test(f) || under(f, "company/site/content"))) add(["site: build (npm run build)", "npm", ["run", "build", "--silent"]], site);
 }
 
-// The Lean proofs build with lake when it is installed; CI's lean job builds them otherwise.
-const leanChanged = changed.some((f) => under(f, "packages/naive/lean"));
-if (leanChanged && spawnSync("lake", ["--version"]).status === 0) add(["lean: lake build", "lake", ["build"]], join(root, "packages/naive/lean"));
+// The Lean proofs are no step here: they need lake and Mathlib's build cache, so the push command builds them.
+const leanNote = changed.some((f) => under(f, "packages/naive/lean", ".github/workflows/lean.yml")) ? "lean: not built here; node packages/daedalus/scripts/lean-proofs.ts builds the proofs, and the push command runs it" : null;
 
 // Changed code that no step names: said, so the author can decide.
 const covered = (f: string) => plan.some(({ step, cwd }) => step[2].some((a) => (cwd === site ? `company/site/${a}` : a) === f) || (code(f) && names(cwd === site ? `company/site/${step[2][0]}` : step[2][0], f)));
@@ -294,7 +296,7 @@ if (planOnly) {
 }
 // The run's order, which --list prints and the run below follows. A step in test.ts's `exclusive` runs alone here as it
 // does there: that set is the one list of them. The site build writes files other site steps read, so it runs alone, last.
-const isBuild = (name: string) => name.startsWith("site: build") || name.startsWith("lean:");
+const isBuild = (name: string) => name.startsWith("site: build");
 const together = plan.filter(({ name, cwd }) => !isBuild(name) && !(cwd === root && exclusive.has(name)));
 const alone = [...plan.filter(({ name, cwd }) => cwd === root && exclusive.has(name)), ...plan.filter(({ name }) => isBuild(name))];
 if (listOnly) {
@@ -302,7 +304,7 @@ if (listOnly) {
   if (alone.length) console.log("alone, after the others:");
   for (const { name } of alone) console.log(`  ${name}`);
   if (unnamed.length) console.log(`no test names: ${unnamed.join(", ")}`);
-  if (leanChanged && !plan.some(({ name }) => name.startsWith("lean"))) console.log("lean: lake is not installed here; CI's lean job builds the proofs");
+  if (leanNote !== null) console.log(leanNote);
   await printed();
   process.exit(0);
 }
@@ -332,7 +334,7 @@ await runAll(together, workers);
 await runAll(alone, 1);
 
 if (unnamed.length) console.log(`\nno test names: ${unnamed.join(", ")}`);
-if (leanChanged && !plan.some(({ name }) => name.startsWith("lean"))) console.log("lean: lake is not installed here; CI's lean job builds the proofs");
+if (leanNote !== null) console.log(leanNote);
 const owed = spawnSync("node", ["packages/daedalus/src/checks/check-docs-claims.ts", "--readmes"], { cwd: root, input: changed.join("\n"), encoding: "utf8" }).stdout?.trim();
 if (owed) console.log(`\nREADMEs next to changed code that this change does not update (docs-required asks for them or a "No docs change:" line):\n${owed}`);
 console.log(failed ? `\n${failed} failing` : "\nall passing");

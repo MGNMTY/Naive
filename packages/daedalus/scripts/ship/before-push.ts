@@ -101,6 +101,8 @@ export const GATES: readonly Gate[] = [
   { name: "documents beside the code", settles: "docs-required", live: true, command: (c) => node(SELF, "docs-required", "--body", c.body, "--base", c.base) },
   { name: "the quick check", settles: "test", live: false, evidence: "quick-check", command: (c) => node("packages/daedalus/scripts/quick-check.ts", "--base", c.base, "--body", c.body, ...(c.since ? ["--among", ...c.since] : [])) },
   { name: "short steps that read what changed", settles: "test", live: false, command: (c) => (c.docsOnly || c.since ? null : node(SELF, "also-read", "--base", c.base)) },
+  // The script reads which files changed, and passes at once when none is a file Lean's build reads.
+  { name: "the Lean proofs", settles: "test", live: false, command: (c) => node("packages/daedalus/scripts/lean-proofs.ts", "--base", c.base) },
   { name: "what is not built has an owner", settles: "test", live: false, evidence: "not-built", command: () => node("packages/daedalus/src/checks/check-not-built.ts") },
   { name: "what the documents claim", settles: "test", live: false, evidence: "docs-claims", command: () => node("packages/daedalus/src/checks/check-docs-claims.ts") },
   docsJob("which files are documents", "packages/daedalus/scripts/ci-paths-test.ts"),

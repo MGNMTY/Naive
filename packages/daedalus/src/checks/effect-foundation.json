@@ -6,7 +6,7 @@
     "packages/daedalus/scripts/graph-lean.ts": { "fs-sync": 2 },
     "packages/daedalus/scripts/layer-rules.ts": { "fs-sync": 5, "throw-error": 3 },
     "packages/daedalus/scripts/md-reflow.ts": { "fs-sync": 5, "spawn-sync": 1 },
-    "packages/daedalus/scripts/quick-check.ts": { "fs-sync": 2, "async-fn": 2, "spawn-sync": 3 },
+    "packages/daedalus/scripts/quick-check.ts": { "fs-sync": 2, "async-fn": 2, "spawn-sync": 2 },
     "packages/daedalus/scripts/stack-rules.ts": { "fs-sync": 4, "throw-error": 10 },
     "packages/daedalus/scripts/to-ts.ts": { "fs-sync": 3, "throw-error": 3, "spawn-sync": 2 },
     "packages/daedalus/scripts/vendored.ts": { "fs-sync": 2 },
