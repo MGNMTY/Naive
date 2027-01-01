@@ -1,0 +1,32 @@
+{
+  "id": "2027-01-01-weak-packages",
+  "date": "2027-01-01",
+  "about": "The last three outside packages with a published weakness (EE-794). Question: do we need them? katex comes with the site's nextra and mermaid, minimatch and cross-spawn with tools we run. Delete: nothing, each is asked for by a package we use. Simplify: two overrides and no fork. Accelerate: take the repaired versions now, and drop each override once its parents ask for them. Automate: the scan names a weak package by itself.",
+  "lines": [
+    {
+      "paths": "docs/master/daedalus/builds/weak-packages-last.json",
+      "verdict": "add",
+      "why": "The build record."
+    },
+    {
+      "paths": "package-lock.json",
+      "verdict": "keep",
+      "why": "typescript-eslint moves to the release that asks for the repaired minimatch."
+    },
+    {
+      "paths": "company/site/package.json",
+      "verdict": "keep",
+      "why": "Overrides katex and minimatch, because the packages that ask for them don't accept the repaired versions yet."
+    },
+    {
+      "paths": "company/site/package-lock.json",
+      "verdict": "keep",
+      "why": "Holds the repaired versions by their digest."
+    },
+    {
+      "paths": "docs/master/roadmap/**",
+      "verdict": "keep",
+      "why": "Every build record is listed by a roadmap item."
+    }
+  ]
+}
