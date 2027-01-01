@@ -262,6 +262,7 @@
     "document-sources-unread",
     "slow-steps-ask-once",
     "ten-machines",
+    "canary-keeps-worktrees",
     "lesson-as-issue",
     "scan-secrets-and-packages",
     "keys-in-documents",
