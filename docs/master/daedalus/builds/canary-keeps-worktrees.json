@@ -51,7 +51,7 @@
     "acceptance": [
       "packages/daedalus/src/testing/worktree-list-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "5e4ff89450c9a87d67a86833d5b030dbe3d4acd7",
     "frozen": [
       "packages/daedalus/src/testing/worktree-list-test.ts"
     ],
