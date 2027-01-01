@@ -24,7 +24,7 @@ flowchart LR
 | [`known-secrets.json`](./known-secrets.json) | The made-up keys of tests and examples, each with why it is no key. It may only shrink (EE-409) |
 | [`packages.ts`](./packages.ts) | The rule `daedalus:scan-packages`: OSV-Scanner compares the packages in the lock files of npm, pnpm, yarn and bun with the public list at osv.dev. It reports and stops nothing, because a weakness made public today would otherwise stop every change |
 | [`code.ts`](./code.ts) | The rule `daedalus:scan-code` (EE-795): Opengrep reads our own code by our own rules, and a weakness stops the change. It follows a value inside one file, not into another |
-| [`code-rules.ts`](./code-rules.ts) | The thirteen rules. Most follow what a web request sends in to a place where it can do harm: a file, a query, a page, a command |
+| [`code-rules.ts`](./code-rules.ts) | The fourteen rules. Most follow what a web request sends in to a place where it can do harm: a file, a query, a page, a command |
 | [`code-patterns.ts`](./code-patterns.ts), [`patterns-owed.json`](./patterns-owed.json) | The 135 detection patterns of the quality measures (EE-732), each with the weaknesses it shows. A rule holds it, or it can't occur for a fixed reason, or it is owed. What is owed may only shrink |
 | [`known-weaknesses.json`](./known-weaknesses.json) | The places a rule marks though a check of ours makes them safe, each with that check. It may only shrink |
 | [`known.ts`](./known.ts) | The list a scan starts with, read and lowered the same way for both |
