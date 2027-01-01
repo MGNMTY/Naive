@@ -11,6 +11,7 @@ export type Match =
   | { readonly pattern: string }
   | { readonly "pattern-either": readonly Match[] }
   | { readonly "pattern-inside": string }
+  | { readonly "pattern-not-regex": string }
   | { readonly "metavariable-regex": { readonly metavariable: string; readonly regex: string } }
   | { readonly "focus-metavariable": string }
   | { readonly patterns: readonly Match[] };
@@ -50,6 +51,7 @@ export const WORTH_READING = new RegExp([
   "\\b(noent|replaceEntities|resolveExternalEntities|dtdload|password|createHmac|createCipheriv)\\b", "\\.sign\\(",
   "\\bnew Buffer\\b", "url\\.parse\\(", "\\bcreateDecipher\\b", "\\bcreateCipher\\b", "\\bpunycode\\b", "[\"']request[\"']",
   "\\bmode\\s*:", "\\bopenSync\\(",
+  "while\\s*\\(\\s*true\\s*\\)",
 ].join("|"));
 
 const FILE_CALLS = "(\\w+\\.)*(readFile|readFileSync|writeFile|writeFileSync|appendFile|appendFileSync|open|openSync|createReadStream|createWriteStream|rm|rmSync|unlink|unlinkSync|rmdir|rmdirSync|mkdir|mkdirSync|readdir|readdirSync|copyFile|copyFileSync|rename|renameSync|readText|writeText|readBytes|sendFile)";
@@ -158,6 +160,16 @@ export const CODE_RULES: readonly CodeRule[] = [
           "$FS.openSync($P, $FL, $M)", "openSync($P, $FL, $M)", "$FS.open($P, $FL, $M, ...)", "open($P, $FL, $M, ...)"].map((pattern) => ({ pattern })) },
         { "metavariable-regex": { metavariable: "$M", regex: "^(0o?[0-7][2367][0-7]|0o?[0-7][0-7][2367]|438|511)$" } },
         { "focus-metavariable": "$M" },
+      ] },
+    ],
+  },
+  {
+    id: "loop-without-exit", holds: [54],
+    says: "a `while (true)` loop has no way out of its span, so its body is stuck repeating forever. Return from it, or break",
+    written: [
+      { patterns: [
+        { pattern: "while (true) { ... }" },
+        { "pattern-not-regex": "\\b(return|break|throw)\\b" },
       ] },
     ],
   },
