@@ -11,10 +11,11 @@
 // Steps run in parallel, one worker per core (TEST_WORKERS overrides), and report in the order listed here.
 // The cheap checks run first; under CI a failure there stops the run. Steps in `exclusive` run alone, last.
 //
-// The three Daedalus checks that judge this tree come from the release company/daedalus.json pins, never from the
-// branch under test (EE-371). DAEDALUS_KIT names a checkout of that release's tag, which .github/workflows/test.yml
+// The Daedalus checks that judge this tree, placement, deletions and the canary, come from the release
+// company/daedalus.json pins, never from the branch under test (EE-371). DAEDALUS_KIT names a checkout of that release's tag, which .github/workflows/test.yml
 // adds as a worktree; packages/daedalus/src/testing/kit.ts turns the pin and that path into each step's arguments and
 // says where it came from. With no checkout, as on a laptop, each check runs from the branch and the run says so.
+// On a change to the kit that release also gives its verdict (EE-797), which is left out when it can't.
 // DAEDALUS_BRANCH_CANARY=true runs the branch's own canary beside the release's, on a change to the kit itself.
 
 import { spawn } from "node:child_process";
@@ -1306,7 +1307,7 @@ if (branchCanaryRuns(daedalus.canary, process.env["DAEDALUS_BRANCH_CANARY"] === 
   steps.push(["the branch's own canary: the kit under test runs its own corpus on this checkout, because this change touches packages/daedalus (EE-371)", "node", ["packages/daedalus/src/testing/cli.ts", "canary", "--root", root]]);
 }
 
-// The last release's rules on a change to the kit (EE-797). The changed rules have their own steps above, so one that was loosened
+// The last release's rules about a repository, on a change to the kit (EE-797). The changed rules have their own steps above, so one that was loosened
 // by mistake is refused here. It is one step because some of its rules write in the working tree, and it runs whatever a plan holds:
 // the plan is made where no released kit is at hand.
 if (verdictRuns(daedalus.verdict, process.env["DAEDALUS_BRANCH_CANARY"] === "true")) steps.push([VERDICT_STEP, "node", daedalus.verdict.argv]);

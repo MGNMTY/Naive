@@ -13,7 +13,7 @@ Who judges a change to a rule of Daedalus (EE-797). The page is [testing and rel
 
 Run one with `node packages/daedalus/scripts/tla.ts docs/master/daedalus/models/last-release design.cfg`.
 
-The model holds one rule, up to four changes to it and two releases. Two things it shows are limits of the design. A rule that became strict after the pinned release is guarded only from the next release on. While a rule is named, the release says nothing about it.
+The model holds one rule, up to four changes to it and two releases. Two things it shows are limits of the design. A rule that became strict after the pinned release is guarded only from the next release on. While a rule is named, the release says nothing about it. The rule it holds is one about a repository: the release does not run those about Daedalus's own code or about Naive's product.
 
 | Action | Code |
 |---|---|

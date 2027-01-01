@@ -1,6 +1,7 @@
 // What the last released kit says of a change to the kit itself (EE-797, docs/master/daedalus/models/last-release). A
 // change to a check is otherwise judged by the check it changed, so a rule that was loosened by mistake passes itself.
-// The released kit runs its own rules on the checkout under test, with the lists that checkout holds.
+// The released kit runs its own rules about a repository on the checkout under test, with the lists that checkout holds.
+// Its rules about Daedalus's own code and about Naive's product are not among them (`judged`).
 //
 // A rule that is changed on purpose can then refuse what the new one passes, and the pin can only move once the change
 // is released. So the repository may name such a rule in last-release.json, with the decision that changed it. A line

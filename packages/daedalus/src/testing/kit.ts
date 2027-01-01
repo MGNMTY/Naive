@@ -9,7 +9,8 @@
 // came from. Nothing here reads a file or can fail, so it is a plain function and not an Effect (tools/repos/effect/LLMS.md).
 // test.ts runs each answer as a step; .github/workflows/test.yml checks the pinned tag out into a worktree and names
 // it in DAEDALUS_KIT. With no checkout, with no release pinned, or with a pin older than the release that first
-// judged a repository by today's rules, the check runs from the branch and the run says why.
+// judged a repository by today's rules, the check runs from the branch and the run says why. The release's verdict on a
+// change to the kit (EE-797) is left out then, because the branch would judge itself.
 //
 // A check reads this repository's own shrink-only lists through `--root`, never the kit's: placement.json, root.json
 // and deletions.json are lists about this tree, so the released kit judges this tree against this tree's lists.
@@ -80,7 +81,7 @@ export function atLeast(version: string, floor: string): boolean {
   return true;
 }
 
-/** One check's run: from the kit checkout at `kit` when the pin names a release that may judge this repository, from the branch otherwise. Pure. */
+/** One check's run: from the kit checkout at `kit` when the pin names a release that may judge this repository, from the branch otherwise. `verdictRuns` leaves the verdict out then. Pure. */
 export function kitRun(check: KitCheck, kit: string | null, version: string | null, root: string): KitRun {
   const rule = CHECKS[check], instead = check === "verdict" ? "no release judges this change" : `${check} runs from the branch under test`;
   const why =
@@ -104,7 +105,7 @@ export function branchCanaryRuns(canary: KitRun, changesKit: boolean): boolean {
 }
 
 /** The step in which the last release judges a change to the kit with its own rules (EE-797). */
-export const VERDICT_STEP = "the last released build kit runs its rules on this change to the kit, so no check a change loosened judges that change alone (EE-797, LastRelease.tla)";
+export const VERDICT_STEP = "the last released build kit runs its rules about a repository on this change to the kit, so none of them that a change loosened judges that change alone (EE-797, LastRelease.tla)";
 
 /** True when the last release judges the change: it touches the kit, and the pinned release can. Run from the branch it would be the change judging itself, so it is left out then. Pure. */
 export function verdictRuns(verdict: KitRun, changesKit: boolean): boolean {

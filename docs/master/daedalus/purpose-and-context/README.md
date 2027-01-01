@@ -87,7 +87,7 @@ Give every consumer (our repositories, software-building Naive businesses and ag
 
 ### Behavior
 
-- **Bootstrapping invariant.** A change to Daedalus is judged by the previous released tag named in `company/daedalus.json`, and not only by the check code it modifies. The placement, deletions and canary checks and the scheduled health run execute the release. On a change that touches the kit the release also runs its other rules, once the pin names a release that can ([EE-797](../../../decisions/EE-797.json)).
+- **Bootstrapping invariant.** A change to Daedalus is judged by the previous released tag named in `company/daedalus.json`, and not only by the check code it modifies. The placement, deletions and canary checks and the scheduled health run execute the release. On a change that touches the kit the release also runs its rules about a repository, once the pin names a release that can. Its rules about Daedalus's own code and about Naive's product run from the branch alone ([EE-797](../../../decisions/EE-797.json)).
 - **One-way dependency between the Naive platform core and the kit.** The Naive platform core never imports Daedalus. Daedalus imports the core's extension SDK and registers itself at the composition root ([EE-420](../../../decisions/EE-420.json)).
 - **Box isolation.** Turning the Daedalus extension off on one Naive box rejects Daedalus events on that box immediately without affecting other boxes ([Extension.tla](../models/extension/Extension.tla)).
 - **Pull-only scope expansion.** A new Daedalus capability is added only when a named consumer requests it, preventing Daedalus from drifting into a compiler, cache or speculative toolset ([Consumer.tla](../models/consumer/Consumer.tla)).
