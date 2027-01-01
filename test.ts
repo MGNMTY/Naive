@@ -25,7 +25,7 @@ export { SHARD_SECONDS };
 import { availableParallelism } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { branchCanaryRuns, kitRun, type KitRun } from "./packages/daedalus/src/testing/kit.ts";
+import { branchCanaryRuns, kitRun, type KitRun, VERDICT_STEP, verdictRuns } from "./packages/daedalus/src/testing/kit.ts";
 
 const root = new URL(".", import.meta.url).pathname;
 
@@ -47,10 +47,11 @@ const pinnedVersion = (): string | null => {
 const kit = process.env["DAEDALUS_KIT"] ? process.env["DAEDALUS_KIT"] : null;
 const pin = pinnedVersion();
 /** Where each Daedalus check runs from on this run, and the arguments that run it. */
-export const daedalus: Readonly<Record<"placement" | "deletions" | "canary", KitRun>> = {
+export const daedalus: Readonly<Record<"placement" | "deletions" | "canary" | "verdict", KitRun>> = {
   placement: kitRun("placement", kit, pin, root),
   deletions: kitRun("deletions", kit, pin, root),
   canary: kitRun("canary", kit, pin, root),
+  verdict: kitRun("verdict", kit, pin, root),
 };
 
 /** A step: its name, the command and its arguments, and, for a generated file, whether the output matches the committed copy. */
@@ -335,6 +336,7 @@ export const steps: Step[] = [
   ["the build kit's canary: every case of packages/daedalus/corpus but those kept for the run over every model reaches its verdict on this checkout, known-good past pull requests pass, known-bad ones and the models' bug configs fail with the finding they name (EE-359)", "node", daedalus.canary.argv],
   ["an open build's failing acceptance tests in the green list (owed-by-build.ts): the step holds only while every failing test failed by the skeleton's thrown not-built error, a failed assertion, any other throw and a crash are red on node's own output, and the real step of each open build it lists, none today, holds as it stands and goes red on a wrong body (D11)", "node", ["packages/daedalus/src/testing/owed-by-build-test.ts"]],
   ["the build kit's pin: which Daedalus check a pull request runs from the released kit and which from the branch under test, with no checkout, no release pinned, a pin older than the check and a pin that holds it (EE-371, Inherit.tla)", "node", ["packages/daedalus/src/testing/kit-test.ts"]],
+  ["the last released kit judges a change to the kit: a rule loosened by mistake is refused as it was released, and one changed on purpose lands with its decision named (EE-797, LastRelease.tla)", "node", ["packages/daedalus/src/testing/last-release-test.ts"]],
   ["the build kit's runner worktree isolation: node_modules symlinking, verification, dangling-link rejection and cleanup (EE-371, daedalus-ci-pin)", "node", ["packages/daedalus/src/testing/runner-worktree-test.ts"]],
   ["the build kit's canary runs several cases at once: every case runs and is reported in order, git's worktrees are added and removed one at a time, and each TLC run has its own temporary folder (EE-359, EE-371)", "node", ["packages/daedalus/src/testing/runner-at-once-test.ts"]],
   ["a run of every rule checks every model in the repository: each config is found wherever its folder is, held to the verdict its case gives, and never counted as checked when it was not (EE-762)", "node", ["packages/daedalus/src/testing/every-model-test.ts"]],
@@ -1300,6 +1302,11 @@ if (branchCanaryRuns(daedalus.canary, process.env["DAEDALUS_BRANCH_CANARY"] === 
   steps.push(["the branch's own canary: the kit under test runs its own corpus on this checkout, because this change touches packages/daedalus (EE-371)", "node", ["packages/daedalus/src/testing/cli.ts", "canary", "--root", root]]);
 }
 
+// The last release's rules on a change to the kit (EE-797). The changed rules have their own steps above, so one that was loosened
+// by mistake is refused here. It is one step because some of its rules write in the working tree, and it runs whatever a plan holds:
+// the plan is made where no released kit is at hand.
+if (verdictRuns(daedalus.verdict, process.env["DAEDALUS_BRANCH_CANARY"] === "true")) steps.push([VERDICT_STEP, "node", daedalus.verdict.argv]);
+
 // Generated files: the committed copy must equal a fresh render.
 const rendered = (path: string, marker: string) => (md: string) => {
   const doc = readFileSync(join(root, path), "utf8");
@@ -1374,7 +1381,8 @@ export const WORKERS_PER_SHARD = 4;
 /** Steps that fill a whole runner: each starts four checks at once itself. Beside other steps it slows them and itself (EE-371). */
 export const wide: ReadonlySet<string> = new Set([
   "the build kit's canary: every case of packages/daedalus/corpus but those kept for the run over every model reaches its verdict on this checkout, known-good past pull requests pass, known-bad ones and the models' bug configs fail with the finding they name (EE-359)",
-  "the branch's own canary: the kit under test runs its own corpus on this checkout, because this change touches packages/daedalus (EE-371)"
+  "the branch's own canary: the kit under test runs its own corpus on this checkout, because this change touches packages/daedalus (EE-371)",
+  VERDICT_STEP,
 ]);
 
 /** Seconds a step took on the measured runs. */
@@ -1512,7 +1520,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // (EE-515). dist/ is built when any step is left, because the packed install tests need it and none of them names it.
   const planArg = process.argv.indexOf("--plan");
   const planned: Set<string> | null = planArg >= 0 ? new Set((JSON.parse(readFileSync(process.argv[planArg + 1] ?? "", "utf8")) as { steps: string[] }).steps) : null;
-  const inPlan = ([name]: Step) => planned === null || planned.has(name);
+  const inPlan = ([name]: Step) => planned === null || planned.has(name) || name === VERDICT_STEP;
   const shardArg = process.argv.indexOf("--shard");
   const [shard, shards] = shardArg >= 0 ? (process.argv[shardArg + 1] ?? "").split("/").map(Number) : [1, 1];
   if (!(Number.isInteger(shard) && Number.isInteger(shards) && shard >= 1 && shard <= shards)) {
@@ -1528,7 +1536,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { assigned } = planShards(open, shards, preload);
   const mine = open.filter((_, i) => assigned[i] === shard - 1);
   console.log(`${workers} workers${shards > 1 ? `, shard ${shard} of ${shards}, ${mine.length} steps` : ""}`);
-  for (const r of [daedalus.placement, daedalus.deletions, daedalus.canary]) {
+  for (const r of [daedalus.placement, daedalus.deletions, daedalus.canary, daedalus.verdict]) {
     console.log(`daedalus ${r.check}: from the ${r.from}${r.why === "" ? ` kit at ${kit}` : ` (${r.why})`}`);
   }
   const first = shard === 1 ? cheap.filter((step) => inPlan(step) || build.includes(step)) : build;

@@ -1,0 +1,36 @@
+{
+  "id": "EE-797",
+  "date": "2026-12-31",
+  "decision": "A change to Daedalus is judged by the last released Daedalus too, not only by the rules it changed.\n\nThis is the agents' choice, taken while Torian was away. (1) On a change that touches packages/daedalus, the release the pin names runs its own rules on the checkout, beside the branch's rules. A rule that was loosened by mistake is refused as it was released. (2) A rule that is changed on purpose can be refused by the release that does not know the change. The repository then names that rule in packages/daedalus/src/testing/last-release.json, with the decision in force that changed it. (3) A line there holds for that release alone. It is refused once the release passes the rule again, once the pin moves, and when its decision is not in force. (4) Without a released kit that can do this, the step is left out and the run says why, because the branch would be judging itself.\n\nA rule about the pull request's text is left out, because the text is not in the checkout. No workflow changes.",
+  "why": "Torian agreed to five technical risks of Daedalus on 2026-12-31 at 03:36Z: \"I suppose. make sure to fix them.\" (cmsg_01TRojivaFzywKqAKrsycdv89mK6gRJ2NfNnPPQ5LEsWWS). The second is that too few checks run from the last release. At 04:58Z Torian said: \"Please do not stop. Just go with your recommendations and let me know what you chose.\" (cmsg_01TRojivaFzywKqAKrsycdv8BUeydWkFB4KPRdarNQvaBV).",
+  "status": "in-force",
+  "related": [
+    "EE-359",
+    "EE-368",
+    "EE-371"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/testing/last-release.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/testing/last-release.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/models/last-release/LastRelease.tla",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/daedalus/src/testing/last-release-test.ts"
+  }
+}
