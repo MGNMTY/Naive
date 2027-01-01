@@ -20,6 +20,8 @@ Implements the unified Rule Registry designed in `docs/master/daedalus/rule-regi
 - `sarif-schema-test.ts`: holds the schema to the sha256 written down when it was fetched, and holds the logs of a whole run, a rule that could not run and a result for each finding to it.
 - `assurance.ts`: `assuranceCaseOf(log, rules, top, options)`, one pure mapping from a SARIF log and the registry to an assurance case in the shapes of OMG's SACM 2.3 (EE-757, EE-728). Each rule in force is a claim stating the rule's own sentence; a result that passed is cited as evidence, a result that failed as counter-evidence that defeats the claim, and a rule with no result needs support. The hand-written top claim rests on the rules a change must pass. Nothing is stored, and no conformance to the standard is claimed.
 - `assurance-test.ts`: holds the case to the clauses of the standard it names, one case each.
+- `build-case.ts`, `build-case-read.ts` and `build-case-test.ts`: the assurance case of one build, in the same shapes (EE-801). [The README of the build's states](../essence/README.md) says what each claim rests on.
+- [`build-case.recording.md`](./build-case.recording.md): the case of a build that landed, from a real run against GitHub.
 - `rules-test.ts`: Unit tests covering zero `packages/naive` imports, schema and registry invariants, `ruleState` state table, lookup, dispatch refusal/exit handling, and `DaedalusKit` integration.
 
 ## Boundary

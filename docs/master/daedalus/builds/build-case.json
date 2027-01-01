@@ -125,7 +125,7 @@
     "acceptance": [
       "packages/daedalus/src/rules/build-case-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "2c0d9f89e2061607a92cc8e9154c79b25ded8749",
     "frozen": [
       "packages/daedalus/src/rules/build-case-test.ts"
     ],

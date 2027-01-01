@@ -151,12 +151,14 @@ const alphaOf = <T extends Thing, F>(thing: T, answers: Answers<T, F>): Alpha<F>
 
 /** The gate with this number has passed: the build's state is past the one that gate fails as. */
 const gate = (n: 1 | 2 | 3 | 4 | 5 | 6) => (f: BuildFacts): boolean => STATUSES.indexOf(f.readiness) >= n;
+/** What is said of a gate that comes after the first that fails. */
+export const NOT_JUDGED = "not judged yet, because an earlier gate fails";
 /**
  * An item one gate answers. The gates are judged in order and the build kind names only the first that fails, so a gate
  * after that one is not known to fail: it is not judged yet.
  */
 const gated = (n: 1 | 2 | 3 | 4 | 5 | 6, no: string, yes: string): Fact<BuildFacts> =>
-  by(gate(n), (f) => (STATUSES.indexOf(f.readiness) === n - 1 ? no : "not judged yet, because an earlier gate fails"), yes);
+  by(gate(n), (f) => (STATUSES.indexOf(f.readiness) === n - 1 ? no : NOT_JUDGED), yes);
 const early = (f: BuildFacts): boolean => f.recordedBeforeTheRule;
 const unproved = (f: BuildFacts): string => f.outside === null ? "it does not say which outside systems it talks to" : `no run against ${f.outside.filter((o) => o.provedBy === null).map((o) => o.system).join(", ")} itself is named`;
 
@@ -304,6 +306,15 @@ const answered = <F>(f: F) => (a: Answer<F>): { readonly stands: Stands; readonl
 /** Every item of a build's three things, in the standard's order, with its answer. */
 export const itemsOf = (f: BuildFacts): readonly Answered[] =>
   [...placed("Requirement Item", REQUIREMENT_ANSWERS, answered(f)), ...placed("Software System Element", ELEMENT_ANSWERS, answered(f)), ...placed("Task", TASK_ANSWERS, answered(f))];
+/** `itemsOf`, each with the facts its answer was read from, so the evidence for an item is what decided it and not a list somebody keeps. */
+export const itemsWithFacts = (f: BuildFacts): readonly (Answered & { readonly from: readonly (keyof BuildFacts)[] })[] => {
+  const read = <T extends Thing>(thing: T, answers: Answers<T, BuildFacts>) => placed(thing, answers, (a) => {
+    const from = new Set<keyof BuildFacts>();
+    const watched = new Proxy(f, { get: (facts, key) => { from.add(key as keyof BuildFacts); return Reflect.get(facts, key) as unknown; } });
+    return { ...answered(watched)(a), from: [...from] };
+  });
+  return [...read("Requirement Item", REQUIREMENT_ANSWERS), ...read("Software System Element", ELEMENT_ANSWERS), ...read("Task", TASK_ANSWERS)];
+};
 /** Every item of a bug, in the standard's order, with its answer. */
 export const bugItemsOf = (b: BugFacts): readonly Answered[] => placed("Bug", BUG_ANSWERS, answered(b));
 
