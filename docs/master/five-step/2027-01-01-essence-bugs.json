@@ -1,0 +1,117 @@
+{
+  "id": "2027-01-01-essence-bugs",
+  "date": "2027-01-01",
+  "about": "The Bug of Essence 1.2 has its states and twelve items on main, and no command reads a real one. Question: must one? Yes: it is the last of a build's four things without a reader. Delete: no store of bugs, no list and no status to keep, because two logs, git and GitHub say where each one stands. Simplify: Microsoft's tool says whether two findings are the same. Accelerate: one command over two files. Automate: nothing yet; who keeps the logs is a question for a later build.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/rules/bugs.ts",
+      "verdict": "add",
+      "why": "Works out each bug from what was read. Pure."
+    },
+    {
+      "paths": "packages/daedalus/scripts/essence-bugs-read.ts",
+      "verdict": "add",
+      "why": "Reads the logs, the records, the claims, git and GitHub."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/bugs-test.ts",
+      "verdict": "add",
+      "why": "Tests both with the real git and the real SARIF tool."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/bugs.recording.md",
+      "verdict": "add",
+      "why": "What the command said on real runs."
+    },
+    {
+      "paths": "packages/daedalus/scripts/essence-bugs.ts",
+      "verdict": "add",
+      "why": "The command."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/revision.ts",
+      "verdict": "add",
+      "why": "Which commit a log was made on."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/sarif.ts",
+      "verdict": "keep",
+      "why": "Writes that commit in the log."
+    },
+    {
+      "paths": "packages/daedalus/src/ports/**",
+      "verdict": "keep",
+      "why": "The kit reads the commit, and `daedalus bugs` starts the command."
+    },
+    {
+      "paths": "packages/daedalus/scripts/pack.ts",
+      "verdict": "keep",
+      "why": "The package holds the command."
+    },
+    {
+      "paths": "packages/daedalus/scripts/preflight.ts",
+      "verdict": "keep",
+      "why": "A build record may say which findings it repairs."
+    },
+    {
+      "paths": "packages/daedalus/src/essence/build-things.ts",
+      "verdict": "keep",
+      "why": "Three answers say what the facts hold."
+    },
+    {
+      "paths": "packages/daedalus/src/essence/facts.ts",
+      "verdict": "keep",
+      "why": "One printer for the items of every thing."
+    },
+    {
+      "paths": "packages/daedalus/src/essence/README.md",
+      "verdict": "keep",
+      "why": "Names the files and the command."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/README.md",
+      "verdict": "keep",
+      "why": "Names revision.ts."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/shard-seconds.ts",
+      "verdict": "keep",
+      "why": "Plans the new test's time."
+    },
+    {
+      "paths": "docs/master/D11-build-readiness/after-ready.md",
+      "verdict": "keep",
+      "why": "Says where a bug's state comes from."
+    },
+    {
+      "paths": "docs/decisions/EE-804.json",
+      "verdict": "add",
+      "why": "The decision."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/essence-bugs.json",
+      "verdict": "add",
+      "why": "The build record."
+    },
+    {
+      "paths": "docs/master/roadmap/**",
+      "verdict": "keep",
+      "why": "Every build record is listed by a roadmap item."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the test."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/sarif-validator-notes.json",
+      "verdict": "keep",
+      "why": "Its reason for a log without a commit was no longer true."
+    },
+    {
+      "paths": "packages/daedalus/scripts/stack-register.json",
+      "verdict": "keep",
+      "why": "Said that only tests run Microsoft's SARIF tool."
+    }
+  ]
+}

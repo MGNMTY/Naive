@@ -1,0 +1,134 @@
+{
+  "id": "essence-bugs",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2027-01-01-essence-bugs",
+  "decisions": [
+    "EE-730",
+    "EE-731",
+    "EE-735",
+    "EE-804"
+  ],
+  "no_design": "The Bug, its states and its items are on main. This reads their facts from logs, git and GitHub and prints them. It adds no node kind, statechart, record type or layer of a business.",
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "@microsoft/sarif-multitool, match-results-forward",
+        "where": "https://www.npmjs.com/package/@microsoft/sarif-multitool",
+        "outcome": "Adopted, 5.10.0, already here (EE-735). Tried on three logs of one planted fault: it knew the finding again where its line had moved, and said it was absent once repaired."
+      },
+      {
+        "name": "A comparison of our own",
+        "where": "packages/daedalus/src/essence",
+        "outcome": "Not built: the standard names this as the work of a result management system, and a tool does it."
+      }
+    ],
+    "decided": "adopt",
+    "decided_by": "EE-804"
+  },
+  "outside": [
+    {
+      "system": "GitHub",
+      "proved_by": "packages/daedalus/src/rules/bugs.recording.md",
+      "needs": "the claims, the pull requests a commit came with and the verifier's verdict on a head"
+    },
+    {
+      "system": "Microsoft's SARIF tool",
+      "proved_by": "packages/daedalus/src/rules/bugs.recording.md",
+      "needs": "the same finding known again in a later log, and named absent when it is gone"
+    }
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-804",
+        "case": "a finding is a bug with an id of its own, and waits in Detected for what nobody has said",
+        "test": "packages/daedalus/src/rules/bugs-test.ts"
+      },
+      {
+        "source": "EE-804",
+        "case": "the same bug is known again where its line moved, and its record says what it harms and what its repair takes",
+        "test": "packages/daedalus/src/rules/bugs-test.ts"
+      },
+      {
+        "source": "EE-731",
+        "case": "a bug that another agent's claim already repairs is not ready to be fixed, and claims that can't be read stop the reading",
+        "test": "packages/daedalus/src/rules/bugs-test.ts"
+      },
+      {
+        "source": "EE-804",
+        "case": "a repair is a later commit to its file where the same rule ran and found nothing, and a rule that did not run shows nothing",
+        "test": "packages/daedalus/src/rules/bugs-test.ts"
+      },
+      {
+        "source": "EE-804",
+        "case": "GitHub says who confirmed a repair, and nobody did for a commit GitHub doesn't have",
+        "test": "packages/daedalus/src/rules/bugs-test.ts"
+      },
+      {
+        "source": "EE-804",
+        "case": "what a claimed build says of a finding is read from its own branch, before it lands",
+        "test": "packages/daedalus/src/rules/bugs-test.ts"
+      },
+      {
+        "source": "EE-804",
+        "case": "a finding that is new in the later log is a bug of the later commit",
+        "test": "packages/daedalus/src/rules/bugs-test.ts"
+      },
+      {
+        "source": "EE-804",
+        "case": "logs that can't be compared are refused, and the refusal names why",
+        "test": "packages/daedalus/src/rules/bugs-test.ts"
+      },
+      {
+        "source": "EE-804",
+        "case": "a dismissed finding is closed only when somebody other than its builder showed that it is no fault",
+        "test": "packages/daedalus/src/rules/bugs-test.ts"
+      },
+      {
+        "source": "EE-804",
+        "case": "a finding has one id whether its log is read alone or as the later one",
+        "test": "packages/daedalus/src/rules/bugs-test.ts"
+      },
+      {
+        "source": "EE-804",
+        "case": "who built a record is known where its commits landed as one, and can't say that there was nothing to repair",
+        "test": "packages/daedalus/src/rules/bugs-test.ts"
+      },
+      {
+        "source": "EE-804",
+        "case": "only failures are matched, a rule that judges a change is left out, and two findings in one place have two ids",
+        "test": "packages/daedalus/src/rules/bugs-test.ts"
+      },
+      {
+        "source": "EE-730",
+        "case": "the log names its commit, and an address without what was in it to sign in",
+        "test": "packages/daedalus/src/rules/bugs-test.ts"
+      },
+      {
+        "source": "EE-804",
+        "case": "the command asks for a log, and stops where the claims can't be read",
+        "test": "packages/daedalus/src/rules/bugs-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/rules/bugs-test.ts"
+    ],
+    "skeleton": "45b4c80b9238c1c167b11c80994ffb3f47caafcd",
+    "frozen": [
+      "packages/daedalus/src/rules/bugs-test.ts"
+    ],
+    "agreed_by": "EE-804"
+  },
+  "already_held": [
+    {
+      "source": "EE-789",
+      "case": "asked for every item, the lines give each in the standard's words with how it stands and what says so",
+      "test": "packages/daedalus/src/essence/facts-test.ts"
+    }
+  ]
+}

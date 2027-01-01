@@ -26,7 +26,7 @@ Nobody has to ask. The preflight prints where each build of a change stands and 
 | Task | Identified, In Progress, Done | it realizes a view and names an acceptance test; it is taken; gate 6 passes and it is merged |
 | Bug | Detected, Located, Fixed, Closed | it is reported with a level; its file and line are known; a commit fixes it; a rerun no longer finds it |
 
-The table names the main facts. Every item of the standard's checklists has its own answer in [`build-things.ts`](../../../packages/daedalus/src/essence/build-things.ts), and `essence-state.ts --items` prints each one of a build's three things with how it stands and what says so. No command prints a Bug's items yet. Three kinds of answer decide an item:
+The table names the main facts. Every item of the standard's checklists has its own answer in [`build-things.ts`](../../../packages/daedalus/src/essence/build-things.ts), and `essence-state.ts --items` prints each one of a build's three things with how it stands and what says so. Three kinds of answer decide an item:
 
 | Answer | From |
 |---|---|
@@ -35,6 +35,29 @@ The table names the main facts. Every item of the standard's checklists has its 
 | A judgement | `judged[]`: a reviewer or a named person, never the builder, written by `node packages/daedalus/scripts/judge.ts`. It stops counting when the text it was made on changes |
 
 A build whose five-step entry is dated before 2026-12-31 is not asked the last two, and the command says how many items that leaves out of its state. The preflight refuses no build for them.
+
+A Bug is a finding of our checks. `daedalus bugs <log> <later log>` works out its state from the log it was found in and a later one, and stores nothing (EE-804). What it harms and the tokens its repair is thought to take stand in `repairs` on the build record of the repair.
+
+```mermaid
+sequenceDiagram
+  actor A as Agent
+  participant K as daedalus check all
+  participant B as daedalus bugs
+  participant M as Microsoft's SARIF tool
+  participant G as git and GitHub
+  A->>K: run on the commit with the fault, and on a later one
+  K-->>A: two logs, each with its commit
+  A->>B: both logs
+  B->>M: is each finding the same one, and is it still there?
+  M-->>B: new, unchanged, updated or absent
+  B->>G: who repairs it, which commit changed its file, who confirmed that commit
+  alt the same rule did not run in the later log
+    B-->>A: not Fixed, because nothing shows that it is gone
+  else it ran and did not find it
+    Note over B,A: Fixed and Closed also need what Located asks, which is who judged the harm and the tokens
+    B-->>A: the repair and its absence are shown, and the verifier that passed the repair, if it did
+  end
+```
 
 Daedalus as a whole stands in the seven main things of the same standard. Its answers are in [`seven.json`](../daedalus/seven.json), and `node packages/daedalus/scripts/essence-seven.ts` prints the state of each and what is in the way of its next one (EE-798).
 

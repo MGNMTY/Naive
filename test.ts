@@ -982,6 +982,7 @@ export const steps: Step[] = [
   ["where a build stands is told without anybody asking (EE-796, StateTold.tla): by the preflight and after a landing, and telling it stops nothing", "node", ["packages/daedalus/scripts/essence-told-test.ts"]],
   ["the words of Essence's seven main things are the standard's (EE-788)", "node", ["packages/daedalus/src/essence/the-kernel-test.ts"]],
   ["where a whole system stands in Essence's seven main things (EE-798): an answer counts while the sentence it rests on stands, and what a person agrees to needs their message", "node", ["packages/daedalus/src/essence/seven-test.ts"]],
+  ["what our checks find wrong is a Bug of Essence, its state worked out from two logs and never stored: a repair counts once the same rule ran again without finding it, and only somebody else than its builder can say it was no fault (EE-731, EE-804)", "node", ["packages/daedalus/src/rules/bugs-test.ts"]],
   ["pstack's playbooks as practices of Essence (EE-800): each has its fields, and a playbook that is new, gone or says something else is named", "node", ["packages/daedalus/src/essence/practices-test.ts"]],
   ["the assurance case of one build (EE-801): each claim is asserted, needs support, is assumed or defeated by what was read, and its evidence says who made it, when and where", "node", ["packages/daedalus/src/rules/build-case-test.ts"]],
   ["two faults the Lean model found: a parallel finishes with its last region, and a kind starts in a top-level state (EE-499)", "node", ["packages/statechart/src/done-order-test.ts"]],

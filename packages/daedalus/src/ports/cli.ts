@@ -135,6 +135,7 @@ const PROGRAMS: Readonly<Record<string, string>> = {
   preflight: "packages/daedalus/scripts/preflight.ts",
   claims: "packages/daedalus/scripts/claims.ts",
   state: "packages/daedalus/scripts/essence-state.ts",
+  bugs: "packages/daedalus/scripts/essence-bugs.ts",
   system: "packages/daedalus/scripts/essence-seven.ts",
   practices: "packages/daedalus/scripts/essence-practices.ts",
   draft: "packages/daedalus/src/checks/check-draft.ts",

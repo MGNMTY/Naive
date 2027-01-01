@@ -435,7 +435,7 @@
       "name": "@microsoft/sarif-multitool",
       "kind": "tool",
       "version": "5.10.0",
-      "purpose": "Microsoft's SARIF validator. Only tests run it: sarif-validator-test.ts and sarif-validator-findings-test.ts in packages/daedalus/src/rules, and packages/daedalus/src/checks/manifest-lines-test.ts, as one extra reader of the log Daedalus writes of its rule runs.",
+      "purpose": "Microsoft's SARIF tool, with two uses. packages/daedalus/scripts/essence-bugs-read.ts runs it to know the findings of one log again in a later one. Three tests run it as one extra reader of the log Daedalus writes of its rule runs: sarif-validator-test.ts and sarif-validator-findings-test.ts in packages/daedalus/src/rules, and packages/daedalus/src/checks/manifest-lines-test.ts.",
       "view": "none",
       "standard": null,
       "status": "adopted",

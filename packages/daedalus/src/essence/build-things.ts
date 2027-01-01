@@ -263,7 +263,7 @@ export interface BugFacts {
   readonly fixedAt: string | null;
   /** The head on which the same rule ran again and did not find it. */
   readonly absentAt: string | null;
-  /** Who confirmed that head. */
+  /** Who confirmed the change that repairs it. */
   readonly closedBy: string | null;
   /** Who showed that it was no fault, and how. Then there is nothing to repair. */
   readonly noFault: { readonly by: string; readonly because: string } | null;
@@ -283,10 +283,10 @@ const BUG_ANSWERS: Answers<"Bug", BugFacts> = {
   "The Software System Elements causing the Bug have been identified.": by((b) => b.locatedIn.length > 0, "the finding names no file", (b) => some(b.locatedIn)),
   "The cost of fixing and testing the Bug has been estimated.": repaired((b) => b.costTokens !== null, "nobody has said how many tokens its repair takes", (b) => `an estimate of ${b.costTokens} tokens`),
   "The Bug is ready to be fixed.": repaired((b) => b.locatedIn.length > 0 && b.heldBy === null, (b) => (b.heldBy === null ? "its cause is not known" : `${b.heldBy} already repairs it`), "its cause is known and nobody else repairs it"),
-  "The work required to correct the offending Software System Elements has been completed.": repaired((b) => b.correctedBy !== null, "no later commit changes a file that causes it", (b) => `${b.correctedBy} changes a file that causes it`),
-  "A new Bug-free version of the Software System is available.": repaired((b) => b.fixedAt !== null, "the check passes on no later head", (b) => `the check passes on ${b.fixedAt}`),
+  "The work required to correct the offending Software System Elements has been completed.": repaired((b) => b.correctedBy !== null, "no later commit to a file that causes it is shown to remove it", (b) => `${b.correctedBy} changes a file that causes it`),
+  "A new Bug-free version of the Software System is available.": repaired((b) => b.fixedAt !== null, "no later commit is shown to hold a repair and be free of it", (b) => `${b.fixedAt} holds that commit, and the same rule does not find it there`),
   "The absence of the Bug has been verified.": repaired((b) => b.absentAt !== null, "the same rule has not run again without finding it", (b) => `the same rule ran on ${b.absentAt} and did not find it`),
-  "Tests, reviews or other appropriate activities have been undertaken to ensure that the Bug has been corrected or shown not to actually be an error, fault or flaw.": repaired((b) => b.closedBy !== null, "nobody confirmed the head it is fixed on", (b) => `${b.closedBy} confirmed the head it is fixed on`),
+  "Tests, reviews or other appropriate activities have been undertaken to ensure that the Bug has been corrected or shown not to actually be an error, fault or flaw.": repaired((b) => b.closedBy !== null, "nobody confirmed the change that repairs it", (b) => `${b.closedBy} confirmed the change that repairs it`),
   "The Bug management has been finalized.": by((b) => b.closedInLog, "it is still open in the log of findings", "it is closed in the log of findings"),
 };
 export const BUG = alphaOf("Bug", BUG_ANSWERS);

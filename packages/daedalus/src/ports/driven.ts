@@ -2,12 +2,16 @@
 // Provides both a deterministic in-memory adapter for unit tests and a real git worktree adapter over Process and Files.
 import { join } from "node:path";
 import { Context, Effect, Layer } from "effect";
+import type { VersionControlDetails } from "sarif";
 import { CannotRun, type Refused } from "../../../effect-base/src/errors.ts";
 import { Files } from "../../../effect-base/src/fs.ts";
 import { Process, runProcess } from "../../../effect-base/src/process.ts";
+import { revisionAt } from "../rules/revision.ts";
 
 export type GitRepoPortShape = {
   readonly headCommit: (repoRoot: string) => Effect.Effect<string, CannotRun | Refused>;
+  /** The commit that holds all that stands at the root, or null where none does (EE-804). */
+  readonly revision: (repoRoot: string) => Effect.Effect<VersionControlDetails | null, CannotRun | Refused>;
   readonly listTrackedFiles: (repoRoot: string) => Effect.Effect<readonly string[], CannotRun | Refused>;
   readonly showFileAtCommit: (repoRoot: string, commit: string, relPath: string) => Effect.Effect<string | null, CannotRun | Refused>;
   readonly withWorktree: <A, E, R>(
@@ -22,6 +26,7 @@ export const GitRepoPort = Context.Service<"daedalus/GitRepoPort", GitRepoPortSh
 export type MemoryGitFixture = {
   readonly head: string;
   readonly trackedFiles: readonly string[];
+  readonly revision?: VersionControlDetails;
   readonly filesAtCommit?: Readonly<Record<string, Readonly<Record<string, string>>>>;
   readonly worktreeDirByRef?: Readonly<Record<string, string>>;
 };
@@ -32,6 +37,10 @@ export const MemoryGitRepoPort = (fixtures: Readonly<Record<string, MemoryGitFix
     headCommit: (repoRoot) => {
       const f = fixtures[repoRoot];
       return f ? Effect.succeed(f.head) : Effect.fail(new CannotRun({ message: `memory git fixture missing for ${repoRoot}` }));
+    },
+    revision: (repoRoot) => {
+      const f = fixtures[repoRoot];
+      return f ? Effect.succeed(f.revision ?? null) : Effect.fail(new CannotRun({ message: `memory git fixture missing for ${repoRoot}` }));
     },
     listTrackedFiles: (repoRoot) => {
       const f = fixtures[repoRoot];
@@ -68,6 +77,8 @@ export const RealGitRepoPort: Layer.Layer<"daedalus/GitRepoPort", never, "kernel
           }
           return res.stdout.trim();
         }),
+
+      revision: (repoRoot: string) => revisionAt(repoRoot).pipe(Effect.provideService(Process, proc)),
 
       listTrackedFiles: Effect.fnUntraced(function* (repoRoot: string) {
           const res = yield* git(repoRoot, ["ls-files"], "git listTrackedFiles");

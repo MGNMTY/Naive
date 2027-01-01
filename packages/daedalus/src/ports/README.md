@@ -19,7 +19,7 @@ Daedalus driving and driven ports ([EE-392](../../../../docs/decisions/EE-392.js
 | `kit.ts` | `DaedalusKit` service opening one Effect span per capability call |
 | `mcp.ts` | Read-only MCP stdio driving port over newline-delimited JSON-RPC 2.0 |
 | `http.ts` | Read-only local HTTP driving port on `127.0.0.1` following SysML v2 API precedent |
-| `cli.ts` | Full `daedalus` CLI (`plan`, `pin`, `rules list`, `check`, `inspect`, `query`, `contract`, `mcp`, `serve`, `init`, and the programs `preflight`, `claims`, `state`, `draft`, `system` and `practices`) |
+| `cli.ts` | Full `daedalus` CLI (`plan`, `pin`, `rules list`, `check`, `inspect`, `query`, `contract`, `mcp`, `serve`, `init`, and the programs `preflight`, `claims`, `state`, `bugs`, `draft`, `system` and `practices`) |
 | `bin.ts` | What `daedalus` starts once the package is installed |
 | `init.ts` | Sets a repository up: its manifest, the folders a build is recorded in and its own empty lists. It never changes a file that is there |
 | `package-test.ts` | Packs the kit, installs it in a small repository made for the test, in a folder with a space and an accent in its path, and starts every command and both servers from there |
@@ -64,6 +64,7 @@ flowchart LR
 | `daedalus check all --text --base <commit> --head <commit>` | Runs every rule that applies, and prints what failed and the counts |
 | `daedalus preflight` | Refuses a change to code that has no plan, or that changes a locked test |
 | `daedalus state` | Says where a build stands |
+| `daedalus bugs <log> [<later log>]` | Says where each thing the checks found wrong stands, from two logs of `check all` (EE-804) |
 | `daedalus draft <page>` | Reads one design page |
 | `daedalus system` | Says where the whole system stands in Essence's seven main things, from `seven.json` (EE-798) |
 | `daedalus practices` | Says where the playbooks we work by differ from the practices written down (EE-800) |
