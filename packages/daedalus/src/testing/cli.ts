@@ -9,7 +9,8 @@
 // kept for the run over every model, and checks
 // the corpus covers the tree; it exits 1 when a case does not reach its verdict or a gap is found. health does the same
 // and, given --repo, opens, comments on or closes one issue per check (label daedalus-health) and then does what told does.
-// told says where each build that landed in the last two days stands and when it got there (EE-796). It reports, and its
+// told says where each build that landed in the last two days stands and when it got there (EE-796), and
+// how many of the last 50 merged pull requests were right the first time (EE-505). It reports, and its
 // answer changes no verdict. due prints due=true or due=false for the workflow. The corpus read is the one beside this
 // file, so a released kit runs its own corpus against another checkout.
 import { Effect } from "effect";
@@ -27,6 +28,8 @@ import { coverageCorpus, forTheCanary, loadCorpus, readTree, runCorpus } from ".
 
 /** The checkout this kit lives in. */
 const KIT = new URL("../../../../", import.meta.url).pathname;
+/** What a health run tells and never judges: the title of each telling and the command that prints it. */
+const TOLD = [["Where the builds that landed lately stand", "essence-told.ts"], ["How many pull requests were right the first time", "ship/first-pass.ts"]] as const;
 
 const args = process.argv.slice(3);
 const arg = (name: string): string | undefined => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
@@ -80,9 +83,11 @@ const main = Effect.gen(function* () {
   if (command === "health") yield* health();
   if (command === "told" && repo === undefined) return yield* new CannotRun({ message: "told needs --repo <owner/name>" });
   if (repo !== undefined && (command === "health" || command === "told")) {
-    const told = yield* runProcess({ feature: "essence-told", command: process.execPath, args: [`${KIT}packages/daedalus/scripts/essence-told.ts`, "--root", root, "--repo", repo], cwd: root })
-      .pipe(Effect.catch((e) => Effect.succeed({ status: 1, stdout: "", stderr: e.message })));
-    console.log(told.status === 0 ? told.stdout.trimEnd() : `Where the builds that landed lately stand\nnot known: ${told.stderr.trim()}`);
+    for (const [title, script] of TOLD) {
+      const told = yield* runProcess({ feature: "told", command: process.execPath, args: [`${KIT}packages/daedalus/scripts/${script}`, "--root", root, "--repo", repo], cwd: root })
+        .pipe(Effect.catch((e) => Effect.succeed({ status: 1, stdout: "", stderr: e.message })));
+      console.log(told.status === 0 ? told.stdout.trimEnd() : `${title}\nnot known: ${told.stderr.trim()}`);
+    }
   }
   if (command === "health" || command === "told") return;
   if (command === "due") {
