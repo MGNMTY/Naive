@@ -28,14 +28,15 @@ export const goalsFacts = (g: Goals, parts: readonly Part[], today: string): Fac
 
 export const GOAL_ITEMS: readonly string[] = [];
 
+const GOAL_ITEM_KEYS = new Set(GOAL_ITEMS);
+
 export const goalsFrom = (files: Readonly<Record<string, string>>, today: string) => {
   const held = memoryFs(Object.fromEntries(Object.entries(files).map(([p, text]) => [`/r/${p}`, text])));
   return goalsAt("/r", today).pipe(Effect.provideService(Files, held));
 };
 
 export const systemTold = Effect.fn("goals.systemTold")(function* (root: string, today: string, items = false) {
-  const goals = yield* goalsAt(root, today).pipe(Effect.catch(() => Effect.succeed(null)));
   const seven = yield* sevenAt(root);
-  if (seven === null && goals === null) return ["Say in one sentence what this system should become."];
+  if (seven === null) return ["Say in one sentence what this system should become."];
   return [] as readonly string[];
 });

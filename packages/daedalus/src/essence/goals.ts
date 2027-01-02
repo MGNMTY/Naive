@@ -1,5 +1,4 @@
 // The goals of a system as sub-alphas of Essence (EE-805). STUB: the types are here, the function bodies are empty and filled in a later commit.
-import { createHash } from "node:crypto";
 import { Schema } from "effect";
 import type { Alpha } from "../../../statechart/src/alpha.ts";
 

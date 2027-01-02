@@ -44,6 +44,16 @@
       "why": "The TLA+ model of one goal and the four rules."
     },
     {
+      "paths": "packages/daedalus/src/essence/goals.before.json",
+      "verdict": "keep",
+      "why": "The look-back the groundwork check ran when the design started."
+    },
+    {
+      "paths": "packages/daedalus/src/essence/goals.recording.*",
+      "verdict": "keep",
+      "why": "The recorded run of the design as the person it is for."
+    },
+    {
       "paths": "docs/master/daedalus/builds/goals.json",
       "verdict": "add",
       "why": "The build record."

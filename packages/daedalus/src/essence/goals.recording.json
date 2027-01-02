@@ -1,0 +1,23 @@
+{
+  "use": "essence-goals",
+  "who": "a builder who wants to know where a system's goals stand",
+  "wants": "A builder reads the goals of a system, the four items they answer, and what to do next",
+  "commit": "bfa07ea2e7ece04ef1ede241244d534aabee90aa",
+  "changed": true,
+  "at": "2027-01-02T02:35:05.879Z",
+  "steps": [
+    {
+      "step": "Type",
+      "says": "I ask where Daedalus stands, and with no goals file it asks for the vision",
+      "at": [
+        "state"
+      ],
+      "did": "node packages/daedalus/scripts/essence-seven.ts --root '$<folder>'",
+      "exit": 0,
+      "saw": "Say in one sentence what this system should become.",
+      "missing": [
+        "the words \"NEXT: Say in one sentence what this system should become.\""
+      ]
+    }
+  ]
+}

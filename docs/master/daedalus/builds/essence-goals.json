@@ -8,6 +8,12 @@
     "EE-805"
   ],
   "design": "packages/daedalus/src/essence/goals.design.ts",
+  "task": {
+    "done_by": "one individual",
+    "tokens": 48000,
+    "finish_by": "2027-01-08",
+    "agreed_by": "EE-805"
+  },
   "buy_or_build": {
     "explored": [
       {
@@ -109,7 +115,7 @@
     "acceptance": [
       "packages/daedalus/src/essence/goals-test.ts"
     ],
-    "skeleton": "caf2382ae15b086ded4a5e75156136e03d12240b",
+    "skeleton": "1655805ccf6421d4b711a1811836743226377fd7",
     "frozen": [
       "packages/daedalus/src/essence/goals-test.ts"
     ],

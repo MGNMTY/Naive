@@ -11,8 +11,8 @@ import { fileURLToPath } from "node:url";
 import { Effect } from "effect";
 import { Files, memoryFs } from "../../../effect-base/src/fs.ts";
 import { alphaChart, settle, stateOf } from "../../../statechart/src/alpha.ts";
-import { ANSWERS, GOAL, agreedAs, answered, digest, goalState, next, ofObjective, type Goal, type GoalFacts, type Goals, type Objective, type Part } from "./goals.ts";
-import { GOALS, systemTold } from "./goals-read.ts";
+import { ANSWERS, GOAL, agreedAs, answered, digest, goalState, keyOf, next, ofObjective, type Goal, type GoalFacts, type Goals, type Objective, type Part } from "./goals.ts";
+import { GOALS, goalsTold, goalsFacts, goalsFrom, systemTold } from "./goals-read.ts";
 import { pack } from "../../scripts/pack.ts";
 
 const ROOT = fileURLToPath(new URL("../../../..", import.meta.url)), SCRIPTS = join(ROOT, "packages/daedalus/scripts");
@@ -132,6 +132,28 @@ test("the generated chart lands on the same state as the checklists", () => {
     assert.equal(settle(GOAL, null, f), stateOf(GOAL, f));
   }
   assert.equal(Object.keys(alphaChart(GOAL).states).length, GOAL.states.length + 2);
+});
+
+test("goalsTold prints the goals, the four items and what to do next", async () => {
+  const g = measurable("g", { id: "o", words: "Print one line.", measure: "one line", target: { atLeast: 1 }, by: "2027-02-01" });
+  const goalsFile = JSON.stringify({ vision: { words: "A kit that tells a repository where it stands.", yes: yes("A kit that tells a repository where it stands.") }, goals: [g] });
+  const told = await Effect.runPromise(goalsTold("/r", TODAY).pipe(provide({ [GOALS]: goalsFile })));
+  assert.match(told.join("\n"), /Goal: g/);
+  assert.match(told.join("\n"), /NEXT:/);
+});
+
+test("goalsFacts gives the state of each goal against its parts", () => {
+  const g = measurable("g", { id: "o", words: "Print one line.", measure: "one line", target: { atLeast: 1 }, by: "2027-02-01" });
+  const goals: Goals = { vision: { words: "v", yes: yes("v") }, goals: [g] };
+  const facts = goalsFacts(goals, [part], TODAY);
+  assert.equal(facts.size > 0, true);
+});
+
+test("goalsFrom reads a goals file from memory", async () => {
+  const g = measurable("g", { id: "o", words: "Print one line.", measure: "one line", target: { atLeast: 1 }, by: "2027-02-01" });
+  const goalsFile = JSON.stringify({ vision: { words: "v", yes: yes("v") }, goals: [g] });
+  const read = await Effect.runPromise(goalsFrom({ [GOALS]: goalsFile }, TODAY));
+  assert.ok(read !== null, "goalsFrom returned null");
 });
 
 test("the packed kit, installed in an empty repository, asks for the vision", { skip: process.env["DAEDALUS_PACK"] === undefined ? "set DAEDALUS_PACK to run the packed install" : false }, async (t) => {
