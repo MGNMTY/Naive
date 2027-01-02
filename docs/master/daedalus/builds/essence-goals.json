@@ -1,0 +1,124 @@
+{
+  "id": "essence-goals",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2027-01-01-goals",
+  "decisions": [
+    "EE-805"
+  ],
+  "design": "packages/daedalus/src/essence/goals.design.ts",
+  "task": {
+    "done_by": "one individual",
+    "tokens": 48000,
+    "finish_by": "2027-01-08",
+    "agreed_by": "EE-805"
+  },
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "OMG Essence 1.2's kernel alphas",
+        "where": "formal/18-10-02, clause 8, Tables 8.2 to 8.8",
+        "outcome": "Used. A goal is one more alpha of a build, with the state worked out on every read by the alpha engine."
+      },
+      {
+        "name": "OMG's Business Motivation Model 1.3",
+        "where": "formal/13-09-04, 8.2.2, 8.2.4, 8.2.5",
+        "outcome": "Used for the words Vision, Goal and Objective, cited and not copied. Nothing else of that standard is used, and only this file knows it, so ISO/IEC/IEEE 29148 may take its place."
+      },
+      {
+        "name": "The alpha engine of this repository",
+        "where": "packages/statechart/src/alpha.ts",
+        "outcome": "Used as it is."
+      }
+    ],
+    "decided": "both",
+    "decided_by": "EE-805"
+  },
+  "outside": [],
+  "constraints": [
+    "Telling where a system's goals stand refuses nothing.",
+    "No state is stored.",
+    "Only a person agrees a vision, a goal or an objective."
+  ],
+  "outcomes": [
+    "One command prints the goals, the four items and one line that says what to do next.",
+    "A part names a goal in its build record's `serves` field.",
+    "Answering one of the four items in seven.json as well as in goals is refused."
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "model",
+        "model": "docs/master/daedalus/models/goals",
+        "design_cfg": "design.cfg",
+        "bug_cfgs": [
+          "noagreement.cfg",
+          "noservice.cfg",
+          "noreading.cfg",
+          "noobjective.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts",
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-805",
+        "case": "no goals file: it says `Say in one sentence what this system should become.`",
+        "test": "packages/daedalus/src/essence/goals-test.ts"
+      },
+      {
+        "source": "EE-805",
+        "case": "a goal without a yes is in no state; with a yes to its words it is Agreed; changing one word takes it back to no state",
+        "test": "packages/daedalus/src/essence/goals-test.ts"
+      },
+      {
+        "source": "EE-805",
+        "case": "a lowered target, a later date or a new wording of the goal takes a Measurable goal back, until there is a new yes",
+        "test": "packages/daedalus/src/essence/goals-test.ts"
+      },
+      {
+        "source": "EE-805",
+        "case": "when every objective's date has passed, the goal goes back to Agreed and asks for the next objective",
+        "test": "packages/daedalus/src/essence/goals-test.ts"
+      },
+      {
+        "source": "EE-805",
+        "case": "removing the last build that names a goal takes it back to Measurable",
+        "test": "packages/daedalus/src/essence/goals-test.ts"
+      },
+      {
+        "source": "EE-805",
+        "case": "a reading taken for an earlier target does not count",
+        "test": "packages/daedalus/src/essence/goals-test.ts"
+      },
+      {
+        "source": "EE-805",
+        "case": "each of the four items holds and stops holding with the goals, and answering one in seven.json as well is refused",
+        "test": "packages/daedalus/src/essence/goals-test.ts"
+      },
+      {
+        "source": "EE-805",
+        "case": "the generated chart lands on the same state as the checklists",
+        "test": "packages/daedalus/src/essence/goals-test.ts"
+      },
+      {
+        "source": "EE-805",
+        "case": "the packed kit, installed in an empty repository, asks for the vision",
+        "test": "packages/daedalus/src/essence/goals-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/essence/goals-test.ts"
+    ],
+    "skeleton": "1655805ccf6421d4b711a1811836743226377fd7",
+    "frozen": [
+      "packages/daedalus/src/essence/goals-test.ts"
+    ],
+    "agreed_by": "EE-805"
+  }
+}

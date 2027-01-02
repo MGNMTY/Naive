@@ -1,0 +1,67 @@
+{
+  "id": "2027-01-01-goals",
+  "date": "2027-01-01",
+  "about": "The goals of a system as sub-alphas of Essence, so that from the first empty commit a repository is told where it stands, what is missing and what to do next (EE-805). Question: a repository had no place for its goals, so the seven things were asked to answer what only a person can. Delete: nothing, the goals answer four of the seven things' items, and a part names a goal in its build record.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/essence/goals*.ts",
+      "verdict": "keep",
+      "why": "The goals, their reader and their tests."
+    },
+    {
+      "paths": "packages/daedalus/src/essence/the-kernel.ts",
+      "verdict": "keep",
+      "why": "The standard's words for the seven main things, which the four items goals answer are among."
+    },
+    {
+      "paths": "packages/statechart/src/alpha.ts",
+      "verdict": "keep",
+      "why": "The alpha engine that works the state out on every read."
+    },
+    {
+      "paths": "packages/daedalus/src/essence/seven*.ts",
+      "verdict": "keep",
+      "why": "The seven things, which the goals answer four items of."
+    },
+    {
+      "paths": "packages/daedalus/scripts/essence-seven.ts",
+      "verdict": "keep",
+      "why": "The command that prints where the whole system stands, now with the goals."
+    },
+    {
+      "paths": "packages/daedalus/scripts/essence-told.ts",
+      "verdict": "keep",
+      "why": "The health run, which tells the same."
+    },
+    {
+      "paths": "packages/daedalus/scripts/preflight.ts",
+      "verdict": "keep",
+      "why": "The build record schema, which gains the `serves` field."
+    },
+    {
+      "paths": "docs/master/daedalus/models/goals/**",
+      "verdict": "add",
+      "why": "The TLA+ model of one goal and the four rules."
+    },
+    {
+      "paths": "packages/daedalus/src/essence/goals.before.json",
+      "verdict": "keep",
+      "why": "The look-back the groundwork check ran when the design started."
+    },
+    {
+      "paths": "packages/daedalus/src/essence/goals.recording.*",
+      "verdict": "keep",
+      "why": "The recorded run of the design as the person it is for."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/goals.json",
+      "verdict": "add",
+      "why": "The build record."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "The step of the test that comes."
+    }
+  ]
+}

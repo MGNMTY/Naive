@@ -144,6 +144,8 @@ export const BuildRecord = Schema.Struct({
   judged: Schema.optional(Schema.Array(Schema.Struct({ item: Schema.Literals(JUDGED), by: Said, at: Said, of: Said, holds: Schema.Boolean, because: Said }))),
   /** Each finding of a check it repairs, by the id `essence-bugs.ts` prints: who judged what it harms, and the tokens its repair is thought to take. Or that it is no fault, which the builder can't say (EE-804). */
   repairs: Schema.optional(Schema.Array(Schema.Struct({ finding: Said, judged_by: Said, because: Said, tokens: Schema.optional(Schema.Number.check(Schema.isGreaterThan(0))), no_fault: Schema.optional(Schema.Literal(true)) }))),
+  /** The goal this build serves, with the digest of the goal's words as they stood when it named it (EE-805). A part of the system names a goal, and a part serves only the wording it named. */
+  serves: Schema.optional(Schema.Struct({ goal: Schema.String, to: Schema.String })),
   spec: Schema.optional(BuildSpec),
   /** Rules this change's code already keeps, each with the test on main that holds it. Its runs count as the build's own (EE-787). */
   already_held: Schema.optional(Schema.Array(Schema.Struct({ source: Schema.String, case: Schema.String, test: Schema.String }))),

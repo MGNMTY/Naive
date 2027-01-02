@@ -142,3 +142,18 @@ A system is described twice, and both readings are generated: first as a whole, 
 A system of systems is directed when a shared purpose node has authority over the parts, acknowledged when the shared purpose node has none, collaborative when there is no shared purpose and the parts use each other, and virtual when there is neither. A holon is any node that is both contained and containing. An enabling system, in ISO/IEC/IEEE 15288's sense, is one whose nodes act on another system's life cycle nodes (checks, builds, `realizes`) while that system's runtime has no edge back.
 
 The description is generated in that order: the class, the emergent node if there is one, then the parts and what each realizes. The one thing a person may declare is a goal, a signed record under the Purpose aspect saying what the system should become. A goal never feeds the description. When the class differs from the goal, the difference is a gap on the roadmap, so a system that is still fragments is shown as fragments with a goal, and never as a whole it is not yet. The classifier and the generated description are not built; they extend the subsystem detection candidate check (above). [The unity model](models/unity/README.md) holds on every combination of the facts and breaks when a person writes the class or a goal writes the description.
+
+### The goals of a system, read off the records ([EE-805](../../decisions/EE-805.json))
+
+A repository holds one file of goals — one vision, its goals, and the objectives under each goal — in the words of OMG's Business Motivation Model 1.3, and a part names a goal in its build record's `serves` field. The four states (Agreed, Measurable, Served, Achieved) and the four rules are ours, each a checkpoint following a sentence of BMM; no state is stored, and a goal goes back when a checkpoint stops holding. The goals answer four items of the seven main things, so `daedalus system` prints them beside the seven, and `seven.json` may not answer them as well. [The goals model](models/goals/README.md) holds on one goal and breaks when a yes, a part, a reading or an objective is counted for the wrong words, goal, target or objective.
+
+## Runtime view
+
+### The goals of a system
+
+| Step | Bug path |
+|---|---|
+| A person agrees to a goal's words | `noagreement.cfg` breaks: a yes to other words still says Agreed |
+| A part names a goal | `noservice.cfg` breaks: a part that served other words still says Served |
+| A reading is taken for an objective | `noreading.cfg` breaks: a reading for an earlier objective still says Achieved |
+| An objective is set under a goal | `noobjective.cfg` breaks: an objective under another goal still says Measurable |
