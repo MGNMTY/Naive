@@ -52,6 +52,7 @@ export const WORTH_READING = new RegExp([
   "\\bnew Buffer\\b", "url\\.parse\\(", "\\bcreateDecipher\\b", "\\bcreateCipher\\b", "\\bpunycode\\b", "[\"']request[\"']",
   "\\bmode\\s*:", "\\bopenSync\\(",
   "while\\s*\\(\\s*true\\s*\\)",
+  "catch\\s*\\(", "catch\\s*\\{",
 ].join("|"));
 
 const FILE_CALLS = "(\\w+\\.)*(readFile|readFileSync|writeFile|writeFileSync|appendFile|appendFileSync|open|openSync|createReadStream|createWriteStream|rm|rmSync|unlink|unlinkSync|rmdir|rmdirSync|mkdir|mkdirSync|readdir|readdirSync|copyFile|copyFileSync|rename|renameSync|readText|writeText|readBytes|sendFile)";
@@ -172,6 +173,11 @@ export const CODE_RULES: readonly CodeRule[] = [
         { "pattern-not-regex": "\\b(return|break|throw)\\b" },
       ] },
     ],
+  },
+  {
+    id: "useless-catch", holds: [22],
+    says: "an exception is caught only to be thrown again, so the catch did nothing. Drop the catch, or do something with it",
+    written: ["catch ($E) { throw $E; }"],
   },
 ];
 
