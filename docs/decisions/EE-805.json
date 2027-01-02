@@ -1,0 +1,37 @@
+{
+  "id": "EE-805",
+  "date": "2027-01-01",
+  "decision": "Daedalus keeps the state of a system's goals as sub-alphas of OMG Essence, so that from the first empty commit a repository is told where it stands, what is missing and what to do next. The state is worked out on every read and never stored.\n\nA repository holds one file of goals: one vision, its goals, and the objectives under each goal. The words Vision, Goal and Objective are OMG's Business Motivation Model 1.3's (8.2.2, 8.2.4, 8.2.5). Nothing else of that standard is used, and only one file may know it, because ISO/IEC/IEEE 29148 may take its place. Clause numbers are cited and no passage is copied. The file is `docs/master/goals.json` in a repository that installed the kit, and `docs/master/daedalus/goals.json` here.\n\nA part of the system says which goal it serves in its own file. This is built for build records only: an optional top-level field `serves` with the goal's id and the digest of the goal's words as they stood when the part named it.\n\nA goal has no states in BMM, so four are ours, each a checkpoint following a sentence of BMM: Agreed (a person said yes to exactly these words), Measurable (an objective still runs, and each running one has a date, a target and a person's yes), Served (a part of the system names the goal as it is worded now) and Achieved (the latest reading meets every running objective). Four rules keep it truthful: a yes counts only for the words it was given to; a part serves only the wording it named; an objective counts only under the goal, target and date it was agreed for, so nobody can lower a target without a new yes; and a reading counts only for the objective it was taken for.\n\nThe goals answer four items of Essence's main things, in the standard's own words as the-kernel.ts has them: two of Requirements::Bounded (the stakeholders agree on the purpose of the new system; it is clear what success is for the new system) and two of Opportunity::Value Established (the success criteria by which the deployment of the software system is to be judged are clear; the desired outcomes required of the solution are clear and quantified). When a repository has a goals file, the goals decide those four items, and seven.json may not answer them as well; every other item stays as it is. \"The solution has started to accrue benefits for the stakeholders.\" is not answered by goals: a count inside a repository shows no benefit to anyone.\n\n`daedalus system` prints the goals, the four items and one line that says what to do next. In a repository with no goals file and no seven.json it asks for the vision. It reads files, writes nothing, and refuses no change.\n\nAll of this is the agents' choice, under Torian's agreement: the four states and their names, the four rules and the file's name are the agents' choices inside that yes. Not part of this: goals for any real repository, Daedalus's own included (only a person can agree a vision, a goal or an objective, so a test uses parties clearly marked TEST), architecture states, views and other parts that name a goal, and commands that take a reading.",
+  "why": "On 2027-01-01 at 09:38Z Torian answered the three questions put to him (cmsg_01TRojivaFzywKqAKrsycdv82dXvaUrHsC12rVM84DX875): \"1 yes. 2 yes. 3 use BMM until i have 29148, which seems more applicable.\" (cmsg_01TRojivaFzywKqAKrsycdv8DDXo2GXfvJFYzPkmZWnSer). Question 1 was whether Essence's goal is \"From the first empty commit on, say truthfully where a system stands, what is missing, and what to do next.\"; question 2 was whether goals come first, then architecture; question 3 was whether to use the Business Motivation Model for goals. At 09:45Z he answered the question of whether to build this design into Daedalus and two others: \"yes to all 3.\" (cmsg_01TRojivaFzywKqAKrsycdv8M1JbXuk1kzgx1SLwe2cFhS, answering cmsg_01TRojivaFzywKqAKrsycdv83o2qxyHfwT84LR6oLoxiMf).",
+  "status": "in-force",
+  "related": [
+    "EE-727",
+    "EE-788",
+    "EE-798",
+    "EE-804"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/essence/goals.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/essence/goals-read.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/models/goals/Goals.tla",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "gate",
+    "target": ".github/workflows/test.yml"
+  }
+}
