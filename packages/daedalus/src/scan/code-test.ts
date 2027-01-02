@@ -101,6 +101,10 @@ const EXAMPLES: Readonly<Record<string, { readonly refused: readonly string[]; r
     refused: ["export const a = () => { let n = 0; while (true) { n++; } return n; };"],
     allowed: ["export const a = (dir: string) => { while (true) { const next = join(dir, \"..\"); if (next === dir) return next; dir = next; } };"],
   },
+  "useless-catch": {
+    refused: ["export const a = () => { try { work(); } catch (e) { throw e; } };"],
+    allowed: ["export const a = () => { try { work(); } catch (e) { throw new Fail(\"work failed\", { cause: e }); } };"],
+  },
   "password-in-the-code": {
     refused: ["export const a = new Pool({ host: \"db\", password: \"made-up\" });", "export const a = (text: string) => createHmac(\"sha256\", \"made-up\").update(text);"],
     allowed: ["export const a = new Pool({ host: \"db\", password: process.env.DB_PASSWORD });", "export const a = { password: \"\" };"],
